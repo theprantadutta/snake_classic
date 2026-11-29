@@ -7008,8 +7008,5 @@ class AppLocalizationsAr extends AppLocalizations {
       'لكل من يلعب ويقيّم ويراسلنا: شكرًا لكم. أنتم سبب استمرار الثعبان في النمو.';
 
   @override
-  String get abLicenses => 'تراخيص المصادر المفتوحة';
-
-  @override
   String get crChipHowToPlay => 'طريقة اللعب';
 }

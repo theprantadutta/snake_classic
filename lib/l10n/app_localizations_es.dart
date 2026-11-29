@@ -7059,8 +7059,5 @@ class AppLocalizationsEs extends AppLocalizations {
       'A todos los que juegan, valoran y escriben: gracias. Ustedes son la razón por la que la serpiente sigue creciendo.';
 
   @override
-  String get abLicenses => 'Licencias de código abierto';
-
-  @override
   String get crChipHowToPlay => 'Cómo jugar';
 }

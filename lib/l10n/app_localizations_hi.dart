@@ -6986,8 +6986,5 @@ class AppLocalizationsHi extends AppLocalizations {
       'खेलने, रेटिंग देने और लिखने वाले हर व्यक्ति का धन्यवाद। आप ही वजह हैं कि सांप बढ़ता जा रहा है।';
 
   @override
-  String get abLicenses => 'ओपन-सोर्स लाइसेंस';
-
-  @override
   String get crChipHowToPlay => 'कैसे खेलें';
 }

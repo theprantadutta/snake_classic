@@ -7056,8 +7056,5 @@ class AppLocalizationsIt extends AppLocalizations {
       'A chi gioca, vota e scrive: grazie. Siete voi il motivo per cui il serpente continua a crescere.';
 
   @override
-  String get abLicenses => 'Licenze open source';
-
-  @override
   String get crChipHowToPlay => 'Come si gioca';
 }

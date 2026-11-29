@@ -4439,7 +4439,6 @@
   "abFeedbackSub": "Ideas, bugs, anything",
   "abThanks": "Thank you",
   "abThanksBody": "To everyone who plays, rates and writes in: thank you. You're the reason the snake keeps growing.",
-  "abLicenses": "Open-source licenses",
   "@abPlayingSince": {
     "placeholders": {
       "date": {

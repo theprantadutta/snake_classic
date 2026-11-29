@@ -7039,8 +7039,5 @@ class AppLocalizationsRu extends AppLocalizations {
       'Всем, кто играет, ставит оценки и пишет: спасибо. Благодаря вам змейка продолжает расти.';
 
   @override
-  String get abLicenses => 'Лицензии open source';
-
-  @override
   String get crChipHowToPlay => 'Как играть';
 }

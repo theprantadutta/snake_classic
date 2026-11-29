@@ -7049,8 +7049,5 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wszystkim, którzy grają, oceniają i piszą: dziękuję. To dzięki wam wąż wciąż rośnie.';
 
   @override
-  String get abLicenses => 'Licencje open source';
-
-  @override
   String get crChipHowToPlay => 'Jak grać';
 }

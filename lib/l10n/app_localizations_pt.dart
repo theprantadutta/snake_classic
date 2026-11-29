@@ -7051,8 +7051,5 @@ class AppLocalizationsPt extends AppLocalizations {
       'A todo mundo que joga, avalia e escreve: obrigado. Vocês são o motivo de a cobrinha continuar crescendo.';
 
   @override
-  String get abLicenses => 'Licenças de código aberto';
-
-  @override
   String get crChipHowToPlay => 'Como jogar';
 }

@@ -12334,12 +12334,6 @@ abstract class AppLocalizations {
   /// **'To everyone who plays, rates and writes in: thank you. You\'re the reason the snake keeps growing.'**
   String get abThanksBody;
 
-  /// No description provided for @abLicenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Open-source licenses'**
-  String get abLicenses;
-
   /// No description provided for @crChipHowToPlay.
   ///
   /// In en, this message translates to:

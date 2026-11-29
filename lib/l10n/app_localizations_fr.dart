@@ -7080,8 +7080,5 @@ class AppLocalizationsFr extends AppLocalizations {
       'À tous ceux qui jouent, notent et m\'écrivent : merci. C\'est grâce à vous que le serpent continue de grandir.';
 
   @override
-  String get abLicenses => 'Licences open source';
-
-  @override
   String get crChipHowToPlay => 'Comment jouer';
 }

@@ -6990,8 +6990,5 @@ class AppLocalizationsEn extends AppLocalizations {
       'To everyone who plays, rates and writes in: thank you. You\'re the reason the snake keeps growing.';
 
   @override
-  String get abLicenses => 'Open-source licenses';
-
-  @override
   String get crChipHowToPlay => 'How to play';
 }

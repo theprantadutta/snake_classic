@@ -291,15 +291,6 @@ class _AboutScreenState extends State<AboutScreen> {
         'https://legal.pranta.dev/terms?projectName=snake_classic',
       ),
     ),
-    SettingsValueRow(
-      title: l10n.abLicenses,
-      leading: const LBPixelIcon(LBIcon.grid, cell: 3.4),
-      onTap: () => showLicensePage(
-        context: context,
-        applicationName: 'Snake Classic',
-        applicationVersion: _version?.$1,
-      ),
-    ),
   ];
 
   Widget _footer(AppLocalizations l10n) {
