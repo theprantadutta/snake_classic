@@ -6,7 +6,9 @@ import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/models/multiplayer_error.dart';
 import 'package:snake_classic/models/multiplayer_game.dart';
 import 'package:snake_classic/services/api_service.dart';
+import 'package:snake_classic/services/multiplayer/hub_auth.dart';
 import 'package:snake_classic/services/multiplayer/queue_resolution.dart';
+import 'package:snake_classic/services/unified_user_service.dart';
 import 'package:snake_classic/services/telemetry/install_identity.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/utils/logger.dart';
@@ -71,6 +73,15 @@ class MatchmakingStatus {
 class MultiplayerService {
   static MultiplayerService? _instance;
   final ApiService _apiService = ApiService();
+
+  /// The hub's login token, renewed silently from the Firebase sign-in when
+  /// it is missing or expiring (never a "sign in again" prompt).
+  late final HubAuth _hubAuth = HubAuth(
+    isFresh: () => _apiService.isAuthenticated,
+    token: () => _apiService.accessToken,
+    renew: () => UnifiedUserService().ensureBackendSession(),
+    discard: () => _apiService.clearToken(),
+  );
 
   // SignalR connection
   HubConnection? _hubConnection;
@@ -499,7 +510,7 @@ class MultiplayerService {
     return headers;
   }
 
-  Future<bool> _connectSignalR() async {
+  Future<bool> _connectSignalR({bool retriedAuth = false}) async {
     try {
       if (_hubConnection?.state == HubConnectionState.Connected) {
         _isConnected = true;
@@ -516,7 +527,9 @@ class MultiplayerService {
               .withUrl(
                 hubUrl,
                 options: HttpConnectionOptions(
-                  accessTokenFactory: () async => _apiService.accessToken ?? '',
+                  // Called for the first negotiate and for every automatic
+                  // reconnect: renews the JWT first if it has run out.
+                  accessTokenFactory: _hubAuth.tokenForConnect,
                   // The same install/build headers as every REST request, so the
                   // hub's negotiate call is attributable like the rest.
                   headers: _clientHeaders(),
@@ -602,6 +615,21 @@ class MultiplayerService {
           AppLogger.network('Connected to SignalR hub: $hubUrl');
           return true;
         } catch (e) {
+          if (HubAuth.isAuthFailure(e)) {
+            // The server refused the login, not the host: the fallback URL
+            // would be refused the same way. Renew silently and retry once.
+            try {
+              await _hubConnection?.stop();
+            } catch (_) {}
+            _hubConnection = null;
+            if (!retriedAuth && await _hubAuth.renewAfterRejection()) {
+              AppLogger.info('Hub login refused — session renewed, retrying');
+              return await _connectSignalR(retriedAuth: true);
+            }
+            AppLogger.warning('Hub login refused and could not be renewed');
+            _isConnected = false;
+            return false;
+          }
           if (attempt == hubUrls.length - 1) rethrow;
           AppLogger.warning(
             'Match host $hubUrl unreachable, trying ${hubUrls[attempt + 1]}: $e',

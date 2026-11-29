@@ -1,10 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/models/food.dart';
-import 'package:snake_classic/widgets/flame_game_board.dart';
 import 'package:snake_classic/widgets/score_popup.dart';
 
-/// Isolated widget for score popups - its own setState only rebuilds
-/// the popup layer, not the entire game screen.
+/// Score badges, drawn ON the board.
+///
+/// It sits in a Stack directly over FlameGameBoard (same size), so a badge is
+/// placed from the eaten cell and the board's own size: no measuring the
+/// board's position on screen. The old layer did that once, in screen
+/// coordinates, and drew in a different coordinate space, so badges landed
+/// in the wrong place (often over the controls) and stayed wrong after any
+/// layout change. Clipped to the board and pointer-transparent, so it can
+/// neither leave the board nor eat a swipe.
+///
+/// One badge at a time: a new bite replaces the previous badge instead of
+/// stacking a tower of them.
 class ScorePopupLayer extends StatefulWidget {
   const ScorePopupLayer({super.key});
 
@@ -12,21 +21,35 @@ class ScorePopupLayer extends StatefulWidget {
   State<ScorePopupLayer> createState() => ScorePopupLayerState();
 }
 
-class ScorePopupLayerState extends State<ScorePopupLayer> {
-  final ScorePopupManager _scorePopupManager = ScorePopupManager();
-  Size? _boardSize;
-  Offset? _boardOffset;
+class _PopupData {
+  const _PopupData({
+    required this.id,
+    required this.points,
+    required this.multiplier,
+    required this.cellX,
+    required this.cellY,
+    required this.boardWidth,
+    required this.boardHeight,
+    required this.color,
+  });
 
-  @override
-  void initState() {
-    super.initState();
-    // Pre-resolve board metrics after the first frame renders, so the
-    // expensive element tree walk happens before any food is eaten.
-    // Previously this was lazy (on first food), causing a visible pause.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _resolveBoardMetrics();
-    });
-  }
+  final int id;
+  final int points;
+  final int multiplier;
+  final int cellX;
+  final int cellY;
+  final int boardWidth;
+  final int boardHeight;
+  final Color color;
+}
+
+class ScorePopupLayerState extends State<ScorePopupLayer> {
+  _PopupData? _current;
+  int _nextId = 0;
+
+  /// Whether a badge is on screen (for tests).
+  @visibleForTesting
+  bool get hasPopup => _current != null;
 
   void addPopup({
     required Food food,
@@ -35,80 +58,66 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
     required int boardHeight,
     double comboMultiplier = 1.0,
   }) {
-    // Ensure metrics are resolved (fast no-op if already cached)
-    if (_boardSize == null || _boardOffset == null) {
-      _resolveBoardMetrics();
-    }
-    if (_boardSize == null || _boardOffset == null) return;
-
-    final cellWidth = _boardSize!.width / boardWidth;
-    final cellHeight = _boardSize!.height / boardHeight;
-
-    final screenX = _boardOffset!.dx + (food.position.x + 0.5) * cellWidth;
-    final screenY = _boardOffset!.dy + (food.position.y + 0.5) * cellHeight;
+    if (!mounted || boardWidth <= 0 || boardHeight <= 0) return;
 
     final color = switch (food.type) {
-      FoodType.normal => Colors.red,
-      FoodType.bonus => Colors.amber,
-      FoodType.special => Colors.purple,
+      FoodType.normal => const Color(0xFFD84343),
+      FoodType.bonus => const Color(0xFFD99A1E),
+      FoodType.special => const Color(0xFF8E4FD1),
     };
 
-    final displayMultiplier =
-        comboMultiplier >= 1.5 ? comboMultiplier.round() : 1;
-
     setState(() {
-      _scorePopupManager.addPopup(
+      _current = _PopupData(
+        id: _nextId++,
         points: points,
-        position: Offset(screenX, screenY),
+        multiplier: comboMultiplier >= 1.5 ? comboMultiplier.round() : 1,
+        cellX: food.position.x,
+        cellY: food.position.y,
+        boardWidth: boardWidth,
+        boardHeight: boardHeight,
         color: color,
-        multiplier: displayMultiplier,
       );
-    });
-  }
-
-  void _resolveBoardMetrics() {
-    if (_boardSize != null && _boardOffset != null) return;
-
-    // Find the FlameGameBoard render object via the element tree.
-    void visitor(Element element) {
-      if (_boardSize != null && _boardOffset != null) return;
-      if (element.widget is FlameGameBoard) {
-        final box = element.findRenderObject() as RenderBox?;
-        if (box != null && box.hasSize) {
-          _boardSize = box.size;
-          _boardOffset = box.localToGlobal(Offset.zero);
-        }
-        return;
-      }
-      element.visitChildren(visitor);
-    }
-
-    context.visitAncestorElements((element) {
-      if (element.widget is Stack) {
-        element.visitChildren(visitor);
-        return _boardSize == null;
-      }
-      return true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: _scorePopupManager.activePopups.map((popupData) {
-        return ScorePopup(
-          key: ValueKey(popupData.id),
-          points: popupData.points,
-          multiplier: popupData.multiplier,
-          position: popupData.position,
-          color: popupData.color,
-          onComplete: () {
-            setState(() {
-              _scorePopupManager.removePopup(popupData.id);
-            });
+    final popup = _current;
+    if (popup == null) return const SizedBox.shrink();
+
+    return IgnorePointer(
+      child: ClipRect(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = constraints.biggest;
+            if (!size.isFinite || size.isEmpty) return const SizedBox.shrink();
+            final placement = ScorePopupPlacement.forCell(
+              cellX: popup.cellX,
+              cellY: popup.cellY,
+              boardWidth: popup.boardWidth,
+              boardHeight: popup.boardHeight,
+              boardSize: size,
+            );
+            return Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                ScorePopup(
+                  key: ValueKey(popup.id),
+                  points: popup.points,
+                  multiplier: popup.multiplier,
+                  placement: placement,
+                  color: popup.color,
+                  onComplete: () {
+                    if (mounted && _current?.id == popup.id) {
+                      setState(() => _current = null);
+                    }
+                  },
+                ),
+              ],
+            );
           },
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 }

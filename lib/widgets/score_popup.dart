@@ -1,22 +1,73 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_motion.dart';
 
-/// A floating score popup that rises and fades out
-class ScorePopup extends StatefulWidget {
-  final int points;
-  final int multiplier;
-  final Offset position;
-  final Color color;
-  final VoidCallback onComplete;
+/// Where a score badge goes on the board, in the board's own coordinates.
+///
+/// Pure so it can be tested: the badge is centred on the eaten cell, kept
+/// [edgeMargin] away from the left/right edges so a wide label never sticks
+/// out, and floats DOWN instead of up when the food is near the top so it
+/// never leaves the board. Everything is clipped to the board anyway; this
+/// keeps the label readable rather than cut off.
+class ScorePopupPlacement {
+  const ScorePopupPlacement({required this.center, required this.risesUp});
 
+  final Offset center;
+  final bool risesUp;
+
+  /// Half the widest label we expect ("+150 x3" at 11 px), plus a little.
+  static const double edgeMargin = 30;
+
+  /// How far the badge drifts while it fades.
+  static const double drift = 22;
+
+  static ScorePopupPlacement forCell({
+    required int cellX,
+    required int cellY,
+    required int boardWidth,
+    required int boardHeight,
+    required Size boardSize,
+  }) {
+    final cellW = boardSize.width / boardWidth;
+    final cellH = boardSize.height / boardHeight;
+    final rawX = (cellX + 0.5) * cellW;
+    final rawY = (cellY + 0.5) * cellH;
+
+    final minX = math.min(edgeMargin, boardSize.width / 2);
+    final maxX = math.max(boardSize.width - edgeMargin, boardSize.width / 2);
+    final x = rawX.clamp(minX, maxX);
+
+    // Room above for the drift plus half a badge; otherwise go down.
+    final risesUp = rawY - drift - 12 >= 0;
+    final minY = math.min(12.0, boardSize.height / 2);
+    final maxY = math.max(boardSize.height - 12.0, boardSize.height / 2);
+    final y = rawY.clamp(minY, maxY);
+
+    return ScorePopupPlacement(center: Offset(x, y), risesUp: risesUp);
+  }
+}
+
+/// A small "+10" badge over the eaten food, on the board.
+///
+/// Deliberately quiet: the score in the HUD is the real feedback, this is a
+/// glance. One size for every combo (a combo shows as "x2" in a brighter
+/// tint, not as a bigger badge), a gentle pop, a short drift, then a fade.
+class ScorePopup extends StatefulWidget {
   const ScorePopup({
     super.key,
     required this.points,
     this.multiplier = 1,
-    required this.position,
+    required this.placement,
     required this.color,
     required this.onComplete,
   });
+
+  final int points;
+  final int multiplier;
+  final ScorePopupPlacement placement;
+  final Color color;
+  final VoidCallback onComplete;
 
   @override
   State<ScorePopup> createState() => _ScorePopupState();
@@ -24,84 +75,48 @@ class ScorePopup extends StatefulWidget {
 
 class _ScorePopupState extends State<ScorePopup>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scale;
-  late Animation<double> _opacity;
-  late Animation<double> _rise;
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  late final Animation<double> _opacity;
+  late final Animation<double> _drift;
 
-  // Peak scale rises with multiplier so a 3x bite feels heavier than a 1x.
-  double get _peakScale {
-    switch (widget.multiplier) {
-      case >= 3:
-        return 2.0;
-      case 2:
-        return 1.7;
-      default:
-        return 1.3;
-    }
-  }
-
-  // Heat-flash color held over the first 200ms of the animation; settles
-  // back to the food color afterwards.
-  Color get _flashColor {
-    switch (widget.multiplier) {
-      case >= 3:
-        return Colors.red;
-      case 2:
-        return Colors.orange;
-      default:
-        return widget.color;
-    }
-  }
+  /// Largest the badge ever gets, briefly, at the top of its pop.
+  static const double peakScale = 1.12;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: LBMotion.lingering,
-    );
+    _controller = AnimationController(vsync: this, duration: LBMotion.lingering);
 
-    final peak = _peakScale;
-    // Scale: quick bounce in, then settle. Peak height scales with multiplier.
     _scale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 0.5,
-          end: peak,
-        ).chain(CurveTween(curve: LBMotion.springPop)),
-        weight: 30,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: peak,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween<double>(begin: 0.7, end: peakScale)
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 20,
       ),
-      TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 50),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: peakScale, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 15,
+      ),
+      TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 65),
     ]).animate(_controller);
 
-    // Opacity: stay visible, then fade out at the end
     _opacity = TweenSequence<double>([
-      TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 70),
+      TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 65),
       TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 1.0,
-          end: 0.0,
-        ).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 30,
+        tween: Tween<double>(begin: 1.0, end: 0.0)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 35,
       ),
     ]).animate(_controller);
 
-    // Rise: smooth upward movement (reduced distance for smaller popup)
-    _rise = Tween<double>(
-      begin: 0,
-      end: 45,
-    ).chain(CurveTween(curve: LBMotion.easeOutSoft)).animate(_controller);
+    _drift = Tween<double>(begin: 0, end: ScorePopupPlacement.drift)
+        .chain(CurveTween(curve: LBMotion.easeOutSoft))
+        .animate(_controller);
 
     _controller.forward().then((_) {
-      widget.onComplete();
+      if (mounted) widget.onComplete();
     });
   }
 
@@ -113,139 +128,67 @@ class _ScorePopupState extends State<ScorePopup>
 
   @override
   Widget build(BuildContext context) {
-    // Reduce motion: the points just appear and fade, no bounce or rise.
     final reduced = LBMotion.reduced(context);
+    final badge = _buildBadge();
     return AnimatedBuilder(
       animation: _controller,
-      builder: (context, _) {
+      builder: (context, child) {
+        final drift = reduced ? 0.0 : _drift.value;
+        final dy = widget.placement.risesUp ? -drift : drift;
+        final c = widget.placement.center;
         return Positioned(
-          left: widget.position.dx - 20,
-          top: widget.position.dy - (reduced ? 0 : _rise.value),
-          child: Opacity(
-            opacity: _opacity.value,
-            child: Transform.scale(
-                scale: reduced ? 1.0 : _scale.value, child: _buildBadge()),
+          left: c.dx,
+          top: c.dy + dy,
+          child: FractionalTranslation(
+            translation: const Offset(-0.5, -0.5),
+            child: Opacity(
+              opacity: _opacity.value,
+              child: Transform.scale(
+                scale: reduced ? 1.0 : _scale.value,
+                child: child,
+              ),
+            ),
           ),
         );
       },
+      child: badge,
     );
   }
 
   Widget _buildBadge() {
-    final displayText = widget.multiplier > 1
-        ? '+${widget.points} x${widget.multiplier}'
-        : '+${widget.points}';
-
-    final flash = _flashColor;
-    // Lerp from the heat-flash color (multiplier 2/3) to the food color over
-    // the first 30% of the animation so big multipliers read as red-hot,
-    // then settle into the standard food palette.
-    final flashProgress = (_controller.value / 0.3).clamp(0.0, 1.0);
-    final effectiveColor = widget.multiplier >= 2
-        ? Color.lerp(flash, widget.color, flashProgress) ?? widget.color
+    final combo = widget.multiplier > 1;
+    final text =
+        combo ? '+${widget.points} x${widget.multiplier}' : '+${widget.points}';
+    // A combo reads as a brighter tint, never as a bigger badge.
+    final fill = combo
+        ? Color.lerp(widget.color, Colors.white, 0.15)!
         : widget.color;
-    final shadowBlur = 4.0 + (widget.multiplier - 1) * 3.0;
-    final shadowSpread = 1.0 + (widget.multiplier - 1) * 1.5;
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: widget.multiplier >= 2 ? 10 : 8,
-        vertical: widget.multiplier >= 2 ? 6 : 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: effectiveColor.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: effectiveColor.withValues(alpha: 0.5),
-            blurRadius: shadowBlur,
-            spreadRadius: shadowSpread,
-          ),
-        ],
+        color: fill.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Colors.white.withValues(alpha: widget.multiplier >= 2 ? 0.55 : 0.25),
-          width: widget.multiplier >= 2 ? 1.5 : 1,
+          color: Colors.white.withValues(alpha: combo ? 0.45 : 0.25),
+          width: 1,
         ),
       ),
       child: Text(
-        displayText,
-        style: TextStyle(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(
           color: Colors.white,
-          fontSize: widget.multiplier >= 3 ? 16 : widget.multiplier == 2 ? 14 : 11,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
+          height: 1.1,
           shadows: [
-            Shadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              offset: const Offset(0.5, 0.5),
-              blurRadius: 1,
-            ),
+            Shadow(color: Color(0x66000000), offset: Offset(0.5, 0.5)),
           ],
         ),
       ),
     );
   }
-}
-
-/// Manager class to handle multiple score popups
-class ScorePopupManager {
-  final List<ScorePopupData> _activePopups = [];
-  int _nextId = 0;
-
-  List<ScorePopupData> get activePopups => List.unmodifiable(_activePopups);
-
-  /// Add a new score popup
-  int addPopup({
-    required int points,
-    required Offset position,
-    required Color color,
-    int multiplier = 1,
-  }) {
-    // MultiFood: when foods are eaten back-to-back at nearby cells the
-    // popups stack on top of each other. Offset new popups vertically by
-    // the count of existing popups within ~30px so each one is readable.
-    final overlapping = _activePopups
-        .where((p) => (p.position - position).distance < 30)
-        .length;
-    final adjusted = overlapping > 0
-        ? Offset(position.dx, position.dy - overlapping * 18)
-        : position;
-    final id = _nextId++;
-    _activePopups.add(
-      ScorePopupData(
-        id: id,
-        points: points,
-        position: adjusted,
-        color: color,
-        multiplier: multiplier,
-      ),
-    );
-    return id;
-  }
-
-  /// Remove a popup by ID
-  void removePopup(int id) {
-    _activePopups.removeWhere((popup) => popup.id == id);
-  }
-
-  /// Clear all popups
-  void clear() {
-    _activePopups.clear();
-  }
-}
-
-/// Data class for score popup information
-class ScorePopupData {
-  final int id;
-  final int points;
-  final Offset position;
-  final Color color;
-  final int multiplier;
-
-  const ScorePopupData({
-    required this.id,
-    required this.points,
-    required this.position,
-    required this.color,
-    this.multiplier = 1,
-  });
 }

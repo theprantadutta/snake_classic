@@ -636,8 +636,22 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
-  /// Spawns a score popup at the food position
-  /// Delegates to the _ScorePopupLayer widget to avoid full game screen rebuilds
+  /// The board with its score-badge layer laid exactly over it, so badges
+  /// are placed in board coordinates and clipped to the board (never over
+  /// the HUD or the controls). Only one board branch is built at a time, so
+  /// the single GlobalKey is safe across the portrait/landscape layouts.
+  Widget _boardWithPopups(Widget board) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        board,
+        ScorePopupLayer(key: _scorePopupLayerKey),
+      ],
+    );
+  }
+
+  /// Spawns a score badge on the eaten cell. Delegates to ScorePopupLayer
+  /// (its own setState) so the game screen does not rebuild per bite.
   void _spawnScorePopup(
     Food food,
     int points,
@@ -1051,9 +1065,11 @@ final zoneMin = GameBottomBar.zoneMin(
                                                                                   height: lh,
                                                                                   child: SwipeDetector(
                                                                                     onSwipe: _handleSwipe,
-                                                                                    child: FlameGameBoard(
-                                                                                      gameState: gameState,
-                                                                                      isTournamentMode: gameCubitState.isTournamentMode,
+                                                                                    child: _boardWithPopups(
+                                                                                      FlameGameBoard(
+                                                                                        gameState: gameState,
+                                                                                        isTournamentMode: gameCubitState.isTournamentMode,
+                                                                                      ),
                                                                                     ),
                                                                                   ),
                                                                                 ),
@@ -1110,9 +1126,11 @@ final zoneMin = GameBottomBar.zoneMin(
                                                                           child: SwipeDetector(
                                                                             onSwipe:
                                                                                 _handleSwipe,
-                                                                            child: FlameGameBoard(
-                                                                              gameState: gameState,
-                                                                              isTournamentMode: gameCubitState.isTournamentMode,
+                                                                            child: _boardWithPopups(
+                                                                              FlameGameBoard(
+                                                                                gameState: gameState,
+                                                                                isTournamentMode: gameCubitState.isTournamentMode,
+                                                                              ),
                                                                             ),
                                                                           ),
                                                                         ),
@@ -1138,11 +1156,6 @@ final zoneMin = GameBottomBar.zoneMin(
                                                       },
                                                     ),
 
-                                                    // Score Popups Layer - isolated StatefulWidget
-                                                    // to avoid full game screen rebuilds on popup add/remove
-                                                    ScorePopupLayer(
-                                                      key: _scorePopupLayerKey,
-                                                    ),
 
                                                     // Level-Up Corner Popup
                                                   ],
