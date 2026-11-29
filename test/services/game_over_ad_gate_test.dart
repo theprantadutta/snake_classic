@@ -90,4 +90,37 @@ void main() {
     expect(reason(), GameOverAdReason.rewarded);
     expect(reason(rewarded: false), GameOverAdReason.interstitial);
   });
+
+  group('HOME from game over (never an ad, the game still counts)', () {
+    test('the first game over is marked done, counter untouched', () {
+      final r = GameOverAdGate.home(firstGameOverDone: false, gamesSinceLastAd: 0);
+      expect(r.firstGameOverDone, isTrue);
+      expect(r.gamesSinceLastAd, 0);
+      expect(r.reason, GameOverAdReason.firstGame);
+    });
+
+    test('later game overs advance the cadence counter', () {
+      final r = GameOverAdGate.home(firstGameOverDone: true, gamesSinceLastAd: 0);
+      expect(r.gamesSinceLastAd, 1);
+      expect(r.reason, GameOverAdReason.home);
+    });
+
+    test('the ad HOME skipped comes up on the next AGAIN', () {
+      // An ad just played (counter 0), then the player went HOME.
+      final afterHome =
+          GameOverAdGate.home(firstGameOverDone: true, gamesSinceLastAd: 0);
+      final next = GameOverAdGate.evaluate(
+        firstGameOverDone: afterHome.firstGameOverDone,
+        gamesSinceLastAd: afterHome.gamesSinceLastAd,
+        msSinceInterstitial: 10 * 60 * 1000,
+        msSinceAnyFullScreenAd: 10 * 60 * 1000,
+        rewardedLoaded: false,
+        interstitialLoaded: true,
+        everyNGames: 2,
+        minGapMs: 90 * 1000,
+        fullScreenGapMs: 120 * 1000,
+      );
+      expect(next.format, GameOverAdFormat.interstitial);
+    });
+  });
 }

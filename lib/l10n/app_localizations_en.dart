@@ -761,11 +761,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'Short ad next · +$count coins for watching';
+    return 'Short ad before your next game · +$count coins';
   }
 
   @override
-  String get goAdNoticeInterstitial => 'A short ad plays next';
+  String get goAdNoticeInterstitial => 'A short ad plays before your next game';
 
   @override
   String get adBreakStarting => 'Ad starting…';

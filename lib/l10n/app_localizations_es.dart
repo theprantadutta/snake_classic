@@ -770,12 +770,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'Anuncio breve a continuación · +$count monedas por verlo';
+    return 'Anuncio breve antes de tu próxima partida · +$count monedas';
   }
 
   @override
   String get goAdNoticeInterstitial =>
-      'A continuación se reproduce un anuncio breve';
+      'Un anuncio breve antes de tu próxima partida';
 
   @override
   String get adBreakStarting => 'Empieza el anuncio…';

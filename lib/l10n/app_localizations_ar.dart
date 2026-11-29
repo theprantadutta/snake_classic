@@ -756,11 +756,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'إعلان قصير بعد ذلك · +$count عملة مقابل المشاهدة';
+    return 'إعلان قصير قبل لعبتك التالية · +$count عملة';
   }
 
   @override
-  String get goAdNoticeInterstitial => 'سيُعرض إعلان قصير بعد ذلك';
+  String get goAdNoticeInterstitial => 'سيُعرض إعلان قصير قبل لعبتك التالية';
 
   @override
   String get adBreakStarting => 'جارٍ بدء الإعلان…';

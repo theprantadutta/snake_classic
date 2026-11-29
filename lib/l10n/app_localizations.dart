@@ -1435,13 +1435,13 @@ abstract class AppLocalizations {
   /// No description provided for @goAdNoticeRewarded.
   ///
   /// In en, this message translates to:
-  /// **'Short ad next · +{count} coins for watching'**
+  /// **'Short ad before your next game · +{count} coins'**
   String goAdNoticeRewarded(Object count);
 
   /// No description provided for @goAdNoticeInterstitial.
   ///
   /// In en, this message translates to:
-  /// **'A short ad plays next'**
+  /// **'A short ad plays before your next game'**
   String get goAdNoticeInterstitial;
 
   /// No description provided for @adBreakStarting.

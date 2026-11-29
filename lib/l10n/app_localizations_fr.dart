@@ -771,11 +771,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'Courte pub ensuite · +$count pièces si vous la regardez';
+    return 'Courte pub avant ta prochaine partie · +$count pièces';
   }
 
   @override
-  String get goAdNoticeInterstitial => 'Une courte pub suit';
+  String get goAdNoticeInterstitial =>
+      'Une courte pub avant ta prochaine partie';
 
   @override
   String get adBreakStarting => 'La pub commence…';

@@ -21,6 +21,29 @@ enum GameOverAdFormat {
 class GameOverAdGate {
   const GameOverAdGate._();
 
+  /// What HOME from game over does to the slot's state: never an ad, but
+  /// the game counts (owner, 2026-11-29). The first game over is marked
+  /// done without advancing the counter, exactly as the slot itself treats
+  /// it; after that the counter advances, so the next AGAIN carries the ad
+  /// HOME skipped.
+  static ({bool firstGameOverDone, int gamesSinceLastAd, String reason}) home({
+    required bool firstGameOverDone,
+    required int gamesSinceLastAd,
+  }) {
+    if (!firstGameOverDone) {
+      return (
+        firstGameOverDone: true,
+        gamesSinceLastAd: gamesSinceLastAd,
+        reason: GameOverAdReason.firstGame,
+      );
+    }
+    return (
+      firstGameOverDone: true,
+      gamesSinceLastAd: gamesSinceLastAd + 1,
+      reason: GameOverAdReason.home,
+    );
+  }
+
   static GameOverAdFormat decide({
     required bool firstGameOverDone,
     required int gamesSinceLastAd,
@@ -112,6 +135,9 @@ abstract final class GameOverAdReason {
   // The screen took the slot back before anything showed (e.g. it closed).
   static const cancelled = 'cancelled';
   static const showFailed = 'show_failed';
+  // HOME from game over: never an ad on the way out (owner, 2026-11-29).
+  // The game still counts toward the cadence, so the next AGAIN can have one.
+  static const home = 'home';
 
   // Something played.
   static const rewarded = 'shown_rewarded_interstitial';

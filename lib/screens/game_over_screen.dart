@@ -908,8 +908,9 @@ class _ScoreRow extends StatelessWidget {
 typedef GameOverScoreRowForTest = _ScoreRow;
 
 /// AGAIN / CONTINUE, rewards, 2× coins, replay and HOME. Owns the game-over
-/// ad slot exactly as before: AGAIN and HOME both run it, one press at a
-/// time, announced above the buttons, behind a 900 ms tap-arm guard.
+/// ad slot: only AGAIN runs it (HOME never shows an ad, owner 2026-11-29),
+/// one press at a time, announced above the buttons, behind a 900 ms
+/// tap-arm guard.
 class _GameOverActions extends StatefulWidget {
   const _GameOverActions({
     required this.reveal,
@@ -1070,11 +1071,14 @@ class _GameOverActionsState extends State<_GameOverActions> {
         context.go(AppRoutes.game);
       });
 
-  Future<void> _home(BuildContext context, GameOverAdFormat announced) =>
+  /// HOME never shows the game-over ad (owner, 2026-11-29): leaving is not
+  /// charged an ad break. The game still counts toward the cadence, so the
+  /// next AGAIN carries it.
+  Future<void> _home(BuildContext context) =>
       _press(() async {
         await context.read<GameCubit>().finalizeGameOver(trigger: 'home');
         if (!context.mounted) return;
-        await _showGameOverAd(context, announced: announced);
+        await getIt<AdService>().recordGameOverWithoutAd();
         if (!context.mounted) return;
         // Offered on this path too: a player heading back to the menu after
         // one game is exactly the churn-risk cohort this picker exists to
@@ -1391,7 +1395,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
               kind: LBBlockKind.outline,
               icon: LBIcon.back,
               label: l10n.lbHome,
-              onTap: () => _home(context, announced),
+              onTap: () => _home(context),
               feedback: true,
             ),
           ),

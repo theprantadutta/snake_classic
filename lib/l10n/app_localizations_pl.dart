@@ -765,11 +765,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'Dalej krótka reklama · +$count monet za obejrzenie';
+    return 'Krótka reklama przed następną grą · +$count monet';
   }
 
   @override
-  String get goAdNoticeInterstitial => 'Dalej odtworzy się krótka reklama';
+  String get goAdNoticeInterstitial => 'Krótka reklama przed następną grą';
 
   @override
   String get adBreakStarting => 'Reklama zaraz się zacznie…';

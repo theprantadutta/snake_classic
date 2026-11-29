@@ -1025,6 +1025,31 @@ class AdService {
   void _logGameOverAd(String outcome) =>
       _analytics?.trackGameOverAd(outcome: outcome);
 
+  /// HOME from game over: the slot shows nothing, but the game still counts.
+  ///
+  /// Owner, 2026-11-29: an ad break on the way back to the menu felt like a
+  /// toll for leaving; an ad before the NEXT game is fine. So HOME does the
+  /// slot's bookkeeping without the ad: the first game over is still marked
+  /// done and the cadence counter still advances, which means the ad the
+  /// player skipped by going home is the one that comes up on their next
+  /// AGAIN, rather than being lost or pushed further out.
+  Future<void> recordGameOverWithoutAd() async {
+    if (!adsEnabled) {
+      _logGameOverAd(GameOverAdReason.adsOff);
+      return;
+    }
+    final prefs = _prefs;
+    if (prefs == null) return;
+    final next = GameOverAdGate.home(
+      firstGameOverDone: prefs.getBool(_kFirstGameOverDone) ?? false,
+      gamesSinceLastAd: prefs.getInt(_kGamesSinceInterstitial) ?? 0,
+    );
+    await prefs.setBool(_kFirstGameOverDone, next.firstGameOverDone);
+    await prefs.setInt(_kGamesSinceInterstitial, next.gamesSinceLastAd);
+    _logGameOverAd(next.reason);
+    preloadGameOverAd();
+  }
+
   // ==================== Rewarded ====================
 
   /// Top the rewarded buffer back up to [_rewardedBufferTarget]. The counter is
