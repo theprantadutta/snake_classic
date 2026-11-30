@@ -6,27 +6,22 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.3.0+90** (2026-11-28), the controls release. 8.2.1+89 is the previous
-release (same notes as 8.2.0, archived in release_notes_8.2.0.md).
+**8.3.2+92** (2026-11-30). 8.3.1+91 is the previous release (same notes as
+8.3.0, archived in release_notes_8.3.0.md).
 
-**8.3.1+91** (2026-11-28, Android) ships with these same notes. It adds
-server game tuning and the adaptive assist A/B (docs/GAME_TUNING.md), all
-off until the experiment is started on the dashboard, so there is nothing
-new for players to read about. Users updating from 8.2.x still see the
-controls notes. iOS can go straight to 8.3.1 with the same text.
+What 8.3.2 changes over 8.3.1 (all checked on the Tab A9+ and the A24):
 
-What 8.3.0 adds over 8.2.1 (controls were the top complaint in Play reviews):
-
-- **Faster swipes:** raw pointer input; a turn fires mid-swipe after ~14 px
-  instead of ~50 px.
-- **Button size** (Small / Normal / Large / Huge) for the d-pad and turn
-  buttons, and **swipe sensitivity** (Low / Normal / High), in Settings and
-  the pause menu.
-- **"Pick your controls"** intro, once, before the second game.
-- **About** is a full screen.
-- Original launch splash back; the Miami Nights pop-up on Home removed.
-- Rating prompt after 5 games / 1 day on Android too.
-- No backend change required.
+- **Score pop-ups** ("+10", "+20 x2") are small, sit on the food and stay
+  inside the board; they used to land in random places, even over the
+  controls, and grew huge on combos.
+- **No ad on the way Home** from game over; the ad comes before the next game
+  (AGAIN) instead.
+- **Versus** renews its login silently on connect and reconnect (no sign-in
+  prompt, fewer "can't reach the server" failures).
+- About: open-source licenses row removed. Liftoff Monetize adapter removed
+  (no player-visible change).
+- Backend 2121113 (deployed): a late disconnect from a replaced socket no
+  longer evicts a reconnected player. Not tied to this app version.
 
 Every Play block fits the 500-character limit.
 
@@ -36,114 +31,106 @@ Every Play block fits the 500-character limit.
 
 ```
 <en-US>
-Better controls, your way.
+Smoother play.
 
-• Swipes respond faster: the snake turns the moment you swipe.
-• Make the d-pad and turn buttons bigger (up to Huge) in Settings or the pause menu.
-• Choose how sensitive swipes are: Low, Normal or High.
-• Pick swipe, d-pad, turn buttons or a stick, with a quick guide to help you choose.
-• A new About page.
+• Score pop-ups are smaller and stay on the board, right where you ate.
+• No ad when you head back to the menu after a game.
+• Versus reconnects more reliably.
+• Small fixes.
 </en-US>
 <ar>
-تحكم أفضل، على طريقتك.
+لعب أكثر سلاسة.
 
-• السحب أسرع استجابة: يلتف الثعبان لحظة السحب.
-• كبّر أزرار الاتجاهات وأزرار الانعطاف (حتى "ضخم") من الإعدادات أو قائمة الإيقاف المؤقت.
-• اختر حساسية السحب: منخفضة أو عادية أو عالية.
-• اختر السحب أو أزرار الاتجاهات أو أزرار الانعطاف أو العصا، مع دليل سريع يساعدك.
-• صفحة "حول" جديدة.
+• نوافذ النقاط أصغر وتبقى على اللوحة، في مكان الأكل تمامًا.
+• لا إعلان عند العودة إلى القائمة بعد اللعبة.
+• إعادة الاتصال في وضع المواجهة أكثر ثباتًا.
+• إصلاحات صغيرة.
 </ar>
 <es-419>
-Mejores controles, a tu manera.
+Juego más fluido.
 
-• Deslizar responde más rápido: la serpiente gira en cuanto deslizas.
-• Agranda la cruceta y los botones de giro (hasta Enorme) en Ajustes o en el menú de pausa.
-• Elige la sensibilidad del deslizamiento: Baja, Normal o Alta.
-• Elige deslizar, cruceta, botones de giro o palanca, con una guía rápida.
-• Nueva página Acerca de.
+• Los puntos que aparecen son más pequeños y se quedan en el tablero, justo donde comiste.
+• Sin anuncio al volver al menú después de una partida.
+• Versus se reconecta de forma más fiable.
+• Pequeñas correcciones.
 </es-419>
 <es-ES>
-Mejores controles, a tu manera.
+Juego más fluido.
 
-• Deslizar responde más rápido: la serpiente gira en cuanto deslizas.
-• Agranda la cruceta y los botones de giro (hasta Enorme) en Ajustes o en el menú de pausa.
-• Elige la sensibilidad del deslizamiento: Baja, Normal o Alta.
-• Elige deslizar, cruceta, botones de giro o palanca, con una guía rápida.
-• Nueva página Acerca de.
+• Los puntos que aparecen son más pequeños y se quedan en el tablero, justo donde comiste.
+• Sin anuncio al volver al menú después de una partida.
+• Versus se reconecta de forma más fiable.
+• Pequeñas correcciones.
 </es-ES>
 <fr-FR>
-De meilleures commandes, à ta façon.
+Un jeu plus fluide.
 
-• Le glissement répond plus vite : le serpent tourne dès que tu glisses.
-• Agrandis la croix et les boutons de virage (jusqu'à Énorme) dans les Réglages ou le menu pause.
-• Choisis la sensibilité du glissement : Faible, Normale ou Élevée.
-• Choisis glisser, croix, boutons de virage ou joystick, avec un guide rapide.
-• Une nouvelle page À propos.
+• Les points affichés sont plus petits et restent sur le plateau, là où tu as mangé.
+• Plus de pub quand tu reviens au menu après une partie.
+• Le mode Versus se reconnecte de façon plus fiable.
+• Petites corrections.
 </fr-FR>
 <hi-IN>
-बेहतर कंट्रोल, आपके अंदाज़ में।
+और सहज खेल।
 
-• स्वाइप अब तेज़ी से काम करता है: स्वाइप करते ही सांप मुड़ जाता है।
-• सेटिंग्स या पॉज़ मेन्यू से डी-पैड और मोड़ बटन बड़े करें (बहुत बड़ा तक)।
-• स्वाइप संवेदनशीलता चुनें: कम, सामान्य या ज़्यादा।
-• स्वाइप, डी-पैड, मोड़ बटन या स्टिक चुनें, एक छोटी गाइड के साथ।
-• नया परिचय पेज।
+• स्कोर पॉप-अप अब छोटे हैं और बोर्ड पर वहीं रहते हैं जहाँ आपने खाया।
+• गेम के बाद मेन्यू पर लौटते समय कोई विज्ञापन नहीं।
+• वर्सस अब ज़्यादा भरोसेमंद तरीके से फिर से जुड़ता है।
+• छोटे सुधार।
 </hi-IN>
 <it-IT>
-Comandi migliori, a modo tuo.
+Gioco più fluido.
 
-• Lo swipe risponde più in fretta: il serpente gira appena scorri.
-• Ingrandisci la croce e i pulsanti di svolta (fino a Enorme) nelle Impostazioni o nel menu di pausa.
-• Scegli la sensibilità dello swipe: Bassa, Normale o Alta.
-• Scegli swipe, croce, pulsanti di svolta o levetta, con una guida rapida.
-• Una nuova pagina Informazioni.
+• I punti che compaiono sono più piccoli e restano sul tabellone, proprio dove hai mangiato.
+• Nessun annuncio quando torni al menu dopo una partita.
+• Versus si riconnette in modo più affidabile.
+• Piccole correzioni.
 </it-IT>
 <pl-PL>
-Lepsze sterowanie, po twojemu.
+Płynniejsza gra.
 
-• Przesuwanie reaguje szybciej: wąż skręca, gdy tylko przesuniesz palec.
-• Powiększ krzyżak i przyciski skrętu (aż do Ogromny) w Ustawieniach lub menu pauzy.
-• Wybierz czułość przesunięcia: Niska, Normalna lub Wysoka.
-• Wybierz przesuwanie, krzyżak, przyciski skrętu lub gałkę, z krótkim przewodnikiem.
-• Nowa strona O grze.
+• Wyskakujące punkty są mniejsze i zostają na planszy, tam gdzie zjadłeś.
+• Bez reklamy przy powrocie do menu po grze.
+• Tryb Versus łączy się ponownie bardziej niezawodnie.
+• Drobne poprawki.
 </pl-PL>
 <pt-BR>
-Controles melhores, do seu jeito.
+Jogo mais suave.
 
-• O deslize responde mais rápido: a cobrinha vira assim que você desliza.
-• Aumente o direcional e os botões de virar (até Enorme) nas Configurações ou no menu de pausa.
-• Escolha a sensibilidade do deslize: Baixa, Normal ou Alta.
-• Escolha deslizar, direcional, botões de virar ou alavanca, com um guia rápido.
-• Nova página Sobre.
+• Os pontos que aparecem estão menores e ficam no tabuleiro, bem onde você comeu.
+• Sem anúncio ao voltar para o menu depois de uma partida.
+• O Versus reconecta de forma mais confiável.
+• Pequenas correções.
 </pt-BR>
 <ru-RU>
-Удобное управление, как вам нравится.
+Игра стала плавнее.
 
-• Свайпы срабатывают быстрее: змейка поворачивает сразу.
-• Увеличьте крестовину и кнопки поворота (до «Огромный») в Настройках или меню паузы.
-• Выберите чувствительность свайпа: низкую, обычную или высокую.
-• Выберите свайпы, крестовину, кнопки поворота или стик, с короткой подсказкой.
-• Новая страница «Об игре».
+• Всплывающие очки стали меньше и остаются на поле, там, где вы съели еду.
+• Без рекламы при возврате в меню после игры.
+• Режим «Против» надёжнее переподключается.
+• Небольшие исправления.
 </ru-RU>
 <tr-TR>
-Daha iyi kontroller, senin tarzında.
+Daha akıcı oyun.
 
-• Kaydırma daha hızlı tepki veriyor: yılan kaydırdığın anda dönüyor.
-• Ayarlar'dan veya duraklatma menüsünden yön tuşlarını ve dönüş düğmelerini büyüt (Dev boyuta kadar).
-• Kaydırma hassasiyetini seç: Düşük, Normal veya Yüksek.
-• Kaydırma, yön tuşları, dönüş düğmeleri veya çubuk seç; kısa bir rehber yardım eder.
-• Yeni bir Hakkında sayfası.
+• Skor bildirimleri artık daha küçük ve tam yediğin yerde, tahtanın üzerinde kalıyor.
+• Oyundan sonra menüye dönerken reklam yok.
+• Versus daha güvenilir şekilde yeniden bağlanıyor.
+• Küçük düzeltmeler.
 </tr-TR>
 ```
 
 ## App Store Connect — What's New (iOS)
 
+iOS has not had 8.3.x yet, so it gets the controls notes plus these fixes:
+
 ```
 Better controls, your way.
 
 • Swipes respond faster: the snake turns the moment you swipe.
 • Make the d-pad and turn buttons bigger (up to Huge) in Settings or the pause menu.
 • Choose how sensitive swipes are: Low, Normal or High.
-• Pick swipe, d-pad, turn buttons or a stick, with a quick guide to help you choose.
+• Score pop-ups are smaller and stay on the board.
+• No ad when you head back to the menu after a game.
 • A new About page.
 ```

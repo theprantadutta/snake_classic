@@ -7,6 +7,39 @@ Build: `flutter build apk --profile` + `adb -s RR8W901JDRL install -r`
 (profile = same debug key, keeps data, talks to PRODUCTION). Check the
 foreground app first; never restart adb; media volume 0.
 
+## Results so far (Tab A9+ R83X309RLNR, 2026-11-30, normal profile build)
+- PASS About: Legal shows Privacy policy + Terms of use only.
+- PASS Home from game over: straight to the menu, no curtain, no ad.
+- PASS Notice reads "Short ad before your next game · +25 coins".
+- PASS AGAIN after a HOME: the ad break comes up (cadence carried over),
+  rewarded ad filled and played (Unity token generated, no Liftoff/Vungle
+  errors in logcat), closed with BACK only, +25 coins granted, new run started.
+- PASS Banners (A24, registered AdMob test device): banner filled at once on
+  Home and stayed on Home and in Versus. The tablet's empty slot was live
+  no-fill, not the Liftoff removal.
+- PASS Versus login (A24): create room -> negotiate 200, joined MGTDUW;
+  airplane mode 8 s -> reconnect -> negotiate 200 again, no 401, no sign-in
+  prompt.
+- FOUND (server, pre-existing, not in this release): after that reconnect
+  the lobby showed PLAYERS 0/2. GameHub.OnDisconnectedAsync fires for the
+  OLD socket ~30 s later (when the server times it out) and removes the
+  user's lobby seat / marks them disconnected in a live match, even though
+  they already reconnected on a new connection. Needs a "is this the
+  user's current connection" guard. Owner to decide.
+- FIXED + DEPLOYED (backend 2121113, owner's go): late disconnects from a
+  replaced socket are ignored (HubConnectionRegistry + seat check, 5 new
+  tests, 661 pass). On production afterwards, the A24 run hit the OTHER
+  order (server noticed the drop 1 s BEFORE the reconnect), so the seat was
+  still removed: lobbies have no reconnect grace. Known gap, later change.
+  Normal create room / negotiate 200 / leave still work on production.
+- PASS Score badges (autopilot profile build, 40-frame burst): small pill on
+  the eaten cell, always inside the board; left edge "+100 x2" (special,
+  purple), right edge "+150 x3", bottom-right corner "+30 x3" all fully
+  visible; combos same size as plain badges; one at a time; never over the
+  HUD or the d-pad. Top-row "floats down" case not caught on camera (unit
+  tested). Normal build reinstalled on the tablet afterwards.
+- OPEN Versus login.
+
 ## 1. Score badges (f5a9a73)
 - [ ] Eat normal / bonus (amber) / special (purple) food: a small badge appears
       ON the food, centred, never over the HUD or the controls.
