@@ -122,22 +122,15 @@ Daha akıcı oyun.
 
 ## App Store Connect — What's New (iOS)
 
-iOS has not had 8.3.x yet, so it gets the controls notes plus these fixes:
+iOS 8.3.1 (91) already shipped the controls notes (see
+release_notes_8.3.0.md), so 8.3.2 on iOS uses the same short notes as Play,
+per locale from the Play blocks above:
 
 ```
-Better controls, your way.
+Smoother play.
 
-• Swipes respond faster: the snake turns the moment you swipe.
-• Make the d-pad and turn buttons bigger (up to Huge) in Settings or the pause menu.
-• Choose how sensitive swipes are: Low, Normal or High.
-• Score pop-ups are smaller and stay on the board.
+• Score pop-ups are smaller and stay on the board, right where you ate.
 • No ad when you head back to the menu after a game.
-• A new About page.
+• Versus reconnects more reliably.
+• Small fixes.
 ```
-
-Entered in App Store Connect on 2026-11-28 for **8.3.1 (91)**, over the live
-8.2.1 (89): the Play blocks above, verbatim, in all 10 App Store locales
-(en-US/en-GB, ar, es-MX = es-419, fr-FR, hi, it, pl, pt-BR, tr). Promotional
-Text unchanged. Same day: App Compliance → China mainland Security Assessment
-and AIGC declaration both answered "No" (no chat/messaging, no AI features),
-both Active.

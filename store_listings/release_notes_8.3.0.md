@@ -147,3 +147,10 @@ Better controls, your way.
 • Pick swipe, d-pad, turn buttons or a stick, with a quick guide to help you choose.
 • A new About page.
 ```
+
+Entered in App Store Connect on 2026-11-28 for **8.3.1 (91)**, over the live
+8.2.1 (89): the Play blocks above, verbatim, in all 10 App Store locales
+(en-US/en-GB, ar, es-MX = es-419, fr-FR, hi, it, pl, pt-BR, tr). Promotional
+Text unchanged. Same day: App Compliance → China mainland Security Assessment
+and AIGC declaration both answered "No" (no chat/messaging, no AI features),
+both Active.
