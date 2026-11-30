@@ -22,7 +22,7 @@ never by an agent.
 |---|---|---|---|
 | AdMob Network | Google | Live everywhere | — |
 | Unity Ads | SDK bidding | **Live** Snake Android; iOS set up | `gma_mediation_unity` |
-| Liftoff Monetize | SDK bidding | **Live** Snake Android; iOS set up | `gma_mediation_liftoffmonetize` |
+| Liftoff Monetize | SDK bidding | **Removed from Snake 2026-11-30** (owner): ~$1/week at a $0.50 eCPM vs AdMob $1.36. Paused in all 8 Snake mediation groups (Android + iOS banner, interstitial, rewarded, app open; reversible: Enable), both Snake apps **archived** on publisher.vungle.com (Cosmo Strike's Liftoff apps untouched), adapter dropped from pubspec (ships in the next release; older builds still carry it but get no bids). Balance stays in the Liftoff account. app-ads.txt line left in place (harmless) | was `gma_mediation_liftoffmonetize` |
 | AppLovin | SDK bidding | **Closed**: account disabled, reactivation refused 2026-11-16 | don't add |
 | Index Exchange | Open Bidding (no SDK) | **Rejected 2026-11-16** ("did not meet our Exchange Quality standards", no detail) | — |
 | Magnite DV+ | Open Bidding (no SDK) | **Rejected** (AdMob shows "Rejected / Retry" on 2026-11-18; no email yet) | — |

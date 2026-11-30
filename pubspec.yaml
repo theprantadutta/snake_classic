@@ -95,18 +95,18 @@ dependencies:
 
   # Ads (AdMob). Bundles the UMP consent SDK. Pro/trial users never see ads.
   google_mobile_ads: ^9.2.0
-  # Mediation adapters: Unity Ads, Liftoff Monetize, Meta Audience Network,
-  # Mintegral and InMobi bid in the AdMob auction (Nov 2026 audit: AdMob
-  # Network was the only bidder). AppLovin is left out: its publisher
-  # account is disabled (see CLAUDE.md). Pangle is left out: it only
-  # accepts registered companies, not individual developers. No
+  # Mediation adapters: Unity Ads, Meta Audience Network, Mintegral and
+  # InMobi bid in the AdMob auction (Nov 2026 audit: AdMob Network was the
+  # only bidder). AppLovin is left out: its publisher account is disabled
+  # (see CLAUDE.md). Pangle is left out: it only accepts registered
+  # companies, not individual developers. Liftoff Monetize was removed on
+  # 2026-11-30: ~$1/week at a $0.50 eCPM, below AdMob's own (owner). No
   # Dart code: the adapters register themselves and read the UMP/TCF
   # consent signal. Each must match the google_mobile_ads version it was
   # built against (see its CHANGELOG) or the build can break, so bump them
   # together. iOS also needs each network's SKAdNetwork IDs in Info.plist,
   # and a `pod install` on macOS — see CLAUDE.md, "Ad mediation".
   gma_mediation_unity: ^1.12.0
-  gma_mediation_liftoffmonetize: ^1.5.7
   gma_mediation_meta: ^1.7.2
   gma_mediation_mintegral: ^2.2.0
   gma_mediation_inmobi: ^2.4.1
