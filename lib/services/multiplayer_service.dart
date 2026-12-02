@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:signalr_netcore/ihub_protocol.dart' show MessageHeaders;
 import 'package:signalr_netcore/signalr_client.dart';
 import 'package:snake_classic/models/match_snapshot.dart';
@@ -54,6 +56,28 @@ class MatchmakingStatus {
     this.mode,
     this.playerCount,
   });
+}
+
+/// A player's status as the ReconnectSuccess reply describes it.
+///
+/// In a lobby a seat is waiting or ready; "playing" only exists once the
+/// match runs. This used to treat every not-ready lobby seat as playing, so
+/// after a reconnect the lobby said "Playing" under a player who had not
+/// pressed READY (seen on the A24, 2026-12-02). A seat the server holds for
+/// a dropped connection reads as disconnected.
+@visibleForTesting
+PlayerStatus playerStatusAfterReconnect({
+  required MultiplayerGameStatus gameStatus,
+  required bool isAlive,
+  required bool isReady,
+  required bool isDisconnected,
+}) {
+  if (!isAlive) return PlayerStatus.crashed;
+  if (isDisconnected) return PlayerStatus.disconnected;
+  if (gameStatus == MultiplayerGameStatus.waiting) {
+    return isReady ? PlayerStatus.ready : PlayerStatus.waiting;
+  }
+  return PlayerStatus.playing;
 }
 
 /// Live 1v1 multiplayer transport: REST for room create/join (the hub
@@ -1224,27 +1248,37 @@ class MultiplayerService {
               userId: p['user_id']?.toString() ?? '',
               displayName: p['username']?.toString() ?? 'Player',
               username: p['username']?.toString(),
-              status: (p['is_alive'] as bool? ?? true)
-                  ? ((p['is_ready'] as bool? ?? false) &&
-                            status == MultiplayerGameStatus.waiting
-                        ? PlayerStatus.ready
-                        : PlayerStatus.playing)
-                  : PlayerStatus.crashed,
+              status: playerStatusAfterReconnect(
+                gameStatus: status,
+                isAlive: p['is_alive'] as bool? ?? true,
+                isReady: p['is_ready'] as bool? ?? false,
+                isDisconnected: p['is_disconnected'] as bool? ?? false,
+              ),
               score: (p['score'] as num?)?.toInt() ?? 0,
               rank: (p['player_index'] as num?)?.toInt() ?? 0,
             ),
           )
           .toList();
 
+      // Keep what the room already was: the reply's mode when it names one,
+      // else the mode and size this device already had. Hardcoding Classic
+      // for two showed the wrong mode after a reconnect in any other room.
+      final previous = _currentGame;
+      final modeStr = data['mode']?.toString().toLowerCase();
+      final mode = MultiplayerGameMode.values
+              .where((m) => m.name.toLowerCase() == modeStr)
+              .firstOrNull ??
+          previous?.mode ??
+          MultiplayerGameMode.classic;
       _currentGame = MultiplayerGame(
         id: _currentGameId ?? '',
-        mode: MultiplayerGameMode.classic,
+        mode: mode,
         status: status,
         players: players,
         roomCode: _currentRoomCode,
-        maxPlayers: 2,
-        createdAt: DateTime.now(),
-        gameSettings: MultiplayerGameMode.classic.defaultSettings,
+        maxPlayers: previous?.maxPlayers ?? 2,
+        createdAt: previous?.createdAt ?? DateTime.now(),
+        gameSettings: previous?.gameSettings ?? mode.defaultSettings,
       );
       _gameStreamController.add(_currentGame);
 
