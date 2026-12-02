@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:snake_classic/models/coin_cosmetic.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/models/season_cosmetics.dart';
@@ -69,10 +69,15 @@ class PremiumContent {
   static DateTime get miamiNightsLastFreeDay =>
       miamiNightsFreeUntil.subtract(const Duration(days: 1));
 
+  /// The clock event windows are judged by. Tests replace it to stand on
+  /// either side of [miamiNightsFreeUntil]; production never touches it.
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
   /// Whether [theme] is in a free-for-everyone event window right now.
   static bool isEventFree(GameTheme theme, [DateTime? now]) =>
       theme == GameTheme.miamiNights &&
-      (now ?? DateTime.now()).isBefore(miamiNightsFreeUntil);
+      (now ?? clock()).isBefore(miamiNightsFreeUntil);
 
   /// Check if a theme requires premium (right now: an event theme in its
   /// free window does not).

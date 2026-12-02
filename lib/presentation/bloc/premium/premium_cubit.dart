@@ -163,6 +163,11 @@ class PremiumCubit extends Cubit<PremiumState> {
       // while the app was closed.
       await _wireTemporaryGrants();
 
+      // A theme that stopped being usable while the app was closed (the
+      // Miami Nights free window ending, a lapsed Pro) falls back now,
+      // offline included. After the grants, so a temporary unlock counts.
+      unawaited(ensureEquippedThemeAllowed());
+
       // Backend reconcile (which is what catches server-side Pro
       // revocations) is no longer fired here — AuthCubit triggers it
       // after the user is authenticated (see
@@ -686,6 +691,9 @@ class PremiumCubit extends Cubit<PremiumState> {
     // Temporary unlocks that ran out while the app was in the background.
     // Their fallback runs from the expirations listener.
     await _temporaryGrants?.pruneExpired();
+    // Before the Pro early-return: a free player's equipped theme can stop
+    // being usable too (the Miami Nights free window ends Dec 8 2026).
+    await ensureEquippedThemeAllowed();
     if (state.tier != PremiumTier.pro) return;
     final stillActive = await _storageService.isPremiumActive();
     if (!stillActive && state.tier == PremiumTier.pro) {
@@ -695,6 +703,33 @@ class PremiumCubit extends Cubit<PremiumState> {
       );
       emit(state.copyWith(tier: PremiumTier.free));
       _coinsCubit?.updatePremiumMultiplier(false, state.hasBattlePass);
+    }
+  }
+
+  /// Drop the equipped theme to Classic if the player can no longer use
+  /// it, with no network call.
+  ///
+  /// The backend sync ([_applyBackendEntitlements]) runs the same fallback,
+  /// but only for a signed-in player who is online. A theme can also stop
+  /// being usable on the clock alone: Miami Nights is free for everyone
+  /// until [PremiumContent.miamiNightsFreeUntil], then paid. Without this
+  /// a player who was offline, never signed in, or had the app open over
+  /// that midnight kept it for free indefinitely. Runs at startup and on
+  /// every resume ([recheckLocalExpiry]). Never throws.
+  Future<void> ensureEquippedThemeAllowed() async {
+    try {
+      if (!getIt.isRegistered<ThemeCubit>()) return;
+      final themeCubit = getIt<ThemeCubit>();
+      if (!themeCubit.state.isReady) {
+        // Cold start: let the ThemeCubit finish loading the stored theme,
+        // or the fallback would be overwritten by it.
+        await themeCubit.stream
+            .firstWhere((s) => s.isReady)
+            .timeout(const Duration(seconds: 10));
+      }
+      await themeCubit.applyFallbackIfThemeRevoked(state);
+    } catch (e) {
+      AppLogger.warning('Local theme access check failed: $e');
     }
   }
 
