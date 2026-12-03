@@ -170,12 +170,45 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
-#### macOS session: next iOS build (written 2026-12-02) — DO THIS FIRST
-iOS is on **8.3.1 (91)**. Android shipped **8.3.2 (92)** on 2026-11-30 and master has more on top. Build the next IPA from master **before Dec 8 2026**: it contains the offline Miami Nights fallback (a2df095), which drops a free player's Miami Nights theme when the free window ends at local midnight on Dec 8 (without it, players who are offline or not signed in keep it free).
-1. `git pull`, then `dart run build_runner build --delete-conflicting-outputs` (see below), `flutter clean && flutter pub get`.
-2. Liftoff Monetize was removed (7175097): the build must NOT contain `LiftoffMonetizeAdapter` / `VungleAdsSDK` any more; commit the updated `Package.resolved`.
-3. Build **8.3.3 (93)**, the version in pubspec: Android 8.3.3+93 was built on 2026-12-03 with the Miami fallback (device-tested offline on the Tab A9+). `./tools/release_ios.sh`, upload with Transporter only when the owner says so.
-4. What's New: the short "Smoother play" notes in `store_listings/release_notes.md` (all App Store locales). Ask the owner before any App Review submission.
+#### macOS session checklist: iPhone build + App Store Connect (written 2026-12-03) — DO THIS FIRST
+State on 2026-12-03:
+- **Android 8.3.3 (93) is LIVE on Play.**
+- iOS is still on **8.3.1 (91)**. iOS 8.3.2 was never built, so the next IPA carries everything from 8.3.2 and 8.3.3.
+- There is no Mac App Store app. The `macos/` folder is only a Flutter desktop target used for local testing. "macOS session" means building the iPhone app and doing App Store Connect work on the Mac.
+
+Ask the owner before every upload or App Review submission. Do the steps in order.
+
+1. **Build iOS 8.3.3 (93) as soon as possible, ideally before Dec 8 2026.**
+   - What it adds:
+     - The offline Miami Nights fallback (a2df095). A free player's Miami Nights drops back to Classic at local midnight on Dec 8, even offline.
+     - The Versus reconnect label fix.
+     - 8.3.2's score pop-ups, no ad on the way Home, and silent Versus login.
+   - Until it ships, iOS players only lose a free Miami Nights when the backend sync runs (signed in and online).
+   - Steps:
+     1. `git pull`.
+     2. `dart run build_runner build --delete-conflicting-outputs`. `*.g.dart` is gitignored, so it's stale on the Mac.
+     3. `flutter clean && flutter pub get`.
+   - The build must NOT contain `LiftoffMonetizeAdapter` / `VungleAdsSDK` (Liftoff removed in 7175097). Commit the updated `Package.resolved`.
+2. **Simulator smoke test:**
+   - Launch, play to game over, background and resume, and check the banner.
+   - Store → Themes shows Miami Nights as free (before Dec 8) or "BUY" (after).
+   - On Android the fallback was device-tested offline (Tab A9+, clock set to Dec 4: kept; Dec 9: Classic). The iOS code is the same Dart. If you can, change the Mac's date to Dec 9 and relaunch the simulator app to repeat that check, then set the date back.
+3. **IPA:** `./tools/release_ios.sh` builds it and uploads the Sentry symbols for that exact binary. Upload that same IPA with Transporter only when the owner says so.
+4. **App Store Connect, version 8.3.3:**
+   - What's New = the 8.3.2 "Smoother play" notes, per locale, from `store_listings/release_notes_8.3.2.md` (the iOS section of `store_listings/release_notes.md` says the same).
+   - **Never mention Miami Nights ending**, and never name the game it nods to.
+   - Pick build 93. Submit for review only with the owner's OK.
+5. **App Store Connect regional prices** (owner approved 2026-12-03): the full rule, country lists and USD figures per product are in **`docs/REGIONAL_PRICING_2026-12.md`**.
+   - Play is done. **App Store status: NOT DONE YET** (the Windows session couldn't sign in to ASC). Update this line when it's done.
+   - For each in-app purchase (Features → In-App Purchases → product → Price Schedule → Edit, keep the US base price, then set manual prices for the listed countries), choose Apple's price point nearest to 40% / 60% of the US price in local currency.
+   - Do the same for both Pro subscriptions (Subscriptions → Pro → each → Subscription Prices → Edit → per-country prices). Choose **"keep current price for existing subscribers"**.
+   - Skip Miami Nights (its $0.99 → $1.99 schedule is already set) and the two tournament entries.
+   - Price changes don't need App Review.
+6. **Check the App Store Product Page Optimization test** ("Painted themes vs classic green", started 2026-11-24): read `docs/APP_STORE_GROWTH.md` §2. Apply the winner or stop it if it has a result, and record what you did there.
+7. **Miami Nights IAP:** nothing to do. The price schedule ($0.99 from Dec 8, $1.99 from Jan 8 2027) is already set in ASC. Make sure the IAP is attached to the 8.3.3 version if ASC asks for it.
+8. When done:
+   - Update this section (mark what's done) and `docs/AD_MEDIATION_PARTNERS.md` if adapters changed.
+   - Commit and push. No co-author lines and no Claude/model names in commits.
 
 #### macOS session: App Store growth (written 2026-11-24) — READ FIRST
 **Before any iOS build on macOS, run `dart run build_runner build --delete-conflicting-outputs`.** `*.g.dart` is gitignored, so a Mac checkout keeps stale generated code: on 2026-11-28 the 8.3.1 archive failed (`controlSizeIndex` / `swipeSensitivityIndex` missing from `app_database.g.dart`) until it was regenerated. App Compliance (China mainland Security Assessment + AIGC) was answered "No" on 2026-11-28 and is Active; nothing to do there unless the app adds chat or AI features.
