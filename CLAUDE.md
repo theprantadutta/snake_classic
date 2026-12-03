@@ -174,7 +174,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 iOS is on **8.3.1 (91)**. Android shipped **8.3.2 (92)** on 2026-11-30 and master has more on top. Build the next IPA from master **before Dec 8 2026**: it contains the offline Miami Nights fallback (a2df095), which drops a free player's Miami Nights theme when the free window ends at local midnight on Dec 8 (without it, players who are offline or not signed in keep it free).
 1. `git pull`, then `dart run build_runner build --delete-conflicting-outputs` (see below), `flutter clean && flutter pub get`.
 2. Liftoff Monetize was removed (7175097): the build must NOT contain `LiftoffMonetizeAdapter` / `VungleAdsSDK` any more; commit the updated `Package.resolved`.
-3. Use the version in pubspec as Android ships it (ask the owner; 8.3.3 if Android bumps for the Miami fix). `./tools/release_ios.sh`, upload with Transporter only when the owner says so.
+3. Build **8.3.3 (93)**, the version in pubspec: Android 8.3.3+93 was built on 2026-12-03 with the Miami fallback (device-tested offline on the Tab A9+). `./tools/release_ios.sh`, upload with Transporter only when the owner says so.
 4. What's New: the short "Smoother play" notes in `store_listings/release_notes.md` (all App Store locales). Ask the owner before any App Review submission.
 
 #### macOS session: App Store growth (written 2026-11-24) — READ FIRST

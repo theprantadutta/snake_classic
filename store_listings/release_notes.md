@@ -6,22 +6,20 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.3.2+92** (2026-11-30). 8.3.1+91 is the previous release (same notes as
-8.3.0, archived in release_notes_8.3.0.md).
+**8.3.3+93** (2026-12-03). 8.3.2+92 is the previous Play release (archived in
+release_notes_8.3.2.md).
 
-What 8.3.2 changes over 8.3.1 (all checked on the Tab A9+ and the A24):
+What 8.3.3 changes over 8.3.2:
 
-- **Score pop-ups** ("+10", "+20 x2") are small, sit on the food and stay
-  inside the board; they used to land in random places, even over the
-  controls, and grew huge on combos.
-- **No ad on the way Home** from game over; the ad comes before the next game
-  (AGAIN) instead.
-- **Versus** renews its login silently on connect and reconnect (no sign-in
-  prompt, fewer "can't reach the server" failures).
-- About: open-source licenses row removed. Liftoff Monetize adapter removed
-  (no player-visible change).
-- Backend 2121113 (deployed): a late disconnect from a replaced socket no
-  longer evicts a reconnected player. Not tied to this app version.
+- **Event themes end on time, offline too.** Miami Nights is free until
+  Dec 8 2026; a player who doesn't own it drops back to Classic at local
+  midnight, at startup and on resume, with no network needed. Before, only
+  the backend sync did this, so guests and offline players would have kept
+  it. Checked on the Tab A9+ offline (guest, clock set to Dec 4: kept; Dec 9:
+  back to Classic, store shows BUY).
+- **Versus lobby after a reconnect** shows WAITING/READY (not "Playing") and
+  keeps the room's mode. Checked on the Tab A9+ against production.
+- The Miami change is deliberately NOT in the player notes.
 
 Every Play block fits the 500-character limit.
 
@@ -31,100 +29,78 @@ Every Play block fits the 500-character limit.
 
 ```
 <en-US>
-Smoother play.
+Bug fixes.
 
-• Score pop-ups are smaller and stay on the board, right where you ate.
-• No ad when you head back to the menu after a game.
-• Versus reconnects more reliably.
-• Small fixes.
+• Versus: the lobby shows the right status after you reconnect.
+• Small fixes and stability improvements.
 </en-US>
 <ar>
-لعب أكثر سلاسة.
+إصلاح الأخطاء.
 
-• نوافذ النقاط أصغر وتبقى على اللوحة، في مكان الأكل تمامًا.
-• لا إعلان عند العودة إلى القائمة بعد اللعبة.
-• إعادة الاتصال في وضع المواجهة أكثر ثباتًا.
-• إصلاحات صغيرة.
+• وضع المواجهة: تعرض الردهة الحالة الصحيحة بعد إعادة الاتصال.
+• إصلاحات صغيرة وتحسينات في الثبات.
 </ar>
 <es-419>
-Juego más fluido.
+Corrección de errores.
 
-• Los puntos que aparecen son más pequeños y se quedan en el tablero, justo donde comiste.
-• Sin anuncio al volver al menú después de una partida.
-• Versus se reconecta de forma más fiable.
-• Pequeñas correcciones.
+• Versus: la sala muestra el estado correcto después de reconectarte.
+• Pequeñas correcciones y mejoras de estabilidad.
 </es-419>
 <es-ES>
-Juego más fluido.
+Corrección de errores.
 
-• Los puntos que aparecen son más pequeños y se quedan en el tablero, justo donde comiste.
-• Sin anuncio al volver al menú después de una partida.
-• Versus se reconecta de forma más fiable.
-• Pequeñas correcciones.
+• Versus: la sala muestra el estado correcto después de reconectarte.
+• Pequeñas correcciones y mejoras de estabilidad.
 </es-ES>
 <fr-FR>
-Un jeu plus fluide.
+Corrections de bugs.
 
-• Les points affichés sont plus petits et restent sur le plateau, là où tu as mangé.
-• Plus de pub quand tu reviens au menu après une partie.
-• Le mode Versus se reconnecte de façon plus fiable.
-• Petites corrections.
+• Versus : le salon affiche le bon statut après une reconnexion.
+• Petites corrections et meilleure stabilité.
 </fr-FR>
 <hi-IN>
-और सहज खेल।
+बग सुधार।
 
-• स्कोर पॉप-अप अब छोटे हैं और बोर्ड पर वहीं रहते हैं जहाँ आपने खाया।
-• गेम के बाद मेन्यू पर लौटते समय कोई विज्ञापन नहीं।
-• वर्सस अब ज़्यादा भरोसेमंद तरीके से फिर से जुड़ता है।
-• छोटे सुधार।
+• वर्सस: फिर से जुड़ने के बाद लॉबी सही स्थिति दिखाती है।
+• छोटे सुधार और बेहतर स्थिरता।
 </hi-IN>
 <it-IT>
-Gioco più fluido.
+Correzioni di bug.
 
-• I punti che compaiono sono più piccoli e restano sul tabellone, proprio dove hai mangiato.
-• Nessun annuncio quando torni al menu dopo una partita.
-• Versus si riconnette in modo più affidabile.
-• Piccole correzioni.
+• Versus: la sala mostra lo stato corretto dopo la riconnessione.
+• Piccole correzioni e maggiore stabilità.
 </it-IT>
 <pl-PL>
-Płynniejsza gra.
+Poprawki błędów.
 
-• Wyskakujące punkty są mniejsze i zostają na planszy, tam gdzie zjadłeś.
-• Bez reklamy przy powrocie do menu po grze.
-• Tryb Versus łączy się ponownie bardziej niezawodnie.
-• Drobne poprawki.
+• Versus: poczekalnia pokazuje właściwy status po ponownym połączeniu.
+• Drobne poprawki i większa stabilność.
 </pl-PL>
 <pt-BR>
-Jogo mais suave.
+Correções de bugs.
 
-• Os pontos que aparecem estão menores e ficam no tabuleiro, bem onde você comeu.
-• Sem anúncio ao voltar para o menu depois de uma partida.
-• O Versus reconecta de forma mais confiável.
-• Pequenas correções.
+• Versus: a sala mostra o status certo depois que você reconecta.
+• Pequenas correções e mais estabilidade.
 </pt-BR>
 <ru-RU>
-Игра стала плавнее.
+Исправления ошибок.
 
-• Всплывающие очки стали меньше и остаются на поле, там, где вы съели еду.
-• Без рекламы при возврате в меню после игры.
-• Режим «Против» надёжнее переподключается.
-• Небольшие исправления.
+• Режим «Против»: после переподключения лобби показывает верный статус.
+• Небольшие исправления и повышение стабильности.
 </ru-RU>
 <tr-TR>
-Daha akıcı oyun.
+Hata düzeltmeleri.
 
-• Skor bildirimleri artık daha küçük ve tam yediğin yerde, tahtanın üzerinde kalıyor.
-• Oyundan sonra menüye dönerken reklam yok.
-• Versus daha güvenilir şekilde yeniden bağlanıyor.
-• Küçük düzeltmeler.
+• Versus: yeniden bağlandıktan sonra lobi doğru durumu gösteriyor.
+• Küçük düzeltmeler ve kararlılık iyileştirmeleri.
 </tr-TR>
 ```
 
 ## App Store Connect — What's New (iOS)
 
-iOS 8.3.1 (91) already shipped the controls notes (see
-release_notes_8.3.0.md), so 8.3.2 on iOS uses the same short notes as Play,
-per locale from the Play blocks above:
+iOS last shipped 8.3.1 (91); 8.3.2 never went to the App Store. The next iOS
+build (8.3.3 from master, on the Mac) carries everything from 8.3.2 too, so
+it uses the 8.3.2 notes (per locale from release_notes_8.3.2.md):
 
 ```
 Smoother play.
