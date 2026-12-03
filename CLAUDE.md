@@ -171,6 +171,18 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
 #### macOS session checklist: iPhone build + App Store Connect (written 2026-12-03) — DO THIS FIRST
+**Status 2026-12-03 (macOS session):**
+- Steps 1–3 done. `build_runner`, clean and analyze all ran clean. IPA 8.3.3 (93) has no Liftoff/Vungle and the `Package.resolved` files are committed. Sentry symbols are uploaded.
+- Simulator smoke test passed:
+  - Home, the daily bonus and the banner.
+  - Store: the Themes tab shows Miami Nights "Free for everyone until Dec 7".
+  - The "Pick your controls" intro.
+  - Game over with "Short ad before your next game". HOME goes home with no ad.
+  - Background and resume.
+  - The Dec 9 clock check was not done (changing the Mac's date needs admin).
+- Step 4 done: version 8.3.3 What's New (8.3.2 notes, 10 locales).
+- Step 5 done: all 33 IAPs plus both Pro subscriptions are priced. Details and Apple's quirks are in `docs/REGIONAL_PRICING_2026-12.md`.
+- Step 6 checked: the PPO test is still collecting data, so it was left running (`docs/APP_STORE_GROWTH.md` §2).
 State on 2026-12-03:
 - **Android 8.3.3 (93) is LIVE on Play.**
 - iOS is still on **8.3.1 (91)**. iOS 8.3.2 was never built, so the next IPA carries everything from 8.3.2 and 8.3.3.

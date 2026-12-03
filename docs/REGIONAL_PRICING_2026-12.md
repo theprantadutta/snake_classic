@@ -59,11 +59,37 @@ Bangladesh ৳290 (was ৳700), Brazil R$16.99 (was R$25.99).
   plans. Nepal isn't offered on the subscription base plans. Subscription
   prices apply to new subscribers only, and existing subscribers were not
   migrated. One-time prices are live on save and need no review.
-- **App Store Connect: the macOS session's job** (owner, 2026-12-03). Every
-  App Store Connect task (these prices, the 8.3.3 version, the product page test)
-  is done from the Mac; see the macOS checklist in CLAUDE.md, step 5, for the current
-  status. Apple's per-country prices use its own price points: choose the point
-  nearest to the USD figure above in each listed country's currency.
+- **App Store Connect: DONE 2026-12-03 (macOS session).**
+  - **In-app purchases:** all 33 have a new price schedule. The US base price is
+    unchanged, plus manual prices in 25 countries. For each, Apple's own
+    equalization of the US price point nearest the 40% / 60% figure was used.
+    The prices are live on save. Miami Nights and the two tournament entries
+    were not touched. Examples: theme India ₹99 (was ~₹249), Brazil R$7.90,
+    Pakistan Rs 200, Türkiye ₺69.99; bundle India ₹299.
+  - **Bangladesh is not an App Store territory,** so it was skipped (25
+    countries on iOS, not 26).
+  - **Countries priced in USD** (Ghana, Kenya, Nepal, Morocco, Algeria, Sri
+    Lanka, Argentina, Ukraine) come out slightly above the bare figure, for
+    example $0.99 instead of $0.79. Apple's equalization includes local tax
+    there, the same way the old prices did, so the ratio still holds.
+  - **Pro Monthly:** new prices in the same 25 countries, **starting
+    2026-12-04**. Apple only accepts a price change on an approved
+    subscription from tomorrow on. Examples: India ₹199 (was ₹499), Brazil
+    R$19.90.
+  - **Pro Yearly:** new prices starting 2026-12-04, upfront and the "Monthly
+    with a 12-Month Commitment" plan together. Apple requires 12 × the
+    monthly installment to be between 1× and 1.5× the upfront price, so the
+    installment was moved too (≈ $2.00 / $2.99, about 1.2× the upfront).
+    Kenya, Nepal, Morocco and Ghana use a $2.49 installment against their $25
+    upfront. Example: India ₹1,999 upfront / ₹199 a month (was ₹4,999 / ₹499).
+  - **Existing subscribers:** "keep current price for existing subscribers"
+    only exists on Apple for price **increases**. On a decrease, Apple renews
+    existing subscribers in those countries at the lower price automatically.
+  - **How:** through App Store Connect's own web API (`/iris/v1/...`) from a
+    signed-in tab: `inAppPurchasePriceSchedules` POST per product, and a
+    `subscriptions/{id}` PATCH with `UPFRONT` + `MONTHLY` prices for the
+    yearly. A plain POST to `subscriptionPrices` fails on the yearly because
+    of the commitment rule.
 
 ## How it was done on Play (for next time)
 

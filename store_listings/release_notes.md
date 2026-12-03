@@ -110,3 +110,7 @@ Smoother play.
 • Versus reconnects more reliably.
 • Small fixes.
 ```
+
+Entered in App Store Connect on 2026-12-03 for **8.3.3 (93)**, over the live
+8.3.1 (91): the 8.3.2 Play blocks (release_notes_8.3.2.md), verbatim, in all 10
+App Store locales. Nothing about Miami Nights ending.

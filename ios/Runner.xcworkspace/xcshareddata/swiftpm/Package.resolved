@@ -64,15 +64,6 @@
       }
     },
     {
-      "identity" : "googleads-mobile-ios-mediation-liftoffmonetize",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-liftoffmonetize.git",
-      "state" : {
-        "revision" : "466e63974937e07a38c14c18e93fe92cfc31c567",
-        "version" : "7.7.800"
-      }
-    },
-    {
       "identity" : "googleads-mobile-ios-mediation-meta",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-meta.git",
@@ -259,15 +250,6 @@
       "state" : {
         "revision" : "09bdf0e27186667f381196f57ceece714c8917a2",
         "version" : "4.21.0"
-      }
-    },
-    {
-      "identity" : "vungleadssdk-swiftpackagemanager",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager.git",
-      "state" : {
-        "revision" : "5db4a9115ab3d8353c1143cb67a4b76122b415b7",
-        "version" : "7.7.8"
       }
     }
   ],

@@ -31,6 +31,11 @@ App: **Snake Classic: Retro Arcade**, Apple ID **6779621362**, bundle
 
 ## 2. Running now: Product Page Optimization test
 
+**Status 2026-12-03 (macOS session):** approved, running since Nov 25 (9 days).
+Conversion: original 0.99%, Treatment A 0.78% (−21.6%), and Apple still shows
+"Collecting Data" (no confidence yet). Left running; check again around Dec 16–23
+and stop it then if Treatment A is still behind.
+
 **"Painted themes vs classic green"**: submitted 2026-11-24 11:41, status
 **Waiting for Review** (ASC → App Review → Submissions).
 
