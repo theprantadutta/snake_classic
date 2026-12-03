@@ -59,7 +59,9 @@ Bangladesh ৳290 (was ৳700), Brazil R$16.99 (was R$25.99).
   plans. Nepal isn't offered on the subscription base plans. Subscription
   prices apply to new subscribers only, and existing subscribers were not
   migrated. One-time prices are live on save and need no review.
-- **App Store Connect:** see the macOS section of CLAUDE.md for the current
+- **App Store Connect: the macOS session's job** (owner, 2026-12-03). Every
+  App Store Connect task (these prices, the 8.3.3 version, the product page test)
+  is done from the Mac; see the macOS checklist in CLAUDE.md, step 5, for the current
   status. Apple's per-country prices use its own price points: choose the point
   nearest to the USD figure above in each listed country's currency.
 

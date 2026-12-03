@@ -176,7 +176,7 @@ State on 2026-12-03:
 - iOS is still on **8.3.1 (91)**. iOS 8.3.2 was never built, so the next IPA carries everything from 8.3.2 and 8.3.3.
 - There is no Mac App Store app. The `macos/` folder is only a Flutter desktop target used for local testing. "macOS session" means building the iPhone app and doing App Store Connect work on the Mac.
 
-Ask the owner before every upload or App Review submission. Do the steps in order.
+**The macOS session owns everything on App Store Connect** (owner, 2026-12-03): the 8.3.3 version, regional prices, the product page test and IAPs. The Windows session only does Google Play. Ask the owner before every upload or App Review submission. Do the steps in order.
 
 1. **Build iOS 8.3.3 (93) as soon as possible, ideally before Dec 8 2026.**
    - What it adds:
@@ -199,7 +199,7 @@ Ask the owner before every upload or App Review submission. Do the steps in orde
    - **Never mention Miami Nights ending**, and never name the game it nods to.
    - Pick build 93. Submit for review only with the owner's OK.
 5. **App Store Connect regional prices** (owner approved 2026-12-03): the full rule, country lists and USD figures per product are in **`docs/REGIONAL_PRICING_2026-12.md`**.
-   - Play is done. **App Store status: NOT DONE YET** (the Windows session couldn't sign in to ASC). Update this line when it's done.
+   - Play is done (Windows, 2026-12-03). **All App Store Connect work belongs to the macOS session (owner's decision, 2026-12-03): set these prices yourself; the Windows session will not touch ASC.** Mark this line done when finished.
    - For each in-app purchase (Features → In-App Purchases → product → Price Schedule → Edit, keep the US base price, then set manual prices for the listed countries), choose Apple's price point nearest to 40% / 60% of the US price in local currency.
    - Do the same for both Pro subscriptions (Subscriptions → Pro → each → Subscription Prices → Edit → per-country prices). Choose **"keep current price for existing subscribers"**.
    - Skip Miami Nights (its $0.99 → $1.99 schedule is already set) and the two tournament entries.
