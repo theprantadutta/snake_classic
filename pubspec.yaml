@@ -134,8 +134,8 @@ dependencies:
   # material_ui (see main.dart). Brings cupertino_ui in transitively.
   material_ui: ^1.11.0
 
-  # For Splash Screen
-  flutter_native_splash: ^2.4.6
+  # The launch splash is native (MainActivity / AppDelegate.swift, assets
+  # from tools/gen_native_splash.py); see lib/services/native_splash.dart.
   package_info_plus: ^10.1.0
   flame: ^1.37.0
   flame_bloc: ^1.12.23

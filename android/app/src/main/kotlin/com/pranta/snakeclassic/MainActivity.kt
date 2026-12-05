@@ -6,12 +6,24 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.animation.PathInterpolatorCompat
 import io.flutter.embedding.android.FlutterFragment
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -104,8 +116,11 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate(): it swaps LaunchTheme for NormalTheme.
+        val splashScreen = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        installNativeSplash(splashScreen)
 
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.hide(WindowInsetsCompat.Type.statusBars())
@@ -148,6 +163,22 @@ class MainActivity : FlutterFragmentActivity() {
     // settings page is the only way a user can turn notifications back on.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        splashEngine = flutterEngine
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SPLASH_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "ready") {
+                if (!splashDartReady) {
+                    splashDartReady = true
+                    Log.i(SPLASH_TAG, "Dart ready after ${SystemClock.uptimeMillis() - splashStartedAt} ms")
+                }
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "snake_classic/notification_settings"
@@ -187,6 +218,107 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    // ---------------------------------------------------------------------
+    // Native launch splash
+    //
+    // The splash (LaunchTheme, androidx core-splashscreen) stays on screen
+    // until BOTH:
+    //   1. Dart has called snake_classic/splash "ready" (NativeSplash.ready(),
+    //      sent after the end of the frame that first draws a real screen),
+    //   2. the engine reports it is displaying Flutter UI (first frame
+    //      rasterised into the surface),
+    // or until SPLASH_TIMEOUT_MS has passed, so a Dart path that never calls
+    // ready can't freeze the launch. Without (1), the splash could leave on
+    // Flutter's first frame, whatever that frame is; without (2) the
+    // SurfaceView could be uncovered before it holds a buffer, which shows as
+    // a black frame. Behind the splash, the window and the FlutterView
+    // backgrounds are splash green too, so no gap can flash white or black.
+    //
+    // The keep-on-screen condition is polled on every pre-draw (a cancelled
+    // draw schedules the next traversal), so flags flipping is enough.
+    // ---------------------------------------------------------------------
+    private var splashEngine: FlutterEngine? = null
+    private var splashDartReady = false
+    private var splashTimedOut = false
+    private var splashStartedAt = 0L
+    private val splashHandler = Handler(Looper.getMainLooper())
+    private val splashTimeout = Runnable {
+        if (!splashMayLeave()) {
+            Log.w(SPLASH_TAG, "released by the ${SPLASH_TIMEOUT_MS} ms timeout " +
+                "(dartReady=$splashDartReady, flutterUi=${flutterUiDisplayed()})")
+        }
+        splashTimedOut = true
+    }
+
+    private fun installNativeSplash(splashScreen: SplashScreen) {
+        splashStartedAt = SystemClock.uptimeMillis()
+        splashScreen.setKeepOnScreenCondition { !splashMayLeave() }
+        splashScreen.setOnExitAnimationListener { provider -> playSplashExit(provider) }
+        splashHandler.postDelayed(splashTimeout, SPLASH_TIMEOUT_MS)
+    }
+
+    private fun flutterUiDisplayed(): Boolean =
+        splashEngine?.renderer?.isDisplayingFlutterUi == true
+
+    private fun splashMayLeave(): Boolean =
+        splashTimedOut || (splashDartReady && flutterUiDisplayed())
+
+    /**
+     * Lets the snake finish drawing (Android 12+ only, at most the entrance
+     * length), then fades the splash out while the mark grows slightly.
+     */
+    private fun playSplashExit(provider: SplashScreenViewProvider) {
+        splashHandler.removeCallbacks(splashTimeout)
+        val remaining = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
+                SystemClock.uptimeMillis()).coerceIn(0L, SPLASH_ENTRANCE_MS)
+        } else {
+            0L
+        }
+        Log.i(SPLASH_TAG, "exit after ${SystemClock.uptimeMillis() - splashStartedAt} ms" +
+            " (+${remaining} ms to finish the entrance)")
+        val easing = PathInterpolatorCompat.create(0.4f, 0f, 0.2f, 1f)
+        val icon = runCatching { provider.iconView }.getOrNull()
+        icon?.animate()
+            ?.scaleX(SPLASH_EXIT_SCALE)
+            ?.scaleY(SPLASH_EXIT_SCALE)
+            ?.setStartDelay(remaining)
+            ?.setDuration(SPLASH_EXIT_MS)
+            ?.setInterpolator(easing)
+            ?.start()
+        provider.view.animate()
+            .alpha(0f)
+            .setStartDelay(remaining)
+            .setDuration(SPLASH_EXIT_MS)
+            .setInterpolator(easing)
+            .withEndAction { provider.remove() }
+            .start()
+    }
+
+    // Splash green behind Flutter's surface too. Not on the SurfaceView
+    // itself: a SurfaceView background is drawn OVER its content.
+    override fun onStart() {
+        super.onStart()
+        findFlutterView(window.decorView)
+            ?.setBackgroundColor(ContextCompat.getColor(this, R.color.splash_background))
+    }
+
+    private fun findFlutterView(view: View): FlutterView? {
+        if (view is FlutterView) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                findFlutterView(view.getChildAt(i))?.let { return it }
+            }
+        }
+        return null
+    }
+
+    override fun onDestroy() {
+        splashHandler.removeCallbacks(splashTimeout)
+        splashEngine = null
+        super.onDestroy()
     }
 
     // Android drops the window's display preference while backgrounded, and
@@ -272,5 +404,14 @@ class MainActivity : FlutterFragmentActivity() {
         const val DISABLE_IMPELLER = "--enable-impeller=false"
         const val DISPLAY_PREFS = "snake_display"
         const val KEY_CAP60 = "cap60"
+
+        const val SPLASH_CHANNEL = "snake_classic/splash"
+        const val SPLASH_TAG = "SnakeSplash"
+        // Never hold the launch longer than this, whatever Dart does.
+        const val SPLASH_TIMEOUT_MS = 5_000L
+        // windowSplashScreenAnimationDuration in values/styles.xml.
+        const val SPLASH_ENTRANCE_MS = 760L
+        const val SPLASH_EXIT_MS = 280L
+        const val SPLASH_EXIT_SCALE = 1.12f
     }
 }

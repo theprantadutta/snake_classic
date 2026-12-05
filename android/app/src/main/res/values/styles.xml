@@ -1,26 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Theme applied to the Android Window while the process is starting when the OS's Dark Mode setting is off -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <!-- Show a splash screen on the activity. Automatically removed when
-             the Flutter engine draws its first frame -->
-        <item name="android:windowBackground">@drawable/launch_background</item>
+    <!--
+      Launch theme: the native animated splash (androidx core-splashscreen,
+      one code path for every API level). MainActivity calls
+      installSplashScreen() before super.onCreate(), which swaps this theme
+      for postSplashScreenTheme.
+
+      Android 12+: the system splash plays @drawable-v31/splash_cell_s, an
+      animated vector (the snake draws itself, 760 ms).
+      Android 7-11: the compat library shows the static @drawable/splash_cell_s.
+      Both are vectors, so there is no density-scaled bitmap anywhere (an
+      unqualified splash bitmap once crashed Android 11-and-older xxhdpi
+      phones, SNAKE-CLASSIC-FLUTTER-23).
+
+      The splash stays up until Dart reports its first real frame over
+      snake_classic/splash (MainActivity, keep-on-screen condition), with a
+      5 s safety timeout.
+
+      Generated assets: python tools/gen_native_splash.py. flutter_native_splash
+      is gone, so nothing rewrites this file any more.
+    -->
+    <style name="LaunchTheme" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cell_s</item>
+        <item name="windowSplashScreenAnimationDuration">760</item>
+        <item name="postSplashScreenTheme">@style/NormalTheme</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowFullscreen">false</item>
         <!-- Edge-to-edge: theme-level transparent bars so the splash screen
              extends under the system bars during process startup, matching
-             the SystemUiMode.edgeToEdge bootstrap in main.dart. Required
-             for Android 15 (SDK 35) compliance — see flutter#183372.
-
-             WARNING: `dart run flutter_native_splash:create` rewrites this
-             to false, in this file and in the -night, -v31 and -night-v31
-             variants, on EVERY run. It is not a one-off; it has been undone
-             by hand after each regeneration. Set all four back to true
-             afterwards, or the app silently loses edge-to-edge during
-             startup and falls out of SDK 35 compliance. The generator also
-             reformats Info.plist, LaunchScreen.storyboard, web/index.html
-             and the .xcassets manifests without changing their meaning —
-             revert those too, so the diff shows only real changes. -->
+             enableEdgeToEdge() in MainActivity. Required for Android 15
+             (SDK 35) compliance, see flutter#183372. Must stay true. -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -31,8 +41,12 @@
          Flutter UI initializes, as well as behind your Flutter UI while its
          running.
 
+         The window background is the splash green, not ?colorBackground
+         (white here, black in values-night): any frame in which Flutter has
+         not painted yet shows splash green instead of a flash.
+
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 </resources>

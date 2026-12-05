@@ -11,4 +11,9 @@
          in the shade. Mirrors NotificationService._brandColor — keep the two
          in step. -->
     <color name="notification_accent">#9BBD0F</color>
+
+    <!-- LB.splash: the native splash, the window background and the
+         FlutterView background (MainActivity). Mirrors LB.splash in
+         lib/design/lb_tokens.dart and the iOS overlay in AppDelegate.swift. -->
+    <color name="splash_background">#0F380F</color>
 </resources>

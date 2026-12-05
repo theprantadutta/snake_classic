@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as riverpod;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -40,6 +39,7 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/data_sync_service.dart';
 import 'package:snake_classic/services/existing_install_probe.dart';
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/services/native_splash.dart';
 import 'package:snake_classic/services/notification_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/services/sync/sync_engine.dart';
@@ -114,10 +114,10 @@ Future<void> _bootstrapOnce() {
 }
 
 void main() async {
-  // Ensure Flutter is initialized and preserve splash screen
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  // The native launch splash holds itself until NativeSplash.ready() (called
+  // by the first screen) or its own 5 s timeout; nothing to preserve here.
+  WidgetsFlutterBinding.ensureInitialized();
   registerThemeScenes();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   // Firebase's Dart-side setup (it collects every Firebase plugin's
   // constants over the platform channel; ~250 ms on a Galaxy A24) runs on a
@@ -161,12 +161,11 @@ void main() async {
 Future<void> _startApp() async {
   // EVERY path out of here must reach runApp().
   //
-  // FlutterNativeSplash.preserve() above holds the NATIVE launch image on
-  // screen until something explicitly removes it, and the only remove() call
-  // is in LoadingScreen.initState. So if Dart-side startup throws or hangs
-  // before that screen mounts, the launch image simply stays: no error, no
-  // retry, no way out but a force stop — and no code running to report it.
-  // That is the "stuck on the splash screen" report.
+  // The native launch splash waits for NativeSplash.ready() from the first
+  // screen (5 s native timeout at most). If Dart-side startup throws or hangs
+  // before any screen mounts, the player is left on the plain launch colour
+  // with nothing to tap. (With flutter_native_splash's preserve() this was the
+  // "stuck on the splash screen" report.)
   //
   // Hence: the bootstrap is bounded by a timeout, every failure is caught,
   // and the app starts regardless of which of those happened.
@@ -210,13 +209,13 @@ Future<void> _startApp() async {
       ),
     );
   } else {
-    // Drop the native splash FIRST — otherwise the recovery screen renders
-    // underneath it and the user still just sees a frozen launch image.
-    FlutterNativeSplash.remove();
     // Wrapped too. This screen is shown to a player whose app just failed to
     // start, which is the single state we most want a screenshot and a
     // replay of.
     runApp(SentryWidget(child: const _StartupFailureApp()));
+    // Drop the native splash once the recovery screen has drawn, or the
+    // player waits out the native timeout looking at the launch mark.
+    unawaited(NativeSplash.ready());
   }
 }
 
