@@ -120,6 +120,7 @@ class MainActivity : FlutterFragmentActivity() {
         // Before super.onCreate(): it swaps LaunchTheme for NormalTheme.
         val splashScreen = installSplashScreen()
         enableEdgeToEdge()
+        installBackToBackground()
         super.onCreate(savedInstanceState)
         installNativeSplash(splashScreen)
 
@@ -129,6 +130,38 @@ class MainActivity : FlutterFragmentActivity() {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         createNotificationChannel()
+    }
+
+    // BACK on Home sends the app to the background instead of finishing the
+    // activity (most games do this).
+    //
+    // Why: with HCPP on (EnableHcpp in the manifest, for gameplay banner FPS),
+    // tearing the activity down crashed the process on the Galaxy A24 in 5 of
+    // 6 BACK exits (2026-12-05): SIGSEGV in libflutter.so from
+    // ASurfaceTransaction_setOnComplete -> onTransactionCompleted, followed by
+    // Samsung's "app keeps stopping" dialog. 0 of 6 with HCPP off. Not
+    // finishing on BACK skips that teardown entirely, and the next launch is a
+    // hot start.
+    //
+    // How: this callback is registered BEFORE super.onCreate(), so it sits
+    // below FlutterFragment's own back callback (the dispatcher runs the most
+    // recently added enabled callback first). While Flutter has a route to
+    // pop, its callback is enabled and handles BACK. At the root, Flutter
+    // disables it and re-dispatches (FlutterFragment.popSystemNavigator), and
+    // the press falls through to here.
+    private fun installBackToBackground() {
+        onBackPressedDispatcher.addCallback(
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (!moveTaskToBack(true)) {
+                        // Not the task root (shouldn't happen): normal back.
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            },
+        )
     }
 
     // NEVER let the launch Intent choose Flutter's initial route.
