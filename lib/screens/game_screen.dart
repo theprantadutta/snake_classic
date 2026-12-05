@@ -336,11 +336,17 @@ class _GameScreenState extends State<GameScreen>
   /// off the snake's planned heading, then handled exactly like a swipe,
   ///so acceptance, haptics and the compass indicator have one path.
   void _handleRelativeTurn(RelativeTurn turn) {
+    if (!mounted) return;
     final target = context.read<GameCubit>().relativeTarget(turn);
     if (target != null) _handleSwipe(target);
   }
 
   void _handleSwipe(Direction direction) {
+    // A drag that is still in flight when the game screen is replaced (game
+    // over) keeps delivering pointer moves; reading context then throws
+    // (Sentry SNAKE-CLASSIC-FLUTTER-2C). Nothing to steer any more.
+    if (!mounted) return;
+
     // If tutorial is active, send swipe to tutorial controller
     if (_tutorialActive && _tutorialController != null) {
       _tutorialController!.onSwipeDetected(direction);
