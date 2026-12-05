@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -271,23 +272,47 @@ class MainActivity : FlutterFragmentActivity() {
      */
     private fun playSplashExit(provider: SplashScreenViewProvider) {
         splashHandler.removeCallbacks(splashTimeout)
-        val remaining = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // iconAnimationStartMillis is wall-clock (Instant.toEpochMilli() of
+        // the platform's SplashScreenView.iconAnimationStart), NOT uptime.
+        // Comparing it with SystemClock.uptimeMillis() always came out
+        // ~50 years ahead, so every exit waited the full 760 ms entrance
+        // again on top of the launch.
+        val remaining = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            provider.iconAnimationStartMillis > 0L
+        ) {
             (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
-                SystemClock.uptimeMillis()).coerceIn(0L, SPLASH_ENTRANCE_MS)
+                System.currentTimeMillis()).coerceIn(0L, SPLASH_ENTRANCE_MS)
         } else {
             0L
         }
         Log.i(SPLASH_TAG, "exit after ${SystemClock.uptimeMillis() - splashStartedAt} ms" +
             " (+${remaining} ms to finish the entrance)")
         val easing = PathInterpolatorCompat.create(0.4f, 0f, 0.2f, 1f)
+        // The icon fades on its own as well as with the splash view. On
+        // Android 12+ an animated icon is drawn into a SurfaceView inside
+        // the SplashScreenView, and a parent's alpha never reaches a
+        // SurfaceView's surface: with only the parent fading, the snake
+        // stayed fully opaque over the first Flutter frame (a double logo)
+        // and then vanished in one frame when the view was removed.
         val icon = runCatching { provider.iconView }.getOrNull()
         icon?.animate()
+            ?.alpha(0f)
             ?.scaleX(SPLASH_EXIT_SCALE)
             ?.scaleY(SPLASH_EXIT_SCALE)
             ?.setStartDelay(remaining)
             ?.setDuration(SPLASH_EXIT_MS)
             ?.setInterpolator(easing)
             ?.start()
+        // On the A24 / Tab A9+ (Android 16) iconView IS the SurfaceView; if
+        // a platform nests it inside a container instead, fade it as well.
+        icon?.let { surfaceViewsIn(it) }?.filter { it !== icon }?.forEach { surface ->
+            surface.animate()
+                .alpha(0f)
+                .setStartDelay(remaining)
+                .setDuration(SPLASH_EXIT_MS)
+                .setInterpolator(easing)
+                .start()
+        }
         provider.view.animate()
             .alpha(0f)
             .setStartDelay(remaining)
@@ -295,6 +320,12 @@ class MainActivity : FlutterFragmentActivity() {
             .setInterpolator(easing)
             .withEndAction { provider.remove() }
             .start()
+    }
+
+    private fun surfaceViewsIn(view: View): List<SurfaceView> {
+        if (view is SurfaceView) return listOf(view)
+        if (view !is ViewGroup) return emptyList()
+        return (0 until view.childCount).flatMap { surfaceViewsIn(view.getChildAt(it)) }
     }
 
     // Splash green behind Flutter's surface too. Not on the SurfaceView
