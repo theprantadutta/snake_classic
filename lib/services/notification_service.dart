@@ -18,20 +18,13 @@ import '../utils/logger.dart';
 import 'api_service.dart';
 import 'data_sync_service.dart';
 import 'navigation_service.dart';
+import 'notification_policy.dart';
 import 'storage_service.dart';
 import 'unified_user_service.dart';
 
-enum NotificationType {
-  tournament('tournament', 'Tournament Update'),
-  social('social', 'Social Notification'),
-  achievement('achievement', 'Achievement Unlocked'),
-  dailyReminder('daily_reminder', 'Daily Challenge'),
-  specialEvent('special_event', 'Special Event');
-
-  const NotificationType(this.key, this.displayName);
-  final String key;
-  final String displayName;
-}
+// NotificationType lives in notification_policy.dart (pure, testable);
+// re-exported so existing imports of this file keep working.
+export 'notification_policy.dart' show NotificationType;
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -89,14 +82,10 @@ class NotificationService {
     NotificationType.specialEvent: true,
   };
 
-  // Keeps the map (and the FCM broadcast-topic subscriptions) in lock-step
-  // with Drift writes that don't come through setNotificationEnabled —
-  // first-sign-in snapshot restore, settings synced from another device.
+  // Keeps the map in lock-step with Drift writes that don't come through
+  // setNotificationEnabled — first-sign-in snapshot restore, settings
+  // synced from another device.
   StreamSubscription<GameSetting?>? _settingsWatchSubscription;
-
-  // Last locale seen by the settings watcher; a change re-syncs the
-  // per-language FCM topic subscriptions.
-  String? _lastSeenLocaleCode;
 
   String? get fcmToken => _fcmToken;
   bool get initialized => _initialized;
@@ -136,10 +125,8 @@ class NotificationService {
       );
       await _loadNotificationPreferences();
 
-      // Subscribe to the backend's broadcast topics (weekly leaderboard,
-      // tournament-started) now that token + prefs are loaded. Without a
-      // subscription those topic pushes reach nobody.
-      await _syncBroadcastTopicSubscriptions();
+      // Leave the retired broadcast topics older builds subscribed to.
+      await _retireBroadcastTopics();
 
       _initialized = true;
       AppLogger.success('Notification service initialized successfully');
@@ -290,8 +277,8 @@ class NotificationService {
     }
   }
 
-  /// Silent token bootstrap — fetch + register the FCM token and sync the
-  /// broadcast-topic subscriptions WITHOUT touching the OS notification
+  /// Silent token bootstrap — fetch + register the FCM token and leave the
+  /// retired broadcast topics WITHOUT touching the OS notification
   /// permission. Called from app bootstrap (main.dart) so token
   /// registration no longer depends on the user reaching the home screen
   /// and keeping it mounted for 1.5s (the full initialize() stays on home
@@ -332,12 +319,12 @@ class NotificationService {
       if (_fcmToken == null) return;
       _tokenBootstrapDone = true;
       AppLogger.info('🎫 FCM token bootstrapped pre-home');
-      // Preferences govern the topic subscriptions; load them so the
-      // bootstrap respects a returning user's opt-outs. Defaults are
-      // all-true for a fresh install, matching the full init.
+      // Load preferences so foreground pushes respect a returning user's
+      // opt-outs from the first frame. Defaults are all-true for a fresh
+      // install, matching the full init.
       await _loadNotificationPreferences();
       unawaited(_registerTokenWithBackend(_fcmToken!));
-      unawaited(_syncBroadcastTopicSubscriptions());
+      unawaited(_retireBroadcastTopics());
     } catch (e) {
       // Leave _tokenBootstrapDone false — the full initialize() from the
       // home screen repeats the token fetch and registration anyway.
@@ -473,9 +460,9 @@ class NotificationService {
         } else {
           unawaited(_registerTokenWithBackend(_fcmToken!));
         }
-        // Late token (resolved after initialize()'s sync, or after the 5s
-        // FCM-init timeout) — subscribe to broadcast topics now too. Idempotent.
-        unawaited(_syncBroadcastTopicSubscriptions());
+        // Late token (resolved after initialize()'s pass, or after the 5s
+        // FCM-init timeout) — leave the retired topics now. Once per token.
+        unawaited(_retireBroadcastTopics());
       }
 
       // Subscribe to token refresh
@@ -493,8 +480,7 @@ class NotificationService {
         }
 
         _onTokenRefresh(token);
-        // Topic subscriptions are bound to the token; re-sync on rotation.
-        unawaited(_syncBroadcastTopicSubscriptions());
+        // A rotated token has no topic subscriptions, so nothing to retire.
       });
 
       // Handle foreground messages
@@ -522,22 +508,20 @@ class NotificationService {
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
     AppLogger.info('📨 Received foreground message: ${message.messageId}');
 
-    final type = _notificationTypeFromData(message.data);
+    final type = NotificationPolicy.categoryForPushType(message.data['type']);
 
-    // Drop stale reminder-class messages. FCM queues undeliverable
-    // messages (OEM-frozen / force-stopped app) and flushes them the
-    // moment the user opens the app — which used to surface yesterday's
-    // 20:00 "Can you beat your best?" as a fresh notification at launch.
-    // The backend now sets short TTLs so most of these die server-side;
-    // this is the client-side belt to the server-side suspenders, and it
-    // covers messages queued within the TTL window. A reminder is about
-    // "play NOW" — if it couldn't reach us near send time, silence is
-    // correct. Social/achievement messages stay relevant and pass through.
-    if (type == NotificationType.dailyReminder &&
-        _isStaleMessage(message.data)) {
+    // Reminder-class pushes are never shown while the app is open: the
+    // player is already here, so "come play" can only interrupt them (this
+    // also covers stale reminders FCM flushes at launch — yesterday's 20:00
+    // "Can you beat your best?" used to pop up as the app opened). Other
+    // categories follow their toggle. See NotificationPolicy.showInForeground.
+    if (!NotificationPolicy.showInForeground(
+      category: type,
+      categoryEnabled: type == null || (_notificationPreferences[type] ?? true),
+    )) {
       AppLogger.info(
-        '🕑 Dropped stale reminder delivered late '
-        '(sent_at=${message.data['sent_at']})',
+        '🔕 Foreground push not shown (type=${message.data['type']}, '
+        'sent_at=${message.data['sent_at']})',
       );
       return;
     }
@@ -552,42 +536,6 @@ class NotificationService {
       type: type,
       payload: jsonEncode(message.data),
     );
-  }
-
-  /// Map the backend's data-payload `type` discriminator onto the client's
-  /// preference categories. Unknown / absent types (dev test pushes, promo
-  /// grants) return null and are always rendered.
-  NotificationType? _notificationTypeFromData(Map<String, dynamic> data) {
-    switch (data['type']) {
-      case 'streak_at_risk':
-      case 'daily_challenge':
-      case 'high_score_nudge':
-      case 'challenge_announcement':
-      case 'win_back':
-        return NotificationType.dailyReminder;
-      case 'social':
-      case 'match_ping':
-        return NotificationType.social;
-      case 'tournament':
-        return NotificationType.tournament;
-      case 'special_event':
-        return NotificationType.specialEvent;
-      case 'achievement':
-        return NotificationType.achievement;
-      default:
-        return null;
-    }
-  }
-
-  /// True when the message's `sent_at` stamp (set by the backend on every
-  /// push) is over an hour old — i.e. this was queued, not delivered live.
-  bool _isStaleMessage(Map<String, dynamic> data) {
-    final raw = data['sent_at'];
-    if (raw is! String) return false;
-    final sentAt = DateTime.tryParse(raw);
-    if (sentAt == null) return false;
-    return DateTime.now().toUtc().difference(sentAt.toUtc()) >
-        const Duration(hours: 1);
   }
 
   Future<void> _handleMessageOpenedApp(RemoteMessage message) async {
@@ -765,58 +713,45 @@ class NotificationService {
     }
   }
 
-  // FCM broadcast topics the backend pushes to. The weekly-leaderboard job
-  // sends to [_leaderboardTopic] and the tournament-started job to
-  // [_tournamentsTopic]; a device only receives those if it has SUBSCRIBED.
-  // Nothing subscribed before, so every topic broadcast reached zero devices —
-  // this wires them up. (Per-tournament `tournament_<id>` topics are
-  // intentionally NOT subscribed: the backend reminder targeting them is
-  // currently dead code, so there's nothing to receive.)
-  static const String _leaderboardTopic = 'leaderboard_updates';
-  static const String _tournamentsTopic = 'tournaments';
+  // SharedPreferences (device-only by design): the language suffix this
+  // token last subscribed broadcast topics under, written by builds before
+  // the topics were retired.
+  static const String _topicLangKey = 'fcmTopicLang';
+  // Token the broadcast topics were last cleared for. Topic subscriptions
+  // are bound to the token, so a rotated token starts clean and needs no
+  // second pass.
+  static const String _topicsRetiredForTokenKey = 'fcmTopicsRetiredForToken';
 
-  /// Subscribe/unsubscribe the broadcast topics to match the user's category
-  /// preferences. Idempotent and safe to call repeatedly (FCM dedupes). No-op
-  /// until an FCM token exists, since topic ops require one. Re-run on token
-  /// arrival/refresh (subscriptions are bound to the token), on preference
-  /// changes, and on app-language changes.
+  /// Leaves the FCM broadcast topics this device subscribed to in older
+  /// builds (`tournaments*`, `leaderboard_updates*`).
   ///
-  /// Topics are per-language ("tournaments_fr") so the backend can broadcast
-  /// localized text. The previous language's topics — and the legacy
-  /// unsuffixed ones from pre-i18n builds — are unsubscribed on switch.
-  Future<void> _syncBroadcastTopicSubscriptions() async {
-    if (_fcmToken == null) return;
-    final lang = await _resolveLang();
+  /// Until Dec 2026 the backend broadcast the weekly leaderboard and
+  /// "tournament started" to those topics. A topic send reaches every
+  /// subscribed device, including players gone for months, and can't be
+  /// counted against the per-player weekly push cap, so the backend now
+  /// sends the tournament announcement per player through the FCM token and
+  /// dropped the leaderboard push. Leaving the topics makes sure nothing
+  /// broadcast to them (an old backend, a Firebase console campaign) can
+  /// bypass the cap again. Runs once per token; no-op until a token exists.
+  Future<void> _retireBroadcastTopics() async {
+    final token = _fcmToken;
+    if (token == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString(_topicsRetiredForTokenKey) == token) return;
 
-    // Device-only bookkeeping (SharedPreferences by design): which language
-    // suffix this token last subscribed to, so a language switch cleans up
-    // exactly one stale pair instead of blind-unsubscribing all nine.
-    final prefs = await SharedPreferences.getInstance();
-    final lastLang = prefs.getString('fcmTopicLang');
-    if (lastLang != lang) {
-      for (final base in [_tournamentsTopic, _leaderboardTopic]) {
-        // Legacy unsuffixed topic from pre-i18n builds.
-        await unsubscribeFromTopic(base);
-        if (lastLang != null) await unsubscribeFromTopic('${base}_$lastLang');
+      final topics = NotificationPolicy.topicsToRetire(
+        lastSubscribedLang: prefs.getString(_topicLangKey),
+        currentLang: await _resolveLang(),
+      );
+      for (final topic in topics) {
+        await unsubscribeFromTopic(topic);
       }
-      await prefs.setString('fcmTopicLang', lang);
-    }
-
-    await _applyTopicSubscription(
-      '${_tournamentsTopic}_$lang',
-      _notificationPreferences[NotificationType.tournament] ?? true,
-    );
-    await _applyTopicSubscription(
-      '${_leaderboardTopic}_$lang',
-      _notificationPreferences[NotificationType.specialEvent] ?? true,
-    );
-  }
-
-  Future<void> _applyTopicSubscription(String topic, bool enabled) async {
-    if (enabled) {
-      await subscribeToTopic(topic);
-    } else {
-      await unsubscribeFromTopic(topic);
+      await prefs.setString(_topicsRetiredForTokenKey, token);
+      await prefs.remove(_topicLangKey);
+    } catch (e) {
+      // Retried on the next launch; nothing depends on it.
+      AppLogger.warning('Could not leave broadcast topics: $e');
     }
   }
 
@@ -846,13 +781,8 @@ class NotificationService {
     } catch (e) {
       AppLogger.error('Failed to save notification preference: $e');
     }
-
-    // The broadcast-topic subscriptions track these two categories — re-sync
-    // so toggling the preference actually (un)subscribes the device.
-    if (type == NotificationType.tournament ||
-        type == NotificationType.specialEvent) {
-      unawaited(_syncBroadcastTopicSubscriptions());
-    }
+    // Tournament and special-event pushes are per-player server sends now
+    // (no FCM topics), gated on the same synced columns as the rest.
   }
 
   Map<NotificationType, bool> get notificationPreferences =>
@@ -864,7 +794,7 @@ class NotificationService {
 
   /// The user's effective language code (Settings pick, else device locale),
   /// collapsed to the supported set with an English fallback. Drives both
-  /// service-built notification text and the localized FCM topic names.
+  /// service-built notification text and the retired topic names to leave.
   Future<String> _resolveLang() async {
     String? code;
     try {
@@ -1509,8 +1439,7 @@ class NotificationService {
   /// the backend; the legacy SharedPreferences values were imported once at
   /// startup — see legacy_prefs_import.dart). Also subscribes to settings
   /// changes so a first-sign-in snapshot restore or a toggle synced from
-  /// another device updates the in-memory map AND re-syncs the FCM
-  /// broadcast-topic subscriptions.
+  /// another device updates the in-memory map.
   Future<void> _loadNotificationPreferences() async {
     try {
       _applyNotificationPrefs(await StorageService().getNotificationPrefs());
@@ -1518,14 +1447,6 @@ class NotificationService {
       _settingsWatchSubscription ??=
           StorageService().watchSettings().listen((row) {
         if (row == null) return;
-
-        // A language switch must move the localized topic subscriptions
-        // ("tournaments_fr" → "tournaments_ru") even when the notification
-        // prefs themselves are unchanged.
-        if (row.localeCode != _lastSeenLocaleCode) {
-          _lastSeenLocaleCode = row.localeCode;
-          unawaited(_syncBroadcastTopicSubscriptions());
-        }
 
         final incoming = {
           'daily_reminder': row.notifyDailyReminder,
@@ -1540,7 +1461,6 @@ class NotificationService {
         };
         if (mapEquals(incoming, current)) return;
         _applyNotificationPrefs(incoming);
-        unawaited(_syncBroadcastTopicSubscriptions());
       });
 
       AppLogger.info('📱 Notification preferences loaded');
