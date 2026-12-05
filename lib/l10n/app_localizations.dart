@@ -2044,6 +2044,42 @@ abstract class AppLocalizations {
   /// **'Buying with coins needs an internet connection.'**
   String get storeCoinCosmeticNeedsConnection;
 
+  /// Small chip on the store's price notice when the device has no internet. Uppercase where the script has case.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFLINE'**
+  String get storePriceNoticeOfflineChip;
+
+  /// Small chip on the store's price notice when prices are the built-in US dollar ones. The currency code; keep USD unless your market writes it differently.
+  ///
+  /// In en, this message translates to:
+  /// **'USD'**
+  String get storePriceNoticeUsdChip;
+
+  /// Store notice while offline when local store prices are already shown. Calm, not an error.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Purchases need an internet connection.'**
+  String get storeOfflineNotice;
+
+  /// Store notice while offline when the local store prices could not load, so built-in US dollar prices (marked ≈) are shown instead
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, so prices are shown in US dollars and may differ from your local price. Purchases need an internet connection.'**
+  String get storeOfflineUsdNotice;
+
+  /// Store notice when online but the app/play store returned no prices, so built-in US dollar prices (marked ≈) are shown
+  ///
+  /// In en, this message translates to:
+  /// **'Store prices didn\'t load, so prices are shown in US dollars and may differ from your local price.'**
+  String get storeUsdPricesNotice;
+
+  /// Snackbar when the player taps a real-money purchase, plan switch or restore while offline or while store prices are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the store right now. Check your internet connection and try again.'**
+  String get storePurchaseNeedsConnection;
+
   /// The server could not complete the coin purchase right now; no coins were taken
   ///
   /// In en, this message translates to:

@@ -1145,6 +1145,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Acheter avec des pièces nécessite une connexion Internet.';
 
   @override
+  String get storePriceNoticeOfflineChip => 'HORS LIGNE';
+
+  @override
+  String get storePriceNoticeUsdChip => 'USD';
+
+  @override
+  String get storeOfflineNotice =>
+      'Vous êtes hors ligne. Les achats nécessitent une connexion Internet.';
+
+  @override
+  String get storeOfflineUsdNotice =>
+      'Vous êtes hors ligne : les prix sont affichés en dollars américains et peuvent différer de votre prix local. Les achats nécessitent une connexion Internet.';
+
+  @override
+  String get storeUsdPricesNotice =>
+      'Les prix de la boutique n\'ont pas pu être chargés : ils sont affichés en dollars américains et peuvent différer de votre prix local.';
+
+  @override
+  String get storePurchaseNeedsConnection =>
+      'Impossible de joindre la boutique pour le moment. Vérifiez votre connexion Internet et réessayez.';
+
+  @override
   String get storeCoinCosmeticBusy =>
       'La boutique est occupée. Rien n\'a été débité, réessaie.';
 

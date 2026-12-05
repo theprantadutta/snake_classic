@@ -1119,6 +1119,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'الشراء بالعملات يحتاج إلى اتصال بالإنترنت.';
 
   @override
+  String get storePriceNoticeOfflineChip => 'غير متصل';
+
+  @override
+  String get storePriceNoticeUsdChip => 'USD';
+
+  @override
+  String get storeOfflineNotice =>
+      'أنت غير متصل. عمليات الشراء تحتاج إلى اتصال بالإنترنت.';
+
+  @override
+  String get storeOfflineUsdNotice =>
+      'أنت غير متصل، لذا تظهر الأسعار بالدولار الأمريكي وقد تختلف عن السعر المحلي. عمليات الشراء تحتاج إلى اتصال بالإنترنت.';
+
+  @override
+  String get storeUsdPricesNotice =>
+      'تعذّر تحميل أسعار المتجر، لذا تظهر الأسعار بالدولار الأمريكي وقد تختلف عن السعر المحلي.';
+
+  @override
+  String get storePurchaseNeedsConnection =>
+      'تعذّر الوصول إلى المتجر الآن. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
   String get storeCoinCosmeticBusy =>
       'المتجر مشغول. لم يُخصم شيء، حاول مرة أخرى.';
 

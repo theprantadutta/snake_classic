@@ -13,6 +13,7 @@ import '../utils/logger.dart';
 import 'ads/ad_service.dart';
 import 'analytics/analytics_facade.dart';
 import 'api_service.dart';
+import 'connectivity_service.dart';
 import 'purchases/product_ids.dart';
 import 'purchases/purchase_mapping.dart' as mapping;
 import 'purchases/purchase_mapping.dart' show OwnedSubscription, VerifyOutcome;
@@ -146,6 +147,75 @@ class PurchaseService {
   Stream<List<ProductCommon>> get productsStream => _productsController.stream;
   Stream<String> get purchaseStatusStream => _purchaseStatusController.stream;
 
+  // ==================== Catalog state (local prices) ====================
+  //
+  // Local prices ("BDT 290") come from the store's product details, which
+  // Play Billing / StoreKit fetch over the network. Started offline, the app
+  // has none, and every price falls back to the built-in USD amount. The
+  // store screen tells the player so, and the catalog is fetched again as
+  // soon as a connection is back (see [refreshCatalog]).
+
+  final StreamController<void> _catalogController =
+      StreamController<void>.broadcast();
+  bool _loadingProducts = false;
+  bool _refreshingCatalog = false;
+  StreamSubscription<ConnectivitySnapshot>? _linkSub;
+  LinkState? _lastLink;
+
+  /// Fires when the product list, its loading state or billing availability
+  /// changes.
+  Stream<void> get catalogChanges => _catalogController.stream;
+
+  /// True while product details are being fetched from the store.
+  bool get isLoadingProducts => _loadingProducts || _refreshingCatalog;
+
+  /// True once the store has returned product details, so prices are the
+  /// store's local ones rather than the built-in USD fallbacks.
+  bool get hasStorePrices => _products.isNotEmpty;
+
+  void _emitCatalog() {
+    if (!_catalogController.isClosed) _catalogController.add(null);
+  }
+
+  /// Fetch the store catalog again when it's missing: billing never
+  /// connected, or the product query failed (offline cold start). Cheap and
+  /// silent when prices are already loaded; never throws.
+  Future<void> refreshCatalog() async {
+    if (!_isInitialized || _refreshingCatalog) return;
+    if (_isAvailable && _products.isNotEmpty) return;
+    _refreshingCatalog = true;
+    _emitCatalog();
+    try {
+      if (!_isAvailable) {
+        _isAvailable = await _iap.initConnection().timeout(
+          const Duration(seconds: 10),
+        );
+        if (!_isAvailable) return;
+      }
+      await loadProducts().timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => AppLogger.warning('Catalog refresh timed out'),
+      );
+    } catch (e) {
+      AppLogger.warning('Catalog refresh failed: $e');
+    } finally {
+      _refreshingCatalog = false;
+      _emitCatalog();
+    }
+  }
+
+  /// Re-fetch the catalog whenever the device gets a network link back, so
+  /// local prices replace the USD fallbacks without an app restart.
+  void _watchConnectivity() {
+    _linkSub ??= ConnectivityService().snapshots.listen((s) {
+      final previous = _lastLink;
+      _lastLink = s.link;
+      if (s.link == LinkState.available && previous != LinkState.available) {
+        unawaited(refreshCatalog());
+      }
+    });
+  }
+
   /// Getter for the backend user id (a Guid string), wired from main.dart.
   String? Function()? _userIdGetter;
 
@@ -214,11 +284,18 @@ class PurchaseService {
     } catch (e) {
       _isAvailable = false;
       AppLogger.error('Error initializing Purchase Service', e);
+    } finally {
+      // Also when billing didn't connect or the products didn't load: a
+      // later network link retries both.
+      _emitCatalog();
+      _watchConnectivity();
     }
   }
 
   Future<void> loadProducts() async {
     if (!_isAvailable) return;
+    _loadingProducts = true;
+    _emitCatalog();
     try {
       AppLogger.info('Loading products...');
 
@@ -249,6 +326,9 @@ class PurchaseService {
     } catch (e) {
       AppLogger.error('Error loading products', e);
       _queryProductError = e.toString();
+    } finally {
+      _loadingProducts = false;
+      _emitCatalog();
     }
   }
 
@@ -992,15 +1072,26 @@ class PurchaseService {
   ///
   /// The fallback is a USD amount; pass [localeTag] (e.g.
   /// `Localizations.localeOf(context).toLanguageTag()`) so the currency
-  /// symbol/separators render for the user's locale.
+  /// symbol/separators render for the user's locale. See [fallbackPriceLabel].
   String getStorePriceOrDefault(
     String productId,
     double fallbackPrice, {
     String? localeTag,
   }) {
     return _displayPrice(getProduct(productId)) ??
-        NumberFormat.simpleCurrency(locale: localeTag ?? 'en_US', name: 'USD')
-            .format(fallbackPrice);
+        fallbackPriceLabel(fallbackPrice, localeTag: localeTag);
+  }
+
+  /// A built-in USD price, shown when the store hasn't returned the local
+  /// one (offline, billing unavailable). Marked "≈" because the player will
+  /// be charged the store's local price, which can differ.
+  @visibleForTesting
+  static String fallbackPriceLabel(double price, {String? localeTag}) {
+    final usd = NumberFormat.simpleCurrency(
+      locale: localeTag ?? 'en_US',
+      name: 'USD',
+    ).format(price);
+    return '≈ $usd';
   }
 
   Future<bool> purchaseProduct(String productId) async {

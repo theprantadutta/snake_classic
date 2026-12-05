@@ -17,6 +17,7 @@ import 'package:snake_classic/services/analytics/retention_events.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/coin_cosmetic_purchaser.dart';
+import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/widgets/lb_screens/store/cosmetic_trial_button.dart';
 import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
@@ -81,6 +82,43 @@ class _StoreScreenState extends State<StoreScreen>
   // the 45s safety timeout in _markPending.
   StreamSubscription<String>? _purchaseStatusSub;
 
+  /// The OS reports no network at all (unknown counts as up).
+  bool _linkDown = false;
+  StreamSubscription<ConnectivitySnapshot>? _linkSub;
+  StreamSubscription<void>? _catalogSub;
+
+  static bool _isLinkDown(ConnectivitySnapshot s) => s.link == LinkState.none;
+
+  StorePriceNotice _priceNotice() {
+    final purchases = PurchaseService();
+    return storePriceNoticeFor(
+      linkDown: _linkDown,
+      storePrices: purchases.hasStorePrices,
+      loading: purchases.isLoadingProducts,
+    );
+  }
+
+  /// Gate in front of every real-money action (buy, plan switch, restore).
+  /// Offline, or with no store catalog, the store sheet can't open: say so
+  /// plainly instead of a spinner or a vague failure. Coin purchases have
+  /// their own message and don't come through here.
+  bool _storeReachable() {
+    final purchases = PurchaseService();
+    final linkDown = _isLinkDown(ConnectivityService().snapshot);
+    if (!linkDown && purchases.hasStorePrices) return true;
+    if (!linkDown) unawaited(purchases.refreshCatalog());
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        arcadeSnackBar(
+          context,
+          message: AppLocalizations.of(context)!.storePurchaseNeedsConnection,
+          tone: ArcadeSnackTone.warning,
+        ),
+      );
+    return false;
+  }
+
   /// Pro tab plan selection; GO PRO buys this one. Yearly by default.
   bool _proYearly = true;
 
@@ -118,6 +156,19 @@ class _StoreScreenState extends State<StoreScreen>
     _purchaseStatusSub = PurchaseService().purchaseStatusStream.listen(
       _onPurchaseStatus,
     );
+    // The price notice follows the network link and the store catalog: it
+    // appears offline, and when the link comes back the catalog is fetched
+    // again (PurchaseService watches the link too) and local prices replace
+    // the USD fallbacks in place.
+    _linkDown = _isLinkDown(ConnectivityService().snapshot);
+    _linkSub = ConnectivityService().snapshots.listen((s) {
+      final down = _isLinkDown(s);
+      if (down != _linkDown && mounted) setState(() => _linkDown = down);
+    });
+    _catalogSub = PurchaseService().catalogChanges.listen((_) {
+      if (mounted) setState(() {});
+    });
+    unawaited(PurchaseService().refreshCatalog());
     // Fresh coin prices for the coin-priced cosmetics (server-owned).
     if (getIt.isRegistered<CoinCosmeticsApi>()) {
       unawaited(
@@ -127,6 +178,8 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   Future<void> _restore() async {
+    // Restoring offline used to report "restored" without asking the store.
+    if (!_storeReachable()) return;
     _restoring = true;
     try {
       await lbRestorePurchases(context);
@@ -208,6 +261,8 @@ class _StoreScreenState extends State<StoreScreen>
   @override
   void dispose() {
     _purchaseStatusSub?.cancel();
+    _linkSub?.cancel();
+    _catalogSub?.cancel();
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
@@ -223,7 +278,6 @@ class _StoreScreenState extends State<StoreScreen>
             return BlocBuilder<CoinsCubit, CoinsState>(
               builder: (context, coinsState) {
                 final theme = themeState.currentTheme;
-                final g = context.lbGutter;
                 return LBScaffold(
                   title: l10n.lbStoreTitle,
                   subtitle: _subtitleFor(l10n, _tabIndex),
@@ -233,59 +287,55 @@ class _StoreScreenState extends State<StoreScreen>
                   // the app where the ad and the product are in direct
                   // conflict. Every other tab keeps it.
                   banner: _tabIndex != _proTabIndex,
-                  body: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          g,
-                          context.lbCell * .8,
-                          g,
-                          2,
-                        ),
-                        child: StoreBalanceRow(
-                          balance: coinsState.balance.total,
-                          bonusLabel: coinsState.hasPremiumBonus
-                              ? l10n.storeBonusMultiplier(
-                                  '${coinsState.earningMultiplier}',
-                                )
-                              : null,
-                        ),
-                      ),
-                      ?_coinGoalPadded(
+                  body: StoreLayout(
+                    balance: (stacked) => StoreBalanceRow(
+                      stacked: stacked,
+                      balance: coinsState.balance.total,
+                      bonusLabel: coinsState.hasPremiumBonus
+                          ? l10n.storeBonusMultiplier(
+                              '${coinsState.earningMultiplier}',
+                            )
+                          : null,
+                    ),
+                    goal: (inRail) => _buildCoinGoalLine(
+                      premiumState,
+                      coinsState.balance.total,
+                      maxLines: inRail ? 3 : 1,
+                    ),
+                    notice: (inRail) {
+                      final notice = _priceNotice();
+                      if (notice == StorePriceNotice.none) return null;
+                      return StorePriceNoticeBlock(
+                        notice: notice,
+                        stacked: inRail,
+                      );
+                    },
+                    tabs: StoreTabStrip(
+                      controller: _tabController,
+                      badges: _affordableTabs(
                         premiumState,
                         coinsState.balance.total,
-                        g,
                       ),
-                      StoreTabStrip(
-                        controller: _tabController,
-                        badges: _affordableTabs(
-                          premiumState,
-                          coinsState.balance.total,
-                        ),
-                        labels: [
-                          l10n.storeTabPro,
-                          l10n.storeTabCoins,
-                          l10n.storeTabThemes,
-                          l10n.storeTabSkins,
-                          l10n.storeTabTrails,
-                          l10n.storeTabPowerUps,
-                        ],
-                      ),
-                      Expanded(
-                        child: TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _buildProTab(theme, premiumState),
-                            _buildCoinsTab(theme, coinsState, premiumState),
-                            _buildThemesTab(theme, premiumState),
-                            _buildSkinsTab(theme, premiumState),
-                            _buildTrailsTab(theme, premiumState),
-                            _buildPowerUpsTab(theme, premiumState, coinsState),
-                          ],
-                        ),
-                      ),
-                    ],
+                      labels: [
+                        l10n.storeTabPro,
+                        l10n.storeTabCoins,
+                        l10n.storeTabThemes,
+                        l10n.storeTabSkins,
+                        l10n.storeTabTrails,
+                        l10n.storeTabPowerUps,
+                      ],
+                    ),
+                    pages: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildProTab(theme, premiumState),
+                        _buildCoinsTab(theme, coinsState, premiumState),
+                        _buildThemesTab(theme, premiumState),
+                        _buildSkinsTab(theme, premiumState),
+                        _buildTrailsTab(theme, premiumState),
+                        _buildPowerUpsTab(theme, premiumState, coinsState),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -551,6 +601,7 @@ class _StoreScreenState extends State<StoreScreen>
   /// rejects purchasing the other subscription while one is active unless the
   /// existing purchase is named as the one being replaced.
   Future<void> _switchPlan(String productId) async {
+    if (!_storeReachable()) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final snackTheme = context.read<ThemeCubit>().state.currentTheme;
@@ -653,6 +704,7 @@ class _StoreScreenState extends State<StoreScreen>
     String displayName,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    if (!_storeReachable()) return;
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
@@ -666,7 +718,13 @@ class _StoreScreenState extends State<StoreScreen>
     // used on the far side of the purchase await.
     final snackTheme = context.read<ThemeCubit>().state.currentTheme;
     try {
-      await PurchaseService().purchaseProduct(productId);
+      final launched = await PurchaseService().purchaseProduct(productId);
+      if (!launched) {
+        // Refused before the sheet opened; a failure reports itself on the
+        // status stream. Nothing is verifying.
+        if (mounted) setState(() => _pendingProductIds.remove(productId));
+        return;
+      }
       if (mounted) {
         scaffoldMessenger.showSnackBar(
           arcadeSnackBarFor(
@@ -904,7 +962,11 @@ class _StoreScreenState extends State<StoreScreen>
   /// "Affordable now: X" / "120¢ to X" under the balance, from the fourth
   /// game on (never in the first three). Tapping opens the item's tab with
   /// it in the featured card.
-  Widget? _buildCoinGoalLine(PremiumState premiumState, int balance) {
+  Widget? _buildCoinGoalLine(
+    PremiumState premiumState,
+    int balance, {
+    int maxLines = 1,
+  }) {
     final visible = CoinShop.goalsVisible(
       onboardingDone: FirstRunService().hasCompletedOnboarding,
       signedIn: ApiService().isAuthenticated,
@@ -937,7 +999,7 @@ class _StoreScreenState extends State<StoreScreen>
               Expanded(
                 child: Text(
                   line,
-                  maxLines: 1,
+                  maxLines: maxLines,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.label(p, color: color).copyWith(fontSize: 11),
                 ),
@@ -947,15 +1009,6 @@ class _StoreScreenState extends State<StoreScreen>
           ),
         ),
       ),
-    );
-  }
-
-  Widget? _coinGoalPadded(PremiumState premiumState, int balance, double g) {
-    final line = _buildCoinGoalLine(premiumState, balance);
-    if (line == null) return null;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: g),
-      child: line,
     );
   }
 
@@ -1092,6 +1145,7 @@ class _StoreScreenState extends State<StoreScreen>
     GameTheme theme,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    if (!_storeReachable()) return;
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
     final price = PurchaseService().getStorePriceOrDefault(
@@ -1107,10 +1161,10 @@ class _StoreScreenState extends State<StoreScreen>
     if (!confirmed || !mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     try {
-      await PurchaseService().purchaseProduct(
+      final launched = await PurchaseService().purchaseProduct(
         ProductIds.withPrefix(option.id),
       );
-      if (mounted) {
+      if (launched && mounted) {
         scaffoldMessenger.showSnackBar(
           arcadeSnackBar(
             context,
@@ -1786,6 +1840,7 @@ class _StoreScreenState extends State<StoreScreen>
     String displayName,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    if (!_storeReachable()) return;
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
@@ -1803,8 +1858,10 @@ class _StoreScreenState extends State<StoreScreen>
     if (confirmed != true) return;
 
     try {
-      await PurchaseService().purchaseProduct(productId);
-      if (!mounted) return;
+      final launched = await PurchaseService().purchaseProduct(productId);
+      // Not launched: refused before the sheet opened (a failure reports
+      // itself on the status stream), so there is nothing to verify.
+      if (!launched || !mounted) return;
       _markPending(productId);
       scaffoldMessenger.showSnackBar(
         arcadeSnackBar(
@@ -2287,6 +2344,7 @@ class _StoreScreenState extends State<StoreScreen>
     required double fallbackPrice,
   }) async {
     final l10n = AppLocalizations.of(context)!;
+    if (!_storeReachable()) return;
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
@@ -2304,8 +2362,8 @@ class _StoreScreenState extends State<StoreScreen>
     if (confirmed != true) return;
 
     try {
-      await PurchaseService().purchaseProduct(productId);
-      if (!mounted) return;
+      final launched = await PurchaseService().purchaseProduct(productId);
+      if (!launched || !mounted) return;
       _markPending(productId);
       scaffoldMessenger.showSnackBar(
         arcadeSnackBar(

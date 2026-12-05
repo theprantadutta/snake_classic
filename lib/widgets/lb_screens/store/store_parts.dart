@@ -106,12 +106,21 @@ mixin _RewardedCoinsAd<T extends StatefulWidget> on State<T> {
 /// block (screen 14/15, top). The free block hides for Pro or when ads are
 /// unavailable and the balance block takes the full row.
 class StoreBalanceRow extends StatefulWidget {
-  const StoreBalanceRow({super.key, required this.balance, this.bonusLabel});
+  const StoreBalanceRow({
+    super.key,
+    required this.balance,
+    this.bonusLabel,
+    this.stacked = false,
+  });
 
   final int balance;
 
   /// "2x BONUS" chip for players with an earning multiplier.
   final String? bonusLabel;
+
+  /// Free-coins block under the balance instead of beside it (the landscape
+  /// side rail, see [StoreLayout]).
+  final bool stacked;
 
   @override
   State<StoreBalanceRow> createState() => _StoreBalanceRowState();
@@ -133,14 +142,14 @@ class _StoreBalanceRowState extends State<StoreBalanceRow>
     final balance = LBBlock(
       kind: LBBlockKind.gold,
       height: h,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: EdgeInsets.symmetric(horizontal: widget.stacked ? 12 : 14),
       child: LBCoinTarget(
         key: coinTargetKey,
         value: widget.balance,
         builder: (context, shown, icon) => Row(
         children: [
           icon(LBPixelIcon(LBIcon.coin, cell: 5 * context.uiScale, color: LB.gold)),
-          const SizedBox(width: 14),
+          SizedBox(width: widget.stacked ? 10 : 14),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -170,12 +179,24 @@ class _StoreBalanceRowState extends State<StoreBalanceRow>
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  l10n.lbSnakeCoins,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LBText.label(p).copyWith(fontSize: 10),
-                ),
+                if (widget.stacked)
+                  // The narrow rail: shrink the label rather than clip it.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      l10n.lbSnakeCoins,
+                      maxLines: 1,
+                      style: LBText.label(p).copyWith(fontSize: 10),
+                    ),
+                  )
+                else
+                  Text(
+                    l10n.lbSnakeCoins,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LBText.label(p).copyWith(fontSize: 10),
+                  ),
               ],
             ),
           ),
@@ -223,11 +244,249 @@ class _StoreBalanceRowState extends State<StoreBalanceRow>
       ),
     );
 
+    if (widget.stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [balance, free],
+      );
+    }
     return Row(
       children: [
         Expanded(flex: 5, child: balance),
         Expanded(flex: 3, child: free),
       ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Layout: stacked header (phones, portrait) or side rail (landscape tablets)
+// ---------------------------------------------------------------------------
+
+/// The store's chrome around the tab pages.
+///
+/// Portrait (and every phone): balance, coin goal, price notice and tabs
+/// stacked above the pages, exactly as before.
+///
+/// Landscape tablets: the header stack took ~45% of a 600 dp tall screen.
+/// The content column is capped to the centre (`sideInset`), which leaves a
+/// wide empty margin on each side, so the balance, the coin goal and the
+/// notice move into a rail in the leading margin and the pages get the
+/// height back. The content column keeps its place (it still lines up with
+/// the header). Where the margin is too narrow for a rail, the stacked
+/// layout is used.
+class StoreLayout extends StatelessWidget {
+  const StoreLayout({
+    super.key,
+    required this.balance,
+    required this.tabs,
+    required this.pages,
+    this.goal,
+    this.notice,
+  });
+
+  /// The balance block; `stacked` is true in the rail.
+  final Widget Function(bool stacked) balance;
+
+  /// The coin goal line, or null when there is none. `inRail` is true in the
+  /// rail (wraps instead of one line, no gutter).
+  final Widget? Function(bool inRail)? goal;
+
+  /// The offline / price notice, or null when there is none.
+  final Widget? Function(bool inRail)? notice;
+  final Widget tabs;
+  final Widget pages;
+
+  /// Gap between the rail and the content column.
+  static const double railGap = 12;
+
+  /// Narrowest rail worth showing.
+  static const double minRailWidth = 150;
+
+  /// Widest rail; more margin than this stays empty.
+  static const double maxRailWidth = 280;
+
+  /// The rail's width on this screen, or null for the stacked layout. Only
+  /// tablets in landscape (`width > height * 1.25`, as the other landscape
+  /// branches) get one, so phones never change.
+  static double? railWidthOf(BuildContext context) {
+    if (!context.isTablet) return null;
+    final size = MediaQuery.sizeOf(context);
+    if (size.width <= size.height * 1.25) return null;
+    final room = context.lbGutter - context.lbCell - railGap;
+    if (room < minRailWidth) return null;
+    return room > maxRailWidth * context.uiScale
+        ? maxRailWidth * context.uiScale
+        : room;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.lbGutter;
+    final top = context.lbCell * .8;
+    final rail = railWidthOf(context);
+    if (rail == null) {
+      final goalLine = goal?.call(false);
+      final note = notice?.call(false);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(g, top, g, 2),
+            child: balance(false),
+          ),
+          if (goalLine != null)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: g),
+              child: goalLine,
+            ),
+          if (note != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(g, 4, g, 2),
+              child: note,
+            ),
+          tabs,
+          Expanded(child: pages),
+        ],
+      );
+    }
+
+    final goalLine = goal?.call(true);
+    final note = notice?.call(true);
+    // The rail's end sits a gap before the content column, wherever the
+    // margin's outer edge is.
+    final start = g - railGap - rail;
+    return Stack(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: top - 6),
+            tabs,
+            Expanded(child: pages),
+          ],
+        ),
+        // Above the pages, so its taps win over the page list beneath
+        // (whose own content starts at the gutter, clear of the rail).
+        PositionedDirectional(
+          start: start,
+          top: top,
+          bottom: 0,
+          width: rail,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: context.lbCell),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                balance(true),
+                if (goalLine != null) ...[
+                  const SizedBox(height: 6),
+                  goalLine,
+                ],
+                if (note != null) ...[
+                  const SizedBox(height: 10),
+                  note,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Offline / local-price notice
+// ---------------------------------------------------------------------------
+
+/// What the store says about its real-money prices.
+enum StorePriceNotice {
+  /// Online with the store's local prices: nothing to say.
+  none,
+
+  /// No connection, local prices already loaded: purchases need one.
+  offline,
+
+  /// No connection and no local prices: prices are the built-in USD ones.
+  offlineUsd,
+
+  /// Connected, but the store returned no prices (billing unavailable):
+  /// prices are the built-in USD ones.
+  usd,
+}
+
+/// Which notice to show. [linkDown] is the OS reporting no network at all
+/// (unknown counts as up), [storePrices] whether the store's product
+/// details are loaded, [loading] whether a fetch is in flight (no "didn't
+/// load" while it may still load).
+StorePriceNotice storePriceNoticeFor({
+  required bool linkDown,
+  required bool storePrices,
+  required bool loading,
+}) {
+  if (linkDown) {
+    return storePrices ? StorePriceNotice.offline : StorePriceNotice.offlineUsd;
+  }
+  if (!storePrices && !loading) return StorePriceNotice.usd;
+  return StorePriceNotice.none;
+}
+
+/// A calm one-block note above the store tabs (or in the landscape rail):
+/// an OFFLINE / USD chip and one line saying what that means for prices and
+/// purchases. Muted, not a warning: coins, equipping and browsing all keep
+/// working offline.
+class StorePriceNoticeBlock extends StatelessWidget {
+  const StorePriceNoticeBlock({
+    super.key,
+    required this.notice,
+    this.stacked = false,
+  });
+
+  final StorePriceNotice notice;
+
+  /// Chip above the text instead of beside it (the narrow landscape rail).
+  final bool stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    if (notice == StorePriceNotice.none) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final chip = LBChip(
+      label: notice == StorePriceNotice.usd
+          ? l10n.storePriceNoticeUsdChip
+          : l10n.storePriceNoticeOfflineChip,
+      height: 20,
+    );
+    final line = switch (notice) {
+      StorePriceNotice.offline => l10n.storeOfflineNotice,
+      StorePriceNotice.offlineUsd => l10n.storeOfflineUsdNotice,
+      _ => l10n.storeUsdPricesNotice,
+    };
+    final text = Text(
+      line,
+      style: LBText.body(p, color: p.inkMuted, size: 11).copyWith(height: 1.3),
+    );
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: LBBlock(
+        kind: LBBlockKind.muted,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [chip, const SizedBox(height: 6), text],
+              )
+            : Row(
+                children: [
+                  chip,
+                  const SizedBox(width: 10),
+                  Expanded(child: text),
+                ],
+              ),
+      ),
     );
   }
 }

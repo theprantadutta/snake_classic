@@ -1129,6 +1129,28 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для покупки за монеты нужно подключение к интернету.';
 
   @override
+  String get storePriceNoticeOfflineChip => 'ОФЛАЙН';
+
+  @override
+  String get storePriceNoticeUsdChip => 'USD';
+
+  @override
+  String get storeOfflineNotice =>
+      'Вы офлайн. Для покупок нужно подключение к интернету.';
+
+  @override
+  String get storeOfflineUsdNotice =>
+      'Вы офлайн, поэтому цены показаны в долларах США и могут отличаться от местных. Для покупок нужно подключение к интернету.';
+
+  @override
+  String get storeUsdPricesNotice =>
+      'Цены магазина не загрузились, поэтому они показаны в долларах США и могут отличаться от местных.';
+
+  @override
+  String get storePurchaseNeedsConnection =>
+      'Сейчас не удаётся связаться с магазином. Проверьте подключение к интернету и попробуйте снова.';
+
+  @override
   String get storeCoinCosmeticBusy =>
       'Магазин занят. Монеты не списаны, попробуй ещё раз.';
 

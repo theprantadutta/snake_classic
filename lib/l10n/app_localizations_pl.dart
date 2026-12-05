@@ -1135,6 +1135,28 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zakup za monety wymaga połączenia z internetem.';
 
   @override
+  String get storePriceNoticeOfflineChip => 'OFFLINE';
+
+  @override
+  String get storePriceNoticeUsdChip => 'USD';
+
+  @override
+  String get storeOfflineNotice =>
+      'Jesteś offline. Zakupy wymagają połączenia z internetem.';
+
+  @override
+  String get storeOfflineUsdNotice =>
+      'Jesteś offline, więc ceny są podane w dolarach amerykańskich i mogą różnić się od ceny lokalnej. Zakupy wymagają połączenia z internetem.';
+
+  @override
+  String get storeUsdPricesNotice =>
+      'Nie udało się wczytać cen ze sklepu, więc są podane w dolarach amerykańskich i mogą różnić się od ceny lokalnej.';
+
+  @override
+  String get storePurchaseNeedsConnection =>
+      'Nie można teraz połączyć się ze sklepem. Sprawdź połączenie z internetem i spróbuj ponownie.';
+
+  @override
   String get storeCoinCosmeticBusy =>
       'Sklep jest zajęty. Nic nie pobrano, spróbuj ponownie.';
 

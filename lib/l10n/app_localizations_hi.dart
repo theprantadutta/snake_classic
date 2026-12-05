@@ -1136,6 +1136,28 @@ class AppLocalizationsHi extends AppLocalizations {
       'सिक्कों से खरीदने के लिए इंटरनेट कनेक्शन चाहिए।';
 
   @override
+  String get storePriceNoticeOfflineChip => 'ऑफ़लाइन';
+
+  @override
+  String get storePriceNoticeUsdChip => 'USD';
+
+  @override
+  String get storeOfflineNotice =>
+      'आप ऑफ़लाइन हैं। खरीदारी के लिए इंटरनेट कनेक्शन चाहिए।';
+
+  @override
+  String get storeOfflineUsdNotice =>
+      'आप ऑफ़लाइन हैं, इसलिए कीमतें अमेरिकी डॉलर में दिख रही हैं और आपकी स्थानीय कीमत से अलग हो सकती हैं। खरीदारी के लिए इंटरनेट कनेक्शन चाहिए।';
+
+  @override
+  String get storeUsdPricesNotice =>
+      'स्टोर की कीमतें लोड नहीं हुईं, इसलिए कीमतें अमेरिकी डॉलर में दिख रही हैं और आपकी स्थानीय कीमत से अलग हो सकती हैं।';
+
+  @override
+  String get storePurchaseNeedsConnection =>
+      'अभी स्टोर से जुड़ नहीं पा रहे। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
   String get storeCoinCosmeticBusy =>
       'स्टोर अभी व्यस्त है। कोई सिक्का नहीं कटा, फिर कोशिश करें।';
 
