@@ -130,6 +130,12 @@ class NotificationService {
 
       _initialized = true;
       AppLogger.success('Notification service initialized successfully');
+
+      // A cold start asked to cancel the Day-1 reminder before the plugin
+      // was ready (see cancelDayOneReminder). Apply it now.
+      if (_dayOneCancelPending) {
+        await cancelDayOneReminder();
+      }
     } catch (e) {
       AppLogger.error('Failed to initialize notification service', e);
       // Don't rethrow — notification failure shouldn't crash the app
@@ -1011,6 +1017,31 @@ class NotificationService {
   /// "you just put me down".
   static const int _dayOneDelayHours = 20;
 
+  /// Set when [cancelDayOneReminder] ran before [initialize] finished;
+  /// [initialize] applies it once the plugin can cancel.
+  bool _dayOneCancelPending = false;
+
+  @visibleForTesting
+  bool get dayOneCancelPending => _dayOneCancelPending;
+
+  /// iOS foreground presentation for the Day-1 reminder: all off. These
+  /// flags only govern a notification that arrives while the app is in the
+  /// foreground (iOS still shows it normally when the app is in the
+  /// background), so the reminder can never pop over a player who is already
+  /// in the game — the same rule [NotificationPolicy.showInForeground]
+  /// applies to the server's reminder pushes. Android has no per-notification
+  /// equivalent for a scheduled local notification; there the reminder is
+  /// cancelled whenever the app comes to the front (cold start or resume).
+  @visibleForTesting
+  static const DarwinNotificationDetails dayOneIosDetails =
+      DarwinNotificationDetails(
+    presentAlert: false,
+    presentBanner: false,
+    presentList: false,
+    presentSound: false,
+    presentBadge: false,
+  );
+
   /// Schedules the one-shot Day-1 comeback reminder.
   ///
   /// [highScore] personalises the copy — a specific number to beat converts
@@ -1067,9 +1098,12 @@ class NotificationService {
       );
       const details = NotificationDetails(
         android: androidDetails,
-        iOS: DarwinNotificationDetails(),
+        iOS: dayOneIosDetails,
       );
 
+      // Arming a new reminder supersedes any cancel still queued from the
+      // cold start: this one is for 20 h after the game that just ended.
+      _dayOneCancelPending = false;
       await _localNotifications.zonedSchedule(
         id: _dayOneReminderId,
         title: l10n.dayOneReminderTitle,
@@ -1130,8 +1164,19 @@ class NotificationService {
   /// Cancels a pending Day-1 reminder. Called when the player returns on their
   /// own — they retained themselves, so the nudge has no job left to do and
   /// firing it anyway would read as nagging.
+  ///
+  /// Also called on a cold start, before the plugin is necessarily up (the
+  /// bootstrap initializes it unawaited). That call used to return early on
+  /// `!_initialized`, so a player who reopened the app from scratch — rather
+  /// than resuming it — kept the pending reminder, and it could then fire
+  /// while they were playing. The request is now remembered and applied by
+  /// [initialize] the moment the plugin is ready.
   Future<void> cancelDayOneReminder() async {
-    if (!_initialized) return;
+    if (!_initialized) {
+      _dayOneCancelPending = true;
+      return;
+    }
+    _dayOneCancelPending = false;
     try {
       await _localNotifications.cancel(id: _dayOneReminderId);
     } catch (e) {

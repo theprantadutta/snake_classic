@@ -705,6 +705,11 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setImmersiveMode();
+    // A cold start is a return too, and `resumed` does not fire for one, so
+    // the cancel in didChangeAppLifecycleState never ran for it: a player who
+    // relaunched the app could have the Day-1 nudge pop up mid-game. Queued
+    // until the (unawaited) notification init lands; re-armed on game over.
+    unawaited(NotificationService().cancelDayOneReminder());
   }
 
   @override
