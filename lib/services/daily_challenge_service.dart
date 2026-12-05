@@ -625,6 +625,21 @@ class DailyChallengeService extends ChangeNotifier {
     return _lastLoadDate != today || _challenges.isEmpty;
   }
 
+  /// Background top-up, the daily twin of
+  /// [WeeklyQuestService.refreshIfStale]: fetches (and persists to Drift)
+  /// today's challenges only when this session hasn't already, so a launch
+  /// whose JWT arrived after the startup preload — or a session that crossed
+  /// midnight — still caches the day's list for a later offline start.
+  /// Called after a successful sync drain. Never throws.
+  Future<void> refreshIfStale() async {
+    // Date only, not [needsRefresh]: a day the server answered with an empty
+    // list must not refetch on every drain.
+    final today = DateTime.now().toIso8601String().split('T')[0];
+    if (_isLoading || _lastLoadDate == today) return;
+    if (!ApiService().isAuthenticated) return;
+    await refreshChallenges();
+  }
+
   DailyChallenge? getChallengeById(String id) {
     try {
       return _challenges.firstWhere((c) => c.id == id);

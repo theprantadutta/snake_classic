@@ -508,6 +508,18 @@ class WeeklyQuests extends Table {
   /// Sync-engine timestamp — see [GameSettings.updatedAt].
   DateTimeColumn get updatedAt =>
       dateTime().withDefault(currentDateAndTime)();
+  /// ChallengeDifficulty.name ('easy' / 'medium' / 'hard') from the server's
+  /// quest definition (v26). Null on rows written before v26 and on rows the
+  /// sync snapshot restore created (its payload has no difficulty); the next
+  /// server refresh fills it in. Readers treat null as "unknown" and fall
+  /// back to easy. Device cache only — not part of the sync payload.
+  TextColumn get difficulty => text().nullable()();
+  /// The game mode a GameMode quest must be played in (v26), as the server
+  /// spells it. Null either means "any mode" (a server-written row, where
+  /// [difficulty] is set too) or "unknown" (a pre-v26 / snapshot-restore row,
+  /// where [difficulty] is also null). The service tells the two apart by
+  /// [difficulty]. Device cache only — not part of the sync payload.
+  TextColumn get requiredGameMode => text().nullable()();
 }
 
 // =====================================================
@@ -1066,7 +1078,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1372,6 +1384,15 @@ class AppDatabase extends _$AppDatabase {
           // control layout. Defaults (1 = normal) keep every install as it was.
           await _addColumnIfMissing(m, devicePreferences, devicePreferences.controlSizeIndex);
           await _addColumnIfMissing(m, devicePreferences, devicePreferences.swipeSensitivityIndex);
+        }
+        if (from < 26) {
+          // v26: weekly quest difficulty and required game mode, so an
+          // offline Weekly screen shows the real EASY / MEDIUM / HARD and a
+          // game-mode quest only counts games in its own mode. Nullable with
+          // no default: existing rows read as unknown until the next server
+          // refresh writes the real values.
+          await _addColumnIfMissing(m, weeklyQuests, weeklyQuests.difficulty);
+          await _addColumnIfMissing(m, weeklyQuests, weeklyQuests.requiredGameMode);
         }
       });
     },

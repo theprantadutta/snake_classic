@@ -43,6 +43,24 @@ class WeeklyQuestService extends ChangeNotifier {
   /// instead of serving the previous user's stale list.
   String? _hydratedUserId;
 
+  /// Quests whose server definition (difficulty + required game mode) is not
+  /// in Drift: hydrated from a row whose difficulty column is null, i.e. a
+  /// row from before schema v26 or one the sync snapshot restore created.
+  /// Both v26 columns are written together by every server refresh, so a
+  /// null difficulty means the required mode is unknown too (a null mode on
+  /// a row WITH a difficulty genuinely means "any mode").
+  ///
+  /// For these quests: difficulty displays as easy but is never written back
+  /// (the columns stay null until a refresh), and a mode-specific quest takes
+  /// no offline progress — see [_applyLocalProgress].
+  final Set<String> _unknownDefinitionIds = {};
+
+  /// Whether [questId]'s difficulty / required mode came from a pre-v26 row
+  /// and is still unknown.
+  @visibleForTesting
+  bool isDefinitionUnknown(String questId) =>
+      _unknownDefinitionIds.contains(questId);
+
   List<WeeklyQuest> get quests => List.unmodifiable(_quests);
   bool get isLoading => _isLoading;
 
@@ -77,6 +95,21 @@ class WeeklyQuestService extends ChangeNotifier {
     }
   }
 
+  /// Background top-up for when the app is online but the Weekly screen has
+  /// not been opened: fetches this week's quests only if the cached copy is
+  /// [isStale] (or was never fetched this session), so a later offline
+  /// session has them. Called after a successful sync drain — the moment we
+  /// know there is both a backend session and a working connection — which
+  /// also covers a launch whose JWT arrived after the startup preload.
+  /// Never throws; a no-op when unauthenticated or a refresh is in flight.
+  Future<void> refreshIfStale() async {
+    if (_isLoading || !isStale) return;
+    if (!ApiService().isAuthenticated) return;
+    // refresh() reconciles against the Drift rows itself (MAX progress,
+    // absorbing claimed), so nothing local is lost by fetching first.
+    await refresh();
+  }
+
   /// Pull-to-refresh entry point. Fetches the current week's quests from
   /// the backend, persists them to Drift (without enqueuing sync rows
   /// — these came FROM the backend), and rebuilds the in-memory list.
@@ -84,6 +117,7 @@ class WeeklyQuestService extends ChangeNotifier {
   /// the screen.
   Future<void> refresh() async {
     if (!ApiService().isAuthenticated) return;
+    if (_isLoading) return; // one fetch at a time; the result is shared
     _isLoading = true;
     notifyListeners();
     try {
@@ -109,35 +143,56 @@ class WeeklyQuestService extends ChangeNotifier {
         }
       }
 
-      // Reconcile each backend quest against its local Drift row, which is
-      // the offline-durable source of truth. currentProgress is monotonic so
-      // we take MAX (client-ahead offline gains win); isCompleted /
-      // claimedReward are absorbing-true. Without the MAX-merge a refresh
-      // would clobber progress the client earned offline but hasn't pushed.
-      final localById = await _loadLocalById();
-      _quests = [
-        for (final q in parsed) _mergeWithLocal(q, localById[q.id]),
-      ];
-
-      // Persist the reconciled quests to Drift so the next cold-start can
-      // hydrate from cache without a network round-trip. enqueueSync: false —
-      // the backend half came FROM the backend, and any client-ahead delta
-      // already carries its own outbox row from when reportProgressBatch
-      // wrote it.
-      for (final q in _quests) {
-        await _storageService.gameDao.upsertWeeklyQuest(
-          _toCompanion(q),
-          enqueueSync: false,
-        );
-      }
-
-      _lastSuccessfulRefresh = DateTime.now();
+      await setQuestsFromBackend(parsed);
     } catch (e) {
       AppLogger.error('WeeklyQuestService.refresh errored', e);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Apply a freshly-fetched quest list: reconcile it with Drift, persist
+  /// it, and make it the in-memory list. Split out of [refresh] so the
+  /// persistence half can be exercised without a network.
+  @visibleForTesting
+  Future<void> setQuestsFromBackend(List<WeeklyQuest> parsed) async {
+    // Reconcile each backend quest against its local Drift row, which is
+    // the offline-durable source of truth. currentProgress is monotonic so
+    // we take MAX (client-ahead offline gains win); isCompleted /
+    // claimedReward are absorbing-true. Without the MAX-merge a refresh
+    // would clobber progress the client earned offline but hasn't pushed.
+    final localById = await _loadLocalById();
+    _quests = [
+      for (final q in parsed) _mergeWithLocal(q, localById[q.id]),
+    ];
+    // Every quest now carries the server's difficulty and required mode.
+    _unknownDefinitionIds.removeAll(parsed.map((q) => q.id));
+
+    // Persist the reconciled quests to Drift so the next cold-start can
+    // hydrate from cache without a network round-trip. enqueueSync: false —
+    // the backend half came FROM the backend, and any client-ahead delta
+    // already carries its own outbox row from when reportProgressBatch
+    // wrote it.
+    for (final q in _quests) {
+      await _storageService.gameDao.upsertWeeklyQuest(
+        _toCompanion(q),
+        enqueueSync: false,
+      );
+    }
+
+    _lastSuccessfulRefresh = DateTime.now();
+  }
+
+  /// Test-only: drop the singleton's in-memory state so each test starts
+  /// from a cold start.
+  @visibleForTesting
+  void resetForTesting() {
+    _quests = [];
+    _isLoading = false;
+    _lastSuccessfulRefresh = null;
+    _hydratedUserId = null;
+    _unknownDefinitionIds.clear();
   }
 
   /// Local Drift quest rows keyed by quest id — the offline-durable source
@@ -269,6 +324,18 @@ class WeeklyQuestService extends ChangeNotifier {
       final quest = _quests[i];
       if (quest.type != type) continue;
       if (quest.isCompleted) continue;
+      // A GameMode quest from a pre-v26 row: we don't know which mode it
+      // wants, so it takes no local progress until a server refresh fills
+      // the definition in. Deliberately the cautious side: counting a game
+      // in the wrong mode could complete the quest, and completed / claimed
+      // are absorbing-true (sync merges OR them), so a wrong completion and
+      // its reward could never be taken back. A skipped game is only a
+      // delay — and when online, the legacy progress push below still
+      // reports it to the server, which knows the mode.
+      if (type == WeeklyQuestType.gameMode &&
+          _unknownDefinitionIds.contains(quest.id)) {
+        continue;
+      }
       if (type == WeeklyQuestType.gameMode &&
           quest.requiredGameMode != null &&
           gameMode != null &&
@@ -383,11 +450,17 @@ class WeeklyQuestService extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   WeeklyQuest _fromRow(db.WeeklyQuest row) {
+    final stored = row.difficulty;
+    if (stored == null) {
+      _unknownDefinitionIds.add(row.questId);
+    } else {
+      _unknownDefinitionIds.remove(row.questId);
+    }
     return WeeklyQuest(
       id: row.questId,
       weekStartDate: row.weekStartDate,
       type: WeeklyQuestType.fromString(row.questType),
-      difficulty: ChallengeDifficulty.easy, // Drift mirror doesn't track this
+      difficulty: weeklyQuestDifficultyFromColumn(stored),
       title: row.title,
       description: row.description,
       targetValue: row.targetValue,
@@ -396,6 +469,7 @@ class WeeklyQuestService extends ChangeNotifier {
       claimedReward: row.claimedReward,
       coinReward: row.coinReward,
       battlePassXpReward: row.battlePassXpReward,
+      requiredGameMode: row.requiredGameMode,
       completedAt: row.completedAt,
     );
   }
@@ -414,6 +488,22 @@ class WeeklyQuestService extends ChangeNotifier {
       claimedReward: Value(q.claimedReward),
       weekStartDate: Value(q.weekStartDate),
       completedAt: Value(q.completedAt),
+      // Absent (not null) for an unknown definition, so the upsert leaves
+      // both columns as they are instead of baking in the easy fallback or
+      // turning "unknown mode" into "any mode".
+      difficulty: _unknownDefinitionIds.contains(q.id)
+          ? const Value.absent()
+          : Value(q.difficulty.name),
+      requiredGameMode: _unknownDefinitionIds.contains(q.id)
+          ? const Value.absent()
+          : Value(q.requiredGameMode),
     );
   }
 }
+
+/// Reads the weekly_quests.difficulty column. Null (a row from before schema
+/// v26, or one the snapshot restore wrote) keeps the old behaviour: easy.
+ChallengeDifficulty weeklyQuestDifficultyFromColumn(String? stored) =>
+    stored == null
+        ? ChallengeDifficulty.easy
+        : ChallengeDifficulty.fromString(stored);

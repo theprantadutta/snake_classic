@@ -20,6 +20,8 @@ import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/daily_challenge_service.dart';
 import 'package:snake_classic/services/sync/statistics_merge.dart';
 import 'package:snake_classic/services/sync/sync_status.dart';
+import 'package:snake_classic/services/weekly_quest_service.dart'
+    show WeeklyQuestService;
 import 'package:snake_classic/utils/logger.dart';
 import 'package:snake_classic/widgets/sync_restore_overlay.dart';
 
@@ -917,6 +919,15 @@ class SyncEngine {
       // delay or fail the drain, and it is idempotent, so a failure now is
       // retried on the next trigger.
       unawaited(DailyChallengeService().refreshSettlements());
+
+      // A drain that pushed something proves there is a backend session and
+      // a working connection, so top up the quest definitions the player
+      // would need offline later. Both are no-ops once fetched this session
+      // (daily: today's list; weekly: within 12 h), so this costs a GET only
+      // when the startup preload missed — e.g. the JWT landed after it, or
+      // the Weekly screen was never opened.
+      unawaited(DailyChallengeService().refreshIfStale());
+      unawaited(WeeklyQuestService().refreshIfStale());
     } catch (e) {
       AppLogger.error('SyncEngine drain failed', e);
       _publishStatus(

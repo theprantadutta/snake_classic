@@ -13,6 +13,7 @@ import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/services/tournament_service.dart';
+import 'package:snake_classic/services/weekly_quest_service.dart';
 import 'package:snake_classic/utils/logger.dart';
 
 /// Centralized data cache that preloads all app data at startup.
@@ -159,6 +160,7 @@ class AppDataCache extends ChangeNotifier {
         _loadRecentAchievements(),
         _loadReplayKeys(),
         _loadDailyChallenges(),
+        _warmWeeklyQuests(),
         _loadPlayerProgress(),
 
         // Group 2: Network data (with timeout + fallback). Skipped entirely on
@@ -283,6 +285,27 @@ class AppDataCache extends ChangeNotifier {
       _dailyChallenges = service.challenges;
     } catch (e) {
       if (kDebugMode) print('AppDataCache: Daily challenges load warning: $e');
+    }
+  }
+
+  /// Hydrates weekly quests from Drift and, when there is a backend session,
+  /// starts a background fetch that persists this week's quests to Drift.
+  ///
+  /// Weekly quests used to be fetched only when the Weekly screen opened, so
+  /// a player who never opened it online had nothing to show on a later
+  /// offline start. Only the Drift read is awaited here (local, fast);
+  /// [WeeklyQuestService.initialize] fires the network refresh unawaited, so
+  /// the loading screen never waits on it. Deliberately NOT gated on
+  /// skipNetwork: a first online session is exactly the one whose quests an
+  /// offline second session needs. If the JWT isn't ready yet, the
+  /// post-drain [WeeklyQuestService.refreshIfStale] picks it up later.
+  Future<void> _warmWeeklyQuests() async {
+    try {
+      await WeeklyQuestService().initialize().timeout(
+            const Duration(seconds: 2),
+          );
+    } catch (e) {
+      if (kDebugMode) print('AppDataCache: Weekly quests warm-up warning: $e');
     }
   }
 

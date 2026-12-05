@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snake_classic/data/database/app_database.dart';
@@ -22,6 +23,9 @@ import 'package:snake_classic/data/database/app_database.dart';
 /// number to an older value, and reopens. That is exactly the state of a
 /// device whose upgrade was interrupted after its last step: the columns are
 /// there, the version says they are not. The upgrade must complete.
+/// The schema version every upgrade must land on.
+const current = 26;
+
 void main() {
   late Directory dir;
 
@@ -51,17 +55,25 @@ void main() {
   }
 
   // Every version a shipped build could have left a device at.
-  for (var from = 1; from < 25; from++) {
+  test('the replay tests cover the current schema version', () async {
+    // Bumping schemaVersion without extending this file would silently leave
+    // the newest step untested.
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    expect(db.schemaVersion, current);
+  });
+
+  for (var from = 1; from < current; from++) {
     test('replaying the upgrade from v$from onto a complete schema succeeds',
         () async {
       final file = await completeSchemaStampedAs(from);
       final db = AppDatabase.forTesting(NativeDatabase(file));
       addTearDown(db.close);
 
-      // Any query opens the database, which runs onUpgrade(from, 25).
+      // Any query opens the database, which runs onUpgrade(from, current).
       await db.customSelect('SELECT 1').get();
 
-      expect(await userVersion(db), 25, reason: 'the upgrade completed');
+      expect(await userVersion(db), current, reason: 'the upgrade completed');
 
       // The schema is still whole: the columns the crash loops were about,
       // and the newest table, all readable.
@@ -88,6 +100,10 @@ void main() {
         'SELECT bronze_grants_absorbed, silver_grants_absorbed, '
         'gold_grants_absorbed FROM premium_status LIMIT 1',
       ).get();
+      await db.customSelect(
+        'SELECT quest_id, difficulty, required_game_mode '
+        'FROM weekly_quests LIMIT 1',
+      ).get();
       await db.initializeDefaults();
     });
   }
@@ -107,7 +123,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
-    expect(await userVersion(db), 25);
+    expect(await userVersion(db), current);
 
     final now = DateTime(2026, 10, 3, 9);
     await db.telemetryDao.upsertSession(
@@ -138,7 +154,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
-    expect(await userVersion(db), 25);
+    expect(await userVersion(db), current);
   });
 
   test('a real v23 database gains the absorbed counters, unknown, with its '
@@ -166,7 +182,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
-    expect(await userVersion(db), 25);
+    expect(await userVersion(db), current);
 
     final status = await db.storeDao.getPremiumStatus();
     expect(status!.bronzeTournamentEntries, 2);
@@ -201,7 +217,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
     await db.customSelect('SELECT 1').get();
-    expect(await userVersion(db), 25);
+    expect(await userVersion(db), current);
 
     expect(await db.settingsDao.isSnapMovementEnabled(), isTrue);
     expect(await db.settingsDao.getControlLayoutIndex(), 1);
@@ -216,5 +232,114 @@ void main() {
     // Writing one preference leaves the others alone.
     expect(await db.settingsDao.isSnapMovementEnabled(), isTrue);
     expect(await db.settingsDao.getControlLayoutIndex(), 1);
+  });
+
+  test('a real v25 database gains weekly quest difficulty and required mode '
+      'as unknown, with its quests and their progress intact', () async {
+    // A complete schema minus what v26 adds, stamped 25, holding a quest the
+    // player is part-way through.
+    final file = await completeSchemaStampedAs(25);
+    final raw = AppDatabase.forTesting(NativeDatabase(file));
+    await raw.customSelect('SELECT 1').get();
+    for (final column in ['difficulty', 'required_game_mode']) {
+      await raw.customStatement(
+        'ALTER TABLE weekly_quests DROP COLUMN $column',
+      );
+    }
+    final weekStart = DateTime(2026, 11, 30).millisecondsSinceEpoch ~/ 1000;
+    await raw.customStatement(
+      'INSERT INTO weekly_quests (quest_id, quest_type, title, description, '
+      'current_progress, target_value, coin_reward, battle_pass_xp_reward, '
+      'is_completed, claimed_reward, week_start_date, updated_at) VALUES '
+      "('q-1', 'GamesPlayed', 'Play 10', 'Play ten games', 4, 10, 50, 100, "
+      '0, 0, $weekStart, $weekStart)',
+    );
+    await raw.customStatement('PRAGMA user_version = 25');
+    await raw.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(db.close);
+    await db.customSelect('SELECT 1').get();
+    expect(await userVersion(db), current);
+
+    final quests = await db.gameDao.getAllWeeklyQuests();
+    expect(quests.single.questId, 'q-1');
+    expect(quests.single.currentProgress, 4);
+    expect(quests.single.coinReward, 50);
+    // Unknown until the next server refresh supplies the real values.
+    expect(quests.single.difficulty, isNull);
+    expect(quests.single.requiredGameMode, isNull);
+
+    // The columns take writes, and an upsert that leaves them absent (the
+    // snapshot restore's shape) keeps what is there.
+    await db.customStatement(
+      "UPDATE weekly_quests SET difficulty = 'hard', "
+      "required_game_mode = 'zen' WHERE quest_id = 'q-1'",
+    );
+    await db.gameDao.upsertWeeklyQuest(
+      quests.single.toCompanion(false).copyWith(
+            currentProgress: const Value(5),
+            difficulty: const Value.absent(),
+            requiredGameMode: const Value.absent(),
+          ),
+      enqueueSync: false,
+    );
+    final after = (await db.gameDao.getAllWeeklyQuests()).single;
+    expect(after.difficulty, 'hard');
+    expect(after.requiredGameMode, 'zen');
+    expect(after.currentProgress, 5);
+  });
+
+  test('replaying the v26 step onto a database that already has both '
+      'columns is a no-op that keeps the data', () async {
+    // The interrupted-upgrade shape for v26: columns present, version 25.
+    final file = await completeSchemaStampedAs(25);
+    final raw = AppDatabase.forTesting(NativeDatabase(file));
+    await raw.customSelect('SELECT 1').get();
+    await raw.customStatement(
+      'INSERT INTO weekly_quests (quest_id, quest_type, title, description, '
+      'target_value, week_start_date, difficulty, required_game_mode) VALUES '
+      "('q-2', 'GameMode', 'Zen 5', 'Play 5 zen games', 5, 0, "
+      "'medium', 'zen')",
+    );
+    await raw.customStatement('PRAGMA user_version = 25');
+    await raw.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(db.close);
+    await db.customSelect('SELECT 1').get();
+    expect(await userVersion(db), current);
+    final quest = (await db.gameDao.getAllWeeklyQuests()).single;
+    expect(quest.difficulty, 'medium');
+    expect(quest.requiredGameMode, 'zen');
+  });
+
+  test('a v26 step that only got as far as difficulty completes the other '
+      'column', () async {
+    // Each column is guarded on its own, so a half-applied v26 (difficulty
+    // there, required_game_mode not) finishes instead of tripping on the
+    // column it already has.
+    final file = await completeSchemaStampedAs(25);
+    final raw = AppDatabase.forTesting(NativeDatabase(file));
+    await raw.customSelect('SELECT 1').get();
+    await raw.customStatement(
+      'ALTER TABLE weekly_quests DROP COLUMN required_game_mode',
+    );
+    await raw.customStatement(
+      'INSERT INTO weekly_quests (quest_id, quest_type, title, description, '
+      'target_value, week_start_date, difficulty) VALUES '
+      "('q-3', 'Score', 'Score 500', 'Score 500 in one game', 500, 0, "
+      "'hard')",
+    );
+    await raw.customStatement('PRAGMA user_version = 25');
+    await raw.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(db.close);
+    await db.customSelect('SELECT 1').get();
+    expect(await userVersion(db), current);
+    final quest = (await db.gameDao.getAllWeeklyQuests()).single;
+    expect(quest.difficulty, 'hard');
+    expect(quest.requiredGameMode, isNull);
   });
 }
