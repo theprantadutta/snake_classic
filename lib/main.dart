@@ -90,6 +90,22 @@ const Duration _bootstrapBudget = Duration(seconds: 25);
 /// finished, and only starts over after a run actually failed.
 Future<void>? _bootstrapRun;
 
+/// Firebase.initializeApp, started in [main] so it overlaps Sentry's init.
+/// Consumed (and cleared) by [_bootstrap]; a retry after a failure starts a
+/// fresh one there.
+Future<void>? _firebaseInit;
+
+Future<void> _startFirebaseInit() {
+  final init = Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ).then((_) {});
+  // Nobody awaits this until _bootstrap reaches it. ignore() keeps an early
+  // failure from surfacing as an unhandled async error in the meantime; the
+  // await in _bootstrap still receives the error and reports it.
+  init.ignore();
+  return init;
+}
+
 Future<void> _bootstrapOnce() {
   return _bootstrapRun ??= _bootstrap().catchError((Object e, StackTrace s) {
     _bootstrapRun = null;
@@ -102,6 +118,13 @@ void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   registerThemeScenes();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // Firebase's Dart-side setup (it collects every Firebase plugin's
+  // constants over the platform channel; ~250 ms on a Galaxy A24) runs on a
+  // background executor natively, so start it now and let it overlap
+  // Sentry's init instead of following it. _bootstrap awaits this future, so
+  // a failure is still thrown — and reported — there.
+  _firebaseInit = _startFirebaseInit();
 
   // BEFORE SentryFlutter.init, not after.
   //
@@ -117,11 +140,12 @@ void main() async {
   // Everything else runs inside Sentry's init, via appRunner. That gives us
   // two things the old arrangement could not:
   //
-  //   1. The bootstrap itself is instrumented. Sentry is up before Firebase,
-  //      before DI, before the database — so a failure in any of them is
-  //      reportable. Crashlytics could not report anything that happened
-  //      before Firebase initialized, which is exactly where the worst
-  //      startup crashes live.
+  //   1. The bootstrap itself is instrumented. Sentry is up before DI and
+  //      the database, and before anything awaits Firebase (whose init
+  //      starts above but is awaited in _bootstrap) — so a failure in any
+  //      of them is reportable. Crashlytics could not report anything that
+  //      happened before Firebase initialized, which is exactly where the
+  //      worst startup crashes live.
   //   2. Unhandled async errors in the boot sequence are captured rather
   //      than lost. On mobile the SDK does this through
   //      PlatformDispatcher.onError (OnErrorIntegration), not by wrapping
@@ -245,9 +269,10 @@ Future<void> _bootstrap() async {
     // button permanently useless for anyone whose first attempt got this far.
     AppLogger.firebase('Initializing Firebase...');
     if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      // Usually already under way since main(); see _startFirebaseInit.
+      final early = _firebaseInit;
+      _firebaseInit = null;
+      await (early ?? _startFirebaseInit());
       AppLogger.success('Firebase initialized successfully');
     } else {
       AppLogger.info('Firebase already initialized — reusing existing app');
@@ -380,15 +405,18 @@ Future<void> _bootstrap() async {
     // PremiumCubit.initialize() already calls it. Calling it twice would
     // double-subscribe to the purchase stream.
     AppLogger.info('Initializing services...');
-    await AudioService().initialize().timeout(
-      const Duration(seconds: 10),
-      onTimeout: () {
-        AppLogger.warning(
-          'Audio service init timed out — continuing without audio',
-        );
-      },
+    // Not awaited. Starting SoLoud and loading every sound effect took
+    // 300–430 ms on a Galaxy A24 and was the largest single step between
+    // launch and the first screen. Nothing on the way to Home needs it:
+    // every playback path is gated on AudioService being initialized, its
+    // engine operations run in order through one queue, initialize() starts
+    // the menu loop itself when it finishes, and GameCubit.initialize awaits
+    // this same queued init before the first game.
+    unawaited(
+      AudioService().initialize().catchError(
+            (Object e) => AppLogger.warning('Audio service init failed: $e'),
+          ),
     );
-    AppLogger.success('Audio service initialized');
 
     // NotificationService.initialize() is no longer called here — it
     // requests the OS notification permission as a side effect, and

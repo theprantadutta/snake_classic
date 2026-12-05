@@ -421,8 +421,8 @@ class _LoadingScreenState extends State<LoadingScreen>
   Future<void> _initializeAudio() async {
     try {
       AppLogger.audio('Verifying audio service');
-      // Audio already initialized in main() with sounds pre-loaded
-      // Just access the singleton to verify it exists
+      // main() starts the audio init without awaiting it (it is not needed
+      // to reach Home); this only touches the singleton.
       AudioService();
       AppLogger.success('Audio service verified - sounds pre-loaded and ready');
     } catch (e) {
