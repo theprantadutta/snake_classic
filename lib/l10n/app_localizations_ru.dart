@@ -1097,6 +1097,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Последние монеты ещё синхронизируются. Попробуй чуть позже.';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'Цена только что изменилась. Проверь новую цену и попробуй ещё раз.';
+
+  @override
+  String get storeWeeklyPicks => 'Подборка недели';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'Одна подборка и одни цены для всех. Новая подборка $date.';
+  }
+
+  @override
+  String get storeWeeklySale => 'СКИДКА';
+
+  @override
+  String get storeCoinLadder => 'Ещё за монеты';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'Уже по карману: $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$coins¢ до: $item';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'Для покупки за монеты нужно подключение к интернету.';
 

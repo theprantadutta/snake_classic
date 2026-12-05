@@ -1104,6 +1104,34 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके नए सिक्के अभी सिंक हो रहे हैं। थोड़ी देर में फिर कोशिश करें।';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'यह कीमत अभी बदल गई। नई कीमत देखें और फिर कोशिश करें।';
+
+  @override
+  String get storeWeeklyPicks => 'इस हफ़्ते की चुनिंदा चीज़ें';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'सबके लिए वही चीज़ें और वही कीमतें। नई चीज़ें $date को।';
+  }
+
+  @override
+  String get storeWeeklySale => 'सेल';
+
+  @override
+  String get storeCoinLadder => 'सिक्कों से और भी';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'अब खरीद सकते हैं: $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$item के लिए $coins¢ और';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'सिक्कों से खरीदने के लिए इंटरनेट कनेक्शन चाहिए।';
 

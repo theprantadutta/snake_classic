@@ -305,6 +305,36 @@ This lifts coin-paying ad views directly. It does not touch the revive and conti
    - Coin-pack sales.
 4. **Before anything else:** run the GA4 placement breakdown in §4.2. If revive and continue account for most of the lost views, that is an early-game / A/B-test question, not an economy one, and it should go to whoever owns those tests.
 
+## 7. What was built (2026-12-05, uncommitted at time of writing)
+
+The owner chose Option A on 2026-12-05.
+
+**Ladder** (backend `CoinCosmeticCatalog.Items`; ~29.7K coins in all):
+
+| Coins | Trails | Skins |
+|---:|---|---|
+| 300 | glow (8.1.0) | |
+| 400 | particle | |
+| 500 | neon (8.1.0) | |
+| 800 | shadow | fire (8.1.0) |
+| 1,200 | rainbow | ice |
+| 1,500 | fire | |
+| 2,000 | electric | golden |
+| 2,500 | star | electric |
+| 3,500 | | shadow |
+| 4,500 | | neon |
+| 6,000 | | rainbow |
+
+Coin prices follow the real-money tier, so a pricier store item never costs fewer coins. IAP prices and products are untouched. Still purchase / Pro only: skins dragon, galaxy, crystal, cosmic; trails cosmic, crystal, dragon; every theme.
+
+**Weekly shelf** (`WeeklyCoinShelf`): 1 skin + 2 trails, 20% off (rounded down to 10), chosen from the UTC ISO week alone, so every player sees the same shelf and prices. Each type is walked in a fixed price-mixed order; nothing repeats until every item has been on, and never two weeks running. Week of Dec 7 2026: Ice Snake, Rainbow Trail, Particle Trail.
+
+**Visibility:** Coins tab = this week's picks, packs, then "More for coins" (the rest of the ladder). Goal line under the store balance, gold dots on store tabs and on Home's coin counter, a coin row in game-over NEXT UP. All hidden in the first three games, for guests (coin buys need the server) and for Pro.
+
+**Option C, cheap parts:** the four 2× coin ads (game over, daily bonus, daily challenges, weekly quest) pay at least 25 coins, from the fourth game on.
+
+**Coin packs were NOT re-priced.** The client credits a pack's coins itself (`CoinsCubit`, `PremiumCubit` from `CoinPurchaseOption`) and the coin balance syncs last-write-wins, so the amounts must change in the app and the server together; installed older builds would keep crediting the old amounts. Proposal for the owner (same prices, more coins, no product-id change): $0.99 → 400, $4.99 → 2,500, $9.99 → 6,000, $19.99 → 15,000. That needs an app release that changes `CoinPurchaseOption.availableOptions` with `ProductCatalog.CoinPacks`, deployed together, and any Play Console / App Store Connect descriptions that state a coin amount updated.
+
 ## Appendix: queries
 
 The read-only queries used are kept in the session scratchpad (`q1.sql` to `q7.sql`). They are plain `SELECT`s over `user_coin_transactions`, `user_coin_balances`, `users`, `user_premium_contents`, `user_unlocked_items`, `purchases` and `tournaments`, run with `default_transaction_read_only=on`.

@@ -146,6 +146,23 @@ class PremiumState extends Equatable {
       .where((o) => o.type == type && o.id == id)
       .firstOrNull;
 
+  /// Whether the player already owns [offer] for good on this device (a
+  /// store buy, a coin buy, Pro or a Season reward; never a temporary
+  /// unlock, which can still be bought). The coin shop's "buyable" test.
+  bool ownsCoinOffer(CoinCosmeticOffer offer) {
+    if (hasPremium) return true;
+    switch (offer.type) {
+      case 'skin':
+        return isSkinOwned(offer.id);
+      case 'trail':
+        return isTrailOwned(offer.id);
+      case 'theme':
+        final theme = PremiumContent.themeProductIds[offer.id];
+        return theme == null || isThemePermanentlyUnlocked(theme);
+    }
+    return true;
+  }
+
   const PremiumState({
     this.status = PremiumStatus.initial,
     this.tier = PremiumTier.free,

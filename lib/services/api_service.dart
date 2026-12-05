@@ -650,6 +650,7 @@ class ApiService {
   buyCosmeticWithCoins({
     required String cosmeticType,
     required String cosmeticId,
+    int? expectedPrice,
   }) async {
     try {
       final response = await http
@@ -659,6 +660,9 @@ class ApiService {
             body: jsonEncode({
               'cosmetic_type': cosmeticType,
               'cosmetic_id': cosmeticId,
+              // The price the player confirmed: the server refuses with
+              // price_changed rather than charge more (weekly sale ended).
+              'expected_price': ?expectedPrice,
             }),
           )
           .timeout(_timeout);

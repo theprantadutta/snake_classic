@@ -16,6 +16,8 @@ import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/providers/daily_challenges_provider.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
+import 'package:snake_classic/services/ads/ad_reward_floor.dart';
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/services/weekly_quest_service.dart';
@@ -143,19 +145,25 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
           final l10n = AppLocalizations.of(context)!;
           final snackTheme = context.read<ThemeCubit>().state.currentTheme;
 
+          // At least 25 once past the first three games (AdRewardFloor).
+          final bonus = AdRewardFloor.doubledBonus(
+            totalClaimed,
+            floorEnabled: FirstRunService().hasCompletedOnboarding,
+          );
+
           Future<void> doubleIt() async {
             final outcome = await ads!.showRewardedOrWait(
               placement: 'challenge_2x',
               onReward: () {
                 coins.earnCoins(
                   CoinEarningSource.dailyChallenge,
-                  customAmount: totalClaimed,
+                  customAmount: bonus,
                   itemName: 'Daily Challenges 2x',
                   metadata: const {'doubled': true},
                 );
                 showRewardToast(
                   messenger,
-                  l10n.dchDoubledBonus(totalClaimed),
+                  l10n.dchDoubledBonus(bonus),
                   icon: Icons.monetization_on,
                 );
               },

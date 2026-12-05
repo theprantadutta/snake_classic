@@ -1109,6 +1109,34 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue ultime monete si stanno ancora sincronizzando. Riprova tra un attimo.';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'Quel prezzo è appena cambiato. Controlla il nuovo prezzo e riprova.';
+
+  @override
+  String get storeWeeklyPicks => 'Scelti della settimana';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'Stessi articoli e stessi prezzi per tutti. Nuovi il $date.';
+  }
+
+  @override
+  String get storeWeeklySale => 'SCONTO';
+
+  @override
+  String get storeCoinLadder => 'Altro con le monete';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'Ora te lo puoi permettere: $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$coins¢ per $item';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'Per comprare con le monete serve una connessione a internet.';
 

@@ -249,10 +249,15 @@ class StoreTabStrip extends StatefulWidget {
     super.key,
     required this.controller,
     required this.labels,
+    this.badges = const {},
   });
 
   final TabController controller;
   final List<String> labels;
+
+  /// Tab indexes that get a small gold dot: the coin shop has something
+  /// there the player can afford now.
+  final Set<int> badges;
 
   /// Width of the edge fade.
   static const double fadeWidth = 28;
@@ -341,7 +346,27 @@ class StoreTabStripState extends State<StoreTabStrip> {
       overlayColor: WidgetStatePropertyAll(p.lime.withValues(alpha: .08)),
       splashBorderRadius: BorderRadius.circular(LB.blockRadius),
       tabs: [
-        for (final l in labels) Tab(height: 48, text: l.toUpperCase()),
+        for (var i = 0; i < labels.length; i++)
+          widget.badges.contains(i)
+              ? Tab(
+                  height: 48,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(labels[i].toUpperCase()),
+                      const SizedBox(width: 5),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: LB.gold,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Tab(height: 48, text: labels[i].toUpperCase()),
       ],
     );
   }

@@ -1996,6 +1996,48 @@ abstract class AppLocalizations {
   /// **'Your latest coins are still syncing. Try again in a moment.'**
   String get storeCoinCosmeticSyncing;
 
+  /// A coin purchase was refused because this week's sale ended between showing the price and the tap. Nothing was charged.
+  ///
+  /// In en, this message translates to:
+  /// **'That price just changed. Check the new price and try again.'**
+  String get storeCoinCosmeticPriceChanged;
+
+  /// Coins tab section label: the weekly featured shelf of coin-priced skins and trails, the same for every player
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s picks'**
+  String get storeWeeklyPicks;
+
+  /// Under the weekly picks label. date = when the shelf changes, a short locale-formatted month and day
+  ///
+  /// In en, this message translates to:
+  /// **'Same picks and prices for everyone. New picks on {date}.'**
+  String storeWeeklyPicksLine(String date);
+
+  /// Small chip on a weekly pick sold below its usual coin price
+  ///
+  /// In en, this message translates to:
+  /// **'SALE'**
+  String get storeWeeklySale;
+
+  /// Coins tab section label: every other skin and trail that can be bought with coins, cheapest first
+  ///
+  /// In en, this message translates to:
+  /// **'More for coins'**
+  String get storeCoinLadder;
+
+  /// Goal line by the coin balance (store, game over): the player has enough coins for this cosmetic. item = its name
+  ///
+  /// In en, this message translates to:
+  /// **'Affordable now: {item}'**
+  String coinGoalAffordable(String item);
+
+  /// Goal line by the coin balance: how many more coins the next cosmetic needs. ¢ = coins; coins is locale-formatted; item = its name
+  ///
+  /// In en, this message translates to:
+  /// **'{coins}¢ to {item}'**
+  String coinGoalMissing(String coins, String item);
+
   /// Coin purchase attempted offline or without a server session
   ///
   /// In en, this message translates to:

@@ -38,6 +38,8 @@ import 'package:snake_classic/services/achievement_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/ads/game_over_ad_gate.dart';
+import 'package:snake_classic/services/ads/ad_reward_floor.dart';
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/achievement_reveal_overlay.dart';
@@ -63,11 +65,17 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   /// and logged a phantom `next_goal_shown`.
   late final int _runNumber;
 
+  /// Past the player's first three games, read once like [_runNumber]: the
+  /// coin-shop goal row and the 25-coin floor on the 2× ad stay out of the
+  /// early game (A/B tests run there).
+  late final bool _pastOnboarding;
+
   final AchievementService _achievementService = AchievementService();
   final ProgressionService _progressionService = ProgressionService();
   final AudioService _audioService = AudioService();
   bool _levelUpShown = false;
   bool _doubledCoins = false; // once-per-run "watch to double coins" guard
+  int _doubleBonusCoins = 0; // what the 2× ad granted (floored, see AdRewardFloor)
 
   // Spare height goes to the run chart: lay out once with the base 9 rows,
   // measure what is left under the last block, then grow the chart by that
@@ -127,6 +135,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _runNumber = context.read<GameCubit>().runNumber;
+    _pastOnboarding = !context.read<GameCubit>().isOnboardingRun &&
+        FirstRunService().hasCompletedOnboarding;
 
     _loadAchievements();
 
@@ -550,8 +560,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                           theme: theme,
                           gameState: gameState,
                           coinsEarned:
-                              gameCubitState.coinsEarnedThisGame *
-                              (_doubledCoins ? 2 : 1),
+                              gameCubitState.coinsEarnedThisGame +
+                              _doubleBonusCoins,
                           claimable: claimable,
                           claimingAll: _claimingAll,
                           onClaimAll: () => _claimAllRewards(claimable),
@@ -608,6 +618,9 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             ),
                             child: NextGoalsPanel(
                               onOpen: (goal) => _openGoal(context, goal),
+                              // Coin-shop row: never in the first three
+                              // games, so NEXT UP there is unchanged.
+                              showCoinGoal: _pastOnboarding,
                             ),
                           ),
                         ],
@@ -681,9 +694,12 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   Future<void> _openGoal(BuildContext context, String goal) async {
     await context.read<GameCubit>().finalizeGameOver(trigger: 'goal');
     if (!context.mounted) return;
-    context.push(
-      goal == 'season' ? AppRoutes.battlePass : AppRoutes.dailyChallenges,
-    );
+    context.push(switch (goal) {
+      'season' => AppRoutes.battlePass,
+      // The coin shop: the Coins tab holds this week's picks and the ladder.
+      'coins' => '${AppRoutes.store}?tab=1',
+      _ => AppRoutes.dailyChallenges,
+    });
   }
 
   /// Light haptic as the score lands and as a new best pops. No sound: the
@@ -712,20 +728,30 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
       // Not gated on a loaded ad: a revive or CONTINUE just before this
       // screen usually took the only pooled one, so the button used to say
       // "no ad" exactly when the player wanted it. This loads on demand.
+      // The run's coins again, at least 25 once past the first three games.
+      final bonus = AdRewardFloor.doubledBonus(
+        coins,
+        floorEnabled: _pastOnboarding,
+      );
       final outcome = await ads.showRewardedOrWait(
         onWaitStart: () => messenger.showSnackBar(loading),
         placement: 'double_coins',
         onReward: () {
           coinsCubit.earnCoins(
             CoinEarningSource.watchedAd,
-            customAmount: coins,
+            customAmount: bonus,
             itemName: 'Game coins 2x',
             metadata: const {'doubled': true},
           );
-          if (mounted) setState(() => _doubledCoins = true);
+          if (mounted) {
+            setState(() {
+              _doubledCoins = true;
+              _doubleBonusCoins = bonus;
+            });
+          }
           showRewardToast(
             messenger,
-            l10n.goCoinsDoubled(coins),
+            l10n.goCoinsDoubled(bonus),
             icon: Icons.monetization_on,
           );
         },

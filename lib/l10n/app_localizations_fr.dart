@@ -1113,6 +1113,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes dernières pièces sont encore en cours de synchronisation. Réessaie dans un instant.';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'Ce prix vient de changer. Vérifie le nouveau prix et réessaie.';
+
+  @override
+  String get storeWeeklyPicks => 'La sélection de la semaine';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'Même sélection et mêmes prix pour tous. Nouvelle sélection le $date.';
+  }
+
+  @override
+  String get storeWeeklySale => 'PROMO';
+
+  @override
+  String get storeCoinLadder => 'Plus contre des pièces';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'À ta portée : $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$coins¢ pour $item';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'Acheter avec des pièces nécessite une connexion Internet.';
 

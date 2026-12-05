@@ -9,6 +9,9 @@ import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/models/premium_power_up.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/models/coin_cosmetic.dart';
+import 'package:snake_classic/models/coin_shop.dart';
+import 'package:snake_classic/l10n/coin_shop_l10n.dart';
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/models/temporary_grant.dart';
 import 'package:snake_classic/services/analytics/retention_events.dart';
 import 'package:snake_classic/services/api_service.dart';
@@ -249,8 +252,17 @@ class _StoreScreenState extends State<StoreScreen>
                               : null,
                         ),
                       ),
+                      ?_coinGoalPadded(
+                        premiumState,
+                        coinsState.balance.total,
+                        g,
+                      ),
                       StoreTabStrip(
                         controller: _tabController,
+                        badges: _affordableTabs(
+                          premiumState,
+                          coinsState.balance.total,
+                        ),
                         labels: [
                           l10n.storeTabPro,
                           l10n.storeTabCoins,
@@ -265,7 +277,7 @@ class _StoreScreenState extends State<StoreScreen>
                           controller: _tabController,
                           children: [
                             _buildProTab(theme, premiumState),
-                            _buildCoinsTab(theme, coinsState),
+                            _buildCoinsTab(theme, coinsState, premiumState),
                             _buildThemesTab(theme, premiumState),
                             _buildSkinsTab(theme, premiumState),
                             _buildTrailsTab(theme, premiumState),
@@ -683,7 +695,11 @@ class _StoreScreenState extends State<StoreScreen>
   // COINS TAB
   // ===========================================================================
 
-  Widget _buildCoinsTab(GameTheme theme, CoinsState coinsState) {
+  Widget _buildCoinsTab(
+    GameTheme theme,
+    CoinsState coinsState,
+    PremiumState premiumState,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
     final options = CoinPurchaseOption.availableOptions;
@@ -692,11 +708,55 @@ class _StoreScreenState extends State<StoreScreen>
       orElse: () =>
           options.firstWhere((o) => o.isPopular, orElse: () => options.first),
     );
+    // The coin shop: this week's picks first (the same for every player),
+    // then the packs, then the rest of the ladder, cheapest first. Shown
+    // only where coin items can be bought: signed in, not Pro (Pro owns
+    // every cosmetic).
+    final shopOpen =
+        ApiService().isAuthenticated && !premiumState.hasPremium;
+    final offers = shopOpen
+        ? premiumState.knownCoinOffers
+        : const <CoinCosmeticOffer>[];
+    final picks = CoinShop.featured(offers);
+    final ladder = CoinShop.buyable(
+      offers.where((o) => !o.featured),
+      premiumState.ownsCoinOffer,
+    )..sort((a, b) => a.price.compareTo(b.price));
+    final balance = coinsState.balance.total;
+    final picksEnd = picks
+        .map((o) => o.featuredUntil)
+        .whereType<DateTime>()
+        .firstOrNull;
     return _tabList([
+      if (picks.isNotEmpty) ...[
+        LBSectionLabel(l10n.storeWeeklyPicks, color: LB.gold),
+        if (picksEnd != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              l10n.storeWeeklyPicksLine(
+                AppFormats.monthDay(
+                  picksEnd.toLocal(),
+                  Localizations.localeOf(context),
+                ),
+              ),
+              style: LBText.body(p, size: 11),
+            ),
+          ),
+        for (final offer in picks)
+          _buildCoinShopRow(offer, premiumState, balance),
+        const SizedBox(height: 14),
+      ],
       _buildCoinFeatured(featured, theme),
       const SizedBox(height: 14),
       LBSectionLabel(l10n.storeBuyCoins),
       for (final option in options) _buildCoinPackRow(option, theme),
+      if (ladder.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        LBSectionLabel(l10n.storeCoinLadder),
+        for (final offer in ladder)
+          _buildCoinShopRow(offer, premiumState, balance),
+      ],
       const SizedBox(height: 16),
       LBSectionLabel(l10n.storeEarnFreeCoins),
       // No rewarded-ad row here: the balance block above already offers
@@ -726,6 +786,211 @@ class _StoreScreenState extends State<StoreScreen>
         p,
       ),
     ]);
+  }
+
+  /// One coin-shop item (weekly pick or ladder rung): swatch, name, kind,
+  /// and its coin price (the usual price struck through while on sale).
+  /// Tapping buys it through the same confirm + server flow as the Skins /
+  /// Trails tabs. Gold when the balance covers it.
+  Widget _buildCoinShopRow(
+    CoinCosmeticOffer offer,
+    PremiumState premiumState,
+    int balance,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final name = offer.localizedName(l10n);
+    final owned = offer.owned || premiumState.ownsCoinOffer(offer);
+    final affordable = !owned && offer.price <= balance;
+    final busy = _coinBuyingKey == '${offer.type}:${offer.id}';
+    final colors =
+        offer.skin?.colors ??
+        offer.trail?.colors ??
+        [LBPalette.of(offer.theme ?? GameTheme.classic).lime];
+    final kind = switch (offer.type) {
+      'skin' => l10n.storeTabSkins,
+      'trail' => l10n.storeTabTrails,
+      _ => l10n.storeTabThemes,
+    };
+
+    final Widget trailing;
+    if (owned) {
+      trailing = Text(
+        l10n.storePillOwned,
+        style: LBText.button(p, color: p.inkMuted, size: 12),
+      );
+    } else if (busy) {
+      trailing = const StoreSpinner(color: LB.gold, size: 16);
+    } else {
+      trailing = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (offer.isDiscounted)
+            Text(
+              l10n.storeCoinPrice(context.formatInt(offer.basePrice)),
+              style: LBText.body(p, color: p.inkDim, size: 10.5).copyWith(
+                decoration: TextDecoration.lineThrough,
+                decorationColor: p.inkDim,
+              ),
+            ),
+          Text(
+            l10n.storeCoinPrice(context.formatInt(offer.price)),
+            style: LBText.value(
+              p,
+              color: affordable ? LB.gold : p.inkMuted,
+              size: 16,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: LBBlock(
+        kind: affordable ? LBBlockKind.gold : LBBlockKind.outline,
+        feedback: false,
+        semanticLabel: [
+          name,
+          kind,
+          if (!owned) l10n.storeCoinPrice(context.formatInt(offer.price)),
+          if (owned) l10n.storePillOwned,
+        ].join(', '),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        onTap: owned || busy ? null : () => _buyCosmeticWithCoins(offer, name),
+        child: Row(
+          children: [
+            StoreSwatch(colors: storeSwatch(colors, p.lime), cell: 7),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LBText.button(p, color: p.ink, size: 12.5),
+                        ),
+                      ),
+                      if (offer.isDiscounted && !owned) ...[
+                        const SizedBox(width: 8),
+                        LBChip(
+                          label: l10n.storeWeeklySale,
+                          kind: LBChipKind.gold,
+                          height: 18,
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(kind, style: LBText.body(p, size: 11)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            trailing,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "Affordable now: X" / "120¢ to X" under the balance, from the fourth
+  /// game on (never in the first three). Tapping opens the item's tab with
+  /// it in the featured card.
+  Widget? _buildCoinGoalLine(PremiumState premiumState, int balance) {
+    final visible = CoinShop.goalsVisible(
+      onboardingDone: FirstRunService().hasCompletedOnboarding,
+      signedIn: ApiService().isAuthenticated,
+      isPro: premiumState.hasPremium,
+    );
+    if (!visible) return null;
+    final goal = premiumState.coinGoal(balance);
+    if (goal == null) return null;
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final color = goal.affordable ? LB.gold : p.inkMuted;
+    final line = goal.line(l10n, context.formatInt);
+    return Semantics(
+      button: true,
+      label: line,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _focusCoinOffer(goal.offer),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              LBPixelIcon(
+                goal.affordable ? LBIcon.check : LBIcon.coin,
+                cell: 2.4,
+                color: color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  line,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LBText.label(p, color: color).copyWith(fontSize: 11),
+                ),
+              ),
+              LBPixelIcon(LBIcon.next, cell: 2, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _coinGoalPadded(PremiumState premiumState, int balance, double g) {
+    final line = _buildCoinGoalLine(premiumState, balance);
+    if (line == null) return null;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: g),
+      child: line,
+    );
+  }
+
+  /// Opens [offer]'s tab with it in the featured card.
+  void _focusCoinOffer(CoinCosmeticOffer offer) {
+    setState(() {
+      final skin = offer.skin;
+      final trail = offer.trail;
+      final theme = offer.theme;
+      if (skin != null) _focusSkin = skin;
+      if (trail != null) _focusTrail = trail;
+      if (theme != null) _focusTheme = theme;
+    });
+    _tabController.animateTo(offer.storeTab);
+  }
+
+  /// Tabs that hold something the player can afford now (gold dot), from
+  /// the fourth game on: Coins for a weekly pick, Skins / Trails / Themes
+  /// for their own items.
+  Set<int> _affordableTabs(PremiumState premiumState, int balance) {
+    final visible = CoinShop.goalsVisible(
+      onboardingDone: FirstRunService().hasCompletedOnboarding,
+      signedIn: ApiService().isAuthenticated,
+      isPro: premiumState.hasPremium,
+    );
+    if (!visible) return const {};
+    final affordable = CoinShop.affordable(
+      premiumState.knownCoinOffers,
+      balance,
+      premiumState.ownsCoinOffer,
+    );
+    return {
+      for (final o in affordable) o.storeTab,
+      if (affordable.any((o) => o.featured)) 1,
+    };
   }
 
   String _coinPackPrice(CoinPurchaseOption option) =>
@@ -1280,6 +1545,11 @@ class _StoreScreenState extends State<StoreScreen>
         say(l10n.storeCoinCosmeticNeedsConnection, ArcadeSnackTone.warning);
       case CoinBuyStatus.busy:
         say(l10n.storeCoinCosmeticBusy, ArcadeSnackTone.warning);
+      case CoinBuyStatus.priceChanged:
+        // This week's sale ended between showing the price and the tap.
+        // Nothing was charged; show the new price.
+        say(l10n.storeCoinCosmeticPriceChanged, ArcadeSnackTone.warning);
+        unawaited(premium.refreshCoinCatalog(getIt<CoinCosmeticsApi>()));
       case CoinBuyStatus.unknownCosmetic:
         say(l10n.storeCoinCosmeticUnavailable, ArcadeSnackTone.error);
         unawaited(premium.refreshCoinCatalog(getIt<CoinCosmeticsApi>()));

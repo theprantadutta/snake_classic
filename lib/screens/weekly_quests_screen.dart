@@ -10,6 +10,8 @@ import 'package:snake_classic/models/weekly_quest.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
+import 'package:snake_classic/services/ads/ad_reward_floor.dart';
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/services/weekly_quest_service.dart';
@@ -72,6 +74,12 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
     final coins = context.read<CoinsCubit>();
     final theme = context.read<ThemeCubit>().state.currentTheme;
 
+    // At least 25 once past the first three games (AdRewardFloor).
+    final bonus = AdRewardFloor.doubledBonus(
+      quest.coinReward,
+      floorEnabled: FirstRunService().hasCompletedOnboarding,
+    );
+
     Future<void> doubleIt() async {
       final outcome = await ads!.showRewardedOrWait(
         placement: AdService.placementWeeklyQuest2x,
@@ -80,13 +88,13 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
           // watchedAd (as the game-over 2× is), not as a second claim.
           coins.earnCoins(
             CoinEarningSource.watchedAd,
-            customAmount: quest.coinReward,
+            customAmount: bonus,
             itemName: 'Weekly quest 2x',
             metadata: {'doubled': true, 'quest_id': quest.id},
           );
           showRewardToast(
             messenger,
-            l10n.dchDoubledBonus(quest.coinReward),
+            l10n.dchDoubledBonus(bonus),
             icon: Icons.monetization_on,
           );
         },

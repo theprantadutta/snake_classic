@@ -14,6 +14,7 @@ class FakeApi implements CoinCosmeticsApi {
 
   final List<CoinBuyResponse> responses;
   final calls = <String>[];
+  final expectedPrices = <int?>[];
   bool authenticated = true;
   void Function()? onBuy;
 
@@ -21,8 +22,13 @@ class FakeApi implements CoinCosmeticsApi {
   bool get isAuthenticated => authenticated;
 
   @override
-  Future<CoinBuyResponse> buy(String type, String id) async {
+  Future<CoinBuyResponse> buy(
+    String type,
+    String id, {
+    int? expectedPrice,
+  }) async {
     calls.add('$type:$id');
+    expectedPrices.add(expectedPrice);
     onBuy?.call();
     return responses.removeAt(0);
   }
@@ -246,6 +252,36 @@ void main() {
             .status,
         CoinBuyStatus.needsConnection,
       );
+    });
+
+    test('sends the confirmed price; a price rise is refused, not charged',
+        () async {
+      const featured = CoinCosmeticOffer(
+        type: 'trail',
+        id: 'trail_glow',
+        price: 240,
+        basePrice: 300,
+        featured: true,
+        owned: false,
+      );
+      final api = FakeApi([err(400, 'price_changed')]);
+      final p = CoinCosmeticPurchaser(
+        api: api,
+        serialize: <T>(Future<T> Function() body) => body(),
+        pushBalance: () async => 1000,
+        adoptBalance: ({
+          required int serverBalance,
+          required int pushedBalance,
+          required int charged,
+          required String description,
+        }) async => fail('nothing was charged'),
+        applyOwnership: (_, _) async => fail('not owned'),
+        localBalance: () => 1000,
+      );
+      final outcome = await p.buy(featured);
+      expect(outcome.status, CoinBuyStatus.priceChanged);
+      expect(outcome.isOwned, isFalse);
+      expect(api.expectedPrices, [240]);
     });
   });
 

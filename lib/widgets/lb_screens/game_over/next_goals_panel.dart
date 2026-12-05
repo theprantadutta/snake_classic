@@ -5,10 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/l10n/coin_shop_l10n.dart';
 import 'package:snake_classic/l10n/server_text_l10n.dart';
+import 'package:snake_classic/models/coin_shop.dart';
 import 'package:snake_classic/models/daily_challenge.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
+import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
+import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/providers/daily_challenges_provider.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/retention_events.dart';
@@ -21,11 +25,19 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 ///
 /// Every row is optional; with nothing to show the panel takes no space.
 class NextGoalsPanel extends ConsumerStatefulWidget {
-  const NextGoalsPanel({super.key, required this.onOpen});
+  const NextGoalsPanel({
+    super.key,
+    required this.onOpen,
+    this.showCoinGoal = false,
+  });
 
-  /// Called with `daily` or `season` when a row is tapped, so the screen
-  /// can finalize the run before navigating.
+  /// Called with `daily`, `season` or `coins` when a row is tapped, so the
+  /// screen can finalize the run before navigating.
   final void Function(String goal) onOpen;
+
+  /// Adds the coin-shop row ("Affordable now: X" / "120¢ to X"). The screen
+  /// passes false for the first three games, so NEXT UP there is unchanged.
+  final bool showCoinGoal;
 
   @override
   ConsumerState<NextGoalsPanel> createState() => _NextGoalsPanelState();
@@ -126,6 +138,31 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       if (line != null) {
         goals.add('tomorrow');
         rows.add(_GoalRow(icon: LBIcon.gift, title: line, gold: true));
+      }
+    }
+
+    // Coins: the next coin-shop item, or one the player can buy now. A
+    // public price list against the balance, the same for everyone.
+    if (widget.showCoinGoal && coins.status == CoinsStatus.ready) {
+      final premium = context.watch<PremiumCubit>().state;
+      final visible = CoinShop.goalsVisible(
+        onboardingDone: true,
+        signedIn: ApiService().isAuthenticated,
+        isPro: premium.hasPremium,
+      );
+      final goal = visible ? premium.coinGoal(coins.balance.total) : null;
+      if (goal != null) {
+        goals.add('coins');
+        rows.add(
+          _GoalRow(
+            icon: LBIcon.coin,
+            title: goal.line(l10n, context.formatInt),
+            progress: goal.affordable ? null : goal.progress,
+            trailing: l10n.storeCoinPrice(context.formatInt(goal.offer.price)),
+            gold: goal.affordable,
+            onTap: () => _open('coins'),
+          ),
+        );
       }
     }
 

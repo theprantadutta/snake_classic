@@ -35,6 +35,10 @@ import 'package:snake_classic/services/walkthrough_service.dart';
 import 'package:snake_classic/utils/logger.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
+import 'package:snake_classic/services/ads/ad_reward_floor.dart';
+import 'package:snake_classic/models/coin_shop.dart';
+import 'package:snake_classic/l10n/coin_shop_l10n.dart';
+import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/widgets/app_update_dialog.dart';
 import 'package:snake_classic/widgets/game_mode_picker_sheet.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
@@ -481,18 +485,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 final ok = await coins.collectDailyBonus();
                 if (!ok) return;
                 logClaim(doubled: true);
-                // Grant the same amount again on ad completion → 2× total.
+                // Grant the same amount again on ad completion → 2× total,
+                // at least 25 once past the first three games.
+                final bonus = AdRewardFloor.doubledBonus(
+                  bonusCoins,
+                  floorEnabled: FirstRunService().hasCompletedOnboarding,
+                );
                 final outcome = await ads.showRewardedOrWait(
                   placement: 'daily_bonus_2x',
                   onReward: () {
                     coins.earnCoins(
                       CoinEarningSource.dailyLogin,
-                      customAmount: bonusCoins,
+                      customAmount: bonus,
                       itemName: 'Daily bonus 2x',
                     );
                     showRewardToast(
                       messenger,
-                      l10n.homeBonusDoubled(bonusCoins),
+                      l10n.homeBonusDoubled(bonus),
                     );
                   },
                   onWaitStart: () => messenger.showSnackBar(
@@ -869,10 +878,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(width: 10),
                       ],
-                      _CoinReadout(
-                        key: HomeWalkthrough.coinsKey,
-                        value: coins.total,
-                        onTap: () => context.push(AppRoutes.store),
+                      Builder(
+                        builder: (context) {
+                          // Gold dot: something in the coin shop is
+                          // affordable now. Never in the first three games.
+                          final premium = context.watch<PremiumCubit>().state;
+                          final affordable =
+                              coins.status == CoinsStatus.ready &&
+                              CoinShop.goalsVisible(
+                                onboardingDone:
+                                    FirstRunService().hasCompletedOnboarding,
+                                signedIn: ApiService().isAuthenticated,
+                                isPro: premium.hasPremium,
+                              ) &&
+                              premium.canAffordCoinItem(coins.total);
+                          return _CoinReadout(
+                            key: HomeWalkthrough.coinsKey,
+                            value: coins.total,
+                            affordable: affordable,
+                            onTap: () => context.push(
+                              affordable
+                                  ? '${AppRoutes.store}?tab=1'
+                                  : AppRoutes.store,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -1410,10 +1440,18 @@ class _HomeHeader extends StatelessWidget {
 }
 
 class _CoinReadout extends StatelessWidget {
-  const _CoinReadout({super.key, required this.value, required this.onTap});
+  const _CoinReadout({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.affordable = false,
+  });
 
   final int value;
   final VoidCallback onTap;
+
+  /// A coin-shop item is affordable now: a small gold dot after the number.
+  final bool affordable;
 
   @override
   Widget build(BuildContext context) {
@@ -1444,6 +1482,17 @@ class _CoinReadout extends StatelessWidget {
                   format: context.formatInt,
                   style: LBText.value(p, color: LB.gold, size: 15),
                 ),
+                if (affordable) ...[
+                  const SizedBox(width: 5),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: LB.gold,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

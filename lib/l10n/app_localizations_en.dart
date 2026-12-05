@@ -1100,6 +1100,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your latest coins are still syncing. Try again in a moment.';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'That price just changed. Check the new price and try again.';
+
+  @override
+  String get storeWeeklyPicks => 'This week\'s picks';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'Same picks and prices for everyone. New picks on $date.';
+  }
+
+  @override
+  String get storeWeeklySale => 'SALE';
+
+  @override
+  String get storeCoinLadder => 'More for coins';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'Affordable now: $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$coins¢ to $item';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'Buying with coins needs an internet connection.';
 

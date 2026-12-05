@@ -25,8 +25,10 @@ class CoinBuyResponse {
 abstract class CoinCosmeticsApi {
   bool get isAuthenticated;
 
-  /// POST /cosmetics/buy-with-coins.
-  Future<CoinBuyResponse> buy(String type, String id);
+  /// POST /cosmetics/buy-with-coins. [expectedPrice] is the price the
+  /// player confirmed; the server refuses (price_changed) rather than charge
+  /// more.
+  Future<CoinBuyResponse> buy(String type, String id, {int? expectedPrice});
 
   /// GET /cosmetics/coin-catalog, or null when it could not be fetched.
   Future<List<CoinCosmeticOffer>?> catalog();
@@ -41,10 +43,15 @@ class ApiCoinCosmeticsApi implements CoinCosmeticsApi {
   bool get isAuthenticated => _api.isAuthenticated;
 
   @override
-  Future<CoinBuyResponse> buy(String type, String id) async {
+  Future<CoinBuyResponse> buy(
+    String type,
+    String id, {
+    int? expectedPrice,
+  }) async {
     final r = await _api.buyCosmeticWithCoins(
       cosmeticType: type,
       cosmeticId: id,
+      expectedPrice: expectedPrice,
     );
     return CoinBuyResponse(statusCode: r.statusCode, body: r.body);
   }
@@ -77,6 +84,10 @@ enum CoinBuyStatus {
 
   /// 409 purchase_busy twice in a row. Nothing was charged.
   busy,
+
+  /// The price went up since the player confirmed it (this week's sale
+  /// ended). Nothing was charged; refresh the catalog and ask again.
+  priceChanged,
 
   /// The server doesn't sell it for coins (stale catalog).
   unknownCosmetic,
@@ -171,10 +182,18 @@ class CoinCosmeticPurchaser {
           AppLogger.info('Coin balance push failed; not buying ${offer.id}');
           return const CoinBuyOutcome(CoinBuyStatus.needsConnection);
         }
-        var response = await _api.buy(offer.type, offer.id);
+        var response = await _api.buy(
+          offer.type,
+          offer.id,
+          expectedPrice: offer.price,
+        );
         if (response.statusCode == 409) {
           // purchase_busy: nothing was charged; one retry.
-          response = await _api.buy(offer.type, offer.id);
+          response = await _api.buy(
+            offer.type,
+            offer.id,
+            expectedPrice: offer.price,
+          );
         }
         return _interpret(offer, response, pushed);
       });
@@ -228,6 +247,8 @@ class CoinCosmeticPurchaser {
           CoinBuyStatus.insufficientCoins,
           shortBy: short > 0 ? short : 0,
         );
+      case 'price_changed':
+        return const CoinBuyOutcome(CoinBuyStatus.priceChanged);
       case 'unknown_cosmetic':
         return const CoinBuyOutcome(CoinBuyStatus.unknownCosmetic);
       case 'purchase_busy':

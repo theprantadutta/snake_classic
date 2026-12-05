@@ -1087,6 +1087,34 @@ class AppLocalizationsAr extends AppLocalizations {
       'ما زالت أحدث عملاتك قيد المزامنة. حاول مرة أخرى بعد لحظات.';
 
   @override
+  String get storeCoinCosmeticPriceChanged =>
+      'تغيّر هذا السعر للتو. راجع السعر الجديد وحاول مرة أخرى.';
+
+  @override
+  String get storeWeeklyPicks => 'اختيارات هذا الأسبوع';
+
+  @override
+  String storeWeeklyPicksLine(String date) {
+    return 'الاختيارات والأسعار نفسها للجميع. اختيارات جديدة في $date.';
+  }
+
+  @override
+  String get storeWeeklySale => 'تخفيض';
+
+  @override
+  String get storeCoinLadder => 'المزيد مقابل العملات';
+
+  @override
+  String coinGoalAffordable(String item) {
+    return 'يمكنك شراؤه الآن: $item';
+  }
+
+  @override
+  String coinGoalMissing(String coins, String item) {
+    return '$coins¢ للحصول على $item';
+  }
+
+  @override
   String get storeCoinCosmeticNeedsConnection =>
       'الشراء بالعملات يحتاج إلى اتصال بالإنترنت.';
 
