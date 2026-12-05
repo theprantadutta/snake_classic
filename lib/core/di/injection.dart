@@ -9,6 +9,7 @@ import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/firebase_analytics_client.dart';
 import 'package:snake_classic/services/analytics/logger_analytics_client.dart';
 import 'package:snake_classic/services/api_service.dart';
+import 'package:snake_classic/services/coin_catalog_cache.dart';
 import 'package:snake_classic/services/offline_cache_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
@@ -337,6 +338,7 @@ Future<void> configureDependencies() async {
       coinsCubit: getIt<CoinsCubit>(),
       analytics: getIt<AnalyticsFacade>(),
       temporaryGrants: getIt<TemporaryGrantsService>(),
+      coinCatalogCache: CoinCatalogCache(),
     ),
   );
 

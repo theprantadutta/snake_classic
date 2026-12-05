@@ -72,6 +72,36 @@ class CoinCosmeticOffer {
     );
   }
 
+  /// The server's wire shape, so a cached list parses back with [tryParse].
+  Map<String, dynamic> toJson() => {
+    'cosmetic_type': type,
+    'cosmetic_id': id,
+    'coin_price': price,
+    'owned': owned,
+    'base_price': basePrice,
+    'featured': featured,
+    if (featuredUntil != null)
+      'featured_until': featuredUntil!.toUtc().toIso8601String(),
+  };
+
+  /// This offer as it stands at [now]: once a weekly pick's
+  /// [featuredUntil] has passed, its sale is over and the ladder price
+  /// applies again. Used for a cached list read back offline, so the store
+  /// never shows last week's sale price as current.
+  CoinCosmeticOffer asOf(DateTime now) {
+    final until = featuredUntil;
+    if (!featured || until == null || now.toUtc().isBefore(until)) {
+      return this;
+    }
+    return CoinCosmeticOffer(
+      type: type,
+      id: id,
+      price: basePrice,
+      owned: owned,
+      basePrice: basePrice,
+    );
+  }
+
   /// Parses a server list, dropping malformed entries. Null when [raw] is
   /// not a list at all (the field was absent: keep what we had).
   static List<CoinCosmeticOffer>? parseList(Object? raw) {

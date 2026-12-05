@@ -19,6 +19,7 @@ import 'package:snake_classic/models/coin_cosmetic.dart';
 import 'package:snake_classic/models/season_cosmetics.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/models/temporary_grant.dart';
+import 'package:snake_classic/services/coin_catalog_cache.dart';
 import 'package:snake_classic/services/coin_cosmetic_purchaser.dart';
 import 'package:snake_classic/models/tournament_entry_ledger.dart';
 import 'package:snake_classic/services/temporary_grants_service.dart';
@@ -52,12 +53,17 @@ class PremiumCubit extends Cubit<PremiumState> {
   StreamSubscription<TemporaryGrantLedger>? _grantChangesSub;
   StreamSubscription<List<TemporaryGrant>>? _grantExpirySub;
 
+  /// The last coin price list, for offline cold starts. Null in tests /
+  /// builds that don't wire it: coin prices then exist only once fetched.
+  final CoinCatalogCache? _coinCatalogCache;
+
   PremiumCubit({
     required this._purchaseService,
     required this._storageService,
     this._coinsCubit,
     required this._analytics,
     this._temporaryGrants,
+    this._coinCatalogCache,
   }) : super(PremiumState.initial());
 
   /// Initialize premium status
@@ -162,6 +168,11 @@ class PremiumCubit extends Cubit<PremiumState> {
       // Temporary unlocks: hydrate, and fall back from any that ran out
       // while the app was closed.
       await _wireTemporaryGrants();
+
+      // Coin prices from the last online session, so the coin shop works
+      // offline. A fresh server list (premium-content / coin-catalog)
+      // replaces them as soon as it arrives.
+      await _hydrateCoinCatalog();
 
       // A theme that stopped being usable while the app was closed (the
       // Miami Nights free window ending, a lapsed Pro) falls back now,
@@ -787,7 +798,7 @@ class PremiumCubit extends Cubit<PremiumState> {
     // ---- Coin-priced cosmetics (server prices) ----
     final coinOffers = CoinCosmeticOffer.parseList(data['coin_cosmetics']);
     if (coinOffers != null) {
-      emit(state.copyWith(coinCosmetics: coinOffers));
+      _adoptCoinCatalog(coinOffers);
     }
 
     // ---- Owned bundles ----
@@ -1056,7 +1067,26 @@ class PremiumCubit extends Cubit<PremiumState> {
     if (!api.isAuthenticated) return;
     final offers = await api.catalog();
     if (offers == null || isClosed) return;
+    _adoptCoinCatalog(offers);
+  }
+
+  /// A server price list: show it and keep it for offline starts.
+  void _adoptCoinCatalog(List<CoinCosmeticOffer> offers) {
+    _coinCatalogHydrated = true;
     emit(state.copyWith(coinCosmetics: offers));
+    unawaited(_coinCatalogCache?.save(offers));
+  }
+
+  /// Set once a server list arrived, so a slow cache read never overwrites
+  /// fresher prices.
+  bool _coinCatalogHydrated = false;
+
+  Future<void> _hydrateCoinCatalog() async {
+    final cache = _coinCatalogCache;
+    if (cache == null || _coinCatalogHydrated) return;
+    final cached = await cache.load();
+    if (cached == null || isClosed || _coinCatalogHydrated) return;
+    emit(state.copyWith(coinCosmetics: cached));
   }
 
   /// A coin purchase succeeded on the server: adopt its owned lists through
