@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +16,7 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/data_sync_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/services/native_splash.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/unified_user_service.dart';
 import 'package:snake_classic/services/app_data_cache.dart';
@@ -100,8 +100,9 @@ class _LoadingScreenState extends State<LoadingScreen>
   void initState() {
     super.initState();
 
-    // Hide the Splash Screen after initialization
-    FlutterNativeSplash.remove();
+    // Hand over from the native launch splash once this screen's first frame
+    // has drawn (NativeSplash waits for the end of that frame).
+    unawaited(NativeSplash.ready());
 
     unawaited(PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _version = info.version);
