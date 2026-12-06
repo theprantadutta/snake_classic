@@ -20,11 +20,13 @@ String lbResetCountdown(AppLocalizations l10n, Duration d) {
   return l10n.stDurMinutes(left.inMinutes < 1 ? 1 : left.inMinutes);
 }
 
-/// Time until the next local midnight — when daily challenges roll over
-/// (DailyChallengeService anchors each day's rows to local start-of-day).
-Duration lbUntilLocalMidnight() {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day + 1).difference(now);
+/// Time until the next 00:00 UTC, when the backend's DailyChallengeJobService
+/// generates the new day's challenges. Matches Home's DAILY tile (owner,
+/// 2026-12-06: the screen used to count to local midnight, hours off from
+/// when new challenges actually arrive).
+Duration lbUntilUtcMidnight({DateTime? now}) {
+  final utc = (now ?? DateTime.now()).toUtc();
+  return DateTime.utc(utc.year, utc.month, utc.day + 1).difference(utc);
 }
 
 /// A 5×5 glyph in the pixel-icon format ('x' lit, '.' off) for the one

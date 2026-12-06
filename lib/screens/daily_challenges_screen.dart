@@ -275,7 +275,7 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
         (!challengesState.allCompleted || challengesState.isBonusClaimed);
 
     final streak = _liveStreak(context.watch<CoinsCubit>().state);
-    final resets = lbResetCountdown(l10n, lbUntilLocalMidnight());
+    final resets = lbResetCountdown(l10n, lbUntilUtcMidnight());
 
     return LBScaffold(
       title: l10n.lbDailyTitle,
