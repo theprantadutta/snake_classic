@@ -46,7 +46,15 @@
          not painted yet shows splash green instead of a flash.
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
+    <!-- The system-bar items mirror LaunchTheme. Without them this legacy
+         parent leaves FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS off the activity
+         window (dumpsys showed fl=0x1810100 on the Galaxy A24), so the system
+         painted the gesture-bar strip black under every screen once the
+         splash had left, even though the app draws edge-to-edge. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

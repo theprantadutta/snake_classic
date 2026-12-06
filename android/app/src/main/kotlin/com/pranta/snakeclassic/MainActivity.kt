@@ -1,5 +1,8 @@
 package com.pranta.snakeclassic
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -14,6 +17,7 @@ import android.util.Log
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen
@@ -198,18 +202,26 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         splashEngine = flutterEngine
-        MethodChannel(
+        splashChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             SPLASH_CHANNEL
-        ).setMethodCallHandler { call, result ->
-            if (call.method == "ready") {
-                if (!splashDartReady) {
-                    splashDartReady = true
-                    Log.i(SPLASH_TAG, "Dart ready after ${SystemClock.uptimeMillis() - splashStartedAt} ms")
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                if (call.method == "ready") {
+                    if (!splashDartReady) {
+                        splashDartReady = true
+                        splashLanding = runCatching { call.argument<List<Number>>("board") }
+                            .getOrNull()
+                            ?.takeIf { it.size == 4 }
+                            ?.let { b -> FloatArray(4) { b[it].toFloat() } }
+                        Log.i(SPLASH_TAG, "Dart ready after ${SystemClock.uptimeMillis() - splashStartedAt} ms")
+                    }
+                    // true = the splash has already started leaving (the
+                    // timeout beat Dart): no exit message will follow.
+                    result.success(splashExitStarted)
+                } else {
+                    result.notImplemented()
                 }
-                result.success(null)
-            } else {
-                result.notImplemented()
             }
         }
 
@@ -272,8 +284,22 @@ class MainActivity : FlutterFragmentActivity() {
     //
     // The keep-on-screen condition is polled on every pre-draw (a cancelled
     // draw schedules the next traversal), so flags flipping is enough.
+    //
+    // The exit (playSplashExit) lands the splash mark on the LoadingScreen
+    // logo: Dart sends that logo's board rect with `ready`, the mark flies
+    // and shrinks onto it while the green fades, and the LoadingScreen fades
+    // its own logo in underneath (it hides it until then). Dart is told when
+    // the exit starts ("exit": delay + duration) and when the splash is gone
+    // ("gone"); LoadingScreen holds its startup work until "gone", because
+    // this animation runs on the main thread, which Flutter's UI thread
+    // shares, and that work used to stall it for 150-260 ms at a time.
     // ---------------------------------------------------------------------
     private var splashEngine: FlutterEngine? = null
+    private var splashChannel: MethodChannel? = null
+    /** LoadingScreen logo board (left, top, width, height), logical px in FlutterView coordinates. */
+    private var splashLanding: FloatArray? = null
+    private var splashExitStarted = false
+    private var splashExitAnimator: ValueAnimator? = null
     private var splashDartReady = false
     private var splashTimedOut = false
     private var splashStartedAt = 0L
@@ -301,10 +327,13 @@ class MainActivity : FlutterFragmentActivity() {
 
     /**
      * Lets the snake finish drawing (Android 12+ only, at most the entrance
-     * length), then fades the splash out while the mark grows slightly.
+     * length), then hands over to the LoadingScreen: the mark flies onto the
+     * LoadingScreen logo while the green fades (or, without a landing spot,
+     * fades out in place, faster than the green).
      */
     private fun playSplashExit(provider: SplashScreenViewProvider) {
         splashHandler.removeCallbacks(splashTimeout)
+        splashExitStarted = true
         // iconAnimationStartMillis is wall-clock (Instant.toEpochMilli() of
         // the platform's SplashScreenView.iconAnimationStart), NOT uptime.
         // Comparing it with SystemClock.uptimeMillis() always came out
@@ -318,42 +347,113 @@ class MainActivity : FlutterFragmentActivity() {
         } else {
             0L
         }
+        val icon = runCatching { provider.iconView }.getOrNull()
+        val landing = icon?.let { landingFor(it) }
+        val duration = if (landing != null) SPLASH_LAND_MS else SPLASH_EXIT_MS
         Log.i(SPLASH_TAG, "exit after ${SystemClock.uptimeMillis() - splashStartedAt} ms" +
-            " (+${remaining} ms to finish the entrance)")
-        val easing = PathInterpolatorCompat.create(0.4f, 0f, 0.2f, 1f)
+            " (+${remaining} ms to finish the entrance, " +
+            (landing?.let { "landing dx=${it.dx.toInt()} dy=${it.dy.toInt()} scale=${"%.2f".format(it.scale)}" }
+                ?: "in place") + ")")
+        if (splashDartReady) {
+            runCatching {
+                splashChannel?.invokeMethod("exit", mapOf(
+                    "delayMs" to remaining,
+                    "durationMs" to duration,
+                    "landing" to (landing != null),
+                ))
+            }
+        }
         // The icon fades on its own as well as with the splash view. On
         // Android 12+ an animated icon is drawn into a SurfaceView inside
         // the SplashScreenView, and a parent's alpha never reaches a
         // SurfaceView's surface: with only the parent fading, the snake
         // stayed fully opaque over the first Flutter frame (a double logo)
         // and then vanished in one frame when the view was removed.
-        val icon = runCatching { provider.iconView }.getOrNull()
-        icon?.animate()
-            ?.alpha(0f)
-            ?.scaleX(SPLASH_EXIT_SCALE)
-            ?.scaleY(SPLASH_EXIT_SCALE)
-            ?.setStartDelay(remaining)
-            ?.setDuration(SPLASH_EXIT_MS)
-            ?.setInterpolator(easing)
-            ?.start()
         // On the A24 / Tab A9+ (Android 16) iconView IS the SurfaceView; if
         // a platform nests it inside a container instead, fade it as well.
-        icon?.let { surfaceViewsIn(it) }?.filter { it !== icon }?.forEach { surface ->
-            surface.animate()
-                .alpha(0f)
-                .setStartDelay(remaining)
-                .setDuration(SPLASH_EXIT_MS)
-                .setInterpolator(easing)
-                .start()
+        val nested = icon?.let { surfaceViewsIn(it) }?.filter { it !== icon }.orEmpty()
+        val standard = PathInterpolatorCompat.create(0.4f, 0f, 0.2f, 1f)
+        // Emphasized decelerate: most of the flight happens early, so the
+        // mark is all but in place before the crossfade with the
+        // LoadingScreen logo starts.
+        val flight = PathInterpolatorCompat.create(0.05f, 0.7f, 0.1f, 1f)
+        val view = provider.view
+        // One animator drives every property, so the flight, both fades and
+        // the removal share one clock.
+        splashExitAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            this.duration = duration
+            startDelay = remaining
+            interpolator = LinearInterpolator()
+            addUpdateListener { animator ->
+                val t = animator.animatedValue as Float
+                val iconAlpha: Float
+                val scale: Float
+                if (landing != null) {
+                    // Flies in the first 60%, then sits exactly on the
+                    // LoadingScreen logo, which fades in from 50 to 80%
+                    // (NativeSplashExit.logoFadeIn) while the mark fades out
+                    // from 60%: the crossfade only starts once both are
+                    // in the same place, and never dips.
+                    val m = flight.getInterpolation(segment(t, 0f, 0.6f))
+                    icon?.translationX = landing.dx * m
+                    icon?.translationY = landing.dy * m
+                    scale = 1f + (landing.scale - 1f) * m
+                    iconAlpha = 1f - standard.getInterpolation(segment(t, 0.6f, 1f))
+                    view.alpha = 1f - standard.getInterpolation(segment(t, 0f, 0.5f))
+                } else {
+                    scale = 1f + (SPLASH_EXIT_SCALE - 1f) * standard.getInterpolation(t)
+                    iconAlpha = 1f - standard.getInterpolation(segment(t, 0f, 0.6f))
+                    view.alpha = 1f - standard.getInterpolation(t)
+                }
+                icon?.scaleX = scale
+                icon?.scaleY = scale
+                icon?.alpha = iconAlpha
+                nested.forEach { it.alpha = iconAlpha }
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                private var done = false
+                override fun onAnimationEnd(animation: Animator) {
+                    if (done) return
+                    done = true
+                    splashExitAnimator = null
+                    provider.remove()
+                    if (splashDartReady && splashEngine != null) {
+                        runCatching { splashChannel?.invokeMethod("gone", null) }
+                    }
+                }
+            })
+            start()
         }
-        provider.view.animate()
-            .alpha(0f)
-            .setStartDelay(remaining)
-            .setDuration(SPLASH_EXIT_MS)
-            .setInterpolator(easing)
-            .withEndAction { provider.remove() }
-            .start()
     }
+
+    private class SplashLanding(val dx: Float, val dy: Float, val scale: Float)
+
+    /**
+     * Where the splash mark has to go to sit exactly on the LoadingScreen
+     * logo, or null to fade out in place: no rect from Dart, or an icon that
+     * is not a SurfaceView. A plain View icon (Android 7-11) inherits the
+     * splash view's alpha, so it can't outlive the green fade.
+     */
+    private fun landingFor(icon: View): SplashLanding? {
+        val board = splashLanding ?: return null
+        if (icon !is SurfaceView || icon.width <= 0 || icon.height <= 0) return null
+        val flutter = findFlutterView(window.decorView) ?: return null
+        val density = resources.displayMetrics.density
+        val f = IntArray(2).also { flutter.getLocationOnScreen(it) }
+        val i = IntArray(2).also { icon.getLocationOnScreen(it) }
+        val targetX = f[0] + (board[0] + board[2] / 2f) * density
+        val targetY = f[1] + (board[1] + board[3] / 2f) * density
+        val scale = board[2] * density / (icon.width * SPLASH_BOARD_FRACTION)
+        if (scale !in 0.3f..3f) return null
+        return SplashLanding(
+            dx = targetX - (i[0] + icon.width / 2f),
+            dy = targetY - (i[1] + icon.height / 2f),
+            scale = scale,
+        )
+    }
+
+    private fun segment(t: Float, from: Float, to: Float): Float =
+        ((t - from) / (to - from)).coerceIn(0f, 1f)
 
     private fun surfaceViewsIn(view: View): List<SurfaceView> {
         if (view is SurfaceView) return listOf(view)
@@ -381,7 +481,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onDestroy() {
         splashHandler.removeCallbacks(splashTimeout)
+        // Ends it at once: the end listener removes the splash view.
+        splashExitAnimator?.end()
         splashEngine = null
+        splashChannel = null
         super.onDestroy()
     }
 
@@ -475,7 +578,16 @@ class MainActivity : FlutterFragmentActivity() {
         const val SPLASH_TIMEOUT_MS = 5_000L
         // windowSplashScreenAnimationDuration in values/styles.xml.
         const val SPLASH_ENTRANCE_MS = 760L
+        // In-place exit (no landing spot): fade + slight growth.
         const val SPLASH_EXIT_MS = 280L
-        const val SPLASH_EXIT_SCALE = 1.12f
+        const val SPLASH_EXIT_SCALE = 1.08f
+        // Landing exit: the mark flies onto the LoadingScreen logo.
+        // lib/services/native_splash.dart mirrors the crossfade window.
+        const val SPLASH_LAND_MS = 420L
+        // The 7x7 board's share of the icon view: 7 cells at an 18 dp pitch
+        // (126 dp, tools/gen_native_splash.py). The system draws the 288 dp
+        // icon masked to its 192 dp circle, and iconView is that circle
+        // (540 px = 192 dp on the A24, measured).
+        const val SPLASH_BOARD_FRACTION = 126f / 192f
     }
 }

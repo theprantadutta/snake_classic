@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
 import 'package:go_router/go_router.dart';
@@ -96,13 +97,27 @@ class _LoadingScreenState extends State<LoadingScreen>
         l10n.lbTip8,
       ];
 
+  /// The logo, measured after the first frame so the native splash can land
+  /// its mark exactly on it.
+  final GlobalKey _markKey = GlobalKey();
+
+  /// Logo + title opacity. Hidden while the native splash still covers the
+  /// screen (Android), then faded in as the splash mark lands on the logo,
+  /// so the two marks never show side by side.
+  late final AnimationController _brand = AnimationController(
+    vsync: this,
+    value: NativeSplash.handoverPending ? 0 : 1,
+  );
+  late final ProxyAnimation _brandOpacity = ProxyAnimation(_brand);
+
   @override
   void initState() {
     super.initState();
 
     // Hand over from the native launch splash once this screen's first frame
     // has drawn (NativeSplash waits for the end of that frame).
-    unawaited(NativeSplash.ready());
+    unawaited(NativeSplash.ready(landingBoard: _logoBoard));
+    if (_brand.value < 1) unawaited(NativeSplash.exit.then(_revealBrand));
 
     unawaited(PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _version = info.version);
@@ -121,15 +136,59 @@ class _LoadingScreenState extends State<LoadingScreen>
       );
     });
 
-    // Start the initialization process
+    // Start the initialization process right after the first frame, during
+    // the native splash exit. Measured on a Galaxy A24 (Dec 2026, 5 cold
+    // starts each): holding it until NativeSplash.gone kept the exit at
+    // 22-25 frames but cost ~600 ms to Home (5.29 s vs 4.69 s median);
+    // starting now keeps the exit at 19-22 frames, max gap <= 70 ms. The
+    // stall that wrecked the exit was the AdMob SDK start, which still waits
+    // for NativeSplash.gone (main.dart).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeApp();
+      if (mounted) unawaited(_initializeApp());
     });
+  }
+
+  /// The 7x7 board of the logo in global logical pixels (the mark's frame is
+  /// 12% padding on each side, see LBCellSMark).
+  Rect? _logoBoard() {
+    final box = _markKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+    final rect = Rect.fromPoints(
+      box.localToGlobal(Offset.zero),
+      box.localToGlobal(box.size.bottomRight(Offset.zero)),
+    );
+    return rect.deflate(rect.width * .12);
+  }
+
+  void _revealBrand(NativeSplashExit? exit) {
+    if (!mounted || _brand.value >= 1) return;
+    if (exit == null || LBMotion.reduced(context)) {
+      _brand.animateTo(1, duration: LBMotion.of(context, LBMotion.quick));
+      return;
+    }
+    // Follow the native exit's clock: fade in over its logo window.
+    final (from, to) = exit.logoFadeIn;
+    final total = exit.delay + exit.duration;
+    final totalMs = total.inMilliseconds;
+    if (totalMs <= 0) {
+      _brand.value = 1;
+      return;
+    }
+    final start = (exit.delay + exit.duration * from).inMilliseconds / totalMs;
+    final end = (exit.delay + exit.duration * to).inMilliseconds / totalMs;
+    _brandOpacity.parent = CurvedAnimation(
+      parent: _brand,
+      curve: Interval(start, end, curve: LBMotion.standard),
+    );
+    _brand
+      ..duration = total
+      ..forward(from: 0);
   }
 
   @override
   void dispose() {
     _watchdogTimer?.cancel();
+    _brand.dispose();
     super.dispose();
   }
 
@@ -607,23 +666,31 @@ class _LoadingScreenState extends State<LoadingScreen>
               child: Column(
                 children: [
                   const Spacer(flex: 5),
-                  LBCellSMark(size: 146 * s),
-                  SizedBox(height: 40 * s),
-                  LBCellText('SNAKE', cell: 9 * s, glow: true, semanticsLabel: 'Snake Classic'),
-                  SizedBox(height: 14 * s),
-                  ExcludeSemantics(
-                    child: Text(
-                      'CLASSIC',
-                      // Full-strength head colour plus a soft dark halo:
-                      // it has to read on every theme's backdrop, including
-                      // Miami Nights' sunset.
-                      style: LBText.label(p, color: p.head).copyWith(
-                        fontSize: 13,
-                        letterSpacing: 13,
-                        shadows: const [
-                          Shadow(color: Color(0xCC000000), blurRadius: 8),
-                        ],
-                      ),
+                  FadeTransition(
+                    opacity: _brandOpacity,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LBCellSMark(key: _markKey, size: 146 * s),
+                        SizedBox(height: 40 * s),
+                        LBCellText('SNAKE', cell: 9 * s, glow: true, semanticsLabel: 'Snake Classic'),
+                        SizedBox(height: 14 * s),
+                        ExcludeSemantics(
+                          child: Text(
+                            'CLASSIC',
+                            // Full-strength head colour plus a soft dark
+                            // halo: it has to read on every theme's
+                            // backdrop, including Miami Nights' sunset.
+                            style: LBText.label(p, color: p.head).copyWith(
+                              fontSize: 13,
+                              letterSpacing: 13,
+                              shadows: const [
+                                Shadow(color: Color(0xCC000000), blurRadius: 8),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const Spacer(flex: 4),

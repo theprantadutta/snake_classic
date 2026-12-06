@@ -460,7 +460,19 @@ Future<void> _bootstrap() async {
 
     // Initialize ads (UMP consent + ATT + SDK). Fire-and-forget — the service
     // is mobile-only, Pro-gated, and self-disables on web/desktop or for Pro.
-    unawaited(getIt<AdService>().initialize());
+    //
+    // Started once the native launch splash has left. The SDK's first start
+    // builds WebViews and its JS engine on the main thread (~400 ms of
+    // messages on a Galaxy A24), and it landed exactly on the splash exit,
+    // which runs on that same thread (Flutter merges platform and UI
+    // threads): the exit showed 3-6 frames with 80-250 ms stalls. Costs well
+    // under a second of ad warm-up; the timeout covers a launch that never
+    // reaches NativeSplash.ready().
+    unawaited(
+      NativeSplash.gone
+          .timeout(const Duration(seconds: 8), onTimeout: () {})
+          .then((_) => getIt<AdService>().initialize()),
+    );
 
     AppLogger.success('All critical services initialized');
 
