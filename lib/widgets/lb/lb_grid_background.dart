@@ -3,6 +3,7 @@ import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/design/scenes/scenes.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/responsive.dart';
+import 'package:snake_classic/widgets/lb/scene_menu_motion.dart';
 
 /// The board every screen sits on (DESIGN_SPEC §3): the palette's board
 /// colour with 1 dp grid lines every [LB.cell] (scaled on tablets).
@@ -29,7 +30,8 @@ class LBGridBackground extends StatelessWidget {
     // Themes with a scene paint it behind the grid instead of the flat
     // board colour (screens that pass their own colour keep it).
     final sceneTheme = color == null ? ThemeScenes.themeOfPalette(p) : null;
-    if (sceneTheme != null && ThemeScenes.of(sceneTheme) != null) {
+    final scene = sceneTheme == null ? null : ThemeScenes.of(sceneTheme);
+    if (sceneTheme != null && scene != null) {
       return CustomPaint(
         painter: _ScenePainter(sceneTheme),
         isComplex: true,
@@ -38,7 +40,15 @@ class LBGridBackground extends StatelessWidget {
           painter: _GridPainter(cell: cell, color: p.gridLine),
           isComplex: true,
           willChange: false,
-          child: child,
+          child: scene.hasMenuMotion
+              ? Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    Positioned.fill(child: SceneMenuMotion(scene: scene)),
+                    child,
+                  ],
+                )
+              : child,
         ),
       );
     }

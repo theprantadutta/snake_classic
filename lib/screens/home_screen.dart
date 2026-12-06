@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/widgets/design_feedback_sheet.dart';
+import 'package:snake_classic/widgets/sleighther_promo.dart';
+import 'package:snake_classic/widgets/home/sleighther_home_decor.dart';
+import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/home/lb_home_snake.dart';
 import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
@@ -208,9 +211,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // screen, and the remaining prompts self-gate and run on the next visit.
     if (tourRan) return;
 
-    // (2. was the Miami Nights theme announcement, removed in 8.3: the owner
-    //    judged a "switch your theme" pop-up at launch was hurting players.
-    //    The theme itself stays in the theme picker.)
+    // 2. Sleighther invitation: once per install, from the day after the
+    //    limited winter theme opens, never on a first visit (the tour
+    //    return above). When it shows it is the visit's interruption.
+    //    (The Miami Nights pop-up here was removed in 8.3 as hurting
+    //    players; the owner asked for this gentler one on 2026-12-06.)
+    if (await maybeShowSleightherPromo(context)) return;
+    if (!mounted) return;
 
     // 3. Daily bonus popup — resolves when the dialog is dismissed.
     await _checkDailyBonus();
@@ -1023,6 +1030,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ).copyWith(fontSize: 8.5),
                 ),
               ),
+            ),
+
+          // Sleighther: snow on PLAY, a Santa hat, a snowman beside it.
+          if (context.select<ThemeCubit, bool>(
+            (c) => c.state.currentTheme == GameTheme.sleighther,
+          ))
+            ...sleightherHomeDecor(
+              play: r(playC0L, playR0L, playWL, playHL),
+              screenWidth: w,
+              cell: cell,
             ),
 
           Positioned.fill(

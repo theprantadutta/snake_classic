@@ -88,6 +88,13 @@ abstract class ThemeScene {
   void paintMotion(Canvas canvas, Size size, double seconds) {}
   bool get hasMotion => false;
 
+  /// Motion behind menus (LBGridBackground), for event themes only (the
+  /// Sleighther snowfall). Driven at 30 fps by a timer, paused whenever the
+  /// screen is covered (TickerMode) or "reduce motion" is on, so Home does
+  /// not redraw on every vsync. Same cost rules as [paintMotion].
+  void paintMenuMotion(Canvas canvas, Size size, double seconds) {}
+  bool get hasMenuMotion => false;
+
   /// Base painted under translucent cards (outline/muted/gold blocks) so
   /// text never sits directly on the art. Usually the scene's darkest tone
   /// at ~70% alpha.

@@ -1936,6 +1936,12 @@ abstract class AppLocalizations {
   /// **'Try it free'**
   String get promoMiamiTry;
 
+  /// One-time invitation sheet for the limited Sleighther winter theme. Keep the name Sleighther as is. date = month + day of its last day.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow, pine trees and string lights on the board. Sleighther is free for everyone until {date}, then it\'s gone.'**
+  String promoSleightherBody(String date);
+
   /// Store featured-card footnote for a limited event theme; date is month + day
   ///
   /// In en, this message translates to:

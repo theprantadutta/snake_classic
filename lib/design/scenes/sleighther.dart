@@ -1,13 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/design/scenes/sleighther_props.dart';
 import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/utils/constants.dart';
 
 /// Sleighther: a limited winter-night theme (Dec 2026). A deep blue night
 /// sky with stars, snowy hills along the bottom, snow-laden pines at the
 /// edges and warm string lights in red, green and gold. On the board, snow
-/// falls gently ([paintMotion]).
+/// falls on the board and behind every menu ([paintMotion],
+/// [paintMenuMotion]); a snowman stands in the snow and strings of lights
+/// hang across the top and round the pines ([SleightherProps]).
 ///
 /// Original, generic winter imagery only: no characters, no film or brand
 /// references. Soft light is radial gradients baked into the cached image
@@ -24,19 +27,7 @@ class SleightherThemeScene extends ThemeScene {
   static const Color _hillFar = Color(0xFF2B4472);
   static const Color _pine = Color(0xFF0E2B33);
   static const Color _pineFar = Color(0xFF1A3A4E);
-  static const Color _wire = Color(0xFF05080F);
 
-  /// String-light bulb colours: red, green, gold.
-  static const List<Color> _bulbs = [
-    Color(0xFFFF4D4D),
-    Color(0xFF52E68A),
-    Color(0xFFFFC94D),
-  ];
-
-  static const Color _baubleRed = GameConstants.sleightherFood;
-  static const Color _baubleLight = Color(0xFFFF7A82);
-  static const Color _baubleRim = Color(0xFF4A0711);
-  static const Color _gold = Color(0xFFF2C14E);
 
   @override
   void paintBackdrop(Canvas canvas, Size size, {required bool menu}) {
@@ -118,9 +109,9 @@ class SleightherThemeScene extends ThemeScene {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color.lerp(_snowShade, _skyLow, menu ? .5 : .3)!,
-          Color.lerp(_snowLit, _skyLow, menu ? .45 : .18)!,
-          Color.lerp(_snowShade, _skyTop, menu ? .62 : .4)!,
+          Color.lerp(_snowShade, _skyLow, menu ? .5 : .5)!,
+          Color.lerp(_snowLit, _skyLow, menu ? .45 : .42)!,
+          Color.lerp(_snowShade, _skyTop, menu ? .62 : .6)!,
         ],
         stops: const [0, .35, 1],
       ).createShader(drift);
@@ -149,35 +140,81 @@ class SleightherThemeScene extends ThemeScene {
       tips.add(Offset(base.dx, base.dy - ph));
     }
 
-    // 6. String lights draped between the two tallest pines' shoulders,
-    // low over the snow on menus (the score band stays clear), across the
-    // top edge on the board.
-    if (menu) {
-      final y0 = snowY - s * (tallMenu ? .2 : .16) * pineScale;
-      _lightString(canvas, Offset(w * .02, y0), Offset(w * .98, y0),
-          s * .07, 15, s * .011, light, rnd);
-      // A short second strand on the left pine.
-      _lightString(canvas, Offset(w * .0, y0 + s * .09),
-          Offset(w * .22, y0 + s * .12), s * .02, 4, s * .009, light, rnd);
-      _lightString(canvas, Offset(w * .78, y0 + s * .12),
-          Offset(w * 1.0, y0 + s * .09), s * .02, 4, s * .009, light, rnd);
-    } else {
-      _lightString(canvas, Offset(-s * .02, s * .02), Offset(w * .5, s * .03),
-          s * .05, 8, s * .012, light, rnd);
-      _lightString(canvas, Offset(w * .5, s * .03), Offset(w + s * .02, s * .02),
-          s * .05, 8, s * .012, light, rnd);
+    // Lights wound round the big front pines: small bulbs along three
+    // diagonal turns of each tree.
+    for (var k = 0; k < pines.length; k++) {
+      final (fx, fh) = pines[k];
+      if (fh < .3) continue;
+      final ph = s * fh * pineScale;
+      final base = Offset(w * fx, snowY + s * .05);
+      for (var turn = 0; turn < 3; turn++) {
+        final y0 = base.dy - ph * (.78 - turn * .22);
+        final half = ph * .5 * (.32 + turn * .2) * .9;
+        SleightherProps.paintLightString(
+          canvas,
+          Offset(base.dx - half, y0 - ph * .04),
+          Offset(base.dx + half, y0 + ph * .05),
+          sag: ph * .03,
+          count: 3 + turn,
+          r: s * (menu ? .0085 : .0075),
+          light: light,
+          colorOffset: k + turn,
+        );
+      }
     }
 
-    // 7. Snow resting in the air (menus have no motion layer), kept off
-    // the board centre.
+    // 6. Strings of lights. Menus: one across the very top (above the
+    // header, clear of the score band) and one draped low over the snow.
+    // Board: two strands swagged along the top edge.
+    if (menu) {
+      SleightherProps.paintLightString(canvas, Offset(-s * .02, s * .015),
+          Offset(w * .5, s * .02),
+          sag: s * .05, count: 7, r: s * .014, light: light);
+      SleightherProps.paintLightString(canvas, Offset(w * .5, s * .02),
+          Offset(w + s * .02, s * .015),
+          sag: s * .05, count: 7, r: s * .014, light: light, colorOffset: 2);
+      final y0 = snowY - s * (tallMenu ? .2 : .16) * pineScale;
+      SleightherProps.paintLightString(canvas, Offset(w * .02, y0),
+          Offset(w * .98, y0),
+          sag: s * .07, count: 13, r: s * .013, light: light, colorOffset: 1);
+    } else {
+      SleightherProps.paintLightString(canvas, Offset(-s * .02, s * .01),
+          Offset(w * .5, s * .015),
+          sag: s * .045, count: 8, r: s * .013, light: light);
+      SleightherProps.paintLightString(canvas, Offset(w * .5, s * .015),
+          Offset(w + s * .02, s * .01),
+          sag: s * .045, count: 8, r: s * .013, light: light, colorOffset: 3);
+    }
+
+    // A snowman on the snow: bottom left of the board; on wide menus at
+    // the right edge (phone Home gets its own beside PLAY).
+    if (!menu) {
+      final sh = s * .3;
+      SleightherProps.paintSnowman(
+        canvas,
+        Rect.fromLTWH(w * .2, snowY + s * .08 - sh, sh * .9, sh),
+        light: .85,
+      );
+    } else if (!tallMenu) {
+      final sh = s * .26;
+      SleightherProps.paintSnowman(
+        canvas,
+        Rect.fromLTWH(w - sh * 1.15, snowY + s * .06 - sh, sh * .9, sh),
+        light: light,
+      );
+    }
+
+    // 7. Snow resting in the air (reduce-motion and screenshots; the live
+    // flakes come from the motion layers). Board: thin, kept off the
+    // playfield centre so the snake and food stay clear.
     final flake = Paint();
-    final flakes = menu ? 70 : 24;
+    final flakes = menu ? 150 : 22;
     for (var i = 0; i < flakes; i++) {
-      final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * snowY);
-      if (!menu && (p - Offset(w / 2, h / 2)).distance < s * .32) continue;
+      final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * h);
+      if (!menu && (p - Offset(w / 2, h / 2)).distance < s * .38) continue;
       flake.color = Colors.white
-          .withValues(alpha: (.25 + rnd.nextDouble() * .45) * light);
-      canvas.drawCircle(p, s * (.002 + rnd.nextDouble() * .004), flake);
+          .withValues(alpha: (.3 + rnd.nextDouble() * .5) * light);
+      canvas.drawCircle(p, s * (.0025 + rnd.nextDouble() * .006), flake);
     }
 
     // 8. Vignette, a calm board centre, then the menu veil.
@@ -200,7 +237,7 @@ class SleightherThemeScene extends ThemeScene {
         c,
         Paint()
           ..shader = RadialGradient(colors: [
-            _skyTop.withValues(alpha: .5),
+            _skyTop.withValues(alpha: .66),
             _skyTop.withValues(alpha: 0),
           ]).createShader(c),
       );
@@ -282,57 +319,6 @@ class SleightherThemeScene extends ThemeScene {
     }
   }
 
-  /// A dark wire sagging from [a] to [b] by [sag], with [count] glowing
-  /// bulbs of radius [r] cycling red, green, gold.
-  static void _lightString(Canvas canvas, Offset a, Offset b, double sag,
-      int count, double r, double light, math.Random rnd) {
-    Offset at(double t) {
-      final p = Offset.lerp(a, b, t)!;
-      return p + Offset(0, sag * 4 * t * (1 - t));
-    }
-
-    final wire = Path()..moveTo(a.dx, a.dy);
-    final mid = at(.5);
-    // Quadratic through the midpoint: control = 2*mid - (a+b)/2.
-    final ctrl = mid * 2 - (a + b) / 2;
-    wire.quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
-    canvas.drawPath(
-      wire,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.0, r * .22)
-        ..color = _wire.withValues(alpha: .85),
-    );
-    for (var i = 0; i < count; i++) {
-      final t = (i + .5) / count;
-      final p = at(t) + Offset(0, r * .9);
-      final c = _bulbs[i % _bulbs.length];
-      final a = (.8 + rnd.nextDouble() * .2) * (light * .6 + .4);
-      final halo = Rect.fromCircle(center: p, radius: r * 4.2);
-      canvas.drawCircle(
-        p,
-        r * 4.2,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            c.withValues(alpha: .42 * a),
-            c.withValues(alpha: .1 * a),
-            c.withValues(alpha: 0),
-          ], stops: const [0, .35, 1])
-              .createShader(halo),
-      );
-      // Socket, bulb, hot core.
-      canvas.drawRect(
-          Rect.fromCenter(
-              center: p - Offset(0, r * .95), width: r * .7, height: r * .5),
-          Paint()..color = const Color(0xFF1B2433));
-      canvas.drawOval(
-          Rect.fromCenter(center: p, width: r * 1.5, height: r * 2),
-          Paint()..color = c.withValues(alpha: a));
-      canvas.drawCircle(p - Offset(r * .2, r * .3), r * .32,
-          Paint()..color = Colors.white.withValues(alpha: .75 * a));
-    }
-  }
-
   static void _sparkle(Canvas canvas, Offset c, double r, double a) {
     final halo = Rect.fromCircle(center: c, radius: r * 2.5);
     canvas.drawCircle(
@@ -352,77 +338,80 @@ class SleightherThemeScene extends ThemeScene {
     canvas.drawLine(c - Offset(0, r), c + Offset(0, r), p);
   }
 
-  // ---- Motion: gently falling snow on the board ----
-  // 36 flakes, two sizes, one shared Paint per size, colours fixed: no
-  // allocation beyond the Offsets, no blur, no saveLayer.
-  static const int _flakeCount = 36;
-  static final Paint _flakeBig = Paint()..color = const Color(0xB3FFFFFF);
-  static final Paint _flakeSmall = Paint()..color = const Color(0x80FFFFFF);
-
+  // ---- Motion: falling snow (board every frame; menus via SceneSnowfall) ----
+  // Three depths of flakes from SleightherProps.paintSnowfall: circles from
+  // shared Paints, no allocation beyond Offsets, no blur, no saveLayer.
   @override
   bool get hasMotion => true;
 
   @override
-  void paintMotion(Canvas canvas, Size size, double seconds) {
-    if (size.isEmpty) return;
-    final w = size.width;
-    final h = size.height;
-    final s = math.min(w, h);
-    for (var i = 0; i < _flakeCount; i++) {
-      final fx = (i * .618034) % 1.0;
-      final fy = (i * .754877) % 1.0;
-      final big = i % 3 == 0;
-      // Big flakes are nearer, so they fall faster: 9-14 s top to bottom.
-      final speed = big ? .11 : .07 + (i % 5) * .004;
-      final y = ((fy + seconds * speed) % 1.0) * (h + s * .04) - s * .02;
-      final x = w * fx + math.sin(seconds * (.5 + (i % 7) * .06) + i * 1.9) *
-          s * .025;
-      canvas.drawCircle(
-          Offset(x, y), s * (big ? .0055 : .0034), big ? _flakeBig : _flakeSmall);
-    }
-  }
+  bool get hasMenuMotion => true;
 
-  // ---- Food: a red bauble with a gold cap (normal food only) ----
-  static final Paint _fRim = Paint()..color = _baubleRim;
-  static final Paint _fBody = Paint()..color = _baubleRed;
-  static final Paint _fLight = Paint()..color = _baubleLight;
-  static final Paint _fShine = Paint()..color = const Color(0xD9FFFFFF);
-  static final Paint _fGold = Paint()..color = _gold;
-  static final Paint _fBand = Paint()..color = const Color(0xCCF7E3B0);
-  static final Paint _fLoop = Paint()
-    ..style = PaintingStyle.stroke
-    ..color = _gold;
+  @override
+  void paintMotion(Canvas canvas, Size size, double seconds) =>
+      SleightherProps.paintSnowfall(canvas, size, seconds, count: 60, scale: .7);
+
+  @override
+  void paintMenuMotion(Canvas canvas, Size size, double seconds) =>
+      SleightherProps.paintSnowfall(canvas, size, seconds, count: 70);
+
+  // ---- Food: a green present with a gold ribbon (normal food only) ----
+  // Green, not red: a red bauble vanished against the red candy-cane snake.
+  static final Paint _fRim = Paint()..color = const Color(0xFF06140C);
+  static final Paint _fBox = Paint()..color = const Color(0xFF22C266);
+  static final Paint _fBoxDark = Paint()..color = const Color(0xFF138A45);
+  static final Paint _fLid = Paint()..color = const Color(0xFF3DDB7E);
+  static final Paint _fRibbon = Paint()..color = const Color(0xFFFFD23F);
+  static final Paint _fRibbonDark = Paint()..color = const Color(0xFFD9A514);
+  static final Paint _fShine = Paint()..color = const Color(0x66FFFFFF);
 
   @override
   bool paintFood(Canvas canvas, Rect cell, int tier, double seconds) {
     // Bonus and special keep the shared gold / star sprites, so a food's
     // value reads the same on every theme.
     if (tier != 0) return false;
-    final pulse = 1 + .025 * math.sin(seconds * 3.1);
-    final r = cell.width * .34 * pulse;
-    final c = cell.center + Offset(0, cell.height * .06);
-    // Loop and cap above the ball.
-    _fLoop.strokeWidth = math.max(1.0, r * .14);
-    canvas.drawCircle(c - Offset(0, r * 1.32), r * .2, _fLoop);
+    final bob = math.sin(seconds * 3.1) * cell.height * .025;
+    final u = cell.width * .4; // half the box width
+    final c = cell.center + Offset(0, cell.height * .08 + bob);
+    final box = Rect.fromCenter(center: c, width: u * 1.9, height: u * 1.55);
+    final lid = Rect.fromCenter(
+        center: Offset(c.dx, box.top + u * .12), width: u * 2.12, height: u * .5);
+    // Dark rim around the whole present: reads on snow, night and snake.
+    final rim = u * .16;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-            center: c - Offset(0, r * 1.0), width: r * .62, height: r * .36),
-        Radius.circular(r * .08),
-      ),
-      _fGold,
-    );
-    // Ball: dark rim (reads on light snake and dark board alike), body,
-    // a lighter upper-left half-tone, a band, then the shine.
-    canvas.drawCircle(c, r * 1.1, _fRim);
-    canvas.drawCircle(c, r, _fBody);
-    canvas.drawCircle(c - Offset(r * .2, r * .22), r * .66, _fLight);
-    canvas.drawCircle(c - Offset(r * .28, r * .3), r * .42, _fBody);
+        RRect.fromRectAndRadius(box.inflate(rim), Radius.circular(u * .22)), _fRim);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(lid.inflate(rim), Radius.circular(u * .2)), _fRim);
+    // Box with a shaded right side, then the lid.
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(box, Radius.circular(u * .14)), _fBox);
     canvas.drawRect(
-      Rect.fromCenter(center: c + Offset(0, r * .18), width: r * 1.9, height: r * .2),
-      _fBand,
-    );
-    canvas.drawCircle(c - Offset(r * .38, r * .42), r * .16, _fShine);
+        Rect.fromLTRB(box.center.dx + u * .5, box.top, box.right, box.bottom),
+        _fBoxDark);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(lid, Radius.circular(u * .12)), _fLid);
+    // Ribbon: vertical band, band across the lid, then a bow.
+    canvas.drawRect(
+        Rect.fromCenter(center: c, width: u * .42, height: box.height), _fRibbon);
+    canvas.drawRect(
+        Rect.fromCenter(center: lid.center, width: lid.width, height: u * .2),
+        _fRibbonDark);
+    canvas.drawRect(
+        Rect.fromCenter(
+            center: Offset(c.dx, lid.center.dy), width: u * .42, height: lid.height),
+        _fRibbon);
+    final knot = Offset(c.dx, lid.top - u * .08);
+    for (final dir in const [-1.0, 1.0]) {
+      final loop = Path()
+        ..moveTo(knot.dx, knot.dy)
+        ..quadraticBezierTo(knot.dx + dir * u * .95, knot.dy - u * .85,
+            knot.dx + dir * u * .7, knot.dy + u * .05)
+        ..close();
+      canvas.drawPath(loop, _fRibbon);
+    }
+    canvas.drawCircle(knot, u * .2, _fRibbonDark);
+    canvas.drawRect(
+        Rect.fromLTWH(box.left + u * .12, box.top + u * .4, u * .22, u * .7), _fShine);
     return true;
   }
 
@@ -440,15 +429,18 @@ class SleightherThemeScene extends ThemeScene {
         stops: [0, .55, 1],
       );
 
-  /// Candy-cane body: red and cream bands, two segments each, pre-blended
-  /// to opaque by the painter. A red head with the palette's dark eyes.
+  /// Candy-cane body: red and white bands, one segment each from the neck
+  /// (two-segment bands left a short snake all red), a dark wine edge so
+  /// the white bands hold against the snow, little tail fade so the snake
+  /// stays crisp on the night board. A bright red head.
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-        bodyGradient: [Color(0xFFE5303F), Color(0xFFB81E2E)],
-        stripes: [Color(0xFFE5303F), Color(0xFFF6EEE2)],
-        stripeLength: 2,
-        head: Color(0xFFFF5562),
-        shine: .16,
-        tailFade: .3,
+        bodyGradient: [Color(0xFFF0283C), Color(0xFFC81B2E)],
+        stripes: [Color(0xFFF0283C), Color(0xFFFFFFFF)],
+        stripeLength: 1,
+        head: Color(0xFFFF3D4F),
+        edge: Color(0xFF5A0B16),
+        shine: .18,
+        tailFade: .12,
       );
 }

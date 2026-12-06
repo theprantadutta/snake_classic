@@ -1062,6 +1062,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get promoMiamiTry => 'Provalo gratis';
 
   @override
+  String promoSleightherBody(String date) {
+    return 'Neve, abeti e lucine sul tabellone. Sleighther è gratis per tutti fino al $date, poi sparisce.';
+  }
+
+  @override
   String storeThemeFreeUntil(String date) {
     return 'Gratis per tutti fino al $date';
   }

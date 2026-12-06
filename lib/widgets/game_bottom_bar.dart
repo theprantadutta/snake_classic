@@ -146,28 +146,40 @@ class GameBottomBar extends StatelessWidget {
         canSteer: isInteractive,
       );
     } else {
-      // Grows with the zone, capped so a thumb can still cross it.
-      // ...and never wider than the zone either (extra large on a narrow
-      // phone).
-      final size = math.min(
-        math.min(inner, dPadCap * controlSize.factor * scale),
-        MediaQuery.sizeOf(context).width - 48 * scale,
-      );
-      control = Center(
-        child: SizedBox(
-          height: size,
-          child: DPadRowLayout.build(
-            position: dPadPosition,
-            dPad: SteerableDPad(
-              onDirection: onDirection,
-              theme: theme,
-              size: size,
-              canSteer: isInteractive,
+      // Grows with the zone, capped so a thumb can still cross it, and
+      // never wider than the zone's own width (on a landscape tablet the
+      // zone is a side column, much narrower than the screen: a cap from
+      // the screen width let the largest pad overflow and clip its arm).
+      // 16 dp is SteerableDPad's horizontal padding.
+      control = LayoutBuilder(
+        builder: (context, box) {
+          final size = math.max(
+            0.0,
+            math.min(
+              math.min(inner, dPadCap * controlSize.factor * scale),
+              math.min(
+                MediaQuery.sizeOf(context).width - 48 * scale,
+                box.maxWidth - 16,
+              ),
             ),
-            leading: (_) => const SizedBox.shrink(),
-            trailing: (_) => const SizedBox.shrink(),
-          ),
-        ),
+          );
+          return Center(
+            child: SizedBox(
+              height: size,
+              child: DPadRowLayout.build(
+                position: dPadPosition,
+                dPad: SteerableDPad(
+                  onDirection: onDirection,
+                  theme: theme,
+                  size: size,
+                  canSteer: isInteractive,
+                ),
+                leading: (_) => const SizedBox.shrink(),
+                trailing: (_) => const SizedBox.shrink(),
+              ),
+            ),
+          );
+        },
       );
     }
 

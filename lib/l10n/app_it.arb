@@ -311,6 +311,7 @@
   "promoMiamiSureYes": "Ok, lo provo",
   "promoMiamiSureNo": "No, grazie",
   "promoMiamiTry": "Provalo gratis",
+  "promoSleightherBody": "Neve, abeti e lucine sul tabellone. Sleighther è gratis per tutti fino al {date}, poi sparisce.",
   "storeThemeFreeUntil": "Gratis per tutti fino al {date}",
   "storeUnlockFor": "Sbloccare {name} per {price}?",
   "storeVerifyingPurchase": "Verifica dell'acquisto di {name}…",

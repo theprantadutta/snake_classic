@@ -18,12 +18,13 @@ void main() {
     ControlSize size, {
     double zone = 400,
     Size screen = const Size(400, 900),
+    double? zoneWidth,
   }) async {
     await useScreen(tester, screen);
     await tester.pumpWidget(
       harness(
         SizedBox(
-          width: screen.width,
+          width: zoneWidth ?? screen.width,
           child: GameBottomBar(
             gameState: playingState(),
             theme: GameTheme.classic,
@@ -64,6 +65,21 @@ void main() {
       screen: screen,
     );
     expect(size.width, lessThanOrEqualTo(screen.width - 48));
+    expect(tester.takeException(), isNull, reason: 'no overflow');
+  });
+
+  testWidgets('a narrow side column on a wide screen bounds it (landscape '
+      'tablet)', (tester) async {
+    // Wide screen, but the zone is a ~300 dp side column: the cap must come
+    // from the zone, not the screen, or the pad overflows and clips.
+    final size = await dPadSizeFor(
+      tester,
+      ControlSize.extraLarge,
+      screen: const Size(1280, 800),
+      zone: 600,
+      zoneWidth: 300,
+    );
+    expect(size.width, lessThanOrEqualTo(300));
     expect(tester.takeException(), isNull, reason: 'no overflow');
   });
 

@@ -39,16 +39,18 @@ class ControlsIntro {
   }
 }
 
-/// Shows the intro and resolves when the player taps PLAY. Marks it seen as
-/// soon as it opens, so a kill mid-sheet can't show it twice.
+/// Shows the intro and resolves when the player taps PLAY, presses BACK or
+/// taps outside it (each keeps the choice as it stands: choices apply as
+/// they are tapped). It used to be a wall with PLAY as the only way out,
+/// between a new player's first and second game. Marks it seen as soon as
+/// it opens, so a kill mid-sheet can't show it twice.
 Future<void> showControlsIntroSheet(BuildContext context) async {
   await ControlsIntro.markSeen();
   if (!context.mounted) return;
   await showDialog<void>(
     context: context,
-    barrierDismissible: false,
     barrierColor: Colors.black.withValues(alpha: .7),
-    builder: (_) => const PopScope(canPop: false, child: ControlsIntroDialog()),
+    builder: (_) => const ControlsIntroDialog(),
   );
 }
 

@@ -311,6 +311,7 @@
   "promoMiamiSureYes": "Ладно, попробую",
   "promoMiamiSureNo": "Нет, спасибо",
   "promoMiamiTry": "Попробовать бесплатно",
+  "promoSleightherBody": "Снег, ёлки и гирлянды на поле. Sleighther бесплатна для всех до {date}, потом исчезнет.",
   "storeThemeFreeUntil": "Бесплатно для всех до {date}",
   "storeUnlockFor": "Открыть {name} за {price}?",
   "storeVerifyingPurchase": "Проверяем покупку {name}…",

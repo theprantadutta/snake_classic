@@ -15,6 +15,7 @@ import 'package:snake_classic/design/scenes/desert.dart';
 import 'package:snake_classic/design/scenes/forest.dart';
 import 'package:snake_classic/design/scenes/ocean.dart';
 import 'package:snake_classic/design/scenes/sleighther.dart';
+import 'package:snake_classic/design/scenes/sleighther_props.dart';
 import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/utils/constants.dart';
 
@@ -203,6 +204,26 @@ void main() {
         await _render('${e.key}_art', phone, (c) {
           scene.paintBackdrop(c, phone, menu: false);
         });
+        if (theme == GameTheme.sleighther) {
+          // Props close up: snowman, Santa hat on a PLAY-like block with a
+          // snow cap, the present food in a few cells.
+          const props = Size(1000, 600);
+          await _render('sleighther_props', props, (c) {
+            c.drawRect(Offset.zero & props, Paint()..color = const Color(0xFF0B1833));
+            SleightherProps.paintSnowman(c, const Rect.fromLTWH(40, 120, 260, 440));
+            const play = Rect.fromLTWH(380, 300, 420, 220);
+            c.drawRRect(RRect.fromRectAndRadius(play, const Radius.circular(18)),
+                Paint()..color = const Color(0xFF74E3AE));
+            SleightherProps.paintSnowCap(c, play, radius: 18);
+            SleightherProps.paintSantaHat(c, Rect.fromLTWH(play.right - 90, play.top - 110, 130, 117),
+                tilt: .32);
+            for (var i = 0; i < 3; i++) {
+              scene.paintFood(c, Rect.fromLTWH(400.0 + i * 70, 80, 48 + i * 12.0, 48 + i * 12.0), 0, 1);
+            }
+            SleightherProps.paintLightString(c, const Offset(380, 30), const Offset(990, 40),
+                sag: 30, count: 9, r: 9);
+          });
+        }
       }
     });
   });

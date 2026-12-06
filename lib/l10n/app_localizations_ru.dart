@@ -1052,6 +1052,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get promoMiamiTry => 'Попробовать бесплатно';
 
   @override
+  String promoSleightherBody(String date) {
+    return 'Снег, ёлки и гирлянды на поле. Sleighther бесплатна для всех до $date, потом исчезнет.';
+  }
+
+  @override
   String storeThemeFreeUntil(String date) {
     return 'Бесплатно для всех до $date';
   }

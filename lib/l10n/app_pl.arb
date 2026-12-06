@@ -311,6 +311,7 @@
   "promoMiamiSureYes": "Dobra, wypróbuję",
   "promoMiamiSureNo": "Nie, dzięki",
   "promoMiamiTry": "Wypróbuj za darmo",
+  "promoSleightherBody": "Śnieg, choinki i lampki na planszy. Sleighther jest darmowy dla wszystkich do {date}, potem zniknie.",
   "storeThemeFreeUntil": "Za darmo dla wszystkich do {date}",
   "storeUnlockFor": "Odblokować {name} za {price}?",
   "storeVerifyingPurchase": "Weryfikacja zakupu {name}…",

@@ -428,6 +428,13 @@
   "@promoMiamiTry": {
     "description": "Button that applies the Miami Nights theme from the announcement"
   },
+  "promoSleightherBody": "Snow, pine trees and string lights on the board. Sleighther is free for everyone until {date}, then it's gone.",
+  "@promoSleightherBody": {
+    "description": "One-time invitation sheet for the limited Sleighther winter theme. Keep the name Sleighther as is. date = month + day of its last day.",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "storeThemeFreeUntil": "Free for everyone until {date}",
   "@storeThemeFreeUntil": {
     "description": "Store featured-card footnote for a limited event theme; date is month + day",
