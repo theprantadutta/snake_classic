@@ -6,20 +6,25 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.3.3+93** (2026-12-03). 8.3.2+92 is the previous Play release (archived in
-release_notes_8.3.2.md).
+**8.4.0+94** (2026-12-06). 8.3.3+93 is the previous Play release (archived in
+release_notes_8.3.3.md).
 
-What 8.3.3 changes over 8.3.2:
+What 8.4.0 changes over 8.3.3 (all device-tested on the A24 + Tab A9+):
 
-- **Event themes end on time, offline too.** Miami Nights is free until
-  Dec 8 2026; a player who doesn't own it drops back to Classic at local
-  midnight, at startup and on resume, with no network needed. Before, only
-  the backend sync did this, so guests and offline players would have kept
-  it. Checked on the Tab A9+ offline (guest, clock set to Dec 4: kept; Dec 9:
-  back to Classic, store shows BUY).
-- **Versus lobby after a reconnect** shows WAITING/READY (not "Playing") and
-  keeps the room's mode. Checked on the Tab A9+ against production.
-- The Miami change is deliberately NOT in the player notes.
+- **Faster start + native animated splash** (Kotlin / Swift; flutter_native_splash
+  removed). Firebase init overlaps Sentry, audio off the critical path, AdMob
+  init after the splash. BACK on Home moves the app to the background (no
+  HCPP teardown crash; relaunch is a hot start).
+- **Coin shop** (needs the backend deployed 2026-12-05, done): 15-item coin
+  ladder, weekly picks at 20% off, "affordable now" goals, 25-coin floor on 2×
+  coin ads.
+- **Offline:** cached coin prices, weekly quests cached + difficulty/mode stored
+  (Drift v26), store offline notice + "≈ $" fallback prices + clear offline buy
+  message.
+- **Notifications:** no reminders over the game; the day-1 reminder never fires
+  while the app is open.
+- Tablet landscape store layout; weekly/daily reset countdowns use UTC; swipe
+  crash after game over fixed.
 
 Every Play block fits the 500-character limit.
 
@@ -29,88 +34,121 @@ Every Play block fits the 500-character limit.
 
 ```
 <en-US>
-Bug fixes.
+Faster and smoother.
 
-• Versus: the lobby shows the right status after you reconnect.
-• Small fixes and stability improvements.
+• New animated launch screen, and the game opens faster.
+• Coin shop: more skins and trails to buy with coins, plus weekly picks on sale.
+• Works better offline: weekly quests, coin prices and clearer store messages.
+• Fewer, better-timed notifications.
+• Bigger store layout on tablets.
+• Bug fixes, including a crash when leaving the app.
 </en-US>
 <ar>
-إصلاح الأخطاء.
+أسرع وأكثر سلاسة.
 
-• وضع المواجهة: تعرض الردهة الحالة الصحيحة بعد إعادة الاتصال.
-• إصلاحات صغيرة وتحسينات في الثبات.
+• شاشة بدء متحركة جديدة، واللعبة تفتح أسرع.
+• متجر العملات: أشكال ومسارات أكثر للشراء بالعملات، مع عروض أسبوعية مخفّضة.
+• يعمل أفضل دون اتصال: المهام الأسبوعية وأسعار العملات ورسائل أوضح في المتجر.
+• إشعارات أقل وفي توقيت أفضل.
+• تصميم أوسع للمتجر على الأجهزة اللوحية.
+• إصلاح الأخطاء، ومنها تعطّل عند الخروج من التطبيق.
 </ar>
 <es-419>
-Corrección de errores.
+Más rápido y fluido.
 
-• Versus: la sala muestra el estado correcto después de reconectarte.
-• Pequeñas correcciones y mejoras de estabilidad.
+• Nueva pantalla de inicio animada y el juego abre más rápido.
+• Tienda de monedas: más skins y estelas para comprar con monedas, y ofertas semanales.
+• Funciona mejor sin conexión: misiones semanales, precios en monedas y mensajes más claros en la tienda.
+• Menos notificaciones y mejor programadas.
+• Tienda más amplia en tabletas.
+• Corrección de errores, incluido un cierre al salir de la app.
 </es-419>
 <es-ES>
-Corrección de errores.
+Más rápido y fluido.
 
-• Versus: la sala muestra el estado correcto después de reconectarte.
-• Pequeñas correcciones y mejoras de estabilidad.
+• Nueva pantalla de inicio animada y el juego se abre más rápido.
+• Tienda de monedas: más aspectos y estelas para comprar con monedas, y ofertas semanales.
+• Funciona mejor sin conexión: misiones semanales, precios en monedas y mensajes más claros en la tienda.
+• Menos notificaciones y mejor programadas.
+• Tienda más amplia en tabletas.
+• Corrección de errores, incluido un cierre al salir de la app.
 </es-ES>
 <fr-FR>
-Corrections de bugs.
+Plus rapide et plus fluide.
 
-• Versus : le salon affiche le bon statut après une reconnexion.
-• Petites corrections et meilleure stabilité.
+• Nouvel écran de lancement animé, et le jeu s'ouvre plus vite.
+• Boutique de pièces : plus de skins et de traînées à acheter avec des pièces, et des promos chaque semaine.
+• Fonctionne mieux hors ligne : quêtes hebdo, prix en pièces et messages plus clairs dans la boutique.
+• Moins de notifications, mieux programmées.
+• Boutique plus spacieuse sur tablette.
+• Corrections de bugs, dont un plantage en quittant l'appli.
 </fr-FR>
 <hi-IN>
-बग सुधार।
+तेज़ और ज़्यादा स्मूद।
 
-• वर्सस: फिर से जुड़ने के बाद लॉबी सही स्थिति दिखाती है।
-• छोटे सुधार और बेहतर स्थिरता।
+• नई एनिमेटेड लॉन्च स्क्रीन, और गेम अब तेज़ी से खुलता है।
+• कॉइन शॉप: कॉइन से खरीदने के लिए ज़्यादा स्किन और ट्रेल, साथ में हर हफ़्ते सेल।
+• ऑफ़लाइन बेहतर: साप्ताहिक क्वेस्ट, कॉइन कीमतें और स्टोर में साफ़ संदेश।
+• कम और सही समय पर सूचनाएँ।
+• टैबलेट पर बड़ा स्टोर लेआउट।
+• बग सुधार, जिसमें ऐप बंद करते समय का क्रैश भी शामिल है।
 </hi-IN>
 <it-IT>
-Correzioni di bug.
+Più veloce e fluido.
 
-• Versus: la sala mostra lo stato corretto dopo la riconnessione.
-• Piccole correzioni e maggiore stabilità.
+• Nuova schermata di avvio animata e il gioco si apre più in fretta.
+• Negozio monete: più skin e scie da comprare con le monete, più offerte settimanali.
+• Funziona meglio offline: missioni settimanali, prezzi in monete e messaggi più chiari nel negozio.
+• Meno notifiche, inviate al momento giusto.
+• Negozio più ampio sui tablet.
+• Correzioni di bug, tra cui un arresto all'uscita dall'app.
 </it-IT>
 <pl-PL>
-Poprawki błędów.
+Szybciej i płynniej.
 
-• Versus: poczekalnia pokazuje właściwy status po ponownym połączeniu.
-• Drobne poprawki i większa stabilność.
+• Nowy animowany ekran startowy, a gra uruchamia się szybciej.
+• Sklep za monety: więcej skórek i śladów do kupienia za monety oraz cotygodniowe promocje.
+• Lepsze działanie offline: zadania tygodniowe, ceny w monetach i jaśniejsze komunikaty w sklepie.
+• Mniej powiadomień, wysyłanych w lepszym czasie.
+• Większy układ sklepu na tabletach.
+• Poprawki błędów, w tym awarii przy wychodzeniu z aplikacji.
 </pl-PL>
 <pt-BR>
-Correções de bugs.
+Mais rápido e suave.
 
-• Versus: a sala mostra o status certo depois que você reconecta.
-• Pequenas correções e mais estabilidade.
+• Nova tela de abertura animada, e o jogo abre mais rápido.
+• Loja de moedas: mais skins e rastros para comprar com moedas, e ofertas toda semana.
+• Funciona melhor offline: missões semanais, preços em moedas e mensagens mais claras na loja.
+• Menos notificações, no momento certo.
+• Loja maior em tablets.
+• Correções de bugs, incluindo um travamento ao sair do app.
 </pt-BR>
 <ru-RU>
-Исправления ошибок.
+Быстрее и плавнее.
 
-• Режим «Против»: после переподключения лобби показывает верный статус.
-• Небольшие исправления и повышение стабильности.
+• Новая анимированная заставка, и игра запускается быстрее.
+• Магазин за монеты: больше скинов и следов за монеты, плюс скидки недели.
+• Лучше работает без сети: недельные задания, цены в монетах и понятные сообщения в магазине.
+• Меньше уведомлений, и приходят они вовремя.
+• Просторный магазин на планшетах.
+• Исправления ошибок, включая сбой при выходе из приложения.
 </ru-RU>
 <tr-TR>
-Hata düzeltmeleri.
+Daha hızlı ve akıcı.
 
-• Versus: yeniden bağlandıktan sonra lobi doğru durumu gösteriyor.
-• Küçük düzeltmeler ve kararlılık iyileştirmeleri.
+• Yeni animasyonlu açılış ekranı; oyun daha hızlı açılıyor.
+• Jeton mağazası: jetonla alınacak daha fazla görünüm ve iz, her hafta indirimler.
+• Çevrimdışı daha iyi: haftalık görevler, jeton fiyatları ve mağazada daha net mesajlar.
+• Daha az ve doğru zamanda bildirim.
+• Tabletlerde daha geniş mağaza düzeni.
+• Hata düzeltmeleri, uygulamadan çıkarken yaşanan çökme dahil.
 </tr-TR>
 ```
 
 ## App Store Connect — What's New (iOS)
 
-iOS last shipped 8.3.1 (91); 8.3.2 never went to the App Store. The next iOS
-build (8.3.3 from master, on the Mac) carries everything from 8.3.2 too, so
-it uses the 8.3.2 notes (per locale from release_notes_8.3.2.md):
-
-```
-Smoother play.
-
-• Score pop-ups are smaller and stay on the board, right where you ate.
-• No ad when you head back to the menu after a game.
-• Versus reconnects more reliably.
-• Small fixes.
-```
-
-Entered in App Store Connect on 2026-12-03 for **8.3.3 (93)**, over the live
-8.3.1 (91): the 8.3.2 Play blocks (release_notes_8.3.2.md), verbatim, in all 10
-App Store locales. Nothing about Miami Nights ending.
+iOS is still on 8.3.1 (91) live / 8.3.3 (93) entered in ASC. If 8.3.3 hasn't
+been submitted yet, the Mac session can skip it and ship **8.4.0 (94)** with the
+notes above (same text per locale). The iOS build must first compile the new
+Swift splash (`NativeSplashOverlay` in AppDelegate.swift) and pass a simulator
+check: see the splash section of CLAUDE.md.
