@@ -12,6 +12,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/utils/formatting.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../utils/logger.dart';
@@ -367,6 +368,23 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
+    // A tap on a LOCAL notification (the day-1 reminder, the event-theme
+    // launch) that started the app from scratch never reaches
+    // onDidReceiveNotificationResponse: the plugin only reports it here.
+    // Route it like a cold-start push (stashed until Home is ready).
+    try {
+      final launch = await _localNotifications.getNotificationAppLaunchDetails();
+      final response = launch?.notificationResponse;
+      if (launch?.didNotificationLaunchApp == true &&
+          response != null &&
+          !_localLaunchConsumed) {
+        _localLaunchConsumed = true;
+        _onNotificationTapped(response, coldStart: true);
+      }
+    } catch (e) {
+      AppLogger.warning('Local notification launch details unavailable: $e');
+    }
+
     // Create notification channel for Android, then explicitly request
     // POST_NOTIFICATIONS at runtime via flutter_local_notifications.
     //
@@ -611,16 +629,23 @@ class NotificationService {
     unawaited(_registerTokenWithBackend(token));
   }
 
-  void _onNotificationTapped(NotificationResponse response) {
+  /// Guards the cold-start local tap from being handled twice (initialize
+  /// can run more than once).
+  bool _localLaunchConsumed = false;
+
+  void _onNotificationTapped(
+    NotificationResponse response, {
+    bool coldStart = false,
+  }) {
     AppLogger.info('👆 Local notification tapped: ${response.id}');
 
     if (response.payload != null) {
       try {
         final data = Map<String, dynamic>.from(jsonDecode(response.payload!));
-        // A server push shown while the app was in the foreground, or the
-        // local day-1 reminder: both carry a `type`.
+        // A server push shown while the app was in the foreground, or a
+        // local one (day-1 reminder, event-theme launch): all carry a `type`.
         if (data['type'] != null) {
-          _trackPushOpened(data, coldStart: false);
+          _trackPushOpened(data, coldStart: coldStart);
         }
         // Defer if not ready: a local-notification tap can also cold-start
         // the app (e.g. a foreground message shown while the app was then
@@ -1181,6 +1206,92 @@ class NotificationService {
       await _localNotifications.cancel(id: _dayOneReminderId);
     } catch (e) {
       AppLogger.error('Failed to cancel Day-1 reminder', e);
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Event-theme launch notification (Sleighther, Dec 2026)
+  // ---------------------------------------------------------------------
+  // A LOCAL one-shot, not a server push: only builds that contain the theme
+  // can show it, and a push would also reach older versions. The schedule /
+  // cancel decisions live in EventThemeLaunchNotifier; this is the plugin
+  // side.
+
+  /// Fixed id so a re-schedule replaces and a cancel is exact.
+  static const int eventThemeLaunchId = 90002;
+
+  /// Analytics / payload type of the launch notification (`push_opened`).
+  static const String eventThemeLaunchType = 'event_theme_launch';
+
+  /// Whether the launch notification may be shown at all: the plugin is up,
+  /// the special-events category is on and the OS lets the app notify (the
+  /// app-wide switch). Never prompts for permission.
+  Future<bool> canNotifySpecialEvent() async {
+    if (!_initialized) return false;
+    if (!(_notificationPreferences[NotificationType.specialEvent] ?? true)) {
+      return false;
+    }
+    return areNotificationsEnabled();
+  }
+
+  /// Schedules the launch-day notification for [fireAt] (local time).
+  /// [lastFreeDay] goes into the body ("only until Jan 1"). Returns whether
+  /// it was handed to the OS.
+  Future<bool> scheduleEventThemeLaunch({
+    required DateTime fireAt,
+    required DateTime lastFreeDay,
+  }) async {
+    if (!_initialized) return false;
+    try {
+      final lang = await _resolveLang();
+      final l10n = lookupAppLocalizations(Locale(lang));
+      const androidDetails = AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: _smallIcon,
+        color: _brandColor,
+      );
+      // Never over a player who is in the app: iOS hides it in the
+      // foreground (as the day-1 reminder does); on Android the notifier
+      // only keeps it scheduled while the app is in the background.
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: dayOneIosDetails,
+      );
+      await _localNotifications.zonedSchedule(
+        id: eventThemeLaunchId,
+        title: l10n.sleightherNotifTitle,
+        body: l10n.sleightherNotifBody(
+          AppFormats.monthDay(lastFreeDay, Locale(lang)),
+        ),
+        scheduledDate: tz.TZDateTime.from(fireAt, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        // `nav_route`, never `route` (see NavigationService
+        // .resolveDeepLinkRoute): Store -> Themes.
+        payload: jsonEncode({
+          'type': eventThemeLaunchType,
+          'nav_route': 'store_themes',
+        }),
+      );
+      AppLogger.info('Event theme launch notification scheduled for $fireAt');
+      return true;
+    } catch (e, st) {
+      AppLogger.error('Failed to schedule the event theme notification', e, st);
+      return false;
+    }
+  }
+
+  /// Cancels a pending launch notification (no-op when there is none).
+  Future<void> cancelEventThemeLaunch() async {
+    if (!_initialized) return;
+    try {
+      await _localNotifications.cancel(id: eventThemeLaunchId);
+    } catch (e) {
+      AppLogger.error('Failed to cancel the event theme notification', e);
     }
   }
 

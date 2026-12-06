@@ -394,10 +394,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ThemeState themeState,
     PremiumState premium,
   ) {
-    // Counted live so an event theme in its free window counts as free.
-    final premiumCount =
-        GameTheme.values.where(PremiumContent.isPremiumTheme).length;
-    final freeCount = GameTheme.values.length - premiumCount;
+    // Counted live so an event theme in its free window counts as free,
+    // and a limited theme outside its window (hidden) not at all.
+    final shown = GameTheme.values.where(PremiumContent.isThemeAvailable);
+    final premiumCount = shown.where(PremiumContent.isPremiumTheme).length;
+    final freeCount = shown.length - premiumCount;
     return SettingsSection(
       label: l10n.lbTheme,
       aside: l10n.lbThemeAside(

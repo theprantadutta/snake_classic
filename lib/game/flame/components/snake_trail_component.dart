@@ -296,6 +296,7 @@ class SnakeTrailComponent extends Component
       case GameTheme.desert:
         return TrailType.fire;
       case GameTheme.crystal:
+      case GameTheme.sleighther:
         return TrailType.ice;
     }
   }

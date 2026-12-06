@@ -1364,6 +1364,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeMiamiNights => 'ليالي ميامي';
 
   @override
+  String get themeSleighther => 'Sleighther';
+
+  @override
+  String get storeThemeDescSleighther =>
+      'ثيم شتوي محدود: ثلج يتساقط وأضواء ملوّنة';
+
+  @override
+  String get sleightherNotifTitle => 'Sleighther وصل ❄️';
+
+  @override
+  String sleightherNotifBody(String date) {
+    return 'ثيم شتوي مجاني، حتى $date فقط. اضغط لتجربته.';
+  }
+
+  @override
   String get dpadLeft => 'يسار';
 
   @override

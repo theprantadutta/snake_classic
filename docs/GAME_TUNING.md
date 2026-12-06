@@ -80,6 +80,25 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `interstitial_every_n_games` | 2 | 1–10 |
 | `interstitial_min_gap_s` | 90 | 30–600 |
 | `revive_coin_cost` | 1500 | 100–10000 |
+| `sleighther_enabled` | true | bool |
+| `sleighther_start` | 20261215 | yyyymmdd, 20260101–20991231 |
+| `sleighther_end` | 20270101 | yyyymmdd (last day, inclusive), 20260101–20991231 |
+
+**Sleighther window (8.4.0+).** The limited free winter theme exists from
+`sleighther_start` 00:00 through the end of `sleighther_end`, on each
+device's LOCAL clock; hidden outside it. `sleighther_enabled: false` hides
+it at once, and anyone wearing it falls back to the theme they wore before
+(else Classic). Unlike the gameplay knobs, these apply as soon as the fresh
+document arrives (and on every resume), not from the next run. A date that
+isn't a real calendar day, or is out of range or not a whole number, keeps
+the built-in default. An end before the start means the theme never shows.
+The launch-day notification (18:00 local on the start day) follows the
+effective start. Examples:
+
+```json
+{ "values": { "sleighther_end": 20270106 }, "experiments": [] }
+{ "values": { "sleighther_enabled": false }, "experiments": [] }
+```
 
 ### Experiments
 

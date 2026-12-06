@@ -664,6 +664,27 @@
   "themeDesert": "Desert",
   "themeCrystal": "Crystal",
   "themeMiamiNights": "Miami Nights",
+  "themeSleighther": "Sleighther",
+  "@themeSleighther": {
+    "description": "Name of the limited winter theme. A pun on sleigh + slither: keep it as \"Sleighther\" in every language, never translate it."
+  },
+  "storeThemeDescSleighther": "Limited winter theme: falling snow and string lights",
+  "@storeThemeDescSleighther": {
+    "description": "One-line description of the limited Sleighther winter theme on its store card"
+  },
+  "sleightherNotifTitle": "Sleighther is here ❄️",
+  "@sleightherNotifTitle": {
+    "description": "Title of the local notification on the Sleighther theme's launch day. Keep the name Sleighther as is."
+  },
+  "sleightherNotifBody": "A free winter theme, only until {date}. Tap to try it.",
+  "@sleightherNotifBody": {
+    "description": "Body of the Sleighther launch-day notification; date is month + day of its last free day",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "dpadLeft": "Left",
   "dpadCenter": "Center",
   "dpadRight": "Right",

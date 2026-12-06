@@ -3,8 +3,11 @@ import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:snake_classic/models/coin_cosmetic.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/models/season_cosmetics.dart';
+import 'package:snake_classic/models/sleighther_window.dart';
 import 'package:snake_classic/models/temporary_grant.dart';
 import 'package:snake_classic/services/purchase_service.dart' show ProductIds;
+import 'package:snake_classic/services/tuning/game_tuning.dart';
+import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 
 /// Premium subscription tier
@@ -74,10 +77,45 @@ class PremiumContent {
   @visibleForTesting
   static DateTime Function() clock = DateTime.now;
 
+  /// Limited free themes: free for everyone, but only exist inside a
+  /// window (hidden before it, gone after it). No store product, never in
+  /// a bundle, never owned. Sleighther: [sleightherWindow].
+  static const Set<GameTheme> limitedThemes = {GameTheme.sleighther};
+
+  /// The tuning the Sleighther window is read from. Tests replace it;
+  /// production reads the live [TuningService] (cached document, else the
+  /// built-in defaults, which equal the built-in window).
+  @visibleForTesting
+  static GameTuning Function() tuning = () => TuningService.instance.current;
+
+  /// When Sleighther exists, with any server override applied.
+  static SleightherWindow get sleightherWindow =>
+      SleightherWindow.fromTuning(tuning());
+
+  /// Whether [theme] exists right now: always, except a limited theme
+  /// outside its window. An unavailable theme is never shown, never
+  /// selectable and falls back when worn (ThemeCubit).
+  /// `--dart-define=LB_ALL_THEMES=true` (debug only) shows it any day.
+  static bool isThemeAvailable(GameTheme theme, [DateTime? now]) =>
+      theme != GameTheme.sleighther ||
+      PremiumState._debugAllThemes ||
+      sleightherWindow.isOpen(now ?? clock());
+
   /// Whether [theme] is in a free-for-everyone event window right now.
-  static bool isEventFree(GameTheme theme, [DateTime? now]) =>
-      theme == GameTheme.miamiNights &&
-      (now ?? clock()).isBefore(miamiNightsFreeUntil);
+  static bool isEventFree(GameTheme theme, [DateTime? now]) => switch (theme) {
+        GameTheme.miamiNights =>
+          (now ?? clock()).isBefore(miamiNightsFreeUntil),
+        GameTheme.sleighther => isThemeAvailable(theme, now),
+        _ => false,
+      };
+
+  /// Last free day of an event theme, for the "free until" copy. Null for
+  /// themes without a window.
+  static DateTime? eventLastFreeDay(GameTheme theme) => switch (theme) {
+        GameTheme.miamiNights => miamiNightsLastFreeDay,
+        GameTheme.sleighther => sleightherWindow.lastDay,
+        _ => null,
+      };
 
   /// Check if a theme requires premium (right now: an event theme in its
   /// free window does not).
@@ -309,13 +347,19 @@ class PremiumState extends Equatable {
 
   /// Check if a theme is unlocked (free themes always unlocked, premium needs purchase or subscription)
   bool isThemeUnlocked(GameTheme theme) =>
-      isThemePermanentlyUnlocked(theme) || hasTemporaryTheme(theme);
+      isThemePermanentlyUnlocked(theme) ||
+      (PremiumContent.isThemeAvailable(theme) && hasTemporaryTheme(theme));
 
   /// [isThemeUnlocked] without temporary grants: owned, free or Pro. The
   /// purchase reconciler uses this so a theme on trial doesn't read as bought.
+  /// A limited theme outside its window is unlocked for nobody, Pro
+  /// included: it doesn't exist then.
   bool isThemePermanentlyUnlocked(GameTheme theme) =>
       _debugAllThemes ||
-      !PremiumContent.isPremiumTheme(theme) || hasPremium || isThemeOwned(theme);
+      (PremiumContent.isThemeAvailable(theme) &&
+          (!PremiumContent.isPremiumTheme(theme) ||
+              hasPremium ||
+              isThemeOwned(theme)));
 
   /// Whether [kind]/[id] is temporarily unlocked right now.
   bool hasTemporaryUnlock(TemporaryGrantKind kind, String id) =>

@@ -485,6 +485,7 @@ class ThemeTransitionPresets {
     GameTheme.desert: TransitionType.wave,
     GameTheme.crystal: TransitionType.ripple,
     GameTheme.miamiNights: TransitionType.wave,
+    GameTheme.sleighther: TransitionType.fade,
   };
 
   static TransitionType getPreferredTransition(GameTheme theme) {

@@ -27,6 +27,7 @@ import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/core/di/injection.dart';
+import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/purchase_service.dart';
@@ -1252,7 +1253,11 @@ class _StoreScreenState extends State<StoreScreen>
     // user has an obvious way to switch back to their previous theme
     // after trying a premium one. The home/settings theme selector
     // still works, but this tab is the canonical store + switcher.
-    const freeThemes = [
+    // A limited free theme (Sleighther) leads the free list, only inside
+    // its window: hidden before it, gone after it.
+    final freeThemes = [
+      for (final t in PremiumContent.limitedThemes)
+        if (PremiumContent.isThemeAvailable(t)) t,
       GameTheme.classic,
       GameTheme.modern,
       GameTheme.neon,
@@ -1263,17 +1268,23 @@ class _StoreScreenState extends State<StoreScreen>
     // set on the next frame so we don't trigger a build-during-build.
     _reconcilePendingPurchases(premiumState);
 
-    // During its free window Miami Nights is the featured card until the
-    // player has it on, so the event is the first thing the tab shows.
+    // During its free window an event theme is the featured card until the
+    // player has it on, so the event is the first thing the tab shows
+    // (Sleighther first, then Miami Nights).
+    final liveEvent = [
+      ...PremiumContent.limitedThemes,
+      GameTheme.miamiNights,
+    ].where((t) => PremiumContent.isEventFree(t) && t != theme).firstOrNull;
+    final pinned = _focusTheme;
     final focus =
-        _focusTheme ??
-        (PremiumContent.isEventFree(GameTheme.miamiNights) &&
-                theme != GameTheme.miamiNights
-            ? GameTheme.miamiNights
-            : premiumThemes.firstWhere(
-                (t) => !premiumState.isThemeUnlocked(t),
-                orElse: () => theme,
-              ));
+        (pinned != null && PremiumContent.isThemeAvailable(pinned)
+            ? pinned
+            : null) ??
+        liveEvent ??
+        premiumThemes.firstWhere(
+          (t) => !premiumState.isThemeUnlocked(t),
+          orElse: () => theme,
+        );
 
     return _tabList([
       _buildThemeFeatured(focus, theme, premiumState),
@@ -1309,8 +1320,24 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   /// The theme's own board, snake and apple, drawn from its [LBPalette].
-  List<Color> _themeSnakeColors(LBPalette pal) {
+  List<Color> _themeSnakeColors(LBPalette pal, [GameTheme? theme]) {
     final n = StoreCellSnake.segments;
+    // A scene that dresses the body in bands (Sleighther's candy cane)
+    // shows them in the preview too.
+    final style = theme == null ? null : ThemeScenes.of(theme)?.snakeStyle;
+    if (style?.stripes != null) {
+      return [
+        for (var i = 0; i < n; i++)
+          i == 0
+              ? (style!.head ?? pal.head)
+              : Color.alphaBlend(
+                  style!
+                      .segmentColor(i, i / (n - 1), pal.lime)
+                      .withValues(alpha: 1 - style.tailFade * (i / (n - 1))),
+                  pal.board,
+                ),
+      ];
+    }
     return [
       for (var i = 0; i < n; i++)
         i == 0
@@ -1425,7 +1452,7 @@ class _StoreScreenState extends State<StoreScreen>
 
     return StoreFeaturedCard(
       preview: StoreCellSnake(
-        colors: _themeSnakeColors(pal),
+        colors: _themeSnakeColors(pal, target),
         cell: storePreviewCell(context, 9.5),
         board: pal,
       ),
@@ -1434,10 +1461,11 @@ class _StoreScreenState extends State<StoreScreen>
       line: _shortThemeDescription(target),
       action: featuredAction,
       footnote: trialFootnote ??
-          (PremiumContent.isEventFree(target)
+          (PremiumContent.isEventFree(target) &&
+                  PremiumContent.eventLastFreeDay(target) != null
           ? l10n.storeThemeFreeUntil(
               AppFormats.monthDay(
-                PremiumContent.miamiNightsLastFreeDay,
+                PremiumContent.eventLastFreeDay(target)!,
                 Localizations.localeOf(context),
               ),
             )
@@ -1641,7 +1669,11 @@ class _StoreScreenState extends State<StoreScreen>
         ? (l10n.storePillApply, p.head)
         : (price, p.inkMuted);
     return StoreItemBlock(
-      swatch: [pal.lime, pal.head, pal.lime, pal.head, pal.food],
+      swatch: switch (ThemeScenes.of(target)?.snakeStyle.stripes) {
+        final List<Color> b? when b.length >= 2 =>
+          [b[0], b[1], b[0], b[1], pal.food],
+        _ => [pal.lime, pal.head, pal.lime, pal.head, pal.food],
+      },
       swatchBackground: pal.board,
       name: target.localizedName(l10n),
       status: status,
@@ -1810,6 +1842,8 @@ class _StoreScreenState extends State<StoreScreen>
         return l10n.storeThemeDescCrystal;
       case GameTheme.miamiNights:
         return l10n.storeThemeDescMiamiNights;
+      case GameTheme.sleighther:
+        return l10n.storeThemeDescSleighther;
     }
   }
 

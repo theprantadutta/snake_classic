@@ -1380,6 +1380,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themeMiamiNights => 'Ночи Майами';
 
   @override
+  String get themeSleighther => 'Sleighther';
+
+  @override
+  String get storeThemeDescSleighther =>
+      'Зимняя тема на время: снегопад и гирлянды';
+
+  @override
+  String get sleightherNotifTitle => 'Sleighther уже здесь ❄️';
+
+  @override
+  String sleightherNotifBody(String date) {
+    return 'Бесплатная зимняя тема, только до $date. Нажмите, чтобы попробовать.';
+  }
+
+  @override
   String get dpadLeft => 'Слева';
 
   @override

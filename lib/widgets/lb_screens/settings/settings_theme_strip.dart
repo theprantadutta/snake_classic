@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
+import 'package:snake_classic/presentation/bloc/premium/premium_state.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 
@@ -44,6 +45,11 @@ class _SettingsThemeStripState extends State<SettingsThemeStrip> {
     super.dispose();
   }
 
+  /// Every theme that exists right now: a limited theme (Sleighther) only
+  /// inside its window.
+  List<GameTheme> get _themes =>
+      GameTheme.values.where(PremiumContent.isThemeAvailable).toList();
+
   /// Centre the active swatch once, after the first layout.
   void _revealCurrent(double itemWidth) {
     if (_revealed) return;
@@ -51,7 +57,7 @@ class _SettingsThemeStripState extends State<SettingsThemeStrip> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       final pos = _scroll.position;
-      final index = GameTheme.values.indexOf(widget.current);
+      final index = _themes.indexOf(widget.current);
       final target =
           index * itemWidth - (pos.viewportDimension - itemWidth) / 2;
       _scroll.jumpTo(target.clamp(pos.minScrollExtent, pos.maxScrollExtent));
@@ -60,7 +66,7 @@ class _SettingsThemeStripState extends State<SettingsThemeStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final themes = GameTheme.values;
+    final themes = _themes;
     final scale = context.uiScale;
     final swatch = SettingsThemeStrip.minSwatch * scale;
     return LayoutBuilder(

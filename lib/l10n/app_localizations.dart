@@ -2476,6 +2476,30 @@ abstract class AppLocalizations {
   /// **'Miami Nights'**
   String get themeMiamiNights;
 
+  /// Name of the limited winter theme. A pun on sleigh + slither: keep it as "Sleighther" in every language, never translate it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleighther'**
+  String get themeSleighther;
+
+  /// One-line description of the limited Sleighther winter theme on its store card
+  ///
+  /// In en, this message translates to:
+  /// **'Limited winter theme: falling snow and string lights'**
+  String get storeThemeDescSleighther;
+
+  /// Title of the local notification on the Sleighther theme's launch day. Keep the name Sleighther as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleighther is here ❄️'**
+  String get sleightherNotifTitle;
+
+  /// Body of the Sleighther launch-day notification; date is month + day of its last free day
+  ///
+  /// In en, this message translates to:
+  /// **'A free winter theme, only until {date}. Tap to try it.'**
+  String sleightherNotifBody(String date);
+
   /// No description provided for @dpadLeft.
   ///
   /// In en, this message translates to:

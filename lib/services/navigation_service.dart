@@ -111,6 +111,11 @@ class NavigationService {
       case 'store':
         return AppRoutes.store;
 
+      // The event-theme launch notification (local): the store's Themes
+      // tab (Pro / Coins / Themes / ...).
+      case 'store_themes':
+        return '${AppRoutes.store}?tab=2';
+
       case 'battle_pass':
         return AppRoutes.battlePass;
 

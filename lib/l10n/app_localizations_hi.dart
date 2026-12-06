@@ -1385,6 +1385,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get themeMiamiNights => 'मियामी नाइट्स';
 
   @override
+  String get themeSleighther => 'Sleighther';
+
+  @override
+  String get storeThemeDescSleighther =>
+      'सीमित सर्दियों की थीम: गिरती बर्फ़ और रंगीन रोशनी';
+
+  @override
+  String get sleightherNotifTitle => 'Sleighther आ गया है ❄️';
+
+  @override
+  String sleightherNotifBody(String date) {
+    return 'एक मुफ़्त सर्दियों की थीम, सिर्फ़ $date तक। आज़माने के लिए टैप करें।';
+  }
+
+  @override
   String get dpadLeft => 'बाएँ';
 
   @override

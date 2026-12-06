@@ -24,6 +24,9 @@ import 'package:snake_classic/utils/constants.dart';
 class SnakeStyle {
   const SnakeStyle({
     this.bodyGradient,
+    this.stripes,
+    this.stripeLength = 1,
+    this.head,
     this.edge,
     this.shine = 0,
     this.tailFade = .4,
@@ -31,6 +34,17 @@ class SnakeStyle {
 
   /// Body colours from neck to tail (2+ stops). Null = palette lime.
   final List<Color>? bodyGradient;
+
+  /// Repeating colour bands by segment (candy cane), from the neck. A
+  /// segment keeps its colour as it glides, so the bands travel with the
+  /// snake and never flicker. Overrides [bodyGradient] for the body.
+  final List<Color>? stripes;
+
+  /// Segments per band in [stripes].
+  final int stripeLength;
+
+  /// Head colour. Null = the palette's head.
+  final Color? head;
 
   /// Thin outline on each segment. Null = none.
   final Color? edge;
@@ -49,6 +63,15 @@ class SnakeStyle {
     final x = (t.clamp(0.0, 1.0)) * (g.length - 1);
     final i = x.floor().clamp(0, g.length - 2);
     return Color.lerp(g[i], g[i + 1], x - i)!;
+  }
+
+  /// Colour of body segment [index] (1 = neck) at position [t] (0 neck,
+  /// 1 tail): its [stripes] band, else [bodyAt].
+  Color segmentColor(int index, double t, Color fallback) {
+    final s = stripes;
+    if (s == null || s.isEmpty) return bodyAt(t, fallback);
+    final band = (math.max(0, index - 1) ~/ math.max(1, stripeLength)) % s.length;
+    return s[band];
   }
 }
 
@@ -80,6 +103,12 @@ abstract class ThemeScene {
   SnakeStyle get snakeStyle => const SnakeStyle();
 
   // No food ring: the owner rejected rings around food (2026-11-19).
+
+  /// Draws food of value tier [tier] (0 normal, 1 bonus, 2 special) in the
+  /// scene's own style inside [cell] (the food's grid cell) and returns
+  /// true, or returns false to keep the shared food sprite. Runs every
+  /// frame: a handful of primitives, no blur, no saveLayer.
+  bool paintFood(Canvas canvas, Rect cell, int tier, double seconds) => false;
 
   /// The in-game ghost score needs a dark backing on busy scenes.
   bool get busyBoard => true;

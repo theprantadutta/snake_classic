@@ -59,6 +59,7 @@ extension GameThemeL10n on GameTheme {
         GameTheme.desert => l10n.themeDesert,
         GameTheme.crystal => l10n.themeCrystal,
         GameTheme.miamiNights => l10n.themeMiamiNights,
+        GameTheme.sleighther => l10n.themeSleighther,
       };
 }
 

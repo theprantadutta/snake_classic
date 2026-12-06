@@ -409,6 +409,15 @@ class GameConstants {
   static const Color miamiNightsFood = Color(0xFF2DE2E6); // Neon aqua
   static const Color miamiNightsAccent = Color(0xFFFF9E44); // Sunset orange
 
+  // Colors - Sleighther (limited free winter theme, Dec 15 2026 - Jan 1
+  // 2027). Winter-night navy, holly-mint accents, bauble-red food, string-
+  // light gold. The snake itself wears a red-and-cream stripe
+  // (SleightherThemeScene.snakeStyle); this "snake" colour is the UI accent.
+  static const Color sleightherBackground = Color(0xFF0C1A33); // Winter night
+  static const Color sleightherSnake = Color(0xFF74E3AE); // Holly mint
+  static const Color sleightherFood = Color(0xFFE8323F); // Bauble red
+  static const Color sleightherAccent = Color(0xFFFFC94D); // String-light gold
+
   // Animation durations
   static const Duration shortAnimation = Duration(milliseconds: 150);
   static const Duration mediumAnimation = Duration(milliseconds: 300);
@@ -448,9 +457,15 @@ enum GameTheme {
   desert,
   crystal,
 
-  /// Limited event theme. MUST stay last: the selected theme is stored and
-  /// synced by index, and older builds clamp an unknown index.
-  miamiNights;
+  /// Limited event theme. The selected theme is stored and synced by index
+  /// (older builds clamp an unknown index), so never reorder: new themes are
+  /// appended AFTER this one.
+  miamiNights,
+
+  /// Limited free winter theme (Dec 15 2026 - Jan 1 2027, local, server-
+  /// tunable; see SleightherWindow). Hidden outside its window. Appended
+  /// last for the index rule above.
+  sleighther;
 
   String get name {
     switch (this) {
@@ -476,6 +491,8 @@ enum GameTheme {
         return 'Crystal';
       case GameTheme.miamiNights:
         return 'Miami Nights';
+      case GameTheme.sleighther:
+        return 'Sleighther';
     }
   }
 
@@ -503,6 +520,8 @@ enum GameTheme {
         return GameConstants.crystalBackground;
       case GameTheme.miamiNights:
         return GameConstants.miamiNightsBackground;
+      case GameTheme.sleighther:
+        return GameConstants.sleightherBackground;
     }
   }
 
@@ -530,6 +549,8 @@ enum GameTheme {
         return GameConstants.crystalSnake;
       case GameTheme.miamiNights:
         return GameConstants.miamiNightsSnake;
+      case GameTheme.sleighther:
+        return GameConstants.sleightherSnake;
     }
   }
 
@@ -557,6 +578,8 @@ enum GameTheme {
         return GameConstants.crystalFood;
       case GameTheme.miamiNights:
         return GameConstants.miamiNightsFood;
+      case GameTheme.sleighther:
+        return GameConstants.sleightherFood;
     }
   }
 
@@ -584,6 +607,8 @@ enum GameTheme {
         return GameConstants.crystalAccent;
       case GameTheme.miamiNights:
         return GameConstants.miamiNightsAccent;
+      case GameTheme.sleighther:
+        return GameConstants.sleightherAccent;
     }
   }
 
@@ -611,6 +636,8 @@ enum GameTheme {
         return GameConstants.crystalSnake;
       case GameTheme.miamiNights:
         return GameConstants.miamiNightsSnake;
+      case GameTheme.sleighther:
+        return GameConstants.sleightherSnake;
     }
   }
 
@@ -625,6 +652,7 @@ enum GameTheme {
       case GameTheme.cyberpunk:
       case GameTheme.crystal:
       case GameTheme.miamiNights:
+      case GameTheme.sleighther:
         return Colors.white;
       case GameTheme.ocean:
       case GameTheme.forest:
@@ -658,6 +686,8 @@ enum GameTheme {
         return Colors.purple.shade100;
       case GameTheme.miamiNights:
         return Colors.deepPurple.shade900;
+      case GameTheme.sleighther:
+        return Colors.indigo.shade900;
     }
   }
 
@@ -680,6 +710,8 @@ enum GameTheme {
       case GameTheme.modern:
       case GameTheme.neon:
       case GameTheme.retro:
+      // Free for everyone inside its window, hidden outside it.
+      case GameTheme.sleighther:
         return false;
     }
   }

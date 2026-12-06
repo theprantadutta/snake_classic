@@ -489,7 +489,9 @@ class OptimizedGameBoardPainter extends CustomPainter {
     Color segColor(int i) {
       final t = n <= 1 ? 0.0 : i / (n - 1);
       final c = style != null
-          ? style.bodyAt(t, bodyColor).withValues(alpha: 1 - style.tailFade * t)
+          ? style
+              .segmentColor(i, t, bodyColor)
+              .withValues(alpha: 1 - style.tailFade * t)
           : bodyColor.withValues(alpha: 1 - .4 * t);
       return Color.alphaBlend(c, palette.board);
     }
@@ -566,8 +568,9 @@ class OptimizedGameBoardPainter extends CustomPainter {
     }
 
     var head = rects.first;
-    final headColor =
-        crashed ? LB.bonk : (invincible ? LB.goldHead : palette.head);
+    final headColor = crashed
+        ? LB.bonk
+        : (invincible ? LB.goldHead : (style?.head ?? palette.head));
     // Chomp: the head squeezes once as it bites. Replaces the white eat
     // flash (owner: the old eating animation was "flashing").
     if (ripple != null && !crashed) {
@@ -1096,6 +1099,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
           theme.accentColor.withValues(alpha: 0.8),
         ];
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return [
           theme.snakeColor.withValues(alpha: 1.0),
           theme.snakeColor.withValues(alpha: 0.9),
@@ -1134,6 +1138,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case GameTheme.cyberpunk:
         return const MaskFilter.blur(BlurStyle.normal, 3.0);
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return const MaskFilter.blur(BlurStyle.normal, 1.5);
       case GameTheme.desert:
         return const MaskFilter.blur(BlurStyle.normal, 1.0);
@@ -1279,6 +1284,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case GameTheme.cyberpunk:
         return theme.snakeColor.withValues(alpha: opacity);
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return theme.snakeColor.withValues(alpha: opacity * 0.9);
       case GameTheme.desert:
         return theme.snakeColor.withValues(alpha: opacity * 0.95);
@@ -1305,6 +1311,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case GameTheme.cyberpunk:
         return const MaskFilter.blur(BlurStyle.normal, 2.5);
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return const MaskFilter.blur(BlurStyle.normal, 0.8);
       case GameTheme.desert:
         return null;
@@ -1331,6 +1338,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case GameTheme.cyberpunk:
         return Radius.circular(rect.width * 0.2);
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return Radius.circular(rect.width * 0.3);
       case GameTheme.desert:
         return Radius.circular(rect.width * 0.15);
@@ -1444,6 +1452,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
         canvas.drawRect(highlightRect, highlightPaint);
         break;
       case GameTheme.forest:
+      case GameTheme.sleighther:
         // Natural organic highlight for forest theme
         final highlightRect = Rect.fromLTWH(
           rect.left + rect.width * 0.25,
@@ -2080,6 +2089,21 @@ class OptimizedGameBoardPainter extends CustomPainter {
     // No ring around food on any theme (owner, 2026-11-19: "I still don't
     // like that round circle over food"). Food keeps only its own glow.
 
+    // A scene can dress the food its own way (Sleighther: a bauble).
+    final scene = ThemeScenes.of(theme);
+    if (scene != null &&
+        scene.paintFood(
+          canvas,
+          Rect.fromCenter(
+              center: Offset(centerX, centerY),
+              width: cellSize,
+              height: cellSize),
+          food.type.index,
+          animationTimeMs / 1000.0,
+        )) {
+      return;
+    }
+
     final sprite = sprites?.foodImage(food.type);
     if (sprite != null) {
       // The art has its own transparent margin (subject ≈80% of canvas plus
@@ -2289,6 +2313,7 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case GameTheme.cyberpunk:
         return const MaskFilter.blur(BlurStyle.normal, 2.5);
       case GameTheme.forest:
+      case GameTheme.sleighther:
         return const MaskFilter.blur(BlurStyle.normal, 1.0);
       case GameTheme.desert:
         return const MaskFilter.blur(BlurStyle.normal, 0.8);
@@ -3112,6 +3137,8 @@ class GameBoardBackgroundPainter extends CustomPainter {
         _drawCrystalEnhancements(canvas, size);
         break;
       case GameTheme.classic:
+      // The scene paints Sleighther's winter night itself.
+      case GameTheme.sleighther:
         // Minimal enhancements for classic theme
         break;
     }

@@ -9,6 +9,7 @@ import 'package:snake_classic/design/scenes/modern.dart';
 import 'package:snake_classic/design/scenes/neon.dart';
 import 'package:snake_classic/design/scenes/ocean.dart';
 import 'package:snake_classic/design/scenes/retro.dart';
+import 'package:snake_classic/design/scenes/sleighther.dart';
 import 'package:snake_classic/design/scenes/space.dart';
 import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/utils/constants.dart';
@@ -31,4 +32,5 @@ void registerThemeScenes() {
   ThemeScenes.register(GameTheme.ocean, const OceanThemeScene());
   ThemeScenes.register(GameTheme.forest, const ForestThemeScene());
   ThemeScenes.register(GameTheme.desert, const DesertThemeScene());
+  ThemeScenes.register(GameTheme.sleighther, const SleightherThemeScene());
 }

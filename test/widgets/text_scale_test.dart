@@ -236,7 +236,7 @@ void main() {
             padding: const EdgeInsets.symmetric(horizontal: 22),
             child: Center(
               child: SettingsThemeStrip(
-                current: GameTheme.values.last,
+                current: GameTheme.miamiNights,
                 isUnlocked: (_) => true,
                 onTap: (_) {},
               ),

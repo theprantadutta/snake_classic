@@ -40,6 +40,7 @@ import 'package:snake_classic/services/data_sync_service.dart';
 import 'package:snake_classic/services/existing_install_probe.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/native_splash.dart';
+import 'package:snake_classic/services/event_theme_launch_notifier.dart';
 import 'package:snake_classic/services/notification_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/services/sync/sync_engine.dart';
@@ -447,6 +448,9 @@ Future<void> _bootstrap() async {
     unawaited(
       NotificationService()
           .initialize(requestPermission: false)
+          // A cold start is a return to the front too: drop a pending
+          // event-theme launch notification (re-armed on the next pause).
+          .then((_) => EventThemeLaunchNotifier.instance.onForeground())
           .catchError(
             (Object e) =>
                 AppLogger.error('Notification handler init failed', e),
@@ -532,9 +536,21 @@ Future<void> _initGameTuning() async {
             installId: installId,
             gamesStarted: gamesStarted,
           )
-          .then((_) => getIt<AnalyticsFacade>().setExperimentVariant(
-                TuningService.instance.variantLabel,
-              ))
+          .then((_) {
+            unawaited(getIt<AnalyticsFacade>().setExperimentVariant(
+              TuningService.instance.variantLabel,
+            ));
+            // The fresh document can move or switch off a limited theme's
+            // window (sleighther_*): a theme that just stopped existing
+            // falls back now, not on the next resume.
+            // Only once PremiumCubit has loaded ownership: before that an
+            // owned premium theme would read as locked. Its own init runs
+            // the same check.
+            if (getIt.isRegistered<PremiumCubit>() &&
+                getIt<PremiumCubit>().state.isInitialized) {
+              unawaited(getIt<PremiumCubit>().ensureEquippedThemeAllowed());
+            }
+          })
           .catchError((_) {}),
     );
   } catch (e) {
@@ -766,6 +782,9 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
       // has nothing left to do — firing it later would just be nagging someone
       // who already returned. Re-armed on the next game over.
       unawaited(NotificationService().cancelDayOneReminder());
+      // Event-theme launch notification: never pending while the app is in
+      // front (re-scheduled on the next pause), or recorded as shown.
+      unawaited(EventThemeLaunchNotifier.instance.onForeground());
     }
 
     // When app goes to background, attempt to sync pending data
@@ -789,6 +808,9 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
     // the app raises `inactive` alone, which correctly still does not count.
     if (state == AppLifecycleState.paused) {
       getIt<AdService>().markBackgrounded();
+      // Sleighther's launch-day notification is only scheduled while the
+      // app is away, so it can never pop up over a player in the game.
+      unawaited(EventThemeLaunchNotifier.instance.onBackground());
     }
   }
 

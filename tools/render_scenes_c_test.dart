@@ -1,4 +1,5 @@
-// Visual check of the Ocean, Forest and Desert scenes without a device:
+// Visual check of the Ocean, Forest, Desert and Sleighther scenes without a
+// device:
 //   flutter test tools/render_scenes_c_test.dart
 // Writes build/scene_<theme>_{phone,board,tablet}.png. Each image has a
 // mock card + button (menus) or a mock snake + food (board) so contrast
@@ -13,6 +14,7 @@ import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/design/scenes/desert.dart';
 import 'package:snake_classic/design/scenes/forest.dart';
 import 'package:snake_classic/design/scenes/ocean.dart';
+import 'package:snake_classic/design/scenes/sleighther.dart';
 import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/utils/constants.dart';
 
@@ -108,7 +110,10 @@ void _boardMocks(Canvas c, Size size, ThemeScene scene, LBPalette p) {
   final body = Paint();
   for (var i = nn - 1; i >= 1; i--) {
     final t = i / (nn - 1);
-    body.color = style.bodyAt(t, p.lime).withValues(alpha: 1 - style.tailFade * t);
+    // Pre-blended to opaque, as the board painter does.
+    body.color = Color.alphaBlend(
+        style.segmentColor(i, t, p.lime).withValues(alpha: 1 - style.tailFade * t),
+        p.board);
     c.drawRRect(RRect.fromRectAndRadius(rects[i], Radius.circular(cell * .15)), body);
   }
   final edge = Paint()
@@ -134,16 +139,27 @@ void _boardMocks(Canvas c, Size size, ThemeScene scene, LBPalette p) {
     }
   }
   final head = rects.first;
+  final headColor = style.head ?? p.head;
   c.drawRRect(
       RRect.fromRectAndRadius(head.inflate(cell * .12), Radius.circular(cell * .3)),
       Paint()
-        ..color = p.head.withValues(alpha: .45)
+        ..color = headColor.withValues(alpha: .45)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * .3));
   c.drawRRect(RRect.fromRectAndRadius(head, Radius.circular(cell * .25)),
-      Paint()..color = p.head);
+      Paint()..color = headColor);
+  for (final e in [
+    head.center + Offset(cell * .2, -cell * .17),
+    head.center + Offset(cell * .2, cell * .17),
+  ]) {
+    c.drawCircle(e, cell * .075, Paint()..color = p.onLime);
+  }
   // Food at (15,6) and one near the bottom-left art (3,17).
   for (final f in const [Offset(15.5, 6.5), Offset(3.5, 17.5), Offset(16.5, 3.5)]) {
     final fc = f * cell;
+    if (scene.paintFood(
+        c, Rect.fromCenter(center: fc, width: cell, height: cell), 0, 0)) {
+      continue;
+    }
     c.drawCircle(fc, cell * .36, Paint()..color = p.food);
     c.drawCircle(fc + Offset(-cell * .1, -cell * .1), cell * .1,
         Paint()..color = Colors.white.withValues(alpha: .6));
@@ -155,9 +171,10 @@ void main() {
     'ocean': (GameTheme.ocean, const OceanThemeScene()),
     'forest': (GameTheme.forest, const ForestThemeScene()),
     'desert': (GameTheme.desert, const DesertThemeScene()),
+    'sleighther': (GameTheme.sleighther, const SleightherThemeScene()),
   };
   final only = Platform.environment['SCENE'];
-  testWidgets('render ocean/forest/desert scenes', (tester) async {
+  testWidgets('render ocean/forest/desert/sleighther scenes', (tester) async {
     await tester.runAsync(() async {
       for (final e in scenes.entries) {
         if (only != null && only.isNotEmpty && only != e.key) continue;

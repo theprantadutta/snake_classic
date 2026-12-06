@@ -1397,6 +1397,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeMiamiNights => 'Noches de Miami';
 
   @override
+  String get themeSleighther => 'Sleighther';
+
+  @override
+  String get storeThemeDescSleighther =>
+      'Tema de invierno limitado: nieve y luces de colores';
+
+  @override
+  String get sleightherNotifTitle => 'Ya llegó Sleighther ❄️';
+
+  @override
+  String sleightherNotifBody(String date) {
+    return 'Un tema de invierno gratis, solo hasta el $date. Toca para probarlo.';
+  }
+
+  @override
   String get dpadLeft => 'Izquierda';
 
   @override

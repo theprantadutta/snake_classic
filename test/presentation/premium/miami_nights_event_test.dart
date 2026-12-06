@@ -11,7 +11,7 @@ void main() {
     expect(PremiumContent.isEventFree(GameTheme.miamiNights, end), isFalse);
   });
 
-  test('only Miami Nights has an event window', () {
+  test('only Miami Nights has an event window on Nov 20', () {
     for (final t in GameTheme.values) {
       if (t == GameTheme.miamiNights) continue;
       expect(PremiumContent.isEventFree(t, DateTime(2026, 11, 20)), isFalse);
@@ -36,8 +36,8 @@ void main() {
     }
   });
 
-  test('it stays last so stored theme indexes keep their meaning', () {
-    expect(GameTheme.values.last, GameTheme.miamiNights);
+  test('its index never moves (new themes are appended after it)', () {
+    expect(GameTheme.miamiNights.index, 10);
     expect(GameTheme.crystal.index, 9);
   });
 }

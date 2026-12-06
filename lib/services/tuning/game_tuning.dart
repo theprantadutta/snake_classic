@@ -25,6 +25,9 @@ class GameTuning {
     this.interstitialEveryNGames = 2,
     this.interstitialMinGapSeconds = 90,
     this.reviveCoinCost = 1500,
+    this.sleightherEnabled = true,
+    this.sleightherStart = defaultSleightherStart,
+    this.sleightherEnd = defaultSleightherEnd,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -61,6 +64,24 @@ class GameTuning {
   /// Coin price of the first revive / continue in a run.
   final int reviveCoinCost;
 
+  /// Sleighther (limited free winter theme) kill switch. False hides the
+  /// theme everywhere at once, and anyone wearing it falls back.
+  final bool sleightherEnabled;
+
+  /// First local day Sleighther is available, as yyyymmdd.
+  final int sleightherStart;
+
+  /// LAST local day Sleighther is available (inclusive), as yyyymmdd.
+  final int sleightherEnd;
+
+  /// Built-in Sleighther window: Dec 15 2026 through Jan 1 2027, local.
+  static const int defaultSleightherStart = 20261215;
+  static const int defaultSleightherEnd = 20270101;
+
+  /// Range a yyyymmdd knob is clamped to.
+  static const int minYmd = 20260101;
+  static const int maxYmd = 20991231;
+
   static const GameTuning defaults = GameTuning();
 
   static const Set<String> knownKeys = {
@@ -75,6 +96,9 @@ class GameTuning {
     'interstitial_every_n_games',
     'interstitial_min_gap_s',
     'revive_coin_cost',
+    'sleighther_enabled',
+    'sleighther_start',
+    'sleighther_end',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -104,7 +128,32 @@ class GameTuning {
           d.interstitialMinGapSeconds, 30, 600),
       reviveCoinCost:
           _int(values['revive_coin_cost'], d.reviveCoinCost, 100, 10000),
+      sleightherEnabled:
+          _bool(values['sleighther_enabled'], d.sleightherEnabled),
+      sleightherStart: _ymd(values['sleighther_start'], d.sleightherStart),
+      sleightherEnd: _ymd(values['sleighther_end'], d.sleightherEnd),
     );
+  }
+
+  /// A yyyymmdd date knob: a whole number naming a real calendar day inside
+  /// [minYmd]..[maxYmd], else [fallback] (20261332 or 2026-12-15 as a
+  /// string never move the window).
+  static int _ymd(Object? raw, int fallback) {
+    if (raw is! num || raw.isNaN || raw.isInfinite || raw != raw.roundToDouble()) {
+      return fallback;
+    }
+    final v = raw.toInt();
+    if (v < minYmd || v > maxYmd) return fallback;
+    return dateFromYmd(v) == null ? fallback : v;
+  }
+
+  /// The local midnight that starts day [ymd] (yyyymmdd), or null when it
+  /// isn't a real calendar day.
+  static DateTime? dateFromYmd(int ymd) {
+    final y = ymd ~/ 10000, m = ymd ~/ 100 % 100, d = ymd % 100;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    final date = DateTime(y, m, d);
+    return date.year == y && date.month == m && date.day == d ? date : null;
   }
 
   static bool _bool(Object? raw, bool fallback) => raw is bool ? raw : fallback;
@@ -132,7 +181,10 @@ class GameTuning {
       other.onboardingStartSpeedMs == onboardingStartSpeedMs &&
       other.interstitialEveryNGames == interstitialEveryNGames &&
       other.interstitialMinGapSeconds == interstitialMinGapSeconds &&
-      other.reviveCoinCost == reviveCoinCost;
+      other.reviveCoinCost == reviveCoinCost &&
+      other.sleightherEnabled == sleightherEnabled &&
+      other.sleightherStart == sleightherStart &&
+      other.sleightherEnd == sleightherEnd;
 
   @override
   int get hashCode => Object.hash(
@@ -147,6 +199,9 @@ class GameTuning {
         interstitialEveryNGames,
         interstitialMinGapSeconds,
         reviveCoinCost,
+        sleightherEnabled,
+        sleightherStart,
+        sleightherEnd,
       );
 }
 
