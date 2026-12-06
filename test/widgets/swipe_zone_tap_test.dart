@@ -62,4 +62,18 @@ void main() {
     expect(swipes, [Direction.up]);
     expect(taps, isEmpty);
   });
+
+  testWidgets('a jittery tap with a fast release is still a tap', (tester) async {
+    final swipes = <Direction>[];
+    final taps = <Offset>[];
+    await tester.pumpWidget(harness(swipes, taps));
+    final start = tester.getCenter(find.byType(SwipeDetector)) + const Offset(60, 0);
+    final g = await tester.startGesture(start);
+    await tester.pump(const Duration(milliseconds: 8));
+    await g.moveBy(const Offset(0, 6)); // 6 px roll in one frame
+    await tester.pump(const Duration(milliseconds: 8));
+    await g.up();
+    expect(taps, hasLength(1));
+    expect(swipes, isEmpty);
+  });
 }

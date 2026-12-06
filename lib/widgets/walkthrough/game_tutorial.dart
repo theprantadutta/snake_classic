@@ -90,6 +90,18 @@ class GameTutorialController extends ChangeNotifier {
     return true; // Still consume the input
   }
 
+  /// A turn-button press during the tutorial. Turn buttons steer relative
+  /// to the heading, and the paused tutorial snake never turns, so an
+  /// absolute "turn right" could be impossible (the snake starts heading
+  /// right). Any turn completes a practice step. Returns true if consumed.
+  bool onRelativeTurnDetected() {
+    if (!_awaitingInput || _expectedDirection == null) return false;
+    _awaitingInput = false;
+    _expectedDirection = null;
+    advance();
+    return true;
+  }
+
   /// Advance to the next step
   void advance() {
     if (_currentStep < _steps.length - 1) {

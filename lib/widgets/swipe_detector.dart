@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +36,11 @@ class SwipeDetector extends StatefulWidget {
   /// ignores a tap reads as broken (owner, 2026-12-06).
   final ValueChanged<Offset>? onTapAt;
 
+  /// Where the steering finger is (local), or null once it lifts. Lets the
+  /// swipe zone light the compass arm under the finger while it is held,
+  /// like a real button.
+  final ValueChanged<Offset?>? onPress;
+
   /// Overrides the player's setting (tests, previews). Null reads
   /// [GameSettingsState.swipeSensitivity] when a GameSettingsCubit is above.
   final SwipeSensitivity? sensitivity;
@@ -44,6 +51,7 @@ class SwipeDetector extends StatefulWidget {
     required this.onSwipe,
     this.onTap,
     this.onTapAt,
+    this.onPress,
     this.sensitivity,
   });
 
@@ -73,6 +81,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
   Direction? _lastGestureDirection;
 
   double _minDistance = SwipeSensitivity.normal.distance;
+  double _scale = 1;
 
   void _processSwipe(Direction direction) {
     final now = DateTime.now();
@@ -134,6 +143,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     _activePointer = event.pointer;
     _velocity = VelocityTracker.withKind(event.kind)
       ..addPosition(event.timeStamp, event.position);
+    widget.onPress?.call(event.localPosition);
   }
 
   void _onMove(PointerMoveEvent event) {
@@ -159,6 +169,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
 
   void _onUp(PointerUpEvent event) {
     if (event.pointer != _activePointer) return;
+    widget.onPress?.call(null);
     // Backup for quick flicks that never reached the distance. Deliberately
     // no ratio gate: the drag is over and nothing can disambiguate it, so
     // the dominant axis beats dropping the input on the floor.
@@ -166,9 +177,15 @@ class _SwipeDetectorState extends State<SwipeDetector> {
       final velocity = _velocity!.getVelocity().pixelsPerSecond;
       final absX = velocity.dx.abs();
       final absY = velocity.dy.abs();
-      final isTap = _travel < _minDistance &&
-          absX <= GameConstants.swipeMinVelocity &&
-          absY <= GameConstants.swipeMinVelocity;
+      // A press that barely moved is a tap whatever its release speed: a
+      // finger rolling a few px in one frame can top swipeMinVelocity and
+      // would otherwise turn along its jitter, not toward the tapped arm.
+      // Fixed floor so High sensitivity (8 px) still allows tap jitter.
+      final tapSlop = math.max(_minDistance * .6, 10.0 * _scale);
+      final isTap = widget.onTapAt != null && _travel < tapSlop ||
+          _travel < _minDistance &&
+              absX <= GameConstants.swipeMinVelocity &&
+              absY <= GameConstants.swipeMinVelocity;
       if (isTap) {
         if (widget.onTapAt != null) widget.onTapAt!(event.localPosition);
       } else if (absX >= absY) {
@@ -185,6 +202,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
   // A cancelled pointer must not lend its partial distance to the next drag.
   void _onCancel(PointerCancelEvent event) {
     if (event.pointer != _activePointer) return;
+    widget.onPress?.call(null);
     _resetGesture();
   }
 
@@ -203,7 +221,8 @@ class _SwipeDetectorState extends State<SwipeDetector> {
   @override
   Widget build(BuildContext context) {
     // Scaled by device class so the feel is the same on a tablet.
-    _minDistance = _sensitivity(context).distance * context.uiScale;
+    _scale = context.uiScale;
+    _minDistance = _sensitivity(context).distance * _scale;
 
     Widget child = widget.child;
     // Only claim taps when somebody is listening for them: a haptic for a tap

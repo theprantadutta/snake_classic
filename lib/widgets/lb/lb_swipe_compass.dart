@@ -35,20 +35,29 @@ Direction? compassTapDirection(Offset offset, {required double deadZone}) {
 /// arm ([compassTapDirection]), which then lights like a swipe. Each arm
 /// carries an arrow so it reads as a button.
 class LBSwipeCompass extends StatefulWidget {
-  const LBSwipeCompass({super.key, required this.cue, required this.size});
+  const LBSwipeCompass({
+    super.key,
+    required this.cue,
+    required this.size,
+    this.pressed,
+  });
 
   /// A new value (even an equal one) is a new swipe.
   final ValueListenable<LBSwipeCue?> cue;
   final double size;
 
+  /// The arm under a held finger: lit for as long as it is held.
+  final ValueListenable<Direction?>? pressed;
+
   @override
   State<LBSwipeCompass> createState() => _LBSwipeCompassState();
 }
 
-class _LBSwipeCompassState extends State<LBSwipeCompass> with SingleTickerProviderStateMixin {
+class _LBSwipeCompassState extends State<LBSwipeCompass>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _fade = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 900),
     value: 1,
   );
 
@@ -86,11 +95,14 @@ class _LBSwipeCompassState extends State<LBSwipeCompass> with SingleTickerProvid
       child: ExcludeSemantics(
         child: RepaintBoundary(
           child: AnimatedBuilder(
-            animation: _fade,
+            animation: widget.pressed == null
+                ? _fade
+                : Listenable.merge([_fade, widget.pressed]),
             builder: (context, _) => CustomPaint(
               size: Size.square(widget.size),
               painter: _CompassPainter(
                 cue: widget.cue.value,
+                pressed: widget.pressed?.value,
                 t: _fade.value,
                 off: p.cellOff,
                 lit: p.lime,
@@ -107,6 +119,7 @@ class _LBSwipeCompassState extends State<LBSwipeCompass> with SingleTickerProvid
 class _CompassPainter extends CustomPainter {
   _CompassPainter({
     required this.cue,
+    this.pressed,
     required this.t,
     required this.off,
     required this.lit,
@@ -114,6 +127,7 @@ class _CompassPainter extends CustomPainter {
   });
 
   final LBSwipeCue? cue;
+  final Direction? pressed;
 
   /// 0 at the swipe, 1 when the cue has faded out.
   final double t;
@@ -129,7 +143,12 @@ class _CompassPainter extends CustomPainter {
     void cell(int col, int row, Color color) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(col * c + inset, row * c + inset, c - inset * 2, c - inset * 2),
+          Rect.fromLTWH(
+            col * c + inset,
+            row * c + inset,
+            c - inset * 2,
+            c - inset * 2,
+          ),
           r,
         ),
         Paint()..color = color,
@@ -145,22 +164,39 @@ class _CompassPainter extends CustomPainter {
       Direction.down: (1, 2),
       Direction.left: (0, 1),
     };
-    final fade = Curves.easeOut.transform(1 - t);
+    // Held fully lit for the first 30%, then fades: a tap's flash must be
+    // long enough to see.
+    final fade = t < .3 ? 1.0 : Curves.easeOut.transform((1 - t) / .7);
     for (final MapEntry(key: dir, value: (col, row)) in arms.entries) {
       var color = off;
       var arrow = lit.withValues(alpha: .75);
-      if (cue != null && cue!.direction == dir && fade > 0) {
+      if (pressed == dir) {
+        color = lit;
+        arrow = const Color(0xFF0B1A10);
+      } else if (cue != null && cue!.direction == dir && fade > 0) {
         final accent = cue!.rejected ? LB.bonk : lit;
         color = Color.lerp(off, accent, fade)!;
         arrow = Color.lerp(arrow, const Color(0xFF0B1A10), fade)!;
       }
       cell(col, row, color);
-      _arrow(canvas, Offset((col + .5) * c, (row + .5) * c), c * .2, dir, arrow);
+      _arrow(
+        canvas,
+        Offset((col + .5) * c, (row + .5) * c),
+        c * .2,
+        dir,
+        arrow,
+      );
     }
   }
 
   /// A solid triangle pointing [dir], centred on [centre].
-  static void _arrow(Canvas canvas, Offset centre, double r, Direction dir, Color color) {
+  static void _arrow(
+    Canvas canvas,
+    Offset centre,
+    double r,
+    Direction dir,
+    Color color,
+  ) {
     final (ax, ay) = switch (dir) {
       Direction.up => (0.0, -1.0),
       Direction.down => (0.0, 1.0),
@@ -182,5 +218,10 @@ class _CompassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CompassPainter old) =>
-      old.t != t || old.cue != cue || old.off != off || old.lit != lit || old.head != head;
+      old.t != t ||
+      old.cue != cue ||
+      old.pressed != pressed ||
+      old.off != off ||
+      old.lit != lit ||
+      old.head != head;
 }

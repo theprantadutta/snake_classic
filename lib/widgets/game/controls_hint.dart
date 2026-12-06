@@ -41,6 +41,9 @@ class _ControlsHintState extends State<ControlsHint>
     final text = switch (widget.controlScheme) {
       'swipe' => l10n.controlsHintSwipe,
       'turn_buttons' => l10n.controlsHintTurn,
+      // The stick has no arrows; "tap the arrows" sent stick players
+      // tapping at nothing.
+      'joystick' => l10n.gameJoystickHint,
       _ => l10n.controlsHintButtons,
     };
     final reduceMotion = MediaQuery.disableAnimationsOf(context);

@@ -23,6 +23,7 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_match_widgets.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_widgets.dart';
 import 'package:snake_classic/widgets/multiplayer_flame_board.dart';
+import 'package:snake_classic/widgets/swipe_control_zone.dart';
 import 'package:snake_classic/widgets/swipe_detector.dart';
 import 'package:snake_classic/widgets/screen_shake.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
@@ -164,6 +165,11 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
   }
 
   void _handleSwipe(Direction direction) {
+    // A drag still in flight when the match screen is replaced keeps
+    // delivering moves; reading context then throws (same class as Sentry
+    // SNAKE-CLASSIC-FLUTTER-2C, fixed for solo in c58b2e9).
+    if (!mounted) return;
+
     // One result, one owner of the feedback.
     //
     // This used to call the cubit and then unconditionally add its own
@@ -1175,28 +1181,11 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
 
   /// A swipe player's half of the zone: a second swipe surface with the
   /// compass, exactly as in single-player.
-  Widget _swipePad(double height) {
-    final p = context.lb;
-    final scale = context.uiScale;
-    final size = math.min((height - 20 * scale) * .8, 150 * scale);
-    return SwipeDetector(
-      onSwipe: _handleSwipe,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.lime.withValues(alpha: .03),
-          borderRadius: BorderRadius.circular(12 * scale),
-          border: Border.all(color: p.lime.withValues(alpha: .14)),
-        ),
-        child: Center(
-          child: size < 54
-              ? const SizedBox.shrink()
-              : IgnorePointer(
-                  child: LBSwipeCompass(cue: _swipeCue, size: size),
-                ),
-        ),
-      ),
-    );
-  }
+  Widget _swipePad(double height) => SwipeControlZone(
+        height: height,
+        onDirection: _handleSwipe,
+        cue: _swipeCue,
+      );
 
   /// `LEN 4` (render 19).
   Widget _lenBlock(int length, {double? width}) {

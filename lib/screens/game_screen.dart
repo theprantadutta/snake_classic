@@ -28,6 +28,7 @@ import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/flame_game_board.dart';
 import 'package:snake_classic/widgets/pause_overlay.dart';
+import 'package:snake_classic/widgets/swipe_control_zone.dart';
 import 'package:snake_classic/widgets/swipe_detector.dart';
 import 'package:snake_classic/widgets/crash_feedback_overlay.dart';
 import 'package:snake_classic/widgets/screen_shake.dart';
@@ -337,6 +338,12 @@ class _GameScreenState extends State<GameScreen>
   ///so acceptance, haptics and the compass indicator have one path.
   void _handleRelativeTurn(RelativeTurn turn) {
     if (!mounted) return;
+    // Tutorial: any turn completes a practice step (see
+    // GameTutorialController.onRelativeTurnDetected).
+    if (_tutorialActive && _tutorialController != null) {
+      _tutorialController!.onRelativeTurnDetected();
+      return;
+    }
     final target = context.read<GameCubit>().relativeTarget(turn);
     if (target != null) _handleSwipe(target);
   }
@@ -401,47 +408,11 @@ class _GameScreenState extends State<GameScreen>
   /// A swipe player's half of the control zone: a second swipe surface, so
   /// a thumb can steer from the bottom of the screen instead of reaching
   /// over the board, with the compass showing what each swipe did.
-  Widget _swipeZone(double height) {
-    final p = context.lb;
-    final scale = context.uiScale;
-    final inner = height - 20 * scale;
-    final size = math.min(inner * .8, 150 * scale);
-    return LayoutBuilder(
-      builder: (context, box) => SwipeDetector(
-        onSwipe: _handleSwipe,
-        // The compass looks like a d-pad, so players tap it. A tap steers
-        // toward the arm it landed nearest (the square split on its
-        // diagonals around the compass centre, like the d-pad); a tap on the
-        // centre cell does nothing. Before this the zone ignored every tap
-        // and read as a broken d-pad to new players, who start on swipe.
-        onTapAt: (pos) {
-          final d = compassTapDirection(
-            pos - Offset(box.maxWidth / 2, box.maxHeight / 2),
-            deadZone: size / 6,
-          );
-          if (d != null) _handleSwipe(d);
-        },
-        child: _swipeZoneSurface(p, scale, size),
-      ),
-    );
-  }
-
-  Widget _swipeZoneSurface(LBPalette p, double scale, double size) {
-    return DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.lime.withValues(alpha: .03),
-          borderRadius: BorderRadius.circular(12 * scale),
-          border: Border.all(color: p.lime.withValues(alpha: .14)),
-        ),
-        child: Center(
-          child: size < 54
-              ? const SizedBox.shrink()
-              : IgnorePointer(
-                  child: LBSwipeCompass(cue: _swipeCue, size: size),
-                ),
-        ),
-    );
-  }
+  Widget _swipeZone(double height) => SwipeControlZone(
+        height: height,
+        onDirection: _handleSwipe,
+        cue: _swipeCue,
+      );
 
   /// The strip under the board (power-ups, clock, lives, length, speed).
   /// Scoped rebuild: only the fields it shows.
