@@ -138,8 +138,17 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
   /// coming week. Null (line omitted) when there is no honest answer.
   String? _resetLine(AppLocalizations l10n, List<WeeklyQuest> quests) {
     if (quests.isEmpty) return null;
-    final end = quests.first.weekStartDate.add(const Duration(days: 7));
-    final left = end.difference(DateTime.now());
+    // The server's weeks run Monday 00:00 UTC to Monday 00:00 UTC (ISO week
+    // of the UTC date). Its week start arrives as a bare date, which parses
+    // as LOCAL midnight, so counting from it was off by the UTC offset
+    // (6 h early in Bangladesh). Count to the next UTC Monday instead, and
+    // use the quests' start only to drop the line for a stale cached week.
+    final now = DateTime.now().toUtc();
+    final end = DateTime.utc(now.year, now.month, now.day)
+        .add(Duration(days: 8 - now.weekday));
+    final sinceStart = end.difference(quests.first.weekStartDate);
+    if (sinceStart > const Duration(days: 8)) return null;
+    final left = end.difference(now);
     if (left.isNegative || left > const Duration(days: 7)) return null;
     return l10n.lbResetsIn(lbResetCountdown(l10n, left));
   }
