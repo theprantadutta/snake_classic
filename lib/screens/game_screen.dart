@@ -406,9 +406,28 @@ class _GameScreenState extends State<GameScreen>
     final scale = context.uiScale;
     final inner = height - 20 * scale;
     final size = math.min(inner * .8, 150 * scale);
-    return SwipeDetector(
-      onSwipe: _handleSwipe,
-      child: DecoratedBox(
+    return LayoutBuilder(
+      builder: (context, box) => SwipeDetector(
+        onSwipe: _handleSwipe,
+        // The compass looks like a d-pad, so players tap it. A tap steers
+        // toward the arm it landed nearest (the square split on its
+        // diagonals around the compass centre, like the d-pad); a tap on the
+        // centre cell does nothing. Before this the zone ignored every tap
+        // and read as a broken d-pad to new players, who start on swipe.
+        onTapAt: (pos) {
+          final d = compassTapDirection(
+            pos - Offset(box.maxWidth / 2, box.maxHeight / 2),
+            deadZone: size / 6,
+          );
+          if (d != null) _handleSwipe(d);
+        },
+        child: _swipeZoneSurface(p, scale, size),
+      ),
+    );
+  }
+
+  Widget _swipeZoneSurface(LBPalette p, double scale, double size) {
+    return DecoratedBox(
         decoration: BoxDecoration(
           color: p.lime.withValues(alpha: .03),
           borderRadius: BorderRadius.circular(12 * scale),
@@ -421,7 +440,6 @@ class _GameScreenState extends State<GameScreen>
                   child: LBSwipeCompass(cue: _swipeCue, size: size),
                 ),
         ),
-      ),
     );
   }
 

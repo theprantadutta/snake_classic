@@ -27,6 +27,13 @@ class SwipeDetector extends StatefulWidget {
   final Function(Direction) onSwipe;
   final VoidCallback? onTap; // Callback for tap gesture (e.g., to pause)
 
+  /// A press that never became a swipe (barely moved, slow release), with
+  /// where it landed in this widget's local space. The swipe control zone
+  /// turns it into a d-pad press on the compass arm under the finger: the
+  /// compass looks like a d-pad, so players tap it, and a control that
+  /// ignores a tap reads as broken (owner, 2026-12-06).
+  final ValueChanged<Offset>? onTapAt;
+
   /// Overrides the player's setting (tests, previews). Null reads
   /// [GameSettingsState.swipeSensitivity] when a GameSettingsCubit is above.
   final SwipeSensitivity? sensitivity;
@@ -36,6 +43,7 @@ class SwipeDetector extends StatefulWidget {
     required this.child,
     required this.onSwipe,
     this.onTap,
+    this.onTapAt,
     this.sensitivity,
   });
 
@@ -54,6 +62,10 @@ class _SwipeDetectorState extends State<SwipeDetector> {
   // Movement since the last trigger (or since the finger landed).
   Offset _cumulativeDelta = Offset.zero;
   bool _hasTriggeredThisGesture = false;
+
+  // Total finger travel this gesture (never reset by a trigger): tells a
+  // tap from a short swipe on release.
+  double _travel = 0;
 
   // Direction most recently triggered within the CURRENT drag. A drag can
   // take several corners without lifting; this stops one direction from
@@ -114,6 +126,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     _cumulativeDelta = Offset.zero;
     _hasTriggeredThisGesture = false;
     _lastGestureDirection = null;
+    _travel = 0;
   }
 
   void _onDown(PointerDownEvent event) {
@@ -127,6 +140,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     if (event.pointer != _activePointer) return;
     _velocity?.addPosition(event.timeStamp, event.position);
     _cumulativeDelta += event.delta;
+    _travel += event.delta.distance;
 
     final direction = _getSwipeDirection(_cumulativeDelta);
     if (direction == null) return;
@@ -152,7 +166,12 @@ class _SwipeDetectorState extends State<SwipeDetector> {
       final velocity = _velocity!.getVelocity().pixelsPerSecond;
       final absX = velocity.dx.abs();
       final absY = velocity.dy.abs();
-      if (absX >= absY) {
+      final isTap = _travel < _minDistance &&
+          absX <= GameConstants.swipeMinVelocity &&
+          absY <= GameConstants.swipeMinVelocity;
+      if (isTap) {
+        if (widget.onTapAt != null) widget.onTapAt!(event.localPosition);
+      } else if (absX >= absY) {
         if (absX > GameConstants.swipeMinVelocity) {
           _processSwipe(velocity.dx > 0 ? Direction.right : Direction.left);
         }

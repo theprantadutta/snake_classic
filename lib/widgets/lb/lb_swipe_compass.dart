@@ -14,11 +14,26 @@ class LBSwipeCue {
   final bool rejected;
 }
 
+/// Which compass arm a tap at [offset] (from the compass centre) means: the
+/// plane split on its diagonals, like the d-pad. Null inside [deadZone]
+/// (the centre cell), where no direction was plausibly intended.
+Direction? compassTapDirection(Offset offset, {required double deadZone}) {
+  if (offset.dx.abs() < deadZone && offset.dy.abs() < deadZone) return null;
+  if (offset.dx.abs() >= offset.dy.abs()) {
+    return offset.dx > 0 ? Direction.right : Direction.left;
+  }
+  return offset.dy > 0 ? Direction.down : Direction.up;
+}
+
 /// "Did my swipe land, and which way?" — a plus of cells under the board for
 /// swipe players. The arm you swiped lights lime and fades; a refused swipe
 /// flashes its arm red. It shows the last swipe only, then goes dark, so it
-/// never points somewhere stale after a turn or a restart. Read-only: it is
-/// an indicator, not a control.
+/// never points somewhere stale after a turn or a restart.
+///
+/// It is also tappable (since 8.4.1): it looks like a d-pad, so players tap
+/// it, and the swipe zone around it turns a tap into a press on the nearest
+/// arm ([compassTapDirection]), which then lights like a swipe. Each arm
+/// carries an arrow so it reads as a button.
 class LBSwipeCompass extends StatefulWidget {
   const LBSwipeCompass({super.key, required this.cue, required this.size});
 
@@ -133,12 +148,36 @@ class _CompassPainter extends CustomPainter {
     final fade = Curves.easeOut.transform(1 - t);
     for (final MapEntry(key: dir, value: (col, row)) in arms.entries) {
       var color = off;
+      var arrow = lit.withValues(alpha: .75);
       if (cue != null && cue!.direction == dir && fade > 0) {
         final accent = cue!.rejected ? LB.bonk : lit;
         color = Color.lerp(off, accent, fade)!;
+        arrow = Color.lerp(arrow, const Color(0xFF0B1A10), fade)!;
       }
       cell(col, row, color);
+      _arrow(canvas, Offset((col + .5) * c, (row + .5) * c), c * .2, dir, arrow);
     }
+  }
+
+  /// A solid triangle pointing [dir], centred on [centre].
+  static void _arrow(Canvas canvas, Offset centre, double r, Direction dir, Color color) {
+    final (ax, ay) = switch (dir) {
+      Direction.up => (0.0, -1.0),
+      Direction.down => (0.0, 1.0),
+      Direction.left => (-1.0, 0.0),
+      Direction.right => (1.0, 0.0),
+    };
+    final tip = centre + Offset(ax, ay) * r;
+    final back = centre - Offset(ax, ay) * r * .7;
+    final side = Offset(-ay, ax) * r;
+    canvas.drawPath(
+      Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo((back + side).dx, (back + side).dy)
+        ..lineTo((back - side).dx, (back - side).dy)
+        ..close(),
+      Paint()..color = color,
+    );
   }
 
   @override
