@@ -8,6 +8,8 @@ import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/services/app_data_cache.dart';
 import 'package:snake_classic/services/social_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart'
+    show LBCenteredScroll;
 import 'package:snake_classic/widgets/lb_screens/ranks/lb_list_bits.dart';
 import 'package:snake_classic/widgets/lb_screens/ranks/ranks_widgets.dart';
 
@@ -91,8 +93,15 @@ class FriendsLeaderboardViewState extends State<FriendsLeaderboardView> {
     }
   }
 
+  /// The last server fetch failed and nothing is cached: show "couldn't
+  /// load", not "No friends yet".
+  bool _failed = false;
+
   Future<void> _refreshInBackground() async {
     try {
+      // Fetch first: this view used to only re-read the Drift cache, so it
+      // said "No friends yet" to anyone who had never opened Friends.
+      await _socialService.refreshFriends();
       final leaderboard = await _socialService.getFriendsLeaderboard();
       if (mounted) {
         setState(() {
@@ -105,19 +114,30 @@ class FriendsLeaderboardViewState extends State<FriendsLeaderboardView> {
   }
 
   Future<void> _loadLeaderboard() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _failed = false;
+    });
 
+    var ok = false;
+    try {
+      ok = await _socialService.refreshFriends();
+    } catch (_) {}
     try {
       final leaderboard = await _socialService.getFriendsLeaderboard();
       if (mounted) {
         setState(() {
           _leaderboard = leaderboard;
           _isLoading = false;
+          _failed = !ok && leaderboard.isEmpty;
         });
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+          _failed = _leaderboard.isEmpty;
+        });
       }
     }
   }
@@ -129,6 +149,15 @@ class FriendsLeaderboardViewState extends State<FriendsLeaderboardView> {
     final currentUid = authState.isSignedIn ? authState.userId : null;
 
     if (_isLoading) return LBLoadingState(label: l10n.frLoadingLeaderboard);
+
+    if (_leaderboard.isEmpty && _failed) {
+      return LBRefresh(
+        onRefresh: _loadLeaderboard,
+        child: LBCenteredScroll(
+          child: LBLoadFailedBlock(onRetry: _loadLeaderboard),
+        ),
+      );
+    }
 
     if (_leaderboard.isEmpty) {
       return LBEmptyState(

@@ -5307,7 +5307,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'नियम, नियंत्रण, वर्सेस और सेटिंग्स — सब इसी मेन्यू में हैं।';
+      'सेटिंग्स, साथ ही उपलब्धियाँ, रीप्ले, टूर्नामेंट, दोस्त और नियम — सब इस गियर के पीछे।';
 
   @override
   String get insOnPhone => 'इस डिवाइस पर';
@@ -6652,6 +6652,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lbMenuAboutSub => 'वर्ज़न, क्रेडिट, क़ानूनी';
+
+  @override
+  String get lbMenuFriendsSub => 'प्रतिद्वंदी जोड़ें, देखें कौन ऑनलाइन है';
+
+  @override
+  String get lbMenuTrophiesSub => 'अनलॉक करने के लिए उपलब्धियाँ';
+
+  @override
+  String get lbLoadFailedTitle => 'लोड नहीं हो सका';
+
+  @override
+  String get lbLoadFailedLine =>
+      'अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें। आपकी प्रगति इस फ़ोन पर सुरक्षित है।';
 
   @override
   String get lbSetupLoadoutNone => 'एक चुनकर तैयार करें';

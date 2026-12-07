@@ -61,14 +61,14 @@ class HomeWalkthrough {
         spotlightBorderRadius: 18,
       ),
 
-      // Step 3: Help — rules, controls and Versus, with Settings beside it.
+      // Step 3: the gear: Settings plus every feature without a Home tile.
       WalkthroughStep(
         id: 'home_help',
         title: l10n.hwHelpTitle,
         message: l10n.hwHelpMsg,
         targetKey: helpKey,
         position: TooltipPosition.below,
-        icon: Icons.help_outline,
+        icon: Icons.settings_outlined,
         spotlightPadding: 8,
         spotlightBorderRadius: 20,
         actionLabel: l10n.wtStartPlaying,

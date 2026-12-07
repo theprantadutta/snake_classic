@@ -9559,7 +9559,7 @@ abstract class AppLocalizations {
   /// No description provided for @hwHelpMsg.
   ///
   /// In en, this message translates to:
-  /// **'Rules, controls, Versus and Settings all live in this menu.'**
+  /// **'Settings, plus trophies, replays, tournaments, friends and the rules: all behind this gear.'**
   String get hwHelpMsg;
 
   /// No description provided for @insOnPhone.
@@ -11737,7 +11737,7 @@ abstract class AppLocalizations {
   /// Menu item subline
   ///
   /// In en, this message translates to:
-  /// **'swipes, modes, power-ups'**
+  /// **'Swipes, modes, power-ups'**
   String get lbMenuHowToPlaySub;
 
   /// Menu item subline
@@ -11745,6 +11745,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'version, credits, legal'**
   String get lbMenuAboutSub;
+
+  /// Home menu tile hint under Friends
+  ///
+  /// In en, this message translates to:
+  /// **'Add rivals, see who\'s on'**
+  String get lbMenuFriendsSub;
+
+  /// Home menu tile hint under Trophies
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones to unlock'**
+  String get lbMenuTrophiesSub;
+
+  /// Empty state when a list could not be fetched (offline / server unreachable). Not 'nothing here'.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load'**
+  String get lbLoadFailedTitle;
+
+  /// Line under lbLoadFailedTitle; a TRY AGAIN button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection, then try again. Your progress is safe on this phone.'**
+  String get lbLoadFailedLine;
 
   /// Aside next to the loadout label when nothing is armed; one power-up can be armed per run
   ///

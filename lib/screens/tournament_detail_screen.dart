@@ -11,6 +11,7 @@ import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/screens/game_screen.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
+import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/services/tournament_service.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
@@ -97,11 +98,22 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
       var tournament = await _tournamentService.getTournament(
         widget.tournamentId,
       );
-      tournament ??= await _tournamentService.refreshTournament(
-        widget.tournamentId,
-      );
+      var fetched = true;
+      if (tournament == null) {
+        final result =
+            await _tournamentService.fetchTournament(widget.tournamentId);
+        tournament = result.tournament;
+        fetched = result.fetched;
+      }
       if (mounted) {
-        if (tournament != null) {
+        if (tournament == null && !fetched && !ConnectivityService().isOnline) {
+          // Offline with a cold cache: "couldn't load" + retry, not
+          // "Tournament not found" for one that may well be running.
+          setState(() {
+            _loadError = 'load_failed';
+            _isLoadingTournament = false;
+          });
+        } else if (tournament != null) {
           setState(() {
             _tournament = tournament;
             _isLoadingTournament = false;
@@ -139,7 +151,10 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
     });
 
     try {
-      final result = await _tournamentService.getTournamentLeaderboard(
+      // Fetch, falling back to the cache. This used to read only the cache,
+      // which nothing but a score submit ever filled, so RETRY could never
+      // work and the board was empty for anyone who hadn't played it.
+      final result = await _tournamentService.refreshTournamentLeaderboard(
         _tournament!.id,
       );
       // The leaderboard fetch is a network round trip, so the user can
@@ -147,16 +162,13 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
       // returns. setState on a disposed State dereferences a null
       // _element and throws, which is fatal on the platform dispatcher.
       if (!mounted) return;
-      // Detect "real failure" vs "actually empty": if the tournament
-      // says it has participants but we got an empty list back, the
-      // fetch must have failed silently in the service layer.
-      final isLegitimatelyEmpty =
-          result.entries.isEmpty && _tournament!.currentParticipants == 0;
+      // Empty means "no participants" only when the server said so; an
+      // empty cache after a failed fetch is a failure to load.
       setState(() {
         _leaderboard = result.entries;
         _serverUserRank = result.userRank;
         _isLoading = false;
-        _leaderboardLoadFailed = result.entries.isEmpty && !isLegitimatelyEmpty;
+        _leaderboardLoadFailed = result.entries.isEmpty && !result.fetched;
       });
     } catch (e) {
       if (!mounted) return;
@@ -169,7 +181,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
 
   Future<void> _refreshTournament() async {
     final tournamentId = _tournament?.id ?? widget.tournamentId;
-    final updatedTournament = await _tournamentService.getTournament(
+    // From the server (falls back to the cache offline): REFRESH used to
+    // re-read only the cache.
+    final updatedTournament = await _tournamentService.refreshTournament(
       tournamentId,
     );
     if (updatedTournament != null && mounted) {

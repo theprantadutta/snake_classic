@@ -70,8 +70,12 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
                 : TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildActiveTournaments(tournamentsState.activeTournaments),
-                      _buildTournamentHistory(tournamentsState.historyTournaments),
+                      tournamentsState.activeLoadFailed
+                          ? _loadFailed()
+                          : _buildActiveTournaments(tournamentsState.activeTournaments),
+                      tournamentsState.historyLoadFailed
+                          ? _loadFailed()
+                          : _buildTournamentHistory(tournamentsState.historyTournaments),
                       _buildUserStats(tournamentsState.userStats),
                     ],
                   ),
@@ -111,6 +115,12 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
     final g = context.lbGutter;
     return EdgeInsets.fromLTRB(g, 4, g, context.lbCell);
   }
+
+  /// Nothing cached and the fetch failed: not "no active tournaments".
+  Widget _loadFailed() => ListView(
+        padding: _listPadding(),
+        children: [LBLoadFailedBlock(onRetry: _loadData)],
+      );
 
   Widget _buildActiveTournaments(List<Tournament> activeTournaments) {
     final l10n = AppLocalizations.of(context)!;

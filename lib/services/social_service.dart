@@ -100,17 +100,19 @@ class SocialService {
 
   // -------------- Refresh (write-through) --------------
 
-  /// Pull the friend graph and overwrite the cache atomically.
-  Future<void> refreshFriends() async {
-    if (!_api.isAuthenticated) return;
+  /// Pull the friend graph and overwrite the cache atomically. Returns
+  /// false when nothing was fetched (offline, server down, no session), so
+  /// the screen can say "couldn't load" instead of "no friends yet".
+  Future<bool> refreshFriends() async {
+    if (!_api.isAuthenticated) return false;
     final body = await _safeFetch(() => _api.getFriendsList());
-    if (body == null) return;
+    if (body == null) return false;
     final raw = body['friends'];
     if (raw is! List) {
       AppLogger.warning(
         'SocialService.refreshFriends: missing friends list',
       );
-      return;
+      return false;
     }
     final companions = <FriendsCacheCompanion>[];
     for (final r in raw) {
@@ -121,22 +123,23 @@ class SocialService {
       friends: companions,
       refreshedAt: DateTime.now(),
     );
+    return true;
   }
 
   /// Pull pending friend requests and replace the cache. The response
   /// carries incoming requests under `requests` (cached in Drift) and
   /// outgoing ones under `sent_requests` (held in memory — see
   /// [_sentRequests]).
-  Future<void> refreshFriendRequests() async {
-    if (!_api.isAuthenticated) return;
+  Future<bool> refreshFriendRequests() async {
+    if (!_api.isAuthenticated) return false;
     final body = await _safeFetch(() => _api.getFriendRequestsList());
-    if (body == null) return;
+    if (body == null) return false;
     final raw = body['requests'];
     if (raw is! List) {
       AppLogger.warning(
         'SocialService.refreshFriendRequests: missing requests list',
       );
-      return;
+      return false;
     }
     final companions = <FriendRequestsCacheCompanion>[];
     for (final r in raw) {
@@ -157,6 +160,7 @@ class SocialService {
           if (r is Map<String, dynamic>) _sentRequestFromWire(r),
       ];
     }
+    return true;
   }
 
   // -------------- Live mutations --------------
@@ -289,12 +293,15 @@ class SocialService {
   /// Users the current user has blocked — live fetch, not cached
   /// (managing blocks is a rare flow; staleness here is worse than a
   /// spinner).
-  Future<List<UserProfile>> getBlockedUsers() async {
-    if (!_api.isAuthenticated) return const [];
+  ///
+  /// Null when the list could not be fetched (offline, no session), so the
+  /// sheet doesn't claim "you have not blocked anyone".
+  Future<List<UserProfile>?> getBlockedUsers() async {
+    if (!_api.isAuthenticated) return null;
     final body = await _safeFetch(() => _api.getBlockedUsersRemote());
-    if (body == null) return const [];
+    if (body == null) return null;
     final raw = body['blocked'];
-    if (raw is! List) return const [];
+    if (raw is! List) return null;
     return raw
         .whereType<Map<String, dynamic>>()
         .map(_searchResultToProfile)
@@ -305,14 +312,18 @@ class SocialService {
   /// query, not a state) so they're not Drift-cached. The caller
   /// (provider) holds the results in memory for as long as the
   /// search query is active.
-  Future<List<UserProfile>> searchUsers(String query) async {
-    if (!_api.isAuthenticated || query.trim().isEmpty) return const [];
+  ///
+  /// Null when the search could not run (offline, no session), so the
+  /// screen doesn't say "no users found".
+  Future<List<UserProfile>?> searchUsers(String query) async {
+    if (query.trim().isEmpty) return const [];
+    if (!_api.isAuthenticated) return null;
     final body = await _safeFetch(
       () => _api.searchUsersRemote(query, limit: 20),
     );
-    if (body == null) return const [];
+    if (body == null) return null;
     final raw = body['users'] ?? body['results'] ?? body['data'];
-    if (raw is! List) return const [];
+    if (raw is! List) return null;
     return raw
         .whereType<Map<String, dynamic>>()
         .map(_searchResultToProfile)

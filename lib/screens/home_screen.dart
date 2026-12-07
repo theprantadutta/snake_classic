@@ -57,8 +57,6 @@ import 'package:snake_classic/widgets/walkthrough/walkthrough_overlay.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/services/in_app_update_service.dart';
 import 'package:snake_classic/services/update_policy.dart';
-import 'package:snake_classic/services/cross_promo.dart';
-import 'package:snake_classic/widgets/lb_screens/settings/more_games_section.dart';
 import 'package:snake_classic/services/app_release_policy.dart';
 import 'package:snake_classic/services/app_release_service.dart';
 import 'package:snake_classic/widgets/update_ready_notice.dart';
@@ -847,9 +845,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             rect: r(hc0 + hCols - 2, headerRow, 2, 2),
             child: LBIconBlock(
               key: HomeWalkthrough.helpKey,
-              icon: LBIcon.grid,
-              semanticLabel: l10n.lbHomeMenu,
-              onTap: () => _openMenu(context),
+              // Settings, and everything without a Home tile (since 8.4.1;
+              // the owner rejected the old menu sheet, 2026-12-07).
+              icon: LBIcon.gear,
+              semanticLabel: l10n.lbSettingsTitle,
+              onTap: () => context.push(AppRoutes.settings),
             ),
           ),
 
@@ -1070,7 +1070,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 'best':
         context.push(AppRoutes.statistics);
       case 'menu':
-        _openMenu(context);
+        context.push(AppRoutes.settings);
       case 'setup':
         context.push(AppRoutes.runSetup);
       case 'versus':
@@ -1221,82 +1221,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   static String _hm(Duration d) =>
       '${d.inHours}h ${d.inMinutes.remainder(60)}m';
-
-  void _openMenu(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    showLBSheet<void>(
-      context: context,
-      title: l10n.lbHomeMenu,
-      builder: (sheetContext) {
-        void go(String route) {
-          Navigator.of(sheetContext).pop();
-          context.push(route);
-        }
-
-        return SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LBRow(
-                title: l10n.lbSettingsTitle,
-                subtitle: l10n.lbPauseSettingsSub,
-                leading: const LBPixelIcon(LBIcon.gear, cell: 4),
-                onTap: () => go(AppRoutes.settings),
-              ),
-              LBRow(
-                title: l10n.lbMenuHowToPlay,
-                subtitle: l10n.lbMenuHowToPlaySub,
-                leading: const LBPixelIcon(LBIcon.eye, cell: 4),
-                onTap: () => go(AppRoutes.instructions),
-              ),
-              LBRow(
-                title: l10n.lbMenuTournaments,
-                subtitle: l10n.lbTournamentsLine,
-                leading: const LBPixelIcon(LBIcon.crown, cell: 4),
-                onTap: () => go(AppRoutes.tournaments),
-              ),
-              LBRow(
-                title: l10n.lbFriends,
-                leading: const LBPixelIcon(LBIcon.friends, cell: 4),
-                onTap: () => go(AppRoutes.friends),
-              ),
-              LBRow(
-                title: l10n.lbTrophies,
-                leading: const LBPixelIcon(LBIcon.trophy, cell: 4),
-                onTap: () => go(AppRoutes.achievements),
-              ),
-              LBRow(
-                title: l10n.lbReplays,
-                leading: const LBPixelIcon(LBIcon.film, cell: 4),
-                onTap: () => go(AppRoutes.replays),
-              ),
-              // The owner's other games; hidden where none has a store
-              // link (web, desktop).
-              if (CrossPromo.forPlatform(defaultTargetPlatform).isNotEmpty)
-                LBRow(
-                  title: l10n.moreGamesTitle,
-                  subtitle: l10n.moreGamesMenuSub,
-                  leading: const LBPixelIcon(LBIcon.play, cell: 4),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    openMoreGames(context, source: 'menu');
-                  },
-                ),
-              LBRow(
-                title: l10n.lbMenuAbout,
-                subtitle: l10n.lbMenuAboutSub,
-                leading: const LBPixelIcon(LBIcon.star, cell: 4),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(AppRoutes.about);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   /// Open the lobby, and say where the player came from.
   ///

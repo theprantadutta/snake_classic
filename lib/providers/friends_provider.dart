@@ -26,6 +26,13 @@ class FriendsState {
   /// this flag lets the staleness chip say the refresh itself failed.
   final bool refreshFailed;
 
+  /// The last search could not run (offline / server down). Empty results
+  /// then mean "couldn't search", not "no users found".
+  final bool searchFailed;
+
+  /// Nothing could be loaded and nothing is cached: show "couldn't load".
+  bool get loadFailed => error == 'load_failed';
+
   const FriendsState({
     this.friends = const [],
     this.friendRequests = const [],
@@ -37,6 +44,7 @@ class FriendsState {
     this.friendsLastRefreshedAt,
     this.requestsLastRefreshedAt,
     this.refreshFailed = false,
+    this.searchFailed = false,
   });
 
   /// Get received friend requests
@@ -62,6 +70,7 @@ class FriendsState {
     DateTime? friendsLastRefreshedAt,
     DateTime? requestsLastRefreshedAt,
     bool? refreshFailed,
+    bool? searchFailed,
   }) {
     return FriendsState(
       friends: friends ?? this.friends,
@@ -76,6 +85,7 @@ class FriendsState {
       requestsLastRefreshedAt:
           requestsLastRefreshedAt ?? this.requestsLastRefreshedAt,
       refreshFailed: refreshFailed ?? this.refreshFailed,
+      searchFailed: searchFailed ?? this.searchFailed,
     );
   }
 }
@@ -133,21 +143,7 @@ class FriendsNotifier extends StateNotifier<FriendsState> {
     final hadCache =
         state.friends.isNotEmpty || state.friendRequests.isNotEmpty;
     state = state.copyWith(isLoading: !hadCache, error: null);
-
-    try {
-      await Future.wait([
-        _service.refreshFriends(),
-        _service.refreshFriendRequests(),
-      ]);
-      await _hydrateFromCache(isLoading: false);
-      state = state.copyWith(refreshFailed: false);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: hadCache ? null : 'Failed to load friends',
-        refreshFailed: hadCache,
-      );
-    }
+    await _fetch(hadCache);
   }
 
   /// Refresh friends data from the server. Keeps the cached entries
@@ -156,21 +152,34 @@ class FriendsNotifier extends StateNotifier<FriendsState> {
     final hadCache =
         state.friends.isNotEmpty || state.friendRequests.isNotEmpty;
     state = state.copyWith(isLoading: !hadCache, error: null);
+    await _fetch(hadCache);
+  }
 
+  /// Both lists from the server. The service reports failure as `false`
+  /// (it never throws), so that is what decides "couldn't load": with no
+  /// cache the screen shows the failed state instead of "No friends yet";
+  /// with a cache the staleness chip says the refresh failed.
+  Future<void> _fetch(bool hadCache) async {
+    var ok = false;
     try {
-      await Future.wait([
+      final results = await Future.wait([
         _service.refreshFriends(),
         _service.refreshFriendRequests(),
       ]);
-      await _hydrateFromCache(isLoading: false);
-      state = state.copyWith(refreshFailed: false);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: hadCache ? null : 'Failed to refresh friends',
-        refreshFailed: hadCache,
-      );
+      ok = results.every((r) => r);
+    } catch (_) {
+      ok = false;
     }
+    try {
+      await _hydrateFromCache(isLoading: false);
+    } catch (_) {}
+    final hasData =
+        state.friends.isNotEmpty || state.friendRequests.isNotEmpty;
+    state = state.copyWith(
+      isLoading: false,
+      error: ok || hasData ? null : 'load_failed',
+      refreshFailed: !ok && hasData,
+    );
   }
 
   /// Read whatever's in the Drift cache into state. Called on init
@@ -196,7 +205,11 @@ class FriendsNotifier extends StateNotifier<FriendsState> {
     state = state.copyWith(searchQuery: query);
 
     if (query.length < 2) {
-      state = state.copyWith(searchResults: [], isSearching: false);
+      state = state.copyWith(
+        searchResults: [],
+        isSearching: false,
+        searchFailed: false,
+      );
       return;
     }
 
@@ -207,9 +220,14 @@ class FriendsNotifier extends StateNotifier<FriendsState> {
     _searchDebounce = Timer(_searchDebounceDelay, () async {
       try {
         final results = await _service.searchUsers(query);
-        state = state.copyWith(searchResults: results, isSearching: false);
+        // Null = the search could not run (offline): not "no users found".
+        state = state.copyWith(
+          searchResults: results ?? const [],
+          isSearching: false,
+          searchFailed: results == null,
+        );
       } catch (e) {
-        state = state.copyWith(isSearching: false, error: 'Search failed');
+        state = state.copyWith(isSearching: false, searchFailed: true);
       }
     });
   }
@@ -274,7 +292,8 @@ class FriendsNotifier extends StateNotifier<FriendsState> {
 
   Future<bool> unblockUser(String userId) => _service.unblockUser(userId);
 
-  Future<List<UserProfile>> getBlockedUsers() => _service.getBlockedUsers();
+  /// Null when the list could not be fetched.
+  Future<List<UserProfile>?> getBlockedUsers() => _service.getBlockedUsers();
 
   /// Get user profile
   Future<UserProfile?> getUserProfile(String userId) async {

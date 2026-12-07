@@ -5339,7 +5339,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'Правила, управление, Версус и настройки — всё в этом меню.';
+      'Настройки, а также достижения, повторы, турниры, друзья и правила — всё за этой шестерёнкой.';
 
   @override
   String get insOnPhone => 'На этом устройстве';
@@ -6696,10 +6696,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lbMenuAbout => 'ОБ ИГРЕ';
 
   @override
-  String get lbMenuHowToPlaySub => 'свайпы, режимы, усиления';
+  String get lbMenuHowToPlaySub => 'Свайпы, режимы, усиления';
 
   @override
   String get lbMenuAboutSub => 'версия, авторы, правовое';
+
+  @override
+  String get lbMenuFriendsSub => 'Добавь соперников, смотри, кто в сети';
+
+  @override
+  String get lbMenuTrophiesSub => 'Достижения ждут';
+
+  @override
+  String get lbLoadFailedTitle => 'Не удалось загрузить';
+
+  @override
+  String get lbLoadFailedLine =>
+      'Проверь подключение и попробуй снова. Твой прогресс сохранён на этом телефоне.';
 
   @override
   String get lbSetupLoadoutNone => 'ЗАРЯДИ ОДНО ТАПОМ';

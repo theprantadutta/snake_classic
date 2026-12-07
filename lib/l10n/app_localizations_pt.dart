@@ -5363,7 +5363,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'Regras, controlos, Versus e definições estão todos neste menu.';
+      'Definições, e também conquistas, replays, torneios, amigos e regras: tudo atrás desta engrenagem.';
 
   @override
   String get insOnPhone => 'Neste dispositivo';
@@ -6707,10 +6707,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lbMenuAbout => 'SOBRE';
 
   @override
-  String get lbMenuHowToPlaySub => 'gestos, modos, power-ups';
+  String get lbMenuHowToPlaySub => 'Gestos, modos, power-ups';
 
   @override
   String get lbMenuAboutSub => 'versão, créditos, termos';
+
+  @override
+  String get lbMenuFriendsSub => 'Adicione rivais, veja quem está on';
+
+  @override
+  String get lbMenuTrophiesSub => 'Conquistas para desbloquear';
+
+  @override
+  String get lbLoadFailedTitle => 'Não foi possível carregar';
+
+  @override
+  String get lbLoadFailedLine =>
+      'Verifique sua conexão e tente de novo. Seu progresso está salvo neste celular.';
 
   @override
   String get lbSetupLoadoutNone => 'TOQUE EM UM PARA EQUIPAR';

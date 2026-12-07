@@ -5311,7 +5311,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'Rules, controls, Versus and Settings all live in this menu.';
+      'Settings, plus trophies, replays, tournaments, friends and the rules: all behind this gear.';
 
   @override
   String get insOnPhone => 'On this device';
@@ -6648,10 +6648,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lbMenuAbout => 'ABOUT';
 
   @override
-  String get lbMenuHowToPlaySub => 'swipes, modes, power-ups';
+  String get lbMenuHowToPlaySub => 'Swipes, modes, power-ups';
 
   @override
   String get lbMenuAboutSub => 'version, credits, legal';
+
+  @override
+  String get lbMenuFriendsSub => 'Add rivals, see who\'s on';
+
+  @override
+  String get lbMenuTrophiesSub => 'Milestones to unlock';
+
+  @override
+  String get lbLoadFailedTitle => 'Couldn\'t load';
+
+  @override
+  String get lbLoadFailedLine =>
+      'Check your connection, then try again. Your progress is safe on this phone.';
 
   @override
   String get lbSetupLoadoutNone => 'TAP ONE TO ARM';

@@ -124,15 +124,15 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
   }
 
   static LBIcon _questIcon(WeeklyQuestType type) => switch (type) {
-        WeeklyQuestType.score => LBIcon.star,
-        WeeklyQuestType.foodEaten => LBIcon.apple,
-        WeeklyQuestType.gamesPlayed => LBIcon.play,
-        WeeklyQuestType.survival => LBIcon.hourglass,
-        WeeklyQuestType.gameMode => LBIcon.grid,
-        WeeklyQuestType.tournamentParticipation => LBIcon.trophy,
-        WeeklyQuestType.dailyChallengesCompleted => LBIcon.calendar,
-        WeeklyQuestType.battlePassTiersReached => LBIcon.crown,
-      };
+    WeeklyQuestType.score => LBIcon.star,
+    WeeklyQuestType.foodEaten => LBIcon.apple,
+    WeeklyQuestType.gamesPlayed => LBIcon.play,
+    WeeklyQuestType.survival => LBIcon.hourglass,
+    WeeklyQuestType.gameMode => LBIcon.grid,
+    WeeklyQuestType.tournamentParticipation => LBIcon.trophy,
+    WeeklyQuestType.dailyChallengesCompleted => LBIcon.calendar,
+    WeeklyQuestType.battlePassTiersReached => LBIcon.crown,
+  };
 
   /// "resets in …" from the quests' week start, when it lies within the
   /// coming week. Null (line omitted) when there is no honest answer.
@@ -144,8 +144,11 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
     // (6 h early in Bangladesh). Count to the next UTC Monday instead, and
     // use the quests' start only to drop the line for a stale cached week.
     final now = DateTime.now().toUtc();
-    final end = DateTime.utc(now.year, now.month, now.day)
-        .add(Duration(days: 8 - now.weekday));
+    final end = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(days: 8 - now.weekday));
     final sinceStart = end.difference(quests.first.weekStartDate);
     if (sinceStart > const Duration(days: 8)) return null;
     final left = end.difference(now);
@@ -181,16 +184,26 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
             backgroundColor: p.deep,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(g, context.lbCell * .9, g, context.lbCell * 1.5),
+              padding: EdgeInsets.fromLTRB(
+                g,
+                context.lbCell * .9,
+                g,
+                context.lbCell * 1.5,
+              ),
               children: [
-                LBDailyProgressBlock(
-                  done: _service.completedCount,
-                  total: quests.length,
-                  subline: subline.isEmpty ? null : subline,
-                  icon: LBIcon.calendar,
-                ),
+                // "0 of 0 done" says nothing when the list never loaded.
+                if (quests.isNotEmpty || !_service.lastRefreshFailed)
+                  LBDailyProgressBlock(
+                    done: _service.completedCount,
+                    total: quests.length,
+                    subline: subline.isEmpty ? null : subline,
+                    icon: LBIcon.calendar,
+                  ),
                 if (_service.isLoading && quests.isEmpty)
                   ...List.generate(3, (_) => const LBQuestSkeleton())
+                else if (quests.isEmpty && _service.lastRefreshFailed)
+                  // Not "no quests this week": the fetch failed.
+                  LBLoadFailedBlock(onRetry: _service.refresh)
                 else if (quests.isEmpty)
                   LBEmptyBlock(icon: LBIcon.calendar, title: l10n.wqNoQuests)
                 else
@@ -211,8 +224,8 @@ class _WeeklyQuestsScreenState extends State<WeeklyQuestsScreen> {
                       action: quest.canClaim
                           ? LBQuestClaim(() => _claimReward(quest))
                           : quest.claimedReward
-                              ? const LBQuestClaimed()
-                              : null,
+                          ? const LBQuestClaimed()
+                          : null,
                     ),
               ],
             ),

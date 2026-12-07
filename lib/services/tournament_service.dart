@@ -16,9 +16,15 @@ class TournamentLeaderboardResult {
   final List<TournamentParticipant> entries;
   final int? userRank;
 
+  /// False when the server could not be reached and [entries] came from
+  /// the cache alone, so an empty list means "couldn't load", not "no
+  /// participants".
+  final bool fetched;
+
   const TournamentLeaderboardResult({
     required this.entries,
     required this.userRank,
+    this.fetched = false,
   });
 }
 
@@ -125,16 +131,18 @@ class TournamentService {
 
   // -------------- Refresh (write-through) --------------
 
-  /// Pull /tournaments/active and overwrite the active-list cache.
-  Future<void> refreshActive() async {
+  /// Pull /tournaments/active and overwrite the active-list cache. False
+  /// when nothing was fetched (offline / server down), so the screen can
+  /// say "couldn't load" instead of "no active tournaments".
+  Future<bool> refreshActive() async {
     final body = await _safeFetch(() => _api.getActiveTournaments());
-    if (body == null) return;
+    if (body == null) return false;
     final raw = body['tournaments'];
     if (raw is! List) {
       AppLogger.warning(
         'TournamentService.refreshActive: missing tournaments list',
       );
-      return;
+      return false;
     }
     final companions = raw
         .whereType<Map<String, dynamic>>()
@@ -145,21 +153,22 @@ class TournamentService {
       tournaments: companions,
       refreshedAt: DateTime.now(),
     );
+    return true;
   }
 
   /// Pull /tournaments?status=completed and merge the rows into the
   /// cache as history entries. Doesn't wipe active-list rows.
-  Future<void> refreshHistory({int limit = 50}) async {
+  Future<bool> refreshHistory({int limit = 50}) async {
     final body = await _safeFetch(
       () => _api.getTournamentsList(status: 'completed'),
     );
-    if (body == null) return;
+    if (body == null) return false;
     final raw = body['tournaments'];
     if (raw is! List) {
       AppLogger.warning(
         'TournamentService.refreshHistory: missing tournaments list',
       );
-      return;
+      return false;
     }
     final companions = raw
         .whereType<Map<String, dynamic>>()
@@ -171,13 +180,24 @@ class TournamentService {
       tournaments: companions,
       refreshedAt: DateTime.now(),
     );
+    return true;
   }
 
   /// Pull a single tournament's full detail (with user-specific stats)
   /// and upsert the row.
-  Future<Tournament?> refreshTournament(String tournamentId) async {
+  Future<Tournament?> refreshTournament(String tournamentId) async =>
+      (await fetchTournament(tournamentId)).tournament;
+
+  /// [refreshTournament], also saying whether the server answered. A null
+  /// tournament with `fetched: false` means "couldn't load" (offline), not
+  /// "this tournament doesn't exist".
+  Future<({Tournament? tournament, bool fetched})> fetchTournament(
+    String tournamentId,
+  ) async {
     final body = await _safeFetch(() => _api.getTournament(tournamentId));
-    if (body == null) return getTournament(tournamentId);
+    if (body == null) {
+      return (tournament: await getTournament(tournamentId), fetched: false);
+    }
     final companion = _companionFromWire(body);
     if (companion != null) {
       await _dao.upsertTournament(
@@ -185,7 +205,7 @@ class TournamentService {
         refreshedAt: DateTime.now(),
       );
     }
-    return getTournament(tournamentId);
+    return (tournament: await getTournament(tournamentId), fetched: true);
   }
 
   /// Pull and replace the per-tournament leaderboard cache.
@@ -234,7 +254,12 @@ class TournamentService {
       refreshedAt: DateTime.now(),
     );
 
-    return getTournamentLeaderboard(tournamentId);
+    final fresh = await getTournamentLeaderboard(tournamentId);
+    return TournamentLeaderboardResult(
+      entries: fresh.entries,
+      userRank: fresh.userRank,
+      fetched: true,
+    );
   }
 
   // -------------- Live mutations --------------

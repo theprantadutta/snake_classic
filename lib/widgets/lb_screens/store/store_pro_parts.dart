@@ -3,6 +3,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_state.dart'
     show PremiumContent;
+import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
@@ -47,15 +48,43 @@ Future<void> showPurchaseOnOtherAccountDialog(BuildContext context) {
 Future<void> lbRestorePurchases(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
   final messenger = ScaffoldMessenger.of(context);
+  final purchases = PurchaseService();
+  // Offline (or no store connection) a restore can't reach the store; it
+  // used to report "Purchases restored successfully!" anyway.
+  if (ConnectivityService().snapshot.link == LinkState.none ||
+      !purchases.isAvailable) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        arcadeSnackBar(
+          context,
+          message: l10n.storePurchaseNeedsConnection,
+          tone: ArcadeSnackTone.warning,
+        ),
+      );
+    return;
+  }
   try {
     messenger.showSnackBar(
       arcadeSnackBar(context, message: l10n.settingsRestoring),
     );
-    final otherAccount = await PurchaseService().restorePurchases();
+    final otherAccount = await purchases.restorePurchases();
     if (!context.mounted) return;
     if (otherAccount) {
       messenger.hideCurrentSnackBar();
       await showPurchaseOnOtherAccountDialog(context);
+      return;
+    }
+    if (purchases.lastRestoreFailed) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          arcadeSnackBar(
+            context,
+            message: l10n.settingsRestoreFailed,
+            tone: ArcadeSnackTone.error,
+          ),
+        );
       return;
     }
     if (context.mounted) {

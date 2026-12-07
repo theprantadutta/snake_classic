@@ -20,6 +20,12 @@ class TournamentsState {
   final DateTime? activeLastRefreshedAt;
   final DateTime? historyLastRefreshedAt;
 
+  /// The last fetch of that list failed and nothing is cached for it: the
+  /// tab must say "couldn't load", not "no active tournaments" / "no
+  /// history". The service never throws, so these come from its bool.
+  final bool activeLoadFailed;
+  final bool historyLoadFailed;
+
   const TournamentsState({
     this.activeTournaments = const [],
     this.historyTournaments = const [],
@@ -29,6 +35,8 @@ class TournamentsState {
     this.error,
     this.activeLastRefreshedAt,
     this.historyLastRefreshedAt,
+    this.activeLoadFailed = false,
+    this.historyLoadFailed = false,
   });
 
   TournamentsState copyWith({
@@ -40,6 +48,8 @@ class TournamentsState {
     String? error,
     DateTime? activeLastRefreshedAt,
     DateTime? historyLastRefreshedAt,
+    bool? activeLoadFailed,
+    bool? historyLoadFailed,
   }) {
     return TournamentsState(
       activeTournaments: activeTournaments ?? this.activeTournaments,
@@ -52,6 +62,8 @@ class TournamentsState {
           activeLastRefreshedAt ?? this.activeLastRefreshedAt,
       historyLastRefreshedAt:
           historyLastRefreshedAt ?? this.historyLastRefreshedAt,
+      activeLoadFailed: activeLoadFailed ?? this.activeLoadFailed,
+      historyLoadFailed: historyLoadFailed ?? this.historyLoadFailed,
     );
   }
 }
@@ -109,15 +121,31 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
     // Silent refresh - don't set isLoading. Cache-first: re-read from
     // Drift after the network refresh lands so the screen sees whatever
     // the server returned (or the previous good cache when offline).
+    await _fetch();
+  }
+
+  /// Both lists from the server, then the cache. The service reports a
+  /// failed fetch as `false` (it never throws), and that is what marks a
+  /// list as "couldn't load" when there is nothing cached for it.
+  Future<void> _fetch() async {
+    var activeOk = false;
+    var historyOk = false;
     try {
-      await Future.wait([
+      final results = await Future.wait([
         _service.refreshActive(),
         _service.refreshHistory(),
       ]);
-      await _hydrateFromCache();
-    } catch (_) {
-      // Ignore errors in background refresh
-    }
+      activeOk = results[0];
+      historyOk = results[1];
+    } catch (_) {}
+    try {
+      await _hydrateFromCache(isLoading: false);
+    } catch (_) {}
+    state = state.copyWith(
+      isLoading: false,
+      activeLoadFailed: !activeOk && state.activeTournaments.isEmpty,
+      historyLoadFailed: !historyOk && state.historyTournaments.isEmpty,
+    );
   }
 
   void _startTtlTimer() {
@@ -142,19 +170,7 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
       error: null,
     );
 
-    try {
-      await Future.wait([
-        _service.refreshActive(),
-        _service.refreshHistory(),
-      ]);
-      await _hydrateFromCache(isLoading: false);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        // Only surface an error when we have nothing to show at all.
-        error: hadCache ? null : 'Failed to load tournaments',
-      );
-    }
+    await _fetch();
   }
 
   /// Refresh tournaments from the server. Keeps the cached entries on
@@ -164,19 +180,7 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
     final hadCache = state.activeTournaments.isNotEmpty ||
         state.historyTournaments.isNotEmpty;
     state = state.copyWith(isLoading: !hadCache, error: null);
-
-    try {
-      await Future.wait([
-        _service.refreshActive(),
-        _service.refreshHistory(),
-      ]);
-      await _hydrateFromCache(isLoading: false);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: hadCache ? null : 'Failed to refresh tournaments',
-      );
-    }
+    await _fetch();
   }
 
   /// Pull whatever's currently in the Drift cache into Riverpod state.

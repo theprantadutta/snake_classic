@@ -5347,7 +5347,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'Zasady, sterowanie, Versus i ustawienia znajdziesz w tym menu.';
+      'Ustawienia, a także osiągnięcia, powtórki, turnieje, znajomi i zasady: wszystko pod tym kołem zębatym.';
 
   @override
   String get insOnPhone => 'Na tym urządzeniu';
@@ -6705,10 +6705,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get lbMenuAbout => 'O GRZE';
 
   @override
-  String get lbMenuHowToPlaySub => 'gesty, tryby, wzmocnienia';
+  String get lbMenuHowToPlaySub => 'Gesty, tryby, wzmocnienia';
 
   @override
   String get lbMenuAboutSub => 'wersja, twórcy, regulaminy';
+
+  @override
+  String get lbMenuFriendsSub => 'Dodaj rywali, zobacz, kto gra';
+
+  @override
+  String get lbMenuTrophiesSub => 'Osiągnięcia do zdobycia';
+
+  @override
+  String get lbLoadFailedTitle => 'Nie udało się wczytać';
+
+  @override
+  String get lbLoadFailedLine =>
+      'Sprawdź połączenie i spróbuj ponownie. Twoje postępy są bezpieczne na tym telefonie.';
 
   @override
   String get lbSetupLoadoutNone => 'STUKNIJ, BY UZBROIĆ';

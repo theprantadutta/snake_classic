@@ -151,6 +151,11 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
       isBonusClaimed: _service.isBonusClaimed,
       isLoading: false, // Never propagate loading from background refresh
       hasUnclaimedRewards: _service.hasUnclaimedRewards,
+      // copyWith clears `error` when it isn't passed, and the service
+      // notifies for unrelated reasons (settlements, progress). Keep a
+      // load failure until challenges actually arrive, or the screen
+      // flips from "servers bonked, TRY AGAIN" to "check back later".
+      error: _service.challenges.isEmpty ? state.error : null,
     );
   }
 
@@ -216,11 +221,18 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
       await _service.clearCache();
     }
 
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, error: state.error);
     try {
-      await _service.refreshChallenges();
+      // refreshChallenges never throws: false = the server didn't answer.
+      final answered = await _service.refreshChallenges();
       _lastRefreshDate = today;
       _syncStateFromService();
+      state = state.copyWith(
+        isLoading: false,
+        error: !answered && state.challenges.isEmpty
+            ? 'Failed to refresh daily challenges'
+            : null,
+      );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,

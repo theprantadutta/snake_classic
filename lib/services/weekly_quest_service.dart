@@ -64,6 +64,13 @@ class WeeklyQuestService extends ChangeNotifier {
   List<WeeklyQuest> get quests => List.unmodifiable(_quests);
   bool get isLoading => _isLoading;
 
+  /// The last fetch did not get this week's list (offline, server down, no
+  /// session yet). An empty list then means "couldn't load", not "no quests
+  /// this week": the screen must say so and offer a retry instead of "check
+  /// back Monday", which it used to show on a Monday.
+  bool get lastRefreshFailed => _lastRefreshFailed;
+  bool _lastRefreshFailed = false;
+
   int get completedCount => _quests.where((q) => q.isCompleted).length;
   int get claimableCount => _quests.where((q) => q.canClaim).length;
   bool get hasUnclaimedRewards =>
@@ -89,10 +96,9 @@ class WeeklyQuestService extends ChangeNotifier {
     }
     await _hydrateFromDrift();
     _hydratedUserId = currentUserId;
-    if (ApiService().isAuthenticated) {
-      // Fire-and-forget — never block UI on the network round-trip.
-      unawaited(refresh());
-    }
+    // Fire-and-forget — never block UI on the network round-trip. Without
+    // a session it only records that nothing could be fetched.
+    unawaited(refresh());
   }
 
   /// Background top-up for when the app is online but the Weekly screen has
@@ -116,9 +122,20 @@ class WeeklyQuestService extends ChangeNotifier {
   /// Failures leave the previous list in place so offline doesn't blank
   /// the screen.
   Future<void> refresh() async {
-    if (!ApiService().isAuthenticated) return;
+    if (!ApiService().isAuthenticated) {
+      // No backend session (offline at launch, or sign-in still running):
+      // nothing was fetched.
+      if (!_lastRefreshFailed) {
+        _lastRefreshFailed = true;
+        notifyListeners();
+      }
+      return;
+    }
     if (_isLoading) return; // one fetch at a time; the result is shared
     _isLoading = true;
+    // Assume failure until the list is applied; every early return below
+    // is a fetch that got nothing usable.
+    _lastRefreshFailed = true;
     notifyListeners();
     try {
       final body = await ApiService().getCurrentWeeklyQuestsRemote();
@@ -144,6 +161,7 @@ class WeeklyQuestService extends ChangeNotifier {
       }
 
       await setQuestsFromBackend(parsed);
+      _lastRefreshFailed = false;
     } catch (e) {
       AppLogger.error('WeeklyQuestService.refresh errored', e);
     } finally {
@@ -190,6 +208,7 @@ class WeeklyQuestService extends ChangeNotifier {
   void resetForTesting() {
     _quests = [];
     _isLoading = false;
+    _lastRefreshFailed = false;
     _lastSuccessfulRefresh = null;
     _hydratedUserId = null;
     _unknownDefinitionIds.clear();

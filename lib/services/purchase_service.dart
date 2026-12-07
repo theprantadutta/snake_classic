@@ -913,7 +913,9 @@ class PurchaseService {
   /// different Snake Classic account, so the caller can tell the player
   /// which account to sign in with rather than "restored".
   Future<bool> restorePurchases() async {
+    _lastRestoreFailed = false;
     if (!_isAvailable) {
+      _lastRestoreFailed = true;
       _purchaseStatusController.add('In-app purchases not available');
       return false;
     }
@@ -924,11 +926,17 @@ class PurchaseService {
       await reconcileStoreState();
       AppLogger.info('Purchases restored successfully');
     } catch (e) {
+      _lastRestoreFailed = true;
       AppLogger.error('Error restoring purchases', e);
       _purchaseStatusController.add('Failed to restore purchases');
     }
     return _otherAccountHits > 0;
   }
+
+  /// The last [restorePurchases] never reached the store (unavailable or it
+  /// threw). Callers must not show "restored" then.
+  bool get lastRestoreFailed => _lastRestoreFailed;
+  bool _lastRestoreFailed = false;
 
   /// Run every purchase the store still reports through the delivery
   /// pipeline. Covers restores, purchases completed while we were away (a

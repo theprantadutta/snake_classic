@@ -5302,7 +5302,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hwHelpMsg =>
-      'القواعد والتحكم والمواجهة والإعدادات، كلها في هذه القائمة.';
+      'الإعدادات، ومعها الإنجازات والإعادات والبطولات والأصدقاء والقواعد: كلها خلف هذا الترس.';
 
   @override
   String get insOnPhone => 'على هذا الجهاز';
@@ -6673,6 +6673,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lbMenuAboutSub => 'الإصدار، الفريق، الشروط';
+
+  @override
+  String get lbMenuFriendsSub => 'أضف منافسين وشاهد المتصلين';
+
+  @override
+  String get lbMenuTrophiesSub => 'إنجازات بانتظارك';
+
+  @override
+  String get lbLoadFailedTitle => 'تعذّر التحميل';
+
+  @override
+  String get lbLoadFailedLine =>
+      'تحقق من اتصالك ثم حاول مجددًا. تقدّمك محفوظ على هذا الهاتف.';
 
   @override
   String get lbSetupLoadoutNone => 'انقر واحدًا لتجهيزه';

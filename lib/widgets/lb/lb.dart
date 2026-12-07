@@ -16,6 +16,7 @@ export 'lb_feedback.dart';
 export 'lb_fit.dart';
 export 'lb_grid_background.dart';
 export 'lb_header.dart';
+export 'lb_load_failed.dart';
 export 'lb_pixel_icon.dart';
 export 'lb_pressable.dart';
 export 'lb_reward_pop.dart';

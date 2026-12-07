@@ -227,10 +227,19 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         child: LBEmptyBlock(icon: icon, title: title, subtitle: subtitle),
       );
 
+  /// Nothing cached and the fetch failed: not "no friends yet".
+  Widget _loadFailed() => LBCenteredScroll(
+        padding: _listPadding(context),
+        child: LBLoadFailedBlock(
+          onRetry: () => ref.read(friendsProvider.notifier).refresh(),
+        ),
+      );
+
   Widget _buildFriendsList(FriendsState friendsState) {
     final l10n = AppLocalizations.of(context)!;
     final friends = friendsState.friends;
 
+    if (friends.isEmpty && friendsState.loadFailed) return _loadFailed();
     if (friends.isEmpty) {
       return _emptyList(LBIcon.friends, l10n.frNoFriendsYet, l10n.frNoFriendsSub);
     }
@@ -256,6 +265,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     final sentRequests = friendsState.sentRequests;
 
     if (receivedRequests.isEmpty && sentRequests.isEmpty) {
+      if (friendsState.loadFailed) return _loadFailed();
       return _emptyList(LBIcon.invite, l10n.frNoRequests, l10n.frNoRequestsSub);
     }
 
@@ -290,6 +300,16 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       return LBLoadingCells(label: l10n.frSearching);
     }
 
+    if (searchResults.isEmpty && friendsState.searchFailed) {
+      // The search never ran (offline): not "no users found".
+      return LBCenteredScroll(
+        padding: _listPadding(context),
+        child: LBLoadFailedBlock(
+          onRetry: () =>
+              ref.read(friendsProvider.notifier).searchUsers(searchQuery),
+        ),
+      );
+    }
     if (searchResults.isEmpty) {
       return _emptyList(LBIcon.x, l10n.frNoUsersFound, l10n.frNoUsersFoundSub);
     }
@@ -588,8 +608,14 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   /// Blocked-users manager — live-fetched list with per-row unblock.
   Future<void> _showBlockedUsersDialog() async {
     final l10n = AppLocalizations.of(context)!;
-    final blocked = await ref.read(friendsProvider.notifier).getBlockedUsers();
+    final fetched = await ref.read(friendsProvider.notifier).getBlockedUsers();
     if (!mounted) return;
+    if (fetched == null) {
+      // Couldn't fetch: don't open a sheet claiming nobody is blocked.
+      _showMutationError(l10n.lbLoadFailedLine);
+      return;
+    }
+    final blocked = fetched;
     final p = context.lb;
     showLBSheet<void>(
       context: context,

@@ -221,6 +221,29 @@ void main() {
         ChallengeDifficulty.easy);
   });
 
+  test('an offline start with no quests says the fetch failed, not '
+      '"no quests this week"', () async {
+    // Owner, 2026-12-07: the screen read "check back Monday" on a Monday
+    // because nothing told it the fetch had failed.
+    expect(service.lastRefreshFailed, isFalse);
+    await service.initialize(); // no JWT in tests = offline
+    await Future<void>.delayed(Duration.zero);
+    expect(service.quests, isEmpty);
+    expect(service.lastRefreshFailed, isTrue);
+  });
+
+  test('cached quests still show when the fetch fails', () async {
+    await service.setQuestsFromBackend([
+      quest('q1', ChallengeDifficulty.easy),
+    ]);
+    service.resetForTesting();
+    await service.initialize();
+    await Future<void>.delayed(Duration.zero);
+    // Failed, but the screen has this week's list from Drift to show.
+    expect(service.lastRefreshFailed, isTrue);
+    expect(service.quests.map((q) => q.id), ['q1']);
+  });
+
   test('refreshIfStale is a no-op without a backend session', () async {
     // Must never throw or touch the network when there is no JWT; the
     // post-drain hook calls it unconditionally.

@@ -801,7 +801,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
       if (raw != null) return context.formatInt(raw);
       // Fetched and unavailable — offline, or the call failed. A dash says
       // "not known" honestly; a zero would be a claim about your record.
-      return fallback == null ? '—' : context.formatInt(fallback);
+      // The fallback (a new player's 1000 rating) only applies when the
+      // record DID arrive; a failed fetch showed a made-up 1000.
+      return fallback == null || _record == null
+          ? '—'
+          : context.formatInt(fallback);
     }
 
     // Wins, losses and draws are plain ink: a record is a set of numbers,

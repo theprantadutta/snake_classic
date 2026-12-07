@@ -8,6 +8,7 @@ import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/utils/constants.dart';
+import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
@@ -429,11 +430,20 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
     if (product != null) {
       purchaseService.buyProduct(product);
     } else {
+      // No product almost always means no store connection (offline):
+      // say that, as the store screen does, not "not available".
+      final offline =
+          ConnectivityService().snapshot.link == LinkState.none ||
+              !purchaseService.isAvailable;
+      if (!offline) unawaited(purchaseService.refreshCatalog());
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         arcadeSnackBar(
           context,
-          message: AppLocalizations.of(context)!.pbNotAvailable,
-          tone: ArcadeSnackTone.error,
+          message: offline
+              ? l10n.storePurchaseNeedsConnection
+              : l10n.pbNotAvailable,
+          tone: offline ? ArcadeSnackTone.warning : ArcadeSnackTone.error,
         ),
       );
     }

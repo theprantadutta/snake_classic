@@ -2191,7 +2191,7 @@
   "hwVersusTitle": "Play someone else",
   "hwVersusMsg": "Versus is online 1v1 Classic. Quick Match finds you an opponent, or create a private room and invite a friend.",
   "hwHelpTitle": "Anything else?",
-  "hwHelpMsg": "Rules, controls, Versus and Settings all live in this menu.",
+  "hwHelpMsg": "Settings, plus trophies, replays, tournaments, friends and the rules: all behind this gear.",
   "insOnPhone": "On this device",
   "insOnKeyboard": "On a keyboard",
   "settingsSectionYourGame": "YOUR GAME",
@@ -4132,7 +4132,7 @@
   "@lbMenuAbout": {
     "description": "Menu item: version and credits"
   },
-  "lbMenuHowToPlaySub": "swipes, modes, power-ups",
+  "lbMenuHowToPlaySub": "Swipes, modes, power-ups",
   "@lbMenuHowToPlaySub": {
     "description": "Menu item subline"
   },
@@ -4140,6 +4140,14 @@
   "@lbMenuAboutSub": {
     "description": "Menu item subline"
   },
+  "lbMenuFriendsSub": "Add rivals, see who's on",
+  "@lbMenuFriendsSub": {"description": "Home menu tile hint under Friends"},
+  "lbMenuTrophiesSub": "Milestones to unlock",
+  "lbLoadFailedTitle": "Couldn't load",
+  "@lbLoadFailedTitle": {"description": "Empty state when a list could not be fetched (offline / server unreachable). Not 'nothing here'."},
+  "lbLoadFailedLine": "Check your connection, then try again. Your progress is safe on this phone.",
+  "@lbLoadFailedLine": {"description": "Line under lbLoadFailedTitle; a TRY AGAIN button follows."},
+  "@lbMenuTrophiesSub": {"description": "Home menu tile hint under Trophies"},
   "lbSetupLoadoutNone": "TAP ONE TO ARM",
   "@lbSetupLoadoutNone": {
     "description": "Aside next to the loadout label when nothing is armed; one power-up can be armed per run"

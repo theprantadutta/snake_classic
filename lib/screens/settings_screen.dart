@@ -142,6 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: l10n.lbSettingsTitle,
       subtitle: l10n.lbSettingsSubtitle,
       children: [
+        _yourGame(l10n),
         _controls(l10n, settings),
         _gameplay(l10n, settings, isPlaying),
         _theme(l10n, themeState, premium),
@@ -163,7 +164,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [_buildNotificationTestPanel()],
           ),
         _account(l10n, auth),
-        _yourGame(l10n),
         _help(l10n, themeState.currentTheme),
         // The owner's other games (cross-promotion). Policy rules and the
         // game list: lib/services/cross_promo.dart.
@@ -206,8 +206,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool on(ControlLayout layout) => s.dPadEnabled && s.controlLayout == layout;
     return SettingsSection(
       label: l10n.lbControls,
-      // First section: the header subtitle already spaces it.
-      topGap: 0,
       children: [
         Row(
           children: [
@@ -788,10 +786,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // ==================== YOUR GAME ====================
 
-  /// Statistics and replays — "about your game".
+  /// Every feature that has no tile on Home, at the top of Settings. The
+  /// Home gear opens this screen (since 8.4.1, replacing the menu sheet: the
+  /// owner wants no bottom-sheet menus and every feature reachable,
+  /// 2026-12-07). Home's own tiles (Versus, daily, Season, ranks, store,
+  /// power-ups, profile) are not repeated here.
   Widget _yourGame(AppLocalizations l10n) {
     return SettingsSection(
       label: l10n.settingsSectionYourGame,
+      // First section: the header subtitle already spaces it.
+      topGap: 0,
       children: [
         SettingsValueRow(
           title: l10n.pfStatistics,
@@ -800,10 +804,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onTap: () => context.push(AppRoutes.statistics),
         ),
         SettingsValueRow(
+          title: l10n.crChipAchievements,
+          subtitle: l10n.lbMenuTrophiesSub,
+          leading: const LBPixelIcon(LBIcon.trophy, cell: 3.4),
+          onTap: () => context.push(AppRoutes.achievements),
+        ),
+        SettingsValueRow(
           title: l10n.pfReplays,
           subtitle: l10n.settingsReplaysSubtitle,
           leading: const LBPixelIcon(LBIcon.film, cell: 3.4),
           onTap: () => context.push(AppRoutes.replays),
+        ),
+        SettingsValueRow(
+          title: l10n.wqTitle,
+          subtitle: l10n.lbWeeklySubtitle,
+          leading: const LBPixelIcon(LBIcon.calendar, cell: 3.4),
+          onTap: () => context.push(AppRoutes.weeklyQuests),
+        ),
+        SettingsValueRow(
+          title: l10n.tnTitle,
+          subtitle: l10n.lbTournamentsLine,
+          leading: const LBPixelIcon(LBIcon.crown, cell: 3.4),
+          onTap: () => context.push(AppRoutes.tournaments),
+        ),
+        SettingsValueRow(
+          title: l10n.frTitle,
+          subtitle: l10n.lbMenuFriendsSub,
+          leading: const LBPixelIcon(LBIcon.friends, cell: 3.4),
+          onTap: () => context.push(AppRoutes.friends),
+        ),
+        SettingsValueRow(
+          title: l10n.crChipHowToPlay,
+          subtitle: l10n.lbMenuHowToPlaySub,
+          leading: const LBPixelIcon(LBIcon.eye, cell: 3.4),
+          onTap: () => context.push(AppRoutes.instructions),
         ),
       ],
     );
@@ -1201,43 +1235,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _restorePurchases() async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(arcadeSnackBar(context, message: l10n.settingsRestoring));
-
-      final purchaseService = PurchaseService();
-      final otherAccount = await purchaseService.restorePurchases();
-
-      if (!mounted) return;
-      if (otherAccount) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        await showPurchaseOnOtherAccountDialog(context);
-        return;
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          arcadeSnackBar(
-            context,
-            message: l10n.settingsRestored,
-            tone: ArcadeSnackTone.success,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          arcadeSnackBar(
-            context,
-            message: l10n.settingsRestoreFailed,
-            tone: ArcadeSnackTone.error,
-          ),
-        );
-      }
-    }
-  }
+  /// The shared restore (offline gate, failure vs success), so Settings no
+  /// longer says "restored" when the store was never reached.
+  void _restorePurchases() => lbRestorePurchases(context);
 
   void _showPurchaseHistory() async {
     final l10n = AppLocalizations.of(context)!;
