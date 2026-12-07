@@ -157,3 +157,13 @@ been submitted yet, the Mac session can skip it and ship **8.4.1 (95)** with the
 notes above (same text per locale). The iOS build must first compile the new
 Swift splash (`NativeSplashOverlay` in AppDelegate.swift) and pass a simulator
 check: see the splash section of CLAUDE.md.
+
+Entered in App Store Connect on 2026-12-07 for **8.4.1 (95)**, over the live
+8.3.3 (93): the Play blocks above, verbatim, in all 10 App Store locales.
+macOS checks: the Swift splash compiles. In the simulator (debug) the launch
+storyboard shows, the snake draws into the S, and the hand-off to the loading
+screen is clean. The tappable compass arrows steer. No crashes. In debug the
+overlay leaves on its 5 s timeout ("[SnakeSplash] leaving: timeout") because
+JIT Dart reaches `main()` about 3.8 s after the engine starts. Release (AOT)
+starts Dart far earlier, so this can't be checked on the simulator (no release
+builds there).

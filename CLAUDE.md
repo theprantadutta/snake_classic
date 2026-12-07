@@ -174,6 +174,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
 #### macOS session checklist: iPhone build + App Store Connect (written 2026-12-03) — DO THIS FIRST
+**2026-12-07 (macOS):** iOS 8.4.1 (95) built and sent for review, skipping 8.4.0. The Swift `NativeSplashOverlay` compiles and the splash works in the simulator; see the iOS note in `store_listings/release_notes.md`. On a real iPhone, check that the release build leaves on "ready" and not the 5 s timeout (Console, `[SnakeSplash] leaving:`).
 **Status 2026-12-03 (macOS session):**
 - Steps 1–3 done. `build_runner`, clean and analyze all ran clean. IPA 8.3.3 (93) has no Liftoff/Vungle and the `Package.resolved` files are committed. Sentry symbols are uploaded.
 - Simulator smoke test passed:
