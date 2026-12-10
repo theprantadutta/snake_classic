@@ -1141,6 +1141,23 @@ class ApiService {
     }
   }
 
+  /// The signed-in player's tournament record (My Stats tab). Null on any
+  /// failure, including a backend that predates the endpoint (404).
+  Future<Map<String, dynamic>?> getMyTournamentStats() async {
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/tournaments/me/stats'),
+            headers: _authHeaders,
+          )
+          .timeout(_timeout);
+      return _handleResponse(response);
+    } catch (e) {
+      AppLogger.error('Error GET /tournaments/me/stats', e);
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>?> getActiveTournaments() async {
     try {
       final response = await http

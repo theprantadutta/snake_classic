@@ -7,6 +7,7 @@ import 'package:snake_classic/data/daos/tournament_dao.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/services/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/utils/logger.dart';
 import 'package:uuid/uuid.dart';
 
@@ -92,7 +93,67 @@ class TournamentService {
     );
   }
 
-  Future<Map<String, dynamic>> getUserTournamentStats() async => const {};
+  /// The player's tournament record for the My Stats tab, from the last
+  /// successful [refreshUserStats] (cached on this phone per account, so
+  /// it shows offline). Empty when it has never been fetched.
+  ///
+  /// Keys match what the tab reads: totalTournaments, completedTournaments,
+  /// wins, topThreeFinishes, bestScore, totalAttempts, winRate,
+  /// averageTopPercent (null with nothing completed).
+  Future<Map<String, dynamic>> getUserTournamentStats() async {
+    final key = _statsCacheKey();
+    if (key == null) return const {};
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(key);
+      if (raw == null) return const {};
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : const {};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Fetch the record from GET /tournaments/me/stats and cache it. False
+  /// when nothing was fetched (offline, no session, or a backend without
+  /// the endpoint yet).
+  ///
+  /// Server-derived and read-only (final ranks only exist on the server),
+  /// so a device cache is right here: nothing is written back.
+  Future<bool> refreshUserStats() async {
+    if (!_api.isAuthenticated) return false;
+    final key = _statsCacheKey();
+    if (key == null) return false;
+    final body = await _safeFetch(() => _api.getMyTournamentStats());
+    if (body == null) return false;
+    int count(String snake, String camel) =>
+        ((body[snake] ?? body[camel]) as num?)?.toInt() ?? 0;
+    final top = (body['average_top_percent'] ?? body['averageTopPercent']) as num?;
+    final stats = <String, dynamic>{
+      'totalTournaments': count('total_tournaments', 'totalTournaments'),
+      'completedTournaments':
+          count('completed_tournaments', 'completedTournaments'),
+      'wins': count('wins', 'wins'),
+      'topThreeFinishes': count('top_three_finishes', 'topThreeFinishes'),
+      'bestScore': count('best_score', 'bestScore'),
+      'totalAttempts': count('total_attempts', 'totalAttempts'),
+      'winRate': count('win_rate', 'winRate'),
+      'averageTopPercent': top?.toInt(),
+    };
+    try {
+      await (await SharedPreferences.getInstance())
+          .setString(key, jsonEncode(stats));
+    } catch (e) {
+      AppLogger.warning('TournamentService: caching my stats failed: $e');
+    }
+    return true;
+  }
+
+  /// Per account, so a sign-out / other sign-in never shows the previous
+  /// player's record.
+  String? _statsCacheKey() {
+    final uid = _api.currentUserId;
+    return uid == null ? null : 'tournament_my_stats_v1:$uid';
+  }
 
   Future<bool> hasCachedData() async {
     final actives = await _dao.getActive();

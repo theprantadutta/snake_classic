@@ -76,7 +76,9 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
                       tournamentsState.historyLoadFailed
                           ? _loadFailed()
                           : _buildTournamentHistory(tournamentsState.historyTournaments),
-                      _buildUserStats(tournamentsState.userStats),
+                      tournamentsState.statsLoadFailed
+                          ? _loadFailed()
+                          : _buildUserStats(tournamentsState.userStats),
                     ],
                   ),
           ),
@@ -171,7 +173,10 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
 
   Widget _buildUserStats(Map<String, dynamic> userStats) {
     final l10n = AppLocalizations.of(context)!;
-    if (userStats.isEmpty) {
+    // From GET /tournaments/me/stats (cached per account). Empty or zero
+    // joined = genuinely no tournaments yet; a failed fetch with nothing
+    // cached never gets here (statsLoadFailed shows "couldn't load").
+    if (userStats.isEmpty || (userStats['totalTournaments'] ?? 0) == 0) {
       return LBEmptyState(
         icon: LBIcon.chart,
         title: l10n.tnNoStats,
@@ -214,7 +219,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
             Expanded(
               child: TournamentStatTile(
                 label: l10n.tnBestScore,
-                value: '${userStats['bestScore'] ?? 0}',
+                value: context.formatInt(userStats['bestScore'] ?? 0),
                 icon: LBIcon.target,
               ),
             ),
@@ -228,15 +233,22 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
             children: [
               TournamentDetailLine(
                 label: l10n.tnTotalAttempts,
-                value: '${userStats['totalAttempts'] ?? 0}',
+                value: context.formatInt(userStats['totalAttempts'] ?? 0),
               ),
+              // Both need a finished tournament; until then a dash, not a
+              // made-up 0% / "Top 100%". (The old line was 100 − win rate,
+              // which isn't a placing at all.)
               TournamentDetailLine(
                 label: l10n.tnWinRate,
-                value: l10n.tnPercentValue('${userStats['winRate'] ?? 0}'),
+                value: (userStats['completedTournaments'] ?? 0) == 0
+                    ? '—'
+                    : l10n.tnPercentValue('${userStats['winRate'] ?? 0}'),
               ),
               TournamentDetailLine(
                 label: l10n.tnAvgPerformance,
-                value: l10n.tnTopPercent('${100 - (userStats['winRate'] ?? 0)}'),
+                value: userStats['averageTopPercent'] == null
+                    ? '—'
+                    : l10n.tnTopPercent('${userStats['averageTopPercent']}'),
               ),
             ],
           ),

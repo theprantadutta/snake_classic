@@ -26,6 +26,9 @@ class TournamentsState {
   final bool activeLoadFailed;
   final bool historyLoadFailed;
 
+  /// My Stats could not be fetched and nothing is cached for this account.
+  final bool statsLoadFailed;
+
   const TournamentsState({
     this.activeTournaments = const [],
     this.historyTournaments = const [],
@@ -37,6 +40,7 @@ class TournamentsState {
     this.historyLastRefreshedAt,
     this.activeLoadFailed = false,
     this.historyLoadFailed = false,
+    this.statsLoadFailed = false,
   });
 
   TournamentsState copyWith({
@@ -50,6 +54,7 @@ class TournamentsState {
     DateTime? historyLastRefreshedAt,
     bool? activeLoadFailed,
     bool? historyLoadFailed,
+    bool? statsLoadFailed,
   }) {
     return TournamentsState(
       activeTournaments: activeTournaments ?? this.activeTournaments,
@@ -64,6 +69,7 @@ class TournamentsState {
           historyLastRefreshedAt ?? this.historyLastRefreshedAt,
       activeLoadFailed: activeLoadFailed ?? this.activeLoadFailed,
       historyLoadFailed: historyLoadFailed ?? this.historyLoadFailed,
+      statsLoadFailed: statsLoadFailed ?? this.statsLoadFailed,
     );
   }
 }
@@ -130,13 +136,16 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
   Future<void> _fetch() async {
     var activeOk = false;
     var historyOk = false;
+    var statsOk = false;
     try {
       final results = await Future.wait([
         _service.refreshActive(),
         _service.refreshHistory(),
+        _service.refreshUserStats(),
       ]);
       activeOk = results[0];
       historyOk = results[1];
+      statsOk = results[2];
     } catch (_) {}
     try {
       await _hydrateFromCache(isLoading: false);
@@ -145,6 +154,7 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
       isLoading: false,
       activeLoadFailed: !activeOk && state.activeTournaments.isEmpty,
       historyLoadFailed: !historyOk && state.historyTournaments.isEmpty,
+      statsLoadFailed: !statsOk && state.userStats.isEmpty,
     );
   }
 
@@ -194,9 +204,11 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
         await _service.getLastRefreshedAt('active');
     final historyMeta =
         await _service.getLastRefreshedAt('history');
+    final stats = await _service.getUserTournamentStats();
     state = state.copyWith(
       activeTournaments: active,
       historyTournaments: history,
+      userStats: stats,
       isLoading: isLoading,
       isOffline: !_ref.read(isOnlineSyncProvider),
       activeLastRefreshedAt: activeMeta,
