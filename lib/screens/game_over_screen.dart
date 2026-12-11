@@ -1278,13 +1278,21 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                           l10n.lbGoContinue,
                                           style: LBText.button(
                                             p,
-                                            color: LB.gold,
+                                            // Closed reads as closed: the block
+                                            // stays (thumb safety) but no longer
+                                            // looks pressable.
+                                            color: canContinue
+                                                ? LB.gold
+                                                : p.inkDim,
                                             size: 13,
                                           ),
                                         ),
                                       ),
                                     ),
-                                    if (canContinue)
+                                    // Held = the sheet is open and the
+                                    // deadline sits a day out ("86398").
+                                    if (canContinue &&
+                                        !cubit.isGameOverContinueHeld)
                                       Text(
                                         '${secsLeft.ceil()}',
                                         style: LBText.value(
@@ -1298,7 +1306,12 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                 // The block is a fixed five cells, beside AGAIN; at
                                 // large system text the sub-line shrinks to fit the
                                 // room left under the countdown instead of
-                                // overflowing it.
+                                // overflowing it. Gone once the offer closes:
+                                // a price under a dead block promised a tap
+                                // that did nothing.
+                                if (!canContinue)
+                                  const Spacer()
+                                else
                                 Expanded(
                                   child: LBFitHeight(
                                     alignment: AlignmentDirectional.bottomStart,

@@ -338,7 +338,12 @@ class GameCubit extends Cubit<GameCubitState> {
   // the window closes, when the player leaves the screen, when a new run
   // starts, or when the cubit closes.
   static const int maxGameOverContinuesPerGame = 1;
-  static const Duration gameOverContinueWindow = Duration(seconds: 8);
+  /// Counted from the moment game over appears, but the buttons only arrive
+  /// and take taps ~2.7 s later (the beat sheet's `_actionsLiveAt`). It was
+  /// 8 s, which left ~5 s of tappable CONTINUE: players reached for it after
+  /// it had closed and the tap did nothing (owner, 2026-12-11). 11 s keeps
+  /// about 8 s of real choice.
+  static const Duration gameOverContinueWindow = Duration(seconds: 11);
   int _gameOverContinuesThisGame = 0;
   Timer? _continueWindowTimer;
   DateTime? _continueDeadline;
@@ -347,6 +352,10 @@ class GameCubit extends Cubit<GameCubitState> {
   // A full-screen ad backgrounds the Flutter activity, so the app-background
   // finalize must leave a held offer alone.
   bool _continueHeld = false;
+
+  /// True while the player is in the CONTINUE sheet: the deadline is pushed
+  /// a day out, so there is no countdown worth drawing.
+  bool get isGameOverContinueHeld => _continueHeld;
   // What closed the continue window for the run being finalized; read
   // synchronously by the pending closure for the `game_over` event.
   String _endTrigger = 'no_offer';
