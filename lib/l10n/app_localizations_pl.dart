@@ -982,6 +982,16 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wszystkie 6 motywów premium · oszczędź 33%';
 
   @override
+  String get storeRemoveAdsTitle => 'Usuń reklamy';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'Jednorazowo · bez banerów i reklam pełnoekranowych. Reklamy z nagrodą pozostają opcjonalne.';
+
+  @override
+  String get storeRemoveAdsOwned => 'REKLAMY USUNIĘTE';
+
+  @override
   String get storePillVerifying => 'WERYFIKACJA';
 
   @override

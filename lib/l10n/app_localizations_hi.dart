@@ -981,6 +981,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeAllThemesBundleSubtitle => 'सभी 6 प्रीमियम थीम · 33% बचत';
 
   @override
+  String get storeRemoveAdsTitle => 'विज्ञापन हटाएँ';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'एक बार की खरीद · कोई बैनर या पॉप-अप विज्ञापन नहीं। बोनस विज्ञापन वैकल्पिक रहते हैं।';
+
+  @override
+  String get storeRemoveAdsOwned => 'विज्ञापन हटे';
+
+  @override
   String get storePillVerifying => 'सत्यापन';
 
   @override

@@ -173,6 +173,21 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
+#### macOS session: Remove Ads IAP for the App Store (written 2026-12-11) — NEW, DO BEFORE THE NEXT IPA
+The owner approved a one-time **Remove Ads** purchase on 2026-12-11 (see "Remove Ads (one-time purchase)" below). Android's Play product is created from Windows. App Store Connect is the macOS session's job:
+1. **Create the IAP.** ASC → Snake Classic → In-App Purchases → + → **Non-Consumable**.
+   - Reference name "Remove Ads", product ID `com.pranta.snakeclassic.remove_ads` (must match exactly).
+   - Price: US **$2.99**. Then set the 40% / 60% regional prices for the countries in `docs/REGIONAL_PRICING_2026-12.md`, the same way as the other IAPs.
+   - Availability: all countries.
+2. **Localization.** English (U.S.): display name "Remove Ads", description "No banners or pop-up ads. Bonus ads stay optional." Add the other app languages if ASC offers them; the in-app strings are in `lib/l10n/app_*.arb` (`storeRemoveAdsTitle` / `storeRemoveAdsSubtitle`).
+3. **Review screenshot.** Simulator: Store → Pro tab, showing the REMOVE ADS card with its price. Review notes: "One-time purchase. Removes banner, interstitial and app-open ads. Optional rewarded ads (watch to double coins, etc.) remain available by choice."
+4. **First IAP of its kind.** It must be submitted with an app version: attach it to the next iOS version (the one built from master after 2026-12-11). Submit only with the owner's OK.
+5. **Simulator check before the IPA.**
+   - Store → Pro tab shows the card. With a sandbox account, buying it makes banners disappear at once, and the game-over screen no longer says "Short ad before your next game".
+   - The "watch to double coins" buttons still work.
+   - Restore purchases brings it back after a reinstall.
+6. Mark this section done and push. No co-author lines and no Claude/model names in commits.
+
 #### macOS session checklist: iPhone build + App Store Connect (written 2026-12-03) — DO THIS FIRST
 **2026-12-07 (macOS):** iOS 8.4.1 (95) built and sent for review, skipping 8.4.0. The Swift `NativeSplashOverlay` compiles and the splash works in the simulator; see the iOS note in `store_listings/release_notes.md`. On a real iPhone, check that the release build leaves on "ready" and not the 5 s timeout (Console, `[SnakeSplash] leaving:`).
 **Status 2026-12-03 (macOS session):**
@@ -268,6 +283,25 @@ Nothing below could be checked on Windows. Do every step, in order, and record r
 6. **Consent:** on a fresh install with an EU VPN or the UMP debug geography, accept and decline the consent form; ads must still load after accepting and the app must not crash after declining.
 7. **Ship:** `./tools/release_ios.sh` (uploads Sentry symbols), upload that same IPA with Transporter.
 8. **After a week:** AdMob → Reports → Mediation, filter iOS: Unity and Liftoff should show requests and some wins. Zero requests means a mapping or adapter problem; recheck step 5.
+
+### Remove Ads (one-time purchase, Dec 2026) (LOAD-BEARING)
+Owner approved 2026-12-11 after a 3★ review asked for a one-time way to drop ads instead of a subscription.
+- **Price and value:** $2.99 base. Even the most loyal players (10+ active days a month) earned only ~$0.12 a month in ads, so one purchase covers about two years of their ad revenue.
+- **Product:** `com.pranta.snakeclassic.remove_ads` (`ProductIds.removeAds`), non-consumable, on the store's Pro tab (`_buildRemoveAdsCard`, under the plan picker, also shown during a Pro promo).
+- **Two ad switches in `AdService`:**
+  - `adsEnabled` = any ad at all (off for Pro). It gates the opt-in rewarded ads: 2× coins, revive, free power-up, bronze entry, weekly / daily doubling.
+  - `forcedAdsEnabled` = `adsEnabled && !hasRemoveAds`. It gates the ads nobody asked for: banner (+ warm spare and reserved space), interstitial, the game-over rewarded interstitial / SHORT AD, and App Open.
+  - **A new forced placement must check `forcedAdsEnabled`.** A new opt-in one checks `adsEnabled`.
+  - `game_over_ad` logs `remove_ads` when the slot is skipped for an owner.
+- **Ownership:** `PremiumState.hasRemoveAds` = `'remove_ads'` in `ownedBundles`. It is set on purchase (`unlockBundle`, plus the `remove_ads_purchased` analytics event) and adopted from premium-content's `owned_bundles`.
+  - The backend reports it from the verified, non-voided `Purchase` row (`ProductCatalog.Entitlements`), so a refund revokes it.
+  - Nothing is stored in UserPremiumContent and no migration was needed.
+  - Backend tests: `RemoveAdsEntitlementTests`. App tests: `test/presentation/premium/remove_ads_test.dart`.
+- **Stores:**
+  - Play: **DONE 2026-12-11.** Active, purchase option `com-pranta-snakeclassic-remove-ads` (Buy, backwards-compatible), 174 countries. US $2.99; the 14 low-income countries $1.20 (India ₹130); the 12 mid countries $1.79 (Brazil R$9.99).
+  - Debug-only `--dart-define=LB_FAKE_REMOVE_ADS=true` makes `hasRemoveAds` true, to check the ad gating without buying.
+  - App Store: the macOS section above.
+  - The backend must be deployed before the app ships, or purchases verify but premium-content will not report ownership.
 
 ### Game-over ad decisions (`game_over_ad`)
 One Firebase Analytics event per game over that reaches `AdService.maybeShowGameOverAd`, param `outcome`: what the slot did, or the rule that kept it empty. It exists because the slot fires on ~1 game over in 10 (Nov 2026: ~1,080 full-screen ads against ~10,900 game overs a week) against a cadence of every 2nd, and nothing said which rule was holding it back.

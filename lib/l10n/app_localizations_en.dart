@@ -978,6 +978,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeAllThemesBundleSubtitle => 'All 6 premium themes · save 33%';
 
   @override
+  String get storeRemoveAdsTitle => 'Remove Ads';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'One-time · no banners or pop-up ads. Bonus ads stay optional.';
+
+  @override
+  String get storeRemoveAdsOwned => 'ADS REMOVED';
+
+  @override
   String get storePillVerifying => 'VERIFYING';
 
   @override

@@ -1798,6 +1798,24 @@ abstract class AppLocalizations {
   /// **'All 6 premium themes · save 33%'**
   String get storeAllThemesBundleSubtitle;
 
+  /// One-time purchase that turns off banners and pop-up ads. Also the purchase dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads'**
+  String get storeRemoveAdsTitle;
+
+  /// Under Remove Ads. 'Bonus ads' = the optional watch-to-earn reward ads, which still exist.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time · no banners or pop-up ads. Bonus ads stay optional.'**
+  String get storeRemoveAdsSubtitle;
+
+  /// No description provided for @storeRemoveAdsOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'ADS REMOVED'**
+  String get storeRemoveAdsOwned;
+
   /// No description provided for @storePillVerifying.
   ///
   /// In en, this message translates to:

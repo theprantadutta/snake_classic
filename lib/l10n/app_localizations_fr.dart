@@ -990,6 +990,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les 6 thèmes premium · économisez 33 %';
 
   @override
+  String get storeRemoveAdsTitle => 'Supprimer les pubs';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'Achat unique · plus de bannières ni de pubs plein écran. Les pubs bonus restent facultatives.';
+
+  @override
+  String get storeRemoveAdsOwned => 'PUBS SUPPRIMÉES';
+
+  @override
   String get storePillVerifying => 'VÉRIFICATION';
 
   @override

@@ -292,6 +292,14 @@ class PremiumCubit extends Cubit<PremiumState> {
       return;
     }
 
+    // Remove Ads: recorded like a bundle (device storage + ownedBundles);
+    // premium-content's owned_bundles confirms it, and a refund drops it.
+    if (internalId == PremiumState.removeAdsId) {
+      await unlockBundle(PremiumState.removeAdsId);
+      _analytics.trackEvent('remove_ads_purchased', const {});
+      return;
+    }
+
     // Theme bundle — unlock all premium themes
     if (internalId == 'premium_themes_bundle') {
       for (final theme in PremiumContent.premiumThemes) {

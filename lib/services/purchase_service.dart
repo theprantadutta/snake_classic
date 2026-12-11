@@ -140,6 +140,7 @@ class PurchaseService {
     if (id.startsWith('trail_')) return 'trail';
     if (id.endsWith('_theme') || id == 'premium_themes_bundle') return 'theme';
     if (id.contains('tournament')) return 'tournament_entry';
+    if (id == 'remove_ads') return 'remove_ads';
     return 'other';
   }
 

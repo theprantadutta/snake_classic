@@ -295,6 +295,21 @@ class PremiumState extends Equatable {
   /// Whether the premium cubit is initialized
   bool get isInitialized => status == PremiumStatus.ready;
 
+  /// Owns the one-time Remove Ads purchase (bare id in [ownedBundles], from
+  /// the purchase or premium-content's owned_bundles). Turns off banners,
+  /// interstitials, the game-over ad and App Open; rewarded ads stay
+  /// (AdService.forcedAdsEnabled). Pro already removes every ad.
+  bool get hasRemoveAds =>
+      ownedBundles.contains(removeAdsId) || _debugFakeRemoveAds;
+
+  /// Debug-only: `--dart-define=LB_FAKE_REMOVE_ADS=true` checks the ad
+  /// gating on a device without buying. Compiled out of release builds.
+  static const bool _debugFakeRemoveAds =
+      kDebugMode && bool.fromEnvironment('LB_FAKE_REMOVE_ADS');
+
+  /// Internal (unprefixed) id of the Remove Ads product.
+  static const String removeAdsId = 'remove_ads';
+
   /// Whether user has active premium
   bool get hasPremium {
     return tier == PremiumTier.pro && !isSubscriptionExpired;

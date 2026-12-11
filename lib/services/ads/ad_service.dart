@@ -195,6 +195,7 @@ class AdService {
   bool _lastHadInternet = true;
   StreamSubscription<PremiumState>? _premiumSub;
   bool _wasPro = false;
+  bool _wasAdFree = false;
 
   AppOpenAd? _appOpenAd;
   bool _appOpenLoading = false;
@@ -250,9 +251,21 @@ class AdService {
   AnalyticsFacade? get _analytics =>
       GetIt.I.isRegistered<AnalyticsFacade>() ? GetIt.I<AnalyticsFacade>() : null;
 
-  /// The single master switch. Everything checks this.
+  /// Owns the one-time Remove Ads purchase (and is not Pro).
+  bool get _adFree {
+    if (!GetIt.I.isRegistered<PremiumCubit>()) return false;
+    return GetIt.I<PremiumCubit>().state.hasRemoveAds;
+  }
+
+  /// The master switch for ANY ad, including the opt-in rewarded ones a
+  /// player taps for (2x coins, revive, free power-up). Off for Pro.
   bool get adsEnabled =>
       !kDemoAutopilot && _sdkReady && _isMobile && !_isPro && _canRequestAds;
+
+  /// Ads the player did not ask for: banners, interstitials, the game-over
+  /// ad (rewarded interstitial) and App Open. Also off after Remove Ads,
+  /// which keeps the opt-in rewarded ads on purpose.
+  bool get forcedAdsEnabled => adsEnabled && !_adFree;
 
   // Flipped whenever [adsEnabled] may have changed (SDK became ready, consent
   // changed). Lets widgets created BEFORE init finished (the cold-start home
@@ -267,7 +280,7 @@ class AdService {
   /// readiness and whether an ad has filled — so the space is reserved from the
   /// very first frame and the page never shifts when the ad pops in later.
   /// Pro users and non-mobile platforms reserve nothing (zero footprint).
-  bool get shouldReserveBannerSpace => _isMobile && !_isPro;
+  bool get shouldReserveBannerSpace => _isMobile && !_isPro && !_adFree;
 
   /// Bumped every time a re-arm happens (network returned, consent changed,
   /// Pro lapsed). Widgets that own their own ad — the banner — listen and try
@@ -406,6 +419,7 @@ class AdService {
   /// on, and nothing would otherwise start loading until the next app launch.
   void onPremiumChanged() {
     _notifyAdsEnabled();
+    if (!forcedAdsEnabled) _dropForcedAds();
     if (adsEnabled) {
       _rearmAll();
     } else {
@@ -416,6 +430,21 @@ class AdService {
       _retryTimers.clear();
       _notifyRewardedReady();
     }
+  }
+
+  /// Release the forced formats this player will no longer see (Pro or
+  /// Remove Ads just landed). Never while a full-screen ad is on screen: its
+  /// own dismiss callback disposes it.
+  void _dropForcedAds() {
+    if (_fullScreenAdShowing) return;
+    _interstitial?.dispose();
+    _rewardedInterstitial?.dispose();
+    _appOpenAd?.dispose();
+    _warmBanner?.dispose();
+    _interstitial = null;
+    _rewardedInterstitial = null;
+    _appOpenAd = null;
+    _warmBanner = null;
   }
 
   // ==================== Init + consent ====================
@@ -441,9 +470,14 @@ class AdService {
       if (GetIt.I.isRegistered<PremiumCubit>()) {
         final premium = GetIt.I<PremiumCubit>();
         _wasPro = premium.state.hasPremium;
+        _wasAdFree = premium.state.hasRemoveAds;
         _premiumSub = premium.stream.listen((state) {
-          if (state.hasPremium == _wasPro) return;
+          if (state.hasPremium == _wasPro &&
+              state.hasRemoveAds == _wasAdFree) {
+            return;
+          }
           _wasPro = state.hasPremium;
+          _wasAdFree = state.hasRemoveAds;
           onPremiumChanged();
         });
       }
@@ -626,7 +660,7 @@ class AdService {
   // ==================== Interstitial ====================
 
   void _loadInterstitial() {
-    if (!adsEnabled || _interstitial != null || _interstitialLoading) return;
+    if (!forcedAdsEnabled || _interstitial != null || _interstitialLoading) return;
     if (!_hasInternet) return;
     _interstitialLoading = true;
     loadStats.requested('interstitial');
@@ -663,10 +697,10 @@ class AdService {
 
   /// A rewarded interstitial is loaded and ready to show right now.
   bool get isRewardedInterstitialReady =>
-      adsEnabled && _rewardedInterstitial != null;
+      forcedAdsEnabled && _rewardedInterstitial != null;
 
   void _loadRewardedInterstitial() {
-    if (!adsEnabled || !_hasInternet) return;
+    if (!forcedAdsEnabled || !_hasInternet) return;
     if (_rewardedInterstitial != null || _rewardedInterstitialLoading) return;
     _rewardedInterstitialLoading = true;
     loadStats.requested('rewarded_interstitial');
@@ -820,7 +854,7 @@ class AdService {
   /// bonus — the same ad from a button labelled MENU is what reviews
   /// complain about.
   GameOverAdFormat peekGameOverAd() {
-    if (!adsEnabled) return GameOverAdFormat.none;
+    if (!forcedAdsEnabled) return GameOverAdFormat.none;
     return _evaluateGameOverAd()?.format ?? GameOverAdFormat.none;
   }
 
@@ -881,8 +915,9 @@ class AdService {
     Future<bool> Function(GameOverAdFormat format)? confirm,
     VoidCallback? onAdShowing,
   }) async {
-    if (!adsEnabled) {
-      _logGameOverAd(GameOverAdReason.adsOff);
+    if (!forcedAdsEnabled) {
+      _logGameOverAd(
+          adsEnabled ? GameOverAdReason.removeAds : GameOverAdReason.adsOff);
       return false;
     }
     final prefs = _prefs;
@@ -1034,8 +1069,9 @@ class AdService {
   /// player skipped by going home is the one that comes up on their next
   /// AGAIN, rather than being lost or pushed further out.
   Future<void> recordGameOverWithoutAd() async {
-    if (!adsEnabled) {
-      _logGameOverAd(GameOverAdReason.adsOff);
+    if (!forcedAdsEnabled) {
+      _logGameOverAd(
+          adsEnabled ? GameOverAdReason.removeAds : GameOverAdReason.adsOff);
       return;
     }
     final prefs = _prefs;
@@ -1333,7 +1369,7 @@ class AdService {
         nowMs - _appOpenLoadStartedMs > const Duration(minutes: 1).inMilliseconds) {
       _appOpenLoading = false;
     }
-    if (!adsEnabled || _appOpenAd != null || _appOpenLoading) return;
+    if (!forcedAdsEnabled || _appOpenAd != null || _appOpenLoading) return;
     if (!_hasInternet) return;
     _appOpenLoading = true;
     _appOpenLoadStartedMs = nowMs;
@@ -1388,7 +1424,7 @@ class AdService {
     final suppressed = _suppressNextAppOpen;
     _suppressNextAppOpen = false;
 
-    if (!adsEnabled) return;
+    if (!forcedAdsEnabled) return;
     if (!wasBackground || suppressed) return;
     if (_fullScreenAdShowing || _gameInProgress) return;
     // Only on a genuine return after a real break — a quick app-switch never
@@ -1583,7 +1619,7 @@ class AdService {
           _warmBannerWaitCap.inMilliseconds;
 
   void _loadWarmBanner() {
-    if (!adsEnabled || !_hasInternet) return;
+    if (!forcedAdsEnabled || !_hasInternet) return;
     final size = _bannerSize;
     if (size == null || _warmBanner != null || _warmBannerLoading) return;
     if (bannerRetryIn > Duration.zero) return; // shared backoff

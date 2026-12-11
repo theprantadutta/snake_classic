@@ -977,6 +977,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storeAllThemesBundleSubtitle => 'Все 6 премиум-тем · экономия 33%';
 
   @override
+  String get storeRemoveAdsTitle => 'Убрать рекламу';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'Разовая покупка · без баннеров и всплывающей рекламы. Бонусная реклама остаётся по желанию.';
+
+  @override
+  String get storeRemoveAdsOwned => 'РЕКЛАМА УБРАНА';
+
+  @override
   String get storePillVerifying => 'ПРОВЕРКА';
 
   @override

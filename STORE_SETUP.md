@@ -24,6 +24,14 @@ Snake Classic has **44 active store products** across 7 categories.
 | `com.pranta.snakeclassic.pro_monthly` | Pro Monthly | $4.99/mo | Monthly auto-renew |
 | `com.pranta.snakeclassic.pro_yearly` | Pro Yearly | $49.99/yr | Yearly auto-renew |
 
+### Remove Ads (Non-Consumable) — 1 product (Dec 2026)
+
+| Product ID | Name | Price |
+|-----------|------|-------|
+| `com.pranta.snakeclassic.remove_ads` | Remove Ads | $2.99 (regional 40%/60% like the others, `docs/REGIONAL_PRICING_2026-12.md`) |
+
+Turns off the ads a player did not ask for: banners, interstitials, the game-over ad and App Open. Opt-in rewarded ads (2× coins, revive, free power-up, bronze entry) stay available. Pro still removes every ad. Backend: `ProductCatalog.RemoveAds`; ownership = the verified, non-voided `Purchase` row, reported in premium-content `owned_bundles` (a refund revokes it). Client: `PremiumState.hasRemoveAds` → `AdService.forcedAdsEnabled`; store card on the Pro tab.
+
 ### Battle Pass — Coming Soon
 
 > **Do not create in store yet.** Battle Pass will be enabled in a future release.

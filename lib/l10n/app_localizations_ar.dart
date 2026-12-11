@@ -967,6 +967,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل السمات المميزة الست · وفّر 33%';
 
   @override
+  String get storeRemoveAdsTitle => 'إزالة الإعلانات';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'مرة واحدة · بلا لافتات أو إعلانات منبثقة. إعلانات المكافآت تبقى اختيارية.';
+
+  @override
+  String get storeRemoveAdsOwned => 'أُزيلت الإعلانات';
+
+  @override
   String get storePillVerifying => 'تحقق';
 
   @override

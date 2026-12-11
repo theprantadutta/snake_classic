@@ -175,7 +175,7 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
   void _maybeLoad() {
     if (!mounted || _loading || _ad != null) return;
     final ads = _ads;
-    if (ads == null || !ads.adsEnabled) return;
+    if (ads == null || !ads.forcedAdsEnabled) return;
 
     // Warm hand-off first: if the service already has a loaded banner at this
     // size, take ownership and show it now. This is the whole point of the

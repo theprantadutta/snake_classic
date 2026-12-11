@@ -985,6 +985,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Todos os 6 temas premium · economize 33%';
 
   @override
+  String get storeRemoveAdsTitle => 'Remover anúncios';
+
+  @override
+  String get storeRemoveAdsSubtitle =>
+      'Compra única · sem banners nem anúncios em tela cheia. Os anúncios de bônus continuam opcionais.';
+
+  @override
+  String get storeRemoveAdsOwned => 'SEM ANÚNCIOS';
+
+  @override
   String get storePillVerifying => 'VERIFICANDO';
 
   @override

@@ -66,6 +66,11 @@ class ProductIds {
   static const String crystalTrail = '${prefix}trail_crystal';
   static const String dragonTrail = '${prefix}trail_dragon';
 
+  // One-time Remove Ads (Dec 2026, $2.99 base): no banners, interstitials,
+  // game-over ad or App Open; opt-in rewarded ads stay. Non-consumable.
+  // Must exist in Play Console AND App Store Connect.
+  static const String removeAds = '${prefix}remove_ads';
+
   // Subscriptions
   static const String snakeClassicProMonthly = '${prefix}pro_monthly';
   static const String snakeClassicProYearly = '${prefix}pro_yearly';
@@ -75,7 +80,7 @@ class ProductIds {
   static const String tournamentSilver = '${prefix}tournament_silver';
   static const String tournamentGold = '${prefix}tournament_gold';
 
-  /// All active store product IDs (38 products).
+  /// All active store product IDs (39 products).
   /// Battle Pass and power-up IAPs are excluded.
   static List<String> get allProductIds => [
     // Themes (8)
@@ -93,6 +98,8 @@ class ProductIds {
     snakeClassicProMonthly, snakeClassicProYearly,
     // Tournament entries (2)
     tournamentSilver, tournamentGold,
+    // Remove Ads (1)
+    removeAds,
   ];
 
   /// One-time products: everything that is not a subscription.

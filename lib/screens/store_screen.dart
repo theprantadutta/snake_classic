@@ -440,6 +440,8 @@ class _StoreScreenState extends State<StoreScreen>
         const SizedBox(height: 14),
         LBSectionLabel(l10n.storeSubscribeBeforePromoEnds),
         _buildProPlanPicker(),
+        const SizedBox(height: 10),
+        _buildRemoveAdsCard(premiumState),
         const SizedBox(height: 12),
         restore,
         SubscriptionLegalFooter(theme: theme),
@@ -447,10 +449,13 @@ class _StoreScreenState extends State<StoreScreen>
     }
 
     // What it is, then what it costs: the perks are the argument, the plan
-    // blocks are the ask.
+    // blocks are the ask. Remove Ads sits under them as the one-time,
+    // no-subscription alternative players asked for in reviews.
     return _proFill([
       Expanded(child: StoreProCard(perks: perks, expand: true)),
       _buildProPlanPicker(),
+      const SizedBox(height: 10),
+      _buildRemoveAdsCard(premiumState),
       const SizedBox(height: 12),
       restore,
       SubscriptionLegalFooter(theme: theme),
@@ -1746,6 +1751,77 @@ class _StoreScreenState extends State<StoreScreen>
     }
     // Any remaining bundle products — owned set uses the bare ID.
     return premiumState.isBundleOwned(stripped);
+  }
+
+  /// One-time Remove Ads ($2.99 base): no banners, pop-up ads or App Open,
+  /// opt-in rewarded ads stay. Shows "Ads removed" once owned.
+  Widget _buildRemoveAdsCard(PremiumState premiumState) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final owned = premiumState.hasRemoveAds;
+    final isPending = _pendingProductIds.contains(ProductIds.removeAds);
+    final price = PurchaseService().getStorePriceOrDefault(
+      ProductIds.removeAds,
+      2.99,
+      localeTag: Localizations.localeOf(context).toLanguageTag(),
+    );
+    final Widget status;
+    if (isPending) {
+      status = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StoreSpinner(color: p.inkMuted),
+          const SizedBox(width: 6),
+          Text(
+            l10n.storePillVerifying,
+            style: LBText.button(p, color: p.inkMuted, size: 11.5),
+          ),
+        ],
+      );
+    } else {
+      status = Text(
+        owned ? l10n.storeRemoveAdsOwned : price,
+        style: owned
+            ? LBText.button(p, color: p.lime, size: 12)
+            : LBText.value(p, color: LB.gold, size: 16),
+      );
+    }
+    return LBBlock(
+      kind: LBBlockKind.outline,
+      feedback: false,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      onTap: (owned || isPending)
+          ? null
+          : () => _purchaseThemeProduct(
+              ProductIds.removeAds,
+              l10n.storeRemoveAdsTitle,
+            ),
+      child: Row(
+        children: [
+          LBPixelIcon(LBIcon.tv, cell: 4.4, color: p.lime),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.storeRemoveAdsTitle.toUpperCase(),
+                  style: LBText.button(p, color: p.lime, size: 12.5),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l10n.storeRemoveAdsSubtitle,
+                  style: LBText.body(p, size: 11),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          status,
+        ],
+      ),
+    );
   }
 
   Widget _buildThemesBundleCard(GameTheme theme, PremiumState premiumState) {

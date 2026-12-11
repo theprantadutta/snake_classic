@@ -124,6 +124,7 @@ class GameOverAdGate {
 abstract final class GameOverAdReason {
   // Nothing played, and the rule that said so.
   static const adsOff = 'ads_off'; // Pro, no consent, or SDK not ready
+  static const removeAds = 'remove_ads'; // owns the one-time Remove Ads
   static const firstGame = 'first_game';
   static const cadence = 'cadence';
   static const interstitialGap = 'interstitial_gap';
