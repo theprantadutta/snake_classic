@@ -426,7 +426,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // filled, and showRewardedOrWait loads on demand when tapped.
       final bonusCoins = status.todayReward?.coins ?? 0;
       final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
-      final canDouble = ads != null && ads.adsEnabled;
+      // Built whenever the ad service exists; the popup shows the button
+      // only while adsEnabledListenable is true (SDK ready, consent, not
+      // Pro), so it appears once ads come online after the popup opened.
+      final canDouble = ads != null;
       final claimDay = status.todayReward?.day ?? 1;
       // A claim landing on day 1 after an earlier claim means the streak
       // broke (a day was missed).
@@ -454,6 +457,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         context: context,
         theme: theme,
         status: status,
+        doubleAvailable: ads?.adsEnabledListenable,
         onClaim: () async {
           if (!mounted) return false;
           // Capture before the await — the popup pops on return, so reading

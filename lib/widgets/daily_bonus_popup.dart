@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -107,6 +108,11 @@ class DailyBonusPopup extends StatefulWidget {
   /// available and the user isn't Pro, so the popup stays ad-agnostic.
   final Future<void> Function()? onClaimDoubled;
 
+  /// When set, the doubled option shows only while this is true. The popup
+  /// opens at launch, usually before the ad SDK is ready, so a value read once
+  /// at open time hid the 2× button on most cold starts.
+  final ValueListenable<bool>? doubleAvailable;
+
   const DailyBonusPopup({
     super.key,
     required this.theme,
@@ -115,6 +121,7 @@ class DailyBonusPopup extends StatefulWidget {
     required this.onClose,
     this.isLoading = false,
     this.onClaimDoubled,
+    this.doubleAvailable,
   });
 
   /// Show the daily bonus popup as a dialog
@@ -126,6 +133,7 @@ class DailyBonusPopup extends StatefulWidget {
     required DailyBonusStatus status,
     required Future<bool> Function() onClaim,
     Future<void> Function()? onClaimDoubled,
+    ValueListenable<bool>? doubleAvailable,
   }) async {
     await showDialog(
       context: context,
@@ -136,6 +144,7 @@ class DailyBonusPopup extends StatefulWidget {
           theme: theme,
           status: status,
           isLoading: false, // Never show loading - instant feedback
+          doubleAvailable: doubleAvailable,
           onClaim: () async {
             // Await the claim BEFORE dismissing the dialog so the
             // Drift write + sync-outbox enqueue lands before
@@ -506,7 +515,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
     if (widget.onClaimDoubled == null) return animate(claimButton);
 
     // Ad available → claim button + a "claim and double via ad" option.
-    return animate(
+    final withDouble = animate(
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -535,6 +544,13 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
           ),
         ],
       ),
+    );
+
+    final available = widget.doubleAvailable;
+    if (available == null) return withDouble;
+    return ValueListenableBuilder<bool>(
+      valueListenable: available,
+      builder: (context, on, _) => on ? withDouble : animate(claimButton),
     );
   }
 
