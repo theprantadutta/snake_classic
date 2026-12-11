@@ -174,7 +174,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
 #### macOS session: iOS 8.5.0 (96) (written 2026-12-11) — DO THIS FIRST
-Android **8.5.0+96** AAB was built on Windows on 2026-12-11 from master (the owner uploads it to Play). iOS is on 8.4.1 (95). Ship the same build on iOS:
+Android **8.5.0+96** was built on Windows on 2026-12-11 from master and sent to Play production review the same day (full rollout). iOS is on 8.4.1 (95). Ship the same build on iOS:
 1. `git pull`, then `dart run build_runner build --delete-conflicting-outputs`, then `flutter clean && flutter pub get`.
 2. **Create the Remove Ads IAP first** (next section). The release's headline is Remove Ads, and a first-of-its-kind IAP must be submitted together with an app version.
 3. **Simulator check:**

@@ -6,7 +6,9 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.5.0+96** (2026-12-11). 8.4.1+95 is the previous release (archived in
+**8.5.0+96** (2026-12-11). **Play: sent for production review 2026-12-11**
+(full rollout, all countries, managed publishing off, so it goes live on
+approval; notes below entered for all 11 languages). 8.4.1+95 is the previous release (archived in
 release_notes_8.4.1.md).
 
 What 8.5.0 changes over 8.4.1 (device-tested on the A24, debug build against prod):
