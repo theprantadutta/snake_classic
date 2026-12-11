@@ -270,6 +270,11 @@ class UnifiedUserService extends ChangeNotifier {
     return user != null && !user.isAnonymous;
   }
 
+  /// Whether a Firebase session (anonymous or real) exists, i.e. whether a
+  /// backend JWT can be minted for this device at all. An offline guest has
+  /// none: account-only screens should show their empty state, not an error.
+  bool get hasFirebaseSession => _auth.currentUser != null;
+
   /// Completes once [initialize] has resolved an identity (or failed).
   /// Background identity work — the FCM bootstrap in particular — fires from
   /// `main()` BEFORE [AuthCubit] calls [initialize], and must wait here
@@ -495,7 +500,7 @@ class UnifiedUserService extends ChangeNotifier {
 
       if (idToken != null) {
         // Online path - authenticate with backend
-        final authResult = await _apiService.authenticateWithFirebase(idToken);
+        final authResult = await _authenticateWithBackend(firebaseUser, idToken);
         if (_isSuperseded(firebaseUser)) return;
 
         if (authResult != null) {
@@ -1383,13 +1388,40 @@ class UnifiedUserService extends ChangeNotifier {
     }
   }
 
+  /// POST /auth/firebase with [idToken]; if the backend refuses it, once more
+  /// with a FORCE-refreshed ID token.
+  ///
+  /// The Firebase SDK judges its cached token's expiry by the device clock. A
+  /// token minted while the clock was set ahead (a player chasing a daily
+  /// reward, or our own date tests) still looks fresh after the clock goes
+  /// back, so `getIdToken()` keeps returning it and the server keeps
+  /// answering "Firebase ID token expired": the backend session could never
+  /// be re-minted until the device clock caught up (seen on the A24,
+  /// 2026-12-11, five days after its clock test).
+  Future<Map<String, dynamic>?> _authenticateWithBackend(
+    User firebaseUser,
+    String idToken,
+  ) async {
+    final result = await _apiService.authenticateWithFirebase(idToken);
+    if (result != null) return result;
+    String? fresh;
+    try {
+      fresh = await firebaseUser.getIdToken(true);
+    } catch (e) {
+      return null; // offline: nothing better to send
+    }
+    if (fresh == null || fresh == idToken) return null;
+    AppLogger.network('Backend refused the cached ID token; retrying fresh');
+    return _apiService.authenticateWithFirebase(fresh);
+  }
+
   Future<bool> _refreshBackendSession() async {
     final firebaseUser = _auth.currentUser;
     if (firebaseUser == null) return false;
     try {
       final idToken = await firebaseUser.getIdToken();
       if (idToken == null) return false;
-      final result = await _apiService.authenticateWithFirebase(idToken);
+      final result = await _authenticateWithBackend(firebaseUser, idToken);
       if (result == null) return false;
       AppLogger.success('Backend session refreshed for ${firebaseUser.uid}');
       return true;

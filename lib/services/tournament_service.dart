@@ -7,9 +7,13 @@ import 'package:snake_classic/data/daos/tournament_dao.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/services/api_service.dart';
+import 'package:snake_classic/services/unified_user_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/utils/logger.dart';
 import 'package:uuid/uuid.dart';
+
+/// Outcome of [TournamentService.refreshUserStats].
+enum StatsRefresh { fetched, noAccount, failed }
 
 /// Server-authoritative leaderboard shape used by the tournament
 /// detail screen.
@@ -113,18 +117,26 @@ class TournamentService {
     }
   }
 
-  /// Fetch the record from GET /tournaments/me/stats and cache it. False
-  /// when nothing was fetched (offline, no session, or a backend without
-  /// the endpoint yet).
+  /// Fetch the record from GET /tournaments/me/stats and cache it.
+  ///
+  /// [StatsRefresh.noAccount] for an offline guest (no Firebase session, so
+  /// no backend account and no record: the tab shows its empty state, not
+  /// "couldn't load"). A signed-in player whose 7-day JWT lapsed gets it
+  /// re-minted silently first. [StatsRefresh.failed] = offline / server
+  /// error.
   ///
   /// Server-derived and read-only (final ranks only exist on the server),
   /// so a device cache is right here: nothing is written back.
-  Future<bool> refreshUserStats() async {
-    if (!_api.isAuthenticated) return false;
+  Future<StatsRefresh> refreshUserStats() async {
+    if (!_api.isAuthenticated) {
+      final users = UnifiedUserService();
+      if (!users.hasFirebaseSession) return StatsRefresh.noAccount;
+      if (!await users.ensureBackendSession()) return StatsRefresh.failed;
+    }
     final key = _statsCacheKey();
-    if (key == null) return false;
+    if (key == null) return StatsRefresh.failed;
     final body = await _safeFetch(() => _api.getMyTournamentStats());
-    if (body == null) return false;
+    if (body == null) return StatsRefresh.failed;
     int count(String snake, String camel) =>
         ((body[snake] ?? body[camel]) as num?)?.toInt() ?? 0;
     final top = (body['average_top_percent'] ?? body['averageTopPercent']) as num?;
@@ -145,7 +157,7 @@ class TournamentService {
     } catch (e) {
       AppLogger.warning('TournamentService: caching my stats failed: $e');
     }
-    return true;
+    return StatsRefresh.fetched;
   }
 
   /// Per account, so a sign-out / other sign-in never shows the previous

@@ -136,16 +136,17 @@ class TournamentsNotifier extends StateNotifier<TournamentsState> {
   Future<void> _fetch() async {
     var activeOk = false;
     var historyOk = false;
+    // A guest has no record to load: that is the empty state, not a failure.
     var statsOk = false;
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         _service.refreshActive(),
         _service.refreshHistory(),
         _service.refreshUserStats(),
       ]);
-      activeOk = results[0];
-      historyOk = results[1];
-      statsOk = results[2];
+      activeOk = results[0] == true;
+      historyOk = results[1] == true;
+      statsOk = results[2] != StatsRefresh.failed;
     } catch (_) {}
     try {
       await _hydrateFromCache(isLoading: false);
