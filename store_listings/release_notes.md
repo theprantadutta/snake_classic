@@ -6,32 +6,25 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.4.1+95** (2026-12-06; 8.4.0+94 was built but never uploaded). 8.3.3+93 is the previous Play release (archived in
-release_notes_8.3.3.md).
+**8.5.0+96** (2026-12-11). 8.4.1+95 is the previous release (archived in
+release_notes_8.4.1.md).
 
-What 8.4.1 changes over 8.3.3 (all device-tested on the A24 + Tab A9+):
+What 8.5.0 changes over 8.4.1 (device-tested on the A24, debug build against prod):
 
-- **Faster start + native animated splash** (Kotlin / Swift; flutter_native_splash
-  removed). Firebase init overlaps Sentry, audio off the critical path, AdMob
-  init after the splash. BACK on Home moves the app to the background (no
-  HCPP teardown crash; relaunch is a hot start).
-- **Coin shop** (needs the backend deployed 2026-12-05, done): 15-item coin
-  ladder, weekly picks at 20% off, "affordable now" goals, 25-coin floor on 2×
-  coin ads.
-- **Offline:** cached coin prices, weekly quests cached + difficulty/mode stored
-  (Drift v26), store offline notice + "≈ $" fallback prices + clear offline buy
-  message.
-- **Notifications:** no reminders over the game; the day-1 reminder never fires
-  while the app is open.
-- **Controls:** the swipe-layout compass (the default for new players) looked like
-  a d-pad but ignored taps; presses now steer on touch-down and light while held
-  (solo + Versus). Joystick hint, turn-button tutorial, dismissible controls intro.
-- **Sleighther** limited free winter theme, Dec 15 to Jan 1 (hidden before), with a
-  launch-day local notification and a one-time invitation from Dec 16.
-- Tablet landscape store layout; weekly/daily reset countdowns use UTC; swipe
-  crash after game over fixed.
+- **Remove Ads**, a $2.99 one-time purchase (`com.pranta.snakeclassic.remove_ads`)
+  on the store's Pro tab. Turns off banners, interstitials, the game-over ad and
+  App Open; opt-in rewarded ads stay. Play product is live with regional prices;
+  backend 624fb19 is deployed. Promised to a 3★ Play reviewer on 2026-12-11.
+- **Tournaments → My Stats** is filled from the server (backend ef8e680, deployed),
+  and an expired cached Firebase token no longer leaves the app without a backend
+  session.
+- **Daily bonus:** the "CLAIM 2× — WATCH AD" option appears once ads are ready
+  (it was missing on most cold starts).
+- Offline screens say "couldn't load" instead of looking empty; the Home gear
+  opens Settings.
 
-Every Play block fits the 500-character limit.
+Sleighther (Dec 15 to Jan 1) already shipped in 8.4.1. Every Play block fits the
+500-character limit.
 
 ---
 
@@ -39,131 +32,111 @@ Every Play block fits the 500-character limit.
 
 ```
 <en-US>
-Faster and smoother.
+Remove ads, your way.
 
-• The arrows under the board now respond to taps and light up when pressed.
-• Coming Dec 15: Sleighther, a free winter theme with snow, lights and a snowman.
-• New animated launch screen, and the game opens faster.
-• Coin shop: more skins and trails to buy with coins, plus weekly picks on sale.
-• Works better offline: weekly quests, coin prices and clearer store messages.
-• Bug fixes, including a crash when leaving the app.
+• New: Remove Ads, a one-time purchase. No subscription. Banners and pop-up ads are gone for good, and bonus ads stay optional.
+• Tournaments: the My Stats tab now shows your entries, attempts and best score.
+• Daily bonus: the 2× option now shows up every time.
+• Clearer messages when you're offline.
+• Coming Dec 15: Sleighther, a free winter theme.
 </en-US>
 <ar>
-أسرع وأكثر سلاسة.
+أزل الإعلانات على طريقتك.
 
-• الأسهم أسفل اللوحة تستجيب الآن للنقر وتضيء عند الضغط.
-• قريبًا في 15 ديسمبر: Sleighther، ثيم شتوي مجاني بالثلج والأضواء ورجل الثلج.
-• شاشة بدء متحركة جديدة، واللعبة تفتح أسرع.
-• متجر العملات: أشكال ومسارات أكثر للشراء بالعملات، مع عروض أسبوعية مخفّضة.
-• يعمل أفضل دون اتصال: المهام الأسبوعية وأسعار العملات ورسائل أوضح في المتجر.
-• إصلاح الأخطاء، ومنها تعطّل عند الخروج من التطبيق.
+• جديد: إزالة الإعلانات بشراء لمرة واحدة، دون اشتراك. تختفي اللافتات والإعلانات المنبثقة نهائيًا، وتبقى الإعلانات الإضافية اختيارية.
+• البطولات: تبويب إحصائياتي يعرض الآن مشاركاتك ومحاولاتك وأفضل نتيجة.
+• المكافأة اليومية: خيار المضاعفة 2× يظهر الآن في كل مرة.
+• رسائل أوضح عند عدم الاتصال.
+• قريبًا في 15 ديسمبر: Sleighther، ثيم شتوي مجاني.
 </ar>
 <es-419>
-Más rápido y fluido.
+Quita los anuncios a tu manera.
 
-• Las flechas bajo el tablero ahora responden al toque y se iluminan al presionarlas.
-• Desde el 15 de dic.: Sleighther, un tema de invierno gratis con nieve, luces y un muñeco de nieve.
-• Nueva pantalla de inicio animada y el juego abre más rápido.
-• Tienda de monedas: más skins y estelas para comprar con monedas, y ofertas semanales.
-• Funciona mejor sin conexión.
-• Corrección de errores, incluido un cierre al salir de la app.
+• Nuevo: Quitar anuncios, una compra única. Sin suscripción. Los banners y anuncios emergentes desaparecen para siempre; los anuncios de bonificación siguen siendo opcionales.
+• Torneos: la pestaña Mis estadísticas ahora muestra tus participaciones, intentos y mejor puntuación.
+• Bono diario: la opción 2× ahora aparece siempre.
+• Mensajes más claros sin conexión.
+• Desde el 15 de dic.: Sleighther, un tema de invierno gratis.
 </es-419>
 <es-ES>
-Más rápido y fluido.
+Quita los anuncios a tu manera.
 
-• Las flechas bajo el tablero ahora responden al toque y se iluminan al pulsarlas.
-• Desde el 15 de dic.: Sleighther, un tema de invierno gratis con nieve, luces y un muñeco de nieve.
-• Nueva pantalla de inicio animada y el juego se abre más rápido.
-• Tienda de monedas: más aspectos y estelas para comprar con monedas, y ofertas semanales.
-• Funciona mejor sin conexión.
-• Corrección de errores, incluido un cierre al salir de la app.
+• Nuevo: Quitar anuncios, una compra única. Sin suscripción. Los banners y anuncios emergentes desaparecen para siempre; los anuncios de bonificación siguen siendo opcionales.
+• Torneos: la pestaña Mis estadísticas ya muestra tus participaciones, intentos y mejor puntuación.
+• Bono diario: la opción 2× ya aparece siempre.
+• Mensajes más claros sin conexión.
+• Desde el 15 de dic.: Sleighther, un tema de invierno gratis.
 </es-ES>
 <fr-FR>
-Plus rapide et plus fluide.
+Retirez les pubs, à votre façon.
 
-• Les flèches sous le plateau réagissent au toucher et s'allument.
-• Dès le 15 déc. : Sleighther, un thème d'hiver gratuit avec neige, guirlandes et bonhomme de neige.
-• Nouvel écran de lancement animé, et le jeu s'ouvre plus vite.
-• Boutique de pièces : plus de skins et de traînées à acheter avec des pièces, et des promos chaque semaine.
-• Fonctionne mieux hors ligne.
-• Corrections de bugs, dont un plantage en quittant l'appli.
+• Nouveau : Supprimer les pubs, un achat unique. Sans abonnement. Les bannières et pubs plein écran disparaissent pour de bon ; les pubs bonus restent facultatives.
+• Tournois : l'onglet Mes stats affiche vos participations, tentatives et meilleur score.
+• Bonus quotidien : l'option 2× s'affiche maintenant à chaque fois.
+• Messages plus clairs hors ligne.
+• Dès le 15 déc. : Sleighther, un thème d'hiver gratuit.
 </fr-FR>
 <hi-IN>
-तेज़ और ज़्यादा स्मूद।
+विज्ञापन हटाएँ, अपने तरीके से।
 
-• बोर्ड के नीचे के तीर अब टैप पर काम करते हैं और दबाने पर चमकते हैं।
-• 15 दिसंबर से: Sleighther, बर्फ़, रोशनी और स्नोमैन वाली मुफ़्त सर्दियों की थीम।
-• नई एनिमेटेड लॉन्च स्क्रीन, और गेम अब तेज़ी से खुलता है।
-• कॉइन शॉप: कॉइन से खरीदने के लिए ज़्यादा स्किन और ट्रेल, साथ में हर हफ़्ते सेल।
-• ऑफ़लाइन बेहतर: साप्ताहिक क्वेस्ट, कॉइन कीमतें और स्टोर में साफ़ संदेश।
-• बग सुधार, जिसमें ऐप बंद करते समय का क्रैश भी शामिल है।
+• नया: विज्ञापन हटाएँ, एक बार की खरीद। कोई सदस्यता नहीं। बैनर और पॉप-अप विज्ञापन हमेशा के लिए हट जाते हैं, बोनस विज्ञापन आपकी मर्ज़ी पर रहते हैं।
+• टूर्नामेंट: मेरे आँकड़े टैब अब आपकी एंट्री, प्रयास और सर्वश्रेष्ठ स्कोर दिखाता है।
+• दैनिक बोनस: 2× विकल्प अब हर बार दिखता है।
+• ऑफ़लाइन होने पर साफ़ संदेश।
+• 15 दिसंबर से: Sleighther, एक मुफ़्त सर्दियों की थीम।
 </hi-IN>
 <it-IT>
-Più veloce e fluido.
+Togli le pubblicità, a modo tuo.
 
-• Le frecce sotto il tabellone ora rispondono al tocco e si illuminano.
-• Dal 15 dic.: Sleighther, un tema invernale gratis con neve, luci e pupazzo di neve.
-• Nuova schermata di avvio animata e il gioco si apre più in fretta.
-• Negozio monete: più skin e scie da comprare con le monete, più offerte settimanali.
-• Funziona meglio offline.
-• Correzioni di bug, tra cui un arresto all'uscita dall'app.
+• Novità: Rimuovi pubblicità, un acquisto unico. Nessun abbonamento. Banner e pubblicità a schermo intero spariscono per sempre; le pubblicità bonus restano facoltative.
+• Tornei: la scheda Le mie statistiche ora mostra iscrizioni, tentativi e miglior punteggio.
+• Bonus giornaliero: l'opzione 2× ora appare sempre.
+• Messaggi più chiari offline.
+• Dal 15 dic.: Sleighther, un tema invernale gratuito.
 </it-IT>
 <pl-PL>
-Szybciej i płynniej.
+Usuń reklamy po swojemu.
 
-• Strzałki pod planszą reagują teraz na dotyk i podświetlają się.
-• Od 15 grudnia: Sleighther, darmowy zimowy motyw ze śniegiem, lampkami i bałwanem.
-• Nowy animowany ekran startowy, a gra uruchamia się szybciej.
-• Sklep za monety: więcej skórek i śladów do kupienia za monety oraz cotygodniowe promocje.
-• Lepsze działanie offline.
-• Poprawki błędów, w tym awarii przy wychodzeniu z aplikacji.
+• Nowość: Usuń reklamy, jednorazowy zakup. Bez subskrypcji. Banery i reklamy pełnoekranowe znikają na dobre, a reklamy z bonusem pozostają opcjonalne.
+• Turnieje: karta Moje statystyki pokazuje teraz udziały, próby i najlepszy wynik.
+• Bonus dzienny: opcja 2× pojawia się teraz zawsze.
+• Czytelniejsze komunikaty offline.
+• Od 15 grudnia: Sleighther, darmowy zimowy motyw.
 </pl-PL>
 <pt-BR>
-Mais rápido e suave.
+Tire os anúncios do seu jeito.
 
-• As setas abaixo do tabuleiro agora respondem ao toque e acendem ao pressionar.
-• A partir de 15/12: Sleighther, um tema de inverno grátis com neve, luzes e boneco de neve.
-• Nova tela de abertura animada, e o jogo abre mais rápido.
-• Loja de moedas: mais skins e rastros para comprar com moedas, e ofertas toda semana.
-• Funciona melhor offline.
-• Correções de bugs, incluindo um travamento ao sair do app.
+• Novo: Remover anúncios, uma compra única. Sem assinatura. Banners e anúncios de tela cheia somem de vez; os anúncios de bônus continuam opcionais.
+• Torneios: a aba Minhas estatísticas agora mostra suas participações, tentativas e melhor pontuação.
+• Bônus diário: a opção 2× agora aparece sempre.
+• Mensagens mais claras quando offline.
+• A partir de 15 de dez.: Sleighther, um tema de inverno grátis.
 </pt-BR>
 <ru-RU>
-Быстрее и плавнее.
+Уберите рекламу, как удобно вам.
 
-• Стрелки под полем теперь реагируют на нажатия и подсвечиваются.
-• С 15 декабря: Sleighther — бесплатная зимняя тема со снегом, гирляндами и снеговиком.
-• Новая анимированная заставка, и игра запускается быстрее.
-• Магазин за монеты: больше скинов и следов за монеты, плюс скидки недели.
-• Лучше работает без сети.
-• Исправления ошибок, включая сбой при выходе из приложения.
+• Новое: «Убрать рекламу» — разовая покупка без подписки. Баннеры и полноэкранная реклама исчезают навсегда, бонусная реклама остаётся по желанию.
+• Турниры: вкладка «Моя статистика» теперь показывает участия, попытки и лучший счёт.
+• Ежедневный бонус: вариант 2× теперь появляется всегда.
+• Понятные сообщения без сети.
+• С 15 декабря: Sleighther, бесплатная зимняя тема.
 </ru-RU>
 <tr-TR>
-Daha hızlı ve akıcı.
+Reklamları dilediğin gibi kaldır.
 
-• Tahtanın altındaki oklar artık dokunmaya yanıt veriyor ve basınca yanıyor.
-• 15 Aralık'tan itibaren: Sleighther, kar, ışıklar ve kardan adamlı ücretsiz kış teması.
-• Yeni animasyonlu açılış ekranı; oyun daha hızlı açılıyor.
-• Jeton mağazası: jetonla alınacak daha fazla görünüm ve iz, her hafta indirimler.
-• Çevrimdışı daha iyi çalışıyor.
-• Hata düzeltmeleri, uygulamadan çıkarken yaşanan çökme dahil.
+• Yeni: Reklamları Kaldır, tek seferlik satın alma. Abonelik yok. Banner ve tam ekran reklamlar tamamen kalkar; bonus reklamlar isteğe bağlı kalır.
+• Turnuvalar: İstatistiklerim sekmesi artık katılımlarını, denemelerini ve en iyi skorunu gösteriyor.
+• Günlük bonus: 2× seçeneği artık her seferinde görünüyor.
+• Çevrimdışıyken daha net mesajlar.
+• 15 Aralık'ta: Sleighther, ücretsiz kış teması.
 </tr-TR>
 ```
 
 ## App Store Connect — What's New (iOS)
 
-iOS is still on 8.3.1 (91) live / 8.3.3 (93) entered in ASC. If 8.3.3 hasn't
-been submitted yet, the Mac session can skip it and ship **8.4.1 (95)** with the
-notes above (same text per locale). The iOS build must first compile the new
-Swift splash (`NativeSplashOverlay` in AppDelegate.swift) and pass a simulator
-check: see the splash section of CLAUDE.md.
-
-Entered in App Store Connect on 2026-12-07 for **8.4.1 (95)**, over the live
-8.3.3 (93): the Play blocks above, verbatim, in all 10 App Store locales.
-macOS checks: the Swift splash compiles. In the simulator (debug) the launch
-storyboard shows, the snake draws into the S, and the hand-off to the loading
-screen is clean. The tappable compass arrows steer. No crashes. In debug the
-overlay leaves on its 5 s timeout ("[SnakeSplash] leaving: timeout") because
-JIT Dart reaches `main()` about 3.8 s after the engine starts. Release (AOT)
-starts Dart far earlier, so this can't be checked on the simulator (no release
-builds there).
+iOS is on **8.4.1 (95)** (entered in ASC 2026-12-07). The Mac session ships
+**8.5.0 (96)** with the Play blocks above, verbatim, in all 10 App Store locales,
+BUT only after the Remove Ads IAP exists in App Store Connect and is attached to
+this version (CLAUDE.md, "macOS session: Remove Ads IAP for the App Store").
+If the IAP can't be created in time, drop the first bullet from every locale
+rather than promise something iOS players can't buy.

@@ -173,6 +173,20 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
+#### macOS session: iOS 8.5.0 (96) (written 2026-12-11) — DO THIS FIRST
+Android **8.5.0+96** AAB was built on Windows on 2026-12-11 from master (the owner uploads it to Play). iOS is on 8.4.1 (95). Ship the same build on iOS:
+1. `git pull`, then `dart run build_runner build --delete-conflicting-outputs`, then `flutter clean && flutter pub get`.
+2. **Create the Remove Ads IAP first** (next section). The release's headline is Remove Ads, and a first-of-its-kind IAP must be submitted together with an app version.
+3. **Simulator check:**
+   - Store → Pro shows the REMOVE ADS card with a price.
+   - Tournaments → My Stats loads; with no entries it shows the "No Tournament Stats" empty state, never "Couldn't load".
+   - On a cold start with an unclaimed daily bonus, the popup shows "CLAIM 2× — WATCH AD" once ads are ready.
+   - Turn the network off: the offline screens say "couldn't load". The Home gear opens Settings.
+   - `--dart-define=LB_FAKE_REMOVE_ADS=true` (debug only) shows the owner experience: no banners, no "Short ad before your next game", while revive / 2× coins ads still work.
+4. **IPA:** `./tools/release_ios.sh` builds it and uploads the Sentry symbols. Upload with Transporter only when the owner says so.
+5. **ASC version 8.5.0:** What's New = the Play blocks in `store_listings/release_notes.md`, per locale. Attach the Remove Ads IAP, pick build 96, and submit for review only with the owner's OK. If the IAP can't be created, drop the Remove Ads bullet from every locale.
+6. Mark this section done and push. No co-author lines and no Claude/model names in commits.
+
 #### macOS session: Remove Ads IAP for the App Store (written 2026-12-11) — NEW, DO BEFORE THE NEXT IPA
 The owner approved a one-time **Remove Ads** purchase on 2026-12-11 (see "Remove Ads (one-time purchase)" below). Android's Play product is created from Windows. App Store Connect is the macOS session's job:
 1. **Create the IAP.** ASC → Snake Classic → In-App Purchases → + → **Non-Consumable**.
