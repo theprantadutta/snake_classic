@@ -65,7 +65,7 @@ class LBPixelIcon extends StatelessWidget {
   final String? semanticLabel;
 
   /// The rounded line icon each [LBIcon] maps to when [LB.pixelIcons] is
-  /// off. Apple has no good Material match and is drawn by hand.
+  /// off. Apple and coin have no good Material match and are drawn by hand.
   static const Map<LBIcon, IconData> _calm = {
     LBIcon.back: Icons.arrow_back_rounded,
     LBIcon.bolt: Icons.bolt_rounded,
@@ -73,7 +73,6 @@ class LBPixelIcon extends StatelessWidget {
     LBIcon.calendar: Icons.calendar_today_rounded,
     LBIcon.chart: Icons.bar_chart_rounded,
     LBIcon.check: Icons.check_rounded,
-    LBIcon.coin: Icons.toll_rounded,
     LBIcon.copy: Icons.content_copy_rounded,
     LBIcon.crown: Icons.workspace_premium_rounded,
     LBIcon.eye: Icons.visibility_rounded,
@@ -97,7 +96,7 @@ class LBPixelIcon extends StatelessWidget {
     LBIcon.skull: Icons.sentiment_very_dissatisfied_rounded,
     LBIcon.sound: Icons.volume_up_rounded,
     LBIcon.star: Icons.star_rounded,
-    LBIcon.swords: Icons.sports_kabaddi_rounded,
+    LBIcon.swords: Icons.sports_mma_rounded,
     LBIcon.target: Icons.track_changes_rounded,
     LBIcon.trophy: Icons.emoji_events_rounded,
     LBIcon.tv: Icons.ondemand_video_rounded,
@@ -112,12 +111,17 @@ class LBPixelIcon extends StatelessWidget {
       final box = cell * 5;
       // Material glyphs leave ~2/24 padding; a touch larger keeps the
       // optical size of the solid pixel icons they replace.
-      final Widget glyph = icon == LBIcon.apple
-          ? CustomPaint(
-              size: Size.square(box),
-              painter: _AppleIconPainter(c, accent ?? c),
-            )
-          : Icon(_calm[icon], size: box * 1.15, color: c);
+      final Widget glyph = switch (icon) {
+        LBIcon.apple => CustomPaint(
+            size: Size.square(box),
+            painter: _AppleIconPainter(c, accent ?? c),
+          ),
+        LBIcon.coin => CustomPaint(
+            size: Size.square(box),
+            painter: _CoinIconPainter(c),
+          ),
+        _ => Icon(_calm[icon], size: box * 1.15, color: c),
+      };
       final sized = SizedBox.square(
         dimension: box,
         child: OverflowBox(maxWidth: box * 1.2, maxHeight: box * 1.2, child: glyph),
@@ -184,4 +188,26 @@ class _AppleIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AppleIconPainter old) => old.color != color || old.leaf != leaf;
+}
+
+/// A coin: a solid disc with a thin inner ring cut out of it.
+class _CoinIconPainter extends CustomPainter {
+  _CoinIconPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final c = Offset(w / 2, w / 2);
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addOval(Rect.fromCircle(center: c, radius: w * .46))
+      ..addOval(Rect.fromCircle(center: c, radius: w * .33))
+      ..addOval(Rect.fromCircle(center: c, radius: w * .25));
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CoinIconPainter old) => old.color != color;
 }
