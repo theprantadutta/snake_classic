@@ -1260,7 +1260,9 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                 : LBBlockKind.muted,
                             height: cell * 5,
                             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-                            semanticLabel: l10n.lbGoContinue,
+                            semanticLabel: isPro
+                                ? '${l10n.lbGoRevive}, ${l10n.lbGoReviveFreePro}'
+                                : '${l10n.lbGoRevive}, ${l10n.lbGoReviveWatchAd}',
                             onTap: canContinue
                                 ? () => _continue(context)
                                 : null,
@@ -1275,7 +1277,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                         alignment:
                                             AlignmentDirectional.centerStart,
                                         child: Text(
-                                          l10n.lbGoContinue,
+                                          l10n.lbGoRevive,
                                           style: LBText.button(
                                             p,
                                             // Closed reads as closed: the block
@@ -1304,38 +1306,70 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                   ],
                                 ),
                                 // The block is a fixed five cells, beside AGAIN; at
-                                // large system text the sub-line shrinks to fit the
-                                // room left under the countdown instead of
-                                // overflowing it. Gone once the offer closes:
-                                // a price under a dead block promised a tap
-                                // that did nothing.
+                                // large system text the lines shrink to fit the
+                                // room under the countdown instead of overflowing.
+                                // Gone once the offer closes: a price under a dead
+                                // block promised a tap that did nothing.
+                                //
+                                // Says what the tap gets (owner, 2026-12-12): the
+                                // old "1,500¢ or ad" read as a price, so the free
+                                // option leads, as a labelled ad with the TV icon
+                                // (rewarded-ad disclosure: the player knows it is
+                                // an ad before choosing it).
                                 if (!canContinue)
                                   const Spacer()
                                 else
                                 Expanded(
                                   child: LBFitHeight(
                                     alignment: AlignmentDirectional.bottomStart,
-                                    child: Text(
-                                      // Two whole lines ("1,500¢ or ad" / "keep len 3"),
-                                      // never a wrap that strands the number: every
-                                      // locale joins the halves with " · ".
-                                      (isPro
-                                              ? l10n.lbGoContinueProSub(
-                                                  '${widget.gameState.snake.length}',
-                                                )
-                                              : l10n.lbGoContinueSub(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (!isPro) ...[
+                                              LBPixelIcon(
+                                                LBIcon.tv,
+                                                cell: 3,
+                                                color: LB.gold,
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
+                                            Text(
+                                              isPro
+                                                  ? l10n.lbGoReviveFreePro
+                                                  : l10n.lbGoReviveWatchAd,
+                                              style: LBText.button(
+                                                p,
+                                                color: LB.gold,
+                                                size: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          isPro
+                                              ? l10n
+                                                  .lbGoContinueProSub(
+                                                    '${widget.gameState.snake.length}',
+                                                  )
+                                                  .split(' · ')
+                                                  .last
+                                              : l10n.lbGoReviveOrCoins(
                                                   context.formatInt(
                                                     cubit.currentReviveCoinCost,
                                                   ),
-                                                  '${widget.gameState.snake.length}',
-                                                ))
-                                          .replaceFirst(' · ', '\n'),
-                                      maxLines: 3,
-                                      style: LBText.body(
-                                        p,
-                                        color: LB.gold.withValues(alpha: .75),
-                                        size: 11,
-                                      ),
+                                                ),
+                                          style: LBText.body(
+                                            p,
+                                            color: LB.gold.withValues(alpha: .7),
+                                            size: 11,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),

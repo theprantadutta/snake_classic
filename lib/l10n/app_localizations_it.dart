@@ -5884,6 +5884,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get lbGoRevive => 'RIVIVI';
+
+  @override
+  String get lbGoReviveWatchAd => 'GUARDA ANNUNCIO';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'o $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'GRATIS · PRO';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ GUADAGNATE';
   }

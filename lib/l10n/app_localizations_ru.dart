@@ -5853,6 +5853,20 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get lbGoRevive => 'ОЖИВИТЬ';
+
+  @override
+  String get lbGoReviveWatchAd => 'СМОТРЕТЬ РЕКЛАМУ';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'или $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'БЕСПЛАТНО · PRO';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ ЗАРАБОТАНО';
   }

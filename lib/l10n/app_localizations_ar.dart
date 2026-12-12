@@ -5815,6 +5815,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get lbGoRevive => 'إحياء';
+
+  @override
+  String get lbGoReviveWatchAd => 'شاهد إعلانًا';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'أو $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'مجانًا · PRO';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ مكتسبة';
   }

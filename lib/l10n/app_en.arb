@@ -2932,6 +2932,27 @@
       }
     }
   },
+  "lbGoRevive": "REVIVE",
+  "@lbGoRevive": {
+    "description": "Game-over revive block title (replaces CONTINUE)"
+  },
+  "lbGoReviveWatchAd": "WATCH AD",
+  "@lbGoReviveWatchAd": {
+    "description": "Game-over revive block: the rewarded-ad option, shown with a TV icon"
+  },
+  "lbGoReviveOrCoins": "or {cost}¢",
+  "@lbGoReviveOrCoins": {
+    "description": "Game-over revive block: the coin alternative",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "lbGoReviveFreePro": "FREE · PRO",
+  "@lbGoReviveFreePro": {
+    "description": "Game-over revive block for Pro players (revive is free)"
+  },
   "lbGoEarned": "+{coins}¢ EARNED",
   "@lbGoEarned": {
     "description": "Coins earned this run",

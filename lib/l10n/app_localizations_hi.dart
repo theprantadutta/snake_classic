@@ -5822,6 +5822,20 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get lbGoRevive => 'फिर जिएँ';
+
+  @override
+  String get lbGoReviveWatchAd => 'विज्ञापन देखें';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'या $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'मुफ़्त · PRO';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ कमाए';
   }

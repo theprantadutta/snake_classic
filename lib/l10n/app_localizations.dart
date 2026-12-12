@@ -10408,6 +10408,30 @@ abstract class AppLocalizations {
   /// **'free with Pro · keep len {len}'**
   String lbGoContinueProSub(String len);
 
+  /// Game-over revive block title (replaces CONTINUE)
+  ///
+  /// In en, this message translates to:
+  /// **'REVIVE'**
+  String get lbGoRevive;
+
+  /// Game-over revive block: the rewarded-ad option, shown with a TV icon
+  ///
+  /// In en, this message translates to:
+  /// **'WATCH AD'**
+  String get lbGoReviveWatchAd;
+
+  /// Game-over revive block: the coin alternative
+  ///
+  /// In en, this message translates to:
+  /// **'or {cost}¢'**
+  String lbGoReviveOrCoins(String cost);
+
+  /// Game-over revive block for Pro players (revive is free)
+  ///
+  /// In en, this message translates to:
+  /// **'FREE · PRO'**
+  String get lbGoReviveFreePro;
+
   /// Coins earned this run
   ///
   /// In en, this message translates to:
