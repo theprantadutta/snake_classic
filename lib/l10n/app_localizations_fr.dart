@@ -215,11 +215,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Deux gros boutons, un par coin : tourner à gauche, tourner à droite. Jamais de demi-tour';
 
   @override
-  String get insJoystick => 'Joystick';
+  String get insJoystick => 'Stick';
 
   @override
   String get insJoystickDesc =>
-      'Poussez n\'importe où dans la barre vers la direction voulue ; gardez le doigt appuyé pour continuer';
+      'Touche n\'importe où dans la zone de contrôle et glisse vers le haut, le bas, la gauche ou la droite';
 
   @override
   String get insSnap => 'Déplacement par cases';
@@ -1239,18 +1239,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get puSpeedBoostDesc =>
-      'Augmente la vitesse du serpent pendant 7 secondes.';
+      'Augmente la vitesse du serpent pendant 9 secondes.';
 
   @override
   String get puInvincibilityDesc =>
-      'Traversez les murs et vous-même pendant 6 secondes.';
+      'Traversez les murs et vous-même pendant 8 secondes.';
 
   @override
-  String get puScoreMultiplierDesc => 'Points doublés pendant 10 secondes.';
+  String get puScoreMultiplierDesc => 'Points doublés pendant 13 secondes.';
 
   @override
   String get puSlowMotionDesc =>
-      'Ralentit le jeu pour plus de précision (8 secondes).';
+      'Ralentit le jeu pour plus de précision (10 secondes).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4103,7 +4103,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'Contrôlez le serpent pour manger et grandir le plus possible sans toucher les murs ni vous-même !';
+      'Mange pour grandir. Un mur ou ton propre corps met fin à la partie, et le serpent accélère plus tu tiens.';
 
   @override
   String get insControls => 'COMMANDES';
@@ -4166,36 +4166,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insRules => 'RÈGLES';
 
   @override
-  String get insRule1 => 'Mangez pour grandir et augmenter votre score';
+  String get insRule1 => 'Mange pour grandir et marquer des points.';
 
   @override
-  String get insRule2 => 'Le serpent accélère à chaque niveau';
+  String get insRule2 =>
+      'Le serpent accélère en grandissant et en montant de niveau.';
 
   @override
-  String get insRule3 =>
-      'La partie se termine si vous touchez un mur ou vous-même';
+  String get insRule3 => 'Toucher un mur ou ton corps met fin à la partie.';
 
   @override
   String get insRule4 =>
-      'La nourriture spéciale apparaît toutes les 10 nourritures normales';
+      'Pas de demi-tour : impossible de repartir sur toi-même.';
 
   @override
-  String get insRule5 => 'La nourriture bonus expire après 15 secondes';
+  String get insRule5 =>
+      'Tu t\'es crashé ? REVIVRE sur l\'écran de fin te ramène en jeu : regarde une courte pub ou paie en pièces avant la fin du compte à rebours.';
 
   @override
   String get insProTips => 'CONSEILS PRO';
 
   @override
-  String get insTip1 => 'Planifiez vos mouvements à l\'avance';
+  String get insTip1 => 'Au début, longe les bords et garde le centre libre.';
 
   @override
-  String get insTip2 => 'Utilisez les bords pour créer des espaces sûrs';
+  String get insTip2 => 'Pense deux virages à l\'avance, pas un.';
 
   @override
-  String get insTip3 => 'Surveillez le retour visuel des glissements';
+  String get insTip3 => 'Profite de Ralenti pour sortir des passages étroits.';
 
   @override
-  String get insTip4 => 'Entraînez-vous à différents niveaux de difficulté';
+  String get insTip4 =>
+      'Enchaîne les bouchées : un combo ×3 triple chaque repas.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4792,7 +4794,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insPoints25 => '25 points';
 
   @override
-  String get insPoints50 => '50 points + Niveau Supérieur';
+  String get insPoints50 => '50 points';
 
   @override
   String get unRules =>
@@ -5348,12 +5350,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insDpad => 'Croix directionnelle à l’écran';
 
   @override
-  String get insDpadDesc =>
-      'Boutons optionnels à quatre directions pour tourner, au lieu de glisser';
+  String get insDpadDesc => 'Quatre boutons fléchés, un par direction';
 
   @override
   String get insControlsNote =>
-      'Activez ou désactivez les commandes à l\'écran, choisissez D-Pad, boutons de virage ou joystick et réglez le Déplacement par cases dans Réglages → Commandes — ou depuis le menu pause en pleine partie.';
+      'Choisis tes commandes et leur taille dans Réglages → Commandes, ou depuis le menu pause en cours de partie.';
 
   @override
   String get insVersus => 'Versus';
@@ -5404,6 +5405,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'Au clavier';
+
+  @override
+  String get insSwipe => 'Balayer';
+
+  @override
+  String get insSwipeDesc =>
+      'Balaie n\'importe où sur l\'écran : haut, bas, gauche ou droite';
+
+  @override
+  String get insFoodNote =>
+      'La nourriture apparaît au hasard. Plus elle est rare, plus elle rapporte.';
+
+  @override
+  String get insCombos => 'COMBOS';
+
+  @override
+  String get insCombosBody =>
+      'Continue de manger pour enchaîner un combo : 5 bouchées d\'affilée valent ×1,5, 10 ×2, 20 ×3. Six secondes sans manger le remettent à zéro (jamais en Mode Zen).';
+
+  @override
+  String get insPowerUps => 'BONUS';
+
+  @override
+  String get insPowerUpsBody =>
+      'Il en apparaît un de temps en temps sur le plateau. Passe dessus et il agit aussitôt.';
+
+  @override
+  String get insModes => 'MODES DE JEU';
+
+  @override
+  String get insModesNote =>
+      'Tous gratuits. Change de mode avec ◀ ▶ sur l\'écran d\'accueil.';
 
   @override
   String get settingsSectionYourGame => 'TON JEU';

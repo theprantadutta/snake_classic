@@ -128,7 +128,7 @@ class _ReminderAskRowState extends State<ReminderAskRow> {
         return const SizedBox.shrink();
       case _AskState.done:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: EdgeInsets.zero, // blocks keep LB.blockSpace
           child: LBRow(
             leading: LBPixelIcon(LBIcon.check, cell: 3.2, color: p.lime),
             title: l10n.goRemindSet,
@@ -136,7 +136,7 @@ class _ReminderAskRowState extends State<ReminderAskRow> {
         );
       case _AskState.asking:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: EdgeInsets.zero, // blocks keep LB.blockSpace
           child: LBRow(
             kind: LBBlockKind.gold,
             leading: const LBPixelIcon(LBIcon.buzz, cell: 3.2, color: LB.gold),

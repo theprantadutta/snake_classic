@@ -213,11 +213,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Две большие кнопки, по одной в углу: повернуть влево, повернуть вправо. Никакого разворота';
 
   @override
-  String get insJoystick => 'Джойстик';
+  String get insJoystick => 'Стик';
 
   @override
   String get insJoystickDesc =>
-      'Толкните в любом месте панели в нужную сторону; держите палец, чтобы продолжать управлять';
+      'Коснись любой точки зоны управления и веди вверх, вниз, влево или вправо';
 
   @override
   String get insSnap => 'Движение по клеткам';
@@ -1220,16 +1220,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storeWatchAdNotReady => 'Реклама сейчас недоступна';
 
   @override
-  String get puSpeedBoostDesc => 'Увеличивает скорость змейки на 7 секунд.';
+  String get puSpeedBoostDesc => 'Увеличивает скорость змейки на 9 секунд.';
 
   @override
-  String get puInvincibilityDesc => 'Проходите сквозь стены и себя 6 секунд.';
+  String get puInvincibilityDesc => 'Проходите сквозь стены и себя 8 секунд.';
 
   @override
-  String get puScoreMultiplierDesc => 'Двойные очки в течение 10 секунд.';
+  String get puScoreMultiplierDesc => 'Двойные очки в течение 13 секунд.';
 
   @override
-  String get puSlowMotionDesc => 'Замедляет игру для точности (8 секунд).';
+  String get puSlowMotionDesc => 'Замедляет игру для точности (10 секунд).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4061,7 +4061,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'Управляйте змейкой, ешьте еду и растите как можно длиннее, не врезаясь в стены и в себя!';
+      'Ешь, чтобы расти. Стена или собственное тело заканчивают забег, а змейка ускоряется, чем дольше ты держишься.';
 
   @override
   String get insControls => 'УПРАВЛЕНИЕ';
@@ -4124,35 +4124,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insRules => 'ПРАВИЛА';
 
   @override
-  String get insRule1 => 'Ешьте еду, чтобы расти и набирать очки';
+  String get insRule1 => 'Ешь, чтобы расти и набирать очки.';
 
   @override
-  String get insRule2 => 'Змейка ускоряется с каждым уровнем';
+  String get insRule2 => 'Змейка ускоряется, когда растёт и повышает уровень.';
 
   @override
-  String get insRule3 =>
-      'Игра заканчивается при столкновении со стеной или собой';
+  String get insRule3 => 'Удар о стену или собственное тело заканчивает забег.';
 
   @override
-  String get insRule4 => 'Особая еда появляется каждые 10 обычных';
+  String get insRule4 => 'Никаких разворотов: повернуть назад в себя нельзя.';
 
   @override
-  String get insRule5 => 'Бонусная еда исчезает через 15 секунд';
+  String get insRule5 =>
+      'Разбился? ОЖИВИТЬ на экране конца игры вернёт тебя: посмотри короткую рекламу или заплати монетами, пока не кончилось время.';
 
   @override
   String get insProTips => 'СОВЕТЫ ПРО';
 
   @override
-  String get insTip1 => 'Планируйте ходы заранее';
+  String get insTip1 => 'В начале держись у стен, а центр оставь свободным.';
 
   @override
-  String get insTip2 => 'Используйте края для безопасных зон';
+  String get insTip2 => 'Думай на два поворота вперёд, а не на один.';
 
   @override
-  String get insTip3 => 'Следите за визуальными подсказками свайпов';
+  String get insTip3 => 'Используй Замедление, чтобы выбраться из тесных мест.';
 
   @override
-  String get insTip4 => 'Тренируйтесь на разных уровнях сложности';
+  String get insTip4 => 'Ешь без пауз: комбо ×3 утраивает каждую еду.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4746,7 +4746,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insPoints25 => '25 очков';
 
   @override
-  String get insPoints50 => '50 очков + новый уровень';
+  String get insPoints50 => '50 очков';
 
   @override
   String get unRules =>
@@ -5301,12 +5301,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insDpad => 'Экранная крестовина';
 
   @override
-  String get insDpadDesc =>
-      'Необязательные четырёхсторонние кнопки для поворотов вместо свайпов';
+  String get insDpadDesc => 'Четыре кнопки-стрелки, по одной на направление';
 
   @override
   String get insControlsNote =>
-      'Включайте и выключайте экранное управление, выбирайте D-Pad, кнопки поворота или джойстик и настраивайте движение по клеткам в Настройках → Управление — или в меню паузы прямо во время игры.';
+      'Выбери управление и его размер в Настройки → Управление или в меню паузы прямо в игре.';
 
   @override
   String get insVersus => 'Версус';
@@ -5356,6 +5355,38 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'На клавиатуре';
+
+  @override
+  String get insSwipe => 'Свайп';
+
+  @override
+  String get insSwipeDesc =>
+      'Свайпай в любом месте экрана: вверх, вниз, влево или вправо';
+
+  @override
+  String get insFoodNote =>
+      'Еда появляется случайно. Чем она реже, тем дороже.';
+
+  @override
+  String get insCombos => 'КОМБО';
+
+  @override
+  String get insCombosBody =>
+      'Ешь без остановки, чтобы собрать комбо: 5 подряд дают ×1,5, 10 — ×2, 20 — ×3. Шесть секунд без еды сбрасывают его (кроме режима Дзен).';
+
+  @override
+  String get insPowerUps => 'БОНУСЫ';
+
+  @override
+  String get insPowerUpsBody =>
+      'Время от времени на поле появляется бонус. Проползи по нему — и он сработает сразу.';
+
+  @override
+  String get insModes => 'РЕЖИМЫ ИГРЫ';
+
+  @override
+  String get insModesNote =>
+      'Все бесплатны. Меняй режим кнопками ◀ ▶ на главном экране.';
 
   @override
   String get settingsSectionYourGame => 'ВАША ИГРА';

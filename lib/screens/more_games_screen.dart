@@ -63,7 +63,6 @@ class MoreGamesList extends StatelessWidget {
             url: game.urlFor(p, isWeb: isWeb)!,
             description: moreGameDescription(l10n, game.id),
           ),
-          const SizedBox(height: 10),
         ],
       ],
     );

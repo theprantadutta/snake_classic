@@ -214,11 +214,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dois botões grandes, um em cada canto: virar à esquerda, virar à direita. Nunca marcha a ré';
 
   @override
-  String get insJoystick => 'Joystick';
+  String get insJoystick => 'Stick';
 
   @override
   String get insJoystickDesc =>
-      'Empurre em qualquer lugar da barra na direção desejada; mantenha pressionado para continuar guiando';
+      'Toque em qualquer ponto da área de controle e deslize para cima, baixo, esquerda ou direita';
 
   @override
   String get insSnap => 'Movimento por células';
@@ -1234,18 +1234,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get puSpeedBoostDesc =>
-      'Aumenta a velocidade da cobra por 7 segundos.';
+      'Aumenta a velocidade da cobra por 9 segundos.';
 
   @override
   String get puInvincibilityDesc =>
-      'Atravesse paredes e você mesmo por 6 segundos.';
+      'Atravesse paredes e você mesmo por 8 segundos.';
 
   @override
-  String get puScoreMultiplierDesc => 'Pontos em dobro por 10 segundos.';
+  String get puScoreMultiplierDesc => 'Pontos em dobro por 13 segundos.';
 
   @override
   String get puSlowMotionDesc =>
-      'Deixa o jogo lento para mais precisão (8 segundos).';
+      'Deixa o jogo lento para mais precisão (10 segundos).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4080,7 +4080,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'Controle a cobra para comer e crescer o máximo possível sem bater nas paredes ou em si mesma!';
+      'Coma para crescer. Uma parede ou o seu próprio corpo encerram a partida, e a cobra acelera quanto mais você aguenta.';
 
   @override
   String get insControls => 'CONTROLES';
@@ -4143,35 +4143,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insRules => 'REGRAS';
 
   @override
-  String get insRule1 => 'Coma para crescer e aumentar a pontuação';
+  String get insRule1 => 'Coma para crescer e pontuar.';
 
   @override
-  String get insRule2 => 'A cobra acelera conforme você sobe de nível';
+  String get insRule2 => 'A cobra acelera ao crescer e ao subir de nível.';
 
   @override
   String get insRule3 =>
-      'O jogo termina se você bater nas paredes ou em si mesmo';
+      'Bater numa parede ou no próprio corpo encerra a partida.';
 
   @override
-  String get insRule4 => 'Comida especial aparece a cada 10 comidas normais';
+  String get insRule4 =>
+      'Sem meia-volta: não dá para voltar por cima de si mesmo.';
 
   @override
-  String get insRule5 => 'Comida bônus expira após 15 segundos';
+  String get insRule5 =>
+      'Bateu? REVIVER na tela final traz você de volta: assista a um anúncio curto ou pague com moedas antes do tempo acabar.';
 
   @override
   String get insProTips => 'DICAS PRO';
 
   @override
-  String get insTip1 => 'Planeje seus movimentos com antecedência';
+  String get insTip1 =>
+      'No começo, fique perto das bordas e deixe o centro livre.';
 
   @override
-  String get insTip2 => 'Use as bordas para criar espaços seguros';
+  String get insTip2 => 'Pense duas curvas à frente, não uma.';
 
   @override
-  String get insTip3 => 'Observe o retorno visual dos deslizes';
+  String get insTip3 => 'Use Câmera Lenta para sair de lugares apertados.';
 
   @override
-  String get insTip4 => 'Pratique em diferentes níveis de dificuldade';
+  String get insTip4 => 'Encadeie mordidas: um combo ×3 triplica cada comida.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4763,7 +4766,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insPoints25 => '25 pontos';
 
   @override
-  String get insPoints50 => '50 pontos + Sobe de Nível';
+  String get insPoints50 => '50 pontos';
 
   @override
   String get unRules =>
@@ -5324,12 +5327,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insDpad => 'Botão direcional no ecrã';
 
   @override
-  String get insDpadDesc =>
-      'Botões opcionais de quatro direções para virar, em vez de deslizar';
+  String get insDpadDesc => 'Quatro botões de seta, um por direção';
 
   @override
   String get insControlsNote =>
-      'Ative ou desative os controles na tela, escolha D-Pad, botões de curva ou joystick e ajuste o Movimento por células em Configurações → Controles — ou no menu de pausa durante a partida.';
+      'Escolha seus controles e o tamanho deles em Configurações → Controles, ou no menu de pausa durante a partida.';
 
   @override
   String get insVersus => 'Versus';
@@ -5380,6 +5382,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'Com teclado';
+
+  @override
+  String get insSwipe => 'Deslizar';
+
+  @override
+  String get insSwipeDesc =>
+      'Deslize em qualquer lugar da tela: cima, baixo, esquerda ou direita';
+
+  @override
+  String get insFoodNote =>
+      'A comida aparece ao acaso. Quanto mais rara, mais vale.';
+
+  @override
+  String get insCombos => 'COMBOS';
+
+  @override
+  String get insCombosBody =>
+      'Continue comendo para montar um combo: 5 seguidas valem ×1,5, 10 ×2, 20 ×3. Seis segundos sem comer zeram o combo (nunca no Modo Zen).';
+
+  @override
+  String get insPowerUps => 'POWER-UPS';
+
+  @override
+  String get insPowerUpsBody =>
+      'De vez em quando aparece um no tabuleiro. Passe por cima e ele age na hora.';
+
+  @override
+  String get insModes => 'MODOS DE JOGO';
+
+  @override
+  String get insModesNote =>
+      'Todos grátis. Troque de modo com ◀ ▶ na tela inicial.';
 
   @override
   String get settingsSectionYourGame => 'O TEU JOGO';

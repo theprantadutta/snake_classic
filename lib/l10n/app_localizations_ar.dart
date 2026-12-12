@@ -212,11 +212,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'زران كبيران، واحد في كل زاوية: انعطاف يسارًا، انعطاف يمينًا. لا رجوع للخلف أبدًا';
 
   @override
-  String get insJoystick => 'عصا التحكم';
+  String get insJoystick => 'العصا';
 
   @override
   String get insJoystickDesc =>
-      'ادفع في أي مكان بالشريط نحو الاتجاه المطلوب؛ استمر بالضغط للاستمرار في التوجيه';
+      'المس أي مكان في منطقة التحكم واسحب لأعلى أو لأسفل أو لليسار أو لليمين';
 
   @override
   String get insSnap => 'حركة متقطعة';
@@ -1210,16 +1210,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeWatchAdNotReady => 'لا يوجد إعلان متاح الآن';
 
   @override
-  String get puSpeedBoostDesc => 'يزيد سرعة الثعبان لمدة 7 ثوانٍ.';
+  String get puSpeedBoostDesc => 'يزيد سرعة الثعبان لمدة 9 ثوانٍ.';
 
   @override
-  String get puInvincibilityDesc => 'اعبر الجدران وجسدك لمدة 6 ثوانٍ.';
+  String get puInvincibilityDesc => 'اعبر الجدران وجسدك لمدة 8 ثوانٍ.';
 
   @override
-  String get puScoreMultiplierDesc => 'نقاط مضاعفة لمدة 10 ثوانٍ.';
+  String get puScoreMultiplierDesc => 'نقاط مضاعفة لمدة 13 ثانية.';
 
   @override
-  String get puSlowMotionDesc => 'يبطئ اللعبة لدقة أكبر (8 ثوانٍ).';
+  String get puSlowMotionDesc => 'يبطئ اللعبة لدقة أكبر (10 ثوانٍ).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4026,7 +4026,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'تحكم في الثعبان ليأكل الطعام ويكبر قدر الإمكان دون الاصطدام بالجدران أو بنفسه!';
+      'كُل لتكبر. الجدار أو جسمك ينهي الجولة، ويزداد الثعبان سرعة كلما صمدت أكثر.';
 
   @override
   String get insControls => 'التحكم';
@@ -4089,34 +4089,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insRules => 'القواعد';
 
   @override
-  String get insRule1 => 'كُل الطعام لتكبر وتزيد نقاطك';
+  String get insRule1 => 'كُل لتكبر وتجمع النقاط.';
 
   @override
-  String get insRule2 => 'يتسارع الثعبان كلما ارتفع مستواك';
+  String get insRule2 => 'يزداد الثعبان سرعة كلما كبر وارتفع مستواك.';
 
   @override
-  String get insRule3 => 'تنتهي اللعبة إذا اصطدمت بجدار أو بنفسك';
+  String get insRule3 => 'الاصطدام بجدار أو بجسمك ينهي الجولة.';
 
   @override
-  String get insRule4 => 'يظهر الطعام الخاص كل 10 وجبات عادية';
+  String get insRule4 => 'لا التفاف للخلف: لا يمكنك العودة فوق نفسك.';
 
   @override
-  String get insRule5 => 'يختفي طعام المكافأة بعد 15 ثانية';
+  String get insRule5 =>
+      'اصطدمت؟ زر إحياء في شاشة النهاية يعيدك للعب: شاهد إعلانًا قصيرًا أو ادفع عملات قبل انتهاء الوقت.';
 
   @override
   String get insProTips => 'نصائح احترافية';
 
   @override
-  String get insTip1 => 'خطط لحركاتك مسبقًا';
+  String get insTip1 => 'في البداية، ابقَ قرب الحواف واترك الوسط فارغًا.';
 
   @override
-  String get insTip2 => 'استخدم الحواف لإنشاء مساحات آمنة';
+  String get insTip2 => 'فكّر في منعطفين قادمين لا منعطف واحد.';
 
   @override
-  String get insTip3 => 'انتبه لمؤشرات السحب المرئية';
+  String get insTip3 => 'استخدم الحركة البطيئة للخروج من الأماكن الضيقة.';
 
   @override
-  String get insTip4 => 'تدرّب على مستويات صعوبة مختلفة';
+  String get insTip4 =>
+      'تابع الأكل دون توقف: كومبو ×3 يضاعف كل طعام ثلاث مرات.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4703,7 +4705,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insPoints25 => '25 نقطة';
 
   @override
-  String get insPoints50 => '50 نقطة + مستوى جديد';
+  String get insPoints50 => '50 نقطة';
 
   @override
   String get unRules =>
@@ -5263,12 +5265,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insDpad => 'لوحة اتجاهات على الشاشة';
 
   @override
-  String get insDpadDesc =>
-      'أزرار اختيارية بأربعة اتجاهات للانعطاف بدلًا من السحب';
+  String get insDpadDesc => 'أربعة أزرار أسهم، زر لكل اتجاه';
 
   @override
   String get insControlsNote =>
-      'فعّل أزرار الشاشة أو عطّلها، واختر أزرار الاتجاهات أو أزرار الانعطاف أو عصا التحكم، واضبط الحركة المتقطعة من الإعدادات ← التحكم — أو من قائمة الإيقاف المؤقت أثناء اللعب.';
+      'اختر أدوات التحكم وحجمها من الإعدادات ← التحكم، أو من قائمة الإيقاف المؤقت أثناء اللعب.';
 
   @override
   String get insVersus => 'مواجهة';
@@ -5319,6 +5320,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'على لوحة المفاتيح';
+
+  @override
+  String get insSwipe => 'السحب';
+
+  @override
+  String get insSwipeDesc =>
+      'اسحب في أي مكان على الشاشة: لأعلى أو لأسفل أو لليسار أو لليمين';
+
+  @override
+  String get insFoodNote => 'يظهر الطعام عشوائيًا. كلما كان أندر، زادت قيمته.';
+
+  @override
+  String get insCombos => 'الكومبو';
+
+  @override
+  String get insCombosBody =>
+      'واصل الأكل لتبني كومبو: 5 لقمات متتالية تساوي ×1.5، و10 ×2، و20 ×3. ست ثوانٍ بلا طعام تعيده للصفر (ليس في وضع الاسترخاء).';
+
+  @override
+  String get insPowerUps => 'المعززات';
+
+  @override
+  String get insPowerUpsBody =>
+      'يظهر معزز على اللوحة من حين لآخر. مرّ فوقه ليعمل فورًا.';
+
+  @override
+  String get insModes => 'أوضاع اللعب';
+
+  @override
+  String get insModesNote =>
+      'كلها مجانية. غيّر الوضع بـ ◀ ▶ في الشاشة الرئيسية.';
 
   @override
   String get settingsSectionYourGame => 'لعبتك';

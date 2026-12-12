@@ -796,7 +796,8 @@ class _StoreScreenState extends State<StoreScreen>
         LBSectionLabel(l10n.storeWeeklyPicks, color: LB.gold),
         if (picksEnd != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.fromLTRB(
+              LB.blockSpace - LB.inset, 0, LB.blockSpace - LB.inset, 2),
             child: Text(
               l10n.storeWeeklyPicksLine(
                 AppFormats.monthDay(
@@ -911,7 +912,7 @@ class _StoreScreenState extends State<StoreScreen>
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: EdgeInsets.zero, // blocks keep LB.blockSpace
       child: LBBlock(
         kind: affordable ? LBBlockKind.gold : LBBlockKind.outline,
         feedback: false,
@@ -993,7 +994,11 @@ class _StoreScreenState extends State<StoreScreen>
         behavior: HitTestBehavior.opaque,
         onTap: () => _focusCoinOffer(goal.offer),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          // Lined up with the card edges (LB.blockSpace inside the gutter).
+          padding: const EdgeInsets.symmetric(
+            vertical: 6,
+            horizontal: LB.blockSpace,
+          ),
           child: Row(
             children: [
               LBPixelIcon(
@@ -1304,7 +1309,8 @@ class _StoreScreenState extends State<StoreScreen>
       const SizedBox(height: 14),
       LBSectionLabel(l10n.storeFreeThemes),
       Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: LB.blockSpace - LB.inset),
         child: Text(
           l10n.storeFreeThemesSubtitle,
           style: LBText.body(p, size: 11),
@@ -1522,12 +1528,12 @@ class _StoreScreenState extends State<StoreScreen>
       busy: _coinBuyingKey == '$type:$id',
       onTap: () => _buyCosmeticWithCoins(offer, displayName),
     );
-    return Row(
-      children: [
-        Expanded(child: iapBuy),
-        const SizedBox(width: 8),
-        Expanded(child: coinBuy),
-      ],
+    // Stacked, not side by side: in the featured card's action column each
+    // half was too narrow and "BUY · BDT 120.00" shrank to unreadable.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [iapBuy, coinBuy],
     );
   }
 
@@ -2642,7 +2648,8 @@ class _StoreScreenState extends State<StoreScreen>
           const SizedBox(height: 16),
           LBSectionLabel(l10n.storePowerUpBundles),
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: LB.blockSpace - LB.inset),
             child: Text(
               l10n.storeBundlesSubtitle,
               style: LBText.body(p, size: 11),
