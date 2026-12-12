@@ -66,6 +66,14 @@ abstract class LB {
     'NotoSansArabic',
   ];
 
+  /// Calmer look (redesign/calmer-icons-type, 2026-12-12): rounded line
+  /// icons instead of the 5x5 pixel set, and heavy type instead of the
+  /// dot-matrix cell font for titles, PLAY / AGAIN and hero numbers. The
+  /// logo, the board and the cell bars stay pixel. Flip either back to true
+  /// for the original look.
+  static const bool pixelIcons = false;
+  static const bool cellType = false;
+
   // Motion
   static const Duration tap = Duration(milliseconds: 90); // block press: scale 0.97
   static const Duration reveal = Duration(milliseconds: 220); // cells light left→right

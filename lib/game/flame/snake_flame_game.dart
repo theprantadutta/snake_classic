@@ -8,7 +8,6 @@ import 'package:snake_classic/game/effects/effect_curves.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/flame/rendering/game_board_painter.dart'
     show BoardSprites;
-import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/design/lb_tokens.dart' show LB;
 import 'package:snake_classic/game/flame/components/board_effects_component.dart';
 import 'package:snake_classic/game/flame/components/game_particles_component.dart';
@@ -138,17 +137,6 @@ class SnakeFlameGame extends FlameGame {
   /// Tick duration of the state being synced (for timing the swallow to
   /// the end of the head's glide).
   int? cubitStateTickMs;
-
-  static final double _bumpSeconds =
-      LBMotion.base.inMicroseconds / Duration.microsecondsPerSecond;
-  double _scoreBumpStart = -1e9;
-
-  /// Ghost-score bump progress 0..1 after a bite, or null when idle.
-  double? get scoreBumpT {
-    if (reducedMotion) return null;
-    final t = (fxClock - _scoreBumpStart) / _bumpSeconds;
-    return t >= 0 && t < 1 ? t : null;
-  }
 
   /// Colour of the food being swallowed (seen travelling inside the body).
   Color swallowColor = LB.apple;
@@ -309,7 +297,6 @@ class SnakeFlameGame extends FlameGame {
                 : (cubitStateTickMs ?? current.gameSpeed) / 1000.0;
             swallowColor = _swallowColorOf(event.food.type);
             _rippleStart = fxClock + glide;
-            if (event.awardedPoints > 0) _scoreBumpStart = fxClock + glide;
           }
         case PowerUpCollectedEvent():
           final at =

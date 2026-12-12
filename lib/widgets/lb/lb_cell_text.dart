@@ -111,9 +111,66 @@ class LBCellText extends StatelessWidget {
 
   final String? semanticsLabel;
 
+  /// The type that stands in for the cell font when [LB.cellType] is off:
+  /// heavy JetBrains Mono. The line box is exactly 5 cells tall (the cell
+  /// font's height, so swapping looks never moves a layout), and with even
+  /// leading the caps sit centred in it.
+  static TextStyle calmStyle(double cell, Color color, {bool glow = false}) {
+    final size = cell * 5.4;
+    return TextStyle(
+      fontFamily: LB.font,
+      fontFamilyFallback: LB.fontFallback,
+      fontSize: size,
+      height: LBCellLayout.rows * cell / size,
+      leadingDistribution: TextLeadingDistribution.even,
+      fontWeight: FontWeight.w800,
+      letterSpacing: size * .02,
+      color: color,
+      shadows: glow
+          ? [Shadow(color: color.withValues(alpha: .28), blurRadius: cell * 1.4)]
+          : null,
+    );
+  }
+
+  /// Keeps the full line box even where the text's own metrics would trim
+  /// it (first line ascent / last line descent).
+  static const TextHeightBehavior calmHeight = TextHeightBehavior(
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = color ?? context.lb.lime;
+    if (!LB.cellType) {
+      Widget body = Text(
+        text.toUpperCase(),
+        maxLines: 1,
+        softWrap: false,
+        style: calmStyle(cell, c, glow: glow),
+        textHeightBehavior: calmHeight,
+      );
+      if (progress < 1) {
+        // The left→right re-light, as a soft wipe.
+        final t = progress.clamp(0.0, 1.0);
+        body = ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (r) => LinearGradient(
+            colors: [Colors.white, Colors.white, Colors.white.withValues(alpha: .18)],
+            stops: [0, t, (t + .08).clamp(0.0, 1.0)],
+          ).createShader(r),
+          child: body,
+        );
+      }
+      return Semantics(
+        label: semanticsLabel ?? text,
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: body,
+        ),
+      );
+    }
     final layout = LBCellLayout.of(text);
     final Widget body;
     if (layout == null) {
