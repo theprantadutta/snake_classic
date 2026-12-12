@@ -1489,6 +1489,9 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
       _matchActive = true;
       _myAliveLastTick = true;
       _predictor.reset();
+      _predictor.localClock = _multiplayerService.isLocalMatch;
+      final rookieArm = _multiplayerService.rookieArm;
+      if (rookieArm != null) unawaited(_analytics.setVersusRookieArm(rookieArm));
       _matchTimer
         ..reset()
         ..start();
@@ -1588,6 +1591,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
       userId: userId,
       boardSize: _multiplayerService.boardSize,
       heading: heading,
+      lookAhead: !_predictor.localClock,
     );
     if (next != null && next != heading) changeDirection(next);
   }
@@ -1745,6 +1749,8 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
           correctionPct:
               checked == 0 ? 0 : (_predictor.mispredictions * 100 ~/ checked),
           result: won ? 'win' : (result.isDraw ? 'draw' : 'loss'),
+          local: _predictor.localClock,
+          botSkill: _multiplayerService.botSkill,
         ),
       );
     });

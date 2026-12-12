@@ -186,10 +186,16 @@ class LocalSnakePredictor {
   Direction? get lastPendingDirection =>
       _pending.isEmpty ? null : _pending.last.direction;
 
+  /// The match runs on this phone (a local bot match): an input reaches the
+  /// next tick with no round trip at all. Set when each match starts.
+  bool localClock = false;
+
   /// Smoothed send-to-acknowledge time for a hub call.
-  Duration get roundTrip => _rttMs == null
-      ? defaultRoundTrip
-      : Duration(microseconds: (_rttMs! * 1000).round());
+  Duration get roundTrip => localClock
+      ? Duration.zero
+      : _rttMs == null
+          ? defaultRoundTrip
+          : Duration(microseconds: (_rttMs! * 1000).round());
 
   /// How many predictions have been compared with the snapshot they
   /// predicted, and how many of those were wrong. For the match-end log.

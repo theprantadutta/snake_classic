@@ -75,6 +75,13 @@ class FakeMultiplayerService implements MultiplayerService {
   int get boardSize => 20;
 
   @override
+  bool get isLocalMatch => false;
+  @override
+  String? get botSkill => null;
+  @override
+  String? get rookieArm => null;
+
+  @override
   Future<JoinQueueOutcome> joinMatchmaking({
     required MultiplayerGameMode mode,
     required int playerCount,
