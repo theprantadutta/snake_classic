@@ -120,9 +120,9 @@ about 4-6 weeks per arm to show; don't call it at 2 weeks unless it is large.
 - User property `versus_rookie_v1` = `rookie` / `control`, set at a bot match
   while the test runs (server sends `versus.rookie_arm` in GameStarted), so
   retention and revenue reports can be split by arm.
-- Needs GA4 custom definitions before the reports show them: dimensions
-  `versus_local` ← `local`, `bot_skill` ← `bot_skill` (event scope),
-  `versus_rookie_v1` (user scope).
+- GA4 custom definitions REGISTERED 2026-12-12 (property snake-classic-2a376):
+  dimensions `versus_local` ← `local`, `bot_skill` ← `bot_skill` (event scope),
+  `versus_rookie_v1` (user scope); they collect from that day on.
 
 **Server logs.** One `MatchEngine timing ... local=True|False` line per match,
 `local match desync` when the phone's claim differs from the replay, and the
@@ -132,9 +132,14 @@ passed on, so every bot match played as Expert).
 
 ## Rollout
 
-1. Backend (backward compatible: only capable apps get local matches;
-   Rookie only when `versus_rookie_pct` > 0). Deploy, set
-   `versus_rookie_pct = 50` on the dashboard's Game tuning page.
-2. App release with the local engine and the win ad (ask before the version
-   bump / AAB). Device test against production first.
-3. Read the experiment ~2 weeks after start.
+1. DONE 2026-12-12: backend deployed (backward compatible: only capable apps
+   get local matches). `versus_rookie_pct = 50` set on the dashboard's Game
+   tuning page at **2026-12-12 05:30 UTC**: the experiment start. Rookie is
+   chosen server-side, so it reaches every installed app, not just new ones.
+   Keep the percentage fixed while it runs.
+2. DONE 2026-12-12: device-tested on the A24 against production (local match
+   accepted, no desync; win → 2× coins ad → coins paid; events fire), merged
+   to master. App release still needs the owner's OK (version bump / AAB).
+3. Read the experiment with `versus-rookie-readout.cs -- --since 2026-12-12
+   --pct 50`: a first look ~2026-12-26, a verdict not before ~2027-01-09
+   (see the sample-size note above).
