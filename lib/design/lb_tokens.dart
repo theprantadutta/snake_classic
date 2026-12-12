@@ -11,6 +11,10 @@ abstract class LB {
   // Grid
   static const double cell = 20.0; // every layout dimension is a multiple of this
   static const double inset = 1.0; // blocks sit 1 dp inside their cell bounds (2 dp visual gap)
+  /// Space each block keeps on every side (calm look, 2026-12-12): 8 dp
+  /// between neighbours instead of the original 2 dp, which read as one
+  /// solid wall of boxes. Set back to [inset] for the original look.
+  static const double blockSpace = 4.0;
   static const double blockRadius = 6.0;
   static const double snakeCellRadius = 3.0;
   static const double headRadius = 5.0;
