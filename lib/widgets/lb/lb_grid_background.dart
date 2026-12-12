@@ -68,15 +68,16 @@ extension LBLayout on BuildContext {
   /// The grid cell size on this device ([LB.cell] × uiScale).
   double get lbCell => LB.cell * uiScale;
 
-  /// Horizontal content padding that puts content edges on a grid line one
-  /// cell in from the screen edge (DESIGN_SPEC §2), centred and capped on
-  /// tablets via [sideInset].
+  /// Horizontal content padding: block edges land [LB.screenEdge] (16 dp)
+  /// from the screen edge, since every block keeps [LB.blockSpace] around
+  /// itself. Centred and capped on tablets via [sideInset].
+  ///
+  /// It used to be one grid cell (~22 dp) plus the block's space: 26 dp of
+  /// margin on a 384 dp phone read as a narrow column (owner, 2026-12-12).
   double get lbGutter {
-    final cell = lbCell;
-    final width = MediaQuery.sizeOf(this).width;
+    final edge = (LB.screenEdge - LB.blockSpace) * uiScale;
     final inset = sideInset();
-    if (inset > 0) return inset + cell;
-    return (width % cell) / 2 + cell;
+    return inset > 0 ? inset + edge : edge;
   }
 }
 

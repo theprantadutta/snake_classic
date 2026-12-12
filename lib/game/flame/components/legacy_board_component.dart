@@ -202,10 +202,8 @@ class LegacyBoardComponent extends Component
     final oy = cw * 4;
 
     final progress = ((ms - _ghostChangedMs) / LB.reveal.inMilliseconds).clamp(0.0, 1.0);
-    // Score bump: the digits jump a touch and spring back on each increase
-    // (on top of the reveal). A canvas transform only, while it runs.
-    final bumpT = game.scoreBumpT;
-    final bump = bumpT == null ? 1.0 : EffectCurves.bumpScale(bumpT, amp: .06);
+    // No score bump (owner, 2026-12-12): the pulse on each increase was
+    // removed; the left-to-right re-light above is the only score motion.
     final litCols = layout.columns * progress;
     final lit = Path();
     final dim = Path();
@@ -215,16 +213,6 @@ class LegacyBoardComponent extends Component
     // A scene backdrop (Miami Nights) is too busy for 12% cells: the score
     // gets a dark backing per cell and a light, stronger fill on top.
     final scene = ThemeScenes.of(game.theme)?.busyBoard ?? false;
-    final bumping = bump != 1.0;
-    if (bumping) {
-      final cx = ox + layout.columns * g / 2;
-      final cy = oy + LBCellLayout.rows * g / 2;
-      canvas
-        ..save()
-        ..translate(cx, cy)
-        ..scale(bump)
-        ..translate(-cx, -cy);
-    }
     if (scene) {
       _ghostPaint.color = Colors.black.withValues(alpha: .38);
       canvas.drawPath(lit, _ghostPaint);
@@ -239,7 +227,6 @@ class LegacyBoardComponent extends Component
       _ghostPaint.color = palette.lime.withValues(alpha: .05);
       canvas.drawPath(dim, _ghostPaint);
     }
-    if (bumping) canvas.restore();
 
     final label = game.ghostScoreLabel;
     final key = '$label|${g.toStringAsFixed(1)}|${palette.lime.toARGB32()}|$scene';

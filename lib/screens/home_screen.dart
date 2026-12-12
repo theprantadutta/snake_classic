@@ -638,8 +638,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : cols - 2;
     final contentCols = math.min(cols - 2, maxCols);
     final c0 = (cols - contentCols) ~/ 2;
-    Rect r(num col, num row, num cw, num ch) =>
-        Rect.fromLTWH(x0 + col * cell, row * cell, cw * cell, ch * cell);
+    // Phones: whatever touches the content's left or right edge reaches out
+    // to the same LB.screenEdge as every other screen (16 dp), instead of a
+    // full cell + the block's space (~26 dp). Cells, and so the snake's
+    // targets, stay where they are; only the drawn rects widen.
+    final edgeReach = context.isTablet
+        ? 0.0
+        : math.max(0.0, x0 + c0 * cell - (LB.screenEdge - LB.blockSpace));
+    Rect r(num col, num row, num cw, num ch) {
+      var left = x0 + col * cell;
+      var right = left + cw * cell;
+      if (col == c0) left -= edgeReach;
+      if (col + cw == c0 + contentCols) right += edgeReach;
+      return Rect.fromLTRB(left, row * cell, right, (row + ch) * cell);
+    }
 
     // ── Vertical plan ─────────────────────────────────────────────────────
     //

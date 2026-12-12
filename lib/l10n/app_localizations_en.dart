@@ -213,11 +213,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two big buttons, one per corner: turn left, turn right. Never a reversal';
 
   @override
-  String get insJoystick => 'Joystick';
+  String get insJoystick => 'Stick';
 
   @override
   String get insJoystickDesc =>
-      'Push anywhere in the bar toward where you want to go; keep pressing to keep steering';
+      'Touch anywhere in the control area and slide up, down, left or right';
 
   @override
   String get insSnap => 'Snap Movement';
@@ -1223,17 +1223,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeWatchAdNotReady => 'No ad available right now';
 
   @override
-  String get puSpeedBoostDesc => 'Increases snake speed for 7 seconds.';
+  String get puSpeedBoostDesc => 'Increases snake speed for 9 seconds.';
 
   @override
   String get puInvincibilityDesc =>
-      'Pass through walls and yourself for 6 seconds.';
+      'Pass through walls and yourself for 8 seconds.';
 
   @override
-  String get puScoreMultiplierDesc => 'Double points for 10 seconds.';
+  String get puScoreMultiplierDesc => 'Double points for 13 seconds.';
 
   @override
-  String get puSlowMotionDesc => 'Slows the game for precision (8 seconds).';
+  String get puSlowMotionDesc => 'Slows the game for precision (10 seconds).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4048,7 +4048,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'Control the snake to eat food and grow as long as possible without hitting walls or yourself!';
+      'Eat to grow. A wall or your own body ends the run, and the snake gets faster the longer you last.';
 
   @override
   String get insControls => 'CONTROLS';
@@ -4111,34 +4111,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insRules => 'RULES';
 
   @override
-  String get insRule1 => 'Eat food to grow and increase score';
+  String get insRule1 => 'Eat food to grow and score.';
 
   @override
-  String get insRule2 => 'Snake speeds up as you level up';
+  String get insRule2 => 'The snake speeds up as it grows and as you level up.';
 
   @override
-  String get insRule3 => 'Game ends if you hit walls or yourself';
+  String get insRule3 => 'Hitting a wall or your own body ends the run.';
 
   @override
-  String get insRule4 => 'Special food appears every 10 normal foods';
+  String get insRule4 => 'No U-turns: the snake can\'t reverse into itself.';
 
   @override
-  String get insRule5 => 'Bonus food expires after 15 seconds';
+  String get insRule5 =>
+      'Crashed? REVIVE on the game-over screen brings you back: watch a short ad or pay coins before the timer runs out.';
 
   @override
   String get insProTips => 'PRO TIPS';
 
   @override
-  String get insTip1 => 'Plan your moves ahead of time';
+  String get insTip1 => 'Early on, hug the edges and keep the middle open.';
 
   @override
-  String get insTip2 => 'Use edges to create safe spaces';
+  String get insTip2 => 'Think two turns ahead, not one.';
 
   @override
-  String get insTip3 => 'Watch for visual swipe feedback';
+  String get insTip3 => 'Use Slow Motion to get out of tight spots.';
 
   @override
-  String get insTip4 => 'Practice different difficulty levels';
+  String get insTip4 => 'Chain your bites: a ×3 combo triples every food.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4723,7 +4724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insPoints25 => '25 points';
 
   @override
-  String get insPoints50 => '50 points + Level Up';
+  String get insPoints50 => '50 points';
 
   @override
   String get unRules =>
@@ -5272,12 +5273,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insDpad => 'On-Screen D-Pad';
 
   @override
-  String get insDpadDesc =>
-      'Optional four-way buttons for turning, instead of swiping';
+  String get insDpadDesc => 'Four arrow buttons, one per direction';
 
   @override
   String get insControlsNote =>
-      'Turn on-screen controls on or off, choose D-Pad, Turn buttons or Joystick, and set Snap Movement in Settings → Controls — or from the pause menu mid-run.';
+      'Pick your controls and their size in Settings → Controls, or from the pause menu mid-run.';
 
   @override
   String get insVersus => 'Versus';
@@ -5328,6 +5328,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'On a keyboard';
+
+  @override
+  String get insSwipe => 'Swipe';
+
+  @override
+  String get insSwipeDesc =>
+      'Swipe anywhere on the screen: up, down, left or right';
+
+  @override
+  String get insFoodNote =>
+      'Food appears at random. The rarer it is, the more it\'s worth.';
+
+  @override
+  String get insCombos => 'COMBOS';
+
+  @override
+  String get insCombosBody =>
+      'Keep eating to build a combo: 5 bites in a row score ×1.5, 10 score ×2, 20 score ×3. Six seconds without food resets it (never in Zen Mode).';
+
+  @override
+  String get insPowerUps => 'POWER-UPS';
+
+  @override
+  String get insPowerUpsBody =>
+      'One shows up on the board now and then. Run over it and it works right away.';
+
+  @override
+  String get insModes => 'GAME MODES';
+
+  @override
+  String get insModesNote =>
+      'All free. Change mode with ◀ ▶ on the home screen.';
 
   @override
   String get settingsSectionYourGame => 'YOUR GAME';
@@ -5823,6 +5855,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String lbGoContinueProSub(String len) {
     return 'free with Pro · keep len $len';
   }
+
+  @override
+  String get lbGoRevive => 'REVIVE';
+
+  @override
+  String get lbGoReviveWatchAd => 'WATCH AD';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'or $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'FREE · PRO';
+
+  @override
+  String get lbGoReviveTimedOut => 'TIMED OUT';
 
   @override
   String lbGoEarned(String coins) {

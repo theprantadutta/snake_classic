@@ -149,10 +149,6 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
                                 extra: list[index],
                               );
                             },
-                            onWatch: () => context.push(
-                              AppRoutes.replayViewerPath(list[index].id),
-                              extra: list[index],
-                            ),
                             onDelete: () => _deleteReplay(list[index]),
                           ),
                         ),
@@ -166,6 +162,9 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
     final now = DateTime.now();
     final diff = now.difference(date);
 
+    // Saved "in the future" (the clock was moved back): a plain date, not
+    // "-3d ago".
+    if (diff.isNegative) return context.formatDate(date);
     if (diff.inDays == 0) {
       if (diff.inHours == 0) {
         return l10n.frMinutesAgo(diff.inMinutes);
@@ -209,21 +208,20 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
   }
 }
 
-/// One replay: when, how it ended, the score in snake cells, the run's
-/// numbers, then WATCH and delete.
+/// One replay as one row: the score, how it ended and when, the run's
+/// numbers, then play and a quiet delete. The whole row plays it (owner,
+/// 2026-12-12: the old card was a panel per replay, ~2 a screen).
 class _ReplayCard extends StatelessWidget {
   const _ReplayCard({
     required this.replay,
     required this.date,
     required this.onOpen,
-    required this.onWatch,
     required this.onDelete,
   });
 
   final GameReplay replay;
   final String date;
   final VoidCallback onOpen;
-  final VoidCallback onWatch;
   final VoidCallback onDelete;
 
   @override
@@ -239,124 +237,98 @@ class _ReplayCard extends StatelessWidget {
       null => l10n.lbReplayEnded,
       _ => l10n.lbCrashGeneric,
     };
+    final food = summary['foodConsumed'] as int;
+    final length = summary['maxLength'] as int;
+    final powerUps = summary['powerUpsCollected'] as int;
+    final details = [
+      lbDuration(l10n, replay.gameTimeSeconds),
+      '${context.formatInt(food)} ${l10n.rpFood.toLowerCase()}',
+      '${l10n.lbLength.toLowerCase()} ${context.formatInt(length)}',
+      if (powerUps > 0)
+        '${context.formatInt(powerUps)} ${l10n.pfPowerUps.toLowerCase()}',
+    ].join(' · ');
 
-    Widget stat(String label, String value) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  label.toUpperCase(),
-                  maxLines: 1,
-                  style: LBText.label(p).copyWith(fontSize: 8, letterSpacing: 1.2),
-                ),
+    return LBBlock(
+      onTap: onOpen,
+      onLongPress: onDelete,
+      semanticLabel:
+          '${l10n.rpScore} ${replay.finalScore}, $outcome, $date, $details',
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8),
+      child: Row(
+        children: [
+          // Score: the reason you'd pick this one. Gold says "score" on
+          // its own; no label repeated on every row.
+          SizedBox(
+            width: cell * 2.9,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                context.formatInt(replay.finalScore),
+                maxLines: 1,
+                style: LBText.value(p, color: LB.gold, size: 22),
               ),
-              const SizedBox(height: 3),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(value, style: LBText.value(p, size: 13)),
-              ),
-            ],
+            ),
           ),
-        );
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: LBBlock(
-        onTap: onOpen,
-        semanticLabel: '${l10n.rpScore} ${replay.finalScore}, $outcome, $date',
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        replay.playerName,
+                Row(
+                  children: [
+                    LBPixelIcon(
+                      crashed ? LBIcon.x : LBIcon.check,
+                      cell: 2,
+                      color: crashed ? LB.bonk : p.lime,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        outcome.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: LBText.button(p, color: p.ink, size: 12.5),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(date, style: LBText.body(p, size: 10.5)),
-                    ],
-                  ),
-                ),
-                LBChip(
-                  label: outcome,
-                  kind: crashed ? LBChipKind.danger : LBChipKind.outline,
-                  icon: crashed ? LBIcon.x : LBIcon.check,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                ExcludeSemantics(
-                  child: LBCellText('${replay.finalScore}', cell: cell * .3, color: LB.gold, glow: true),
-                ),
-                const SizedBox(width: 8),
-                Text(l10n.rpScore.toUpperCase(), style: LBText.label(p)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                stat(l10n.rpDuration, lbDuration(l10n, replay.gameTimeSeconds)),
-                stat(l10n.rpFood, context.formatInt(summary['foodConsumed'] as int)),
-                stat(l10n.rpMaxLength, context.formatInt(summary['maxLength'] as int)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                stat(l10n.rpFrames, context.formatInt(replay.totalFrames)),
-                stat(l10n.pfPowerUps, context.formatInt(summary['powerUpsCollected'] as int)),
-                const Expanded(child: SizedBox()),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: LBBlock(
-                    selected: true,
-                    height: cell * 2.4 - LB.inset * 2,
-                    alignment: Alignment.center,
-                    semanticLabel: l10n.rpWatch,
-                    onTap: onWatch,
-                    child: ExcludeSemantics(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          LBPixelIcon(LBIcon.play, cell: 2.6, color: p.lime),
-                          const SizedBox(width: 10),
-                          Text(l10n.rpWatch.toUpperCase(), style: LBText.button(p, size: 12)),
-                        ],
+                        // Red is the icon's job; the words stay calm.
+                        style: LBText.button(p, color: p.head, size: 11.5),
                       ),
                     ),
-                  ),
+                    Text(
+                      '  ·  $date',
+                      maxLines: 1,
+                      style: LBText.body(p, color: p.inkMuted, size: 10.5),
+                    ),
+                  ],
                 ),
-                LBIconBlock(
-                  icon: LBIcon.x,
-                  kind: LBBlockKind.danger,
-                  color: LB.bonk,
-                  size: cell * 2.4,
-                  semanticLabel: l10n.rpDelete,
-                  onTap: onDelete,
+                const SizedBox(height: 5),
+                Text(
+                  details,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LBText.body(p, size: 11),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 6),
+          ExcludeSemantics(
+            child: LBPixelIcon(LBIcon.play, cell: 3.4, color: p.lime),
+          ),
+          // Quiet on purpose: deleting is rare and asks first.
+          Semantics(
+            button: true,
+            label: l10n.rpDelete,
+            excludeSemantics: true,
+            child: LBPressable(
+              onTap: onDelete,
+              minHitSize: 44,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: LBPixelIcon(LBIcon.x, cell: 2, color: p.inkDim),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -215,11 +215,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dwa duże przyciski, po jednym w rogu: skręć w lewo, skręć w prawo. Nigdy zawracania';
 
   @override
-  String get insJoystick => 'Joystick';
+  String get insJoystick => 'Stick';
 
   @override
   String get insJoystickDesc =>
-      'Pchnij w dowolnym miejscu paska w stronę, w którą chcesz jechać; trzymaj, by dalej sterować';
+      'Dotknij dowolnego miejsca w strefie sterowania i przesuń w górę, w dół, w lewo lub w prawo';
 
   @override
   String get insSnap => 'Ruch skokowy';
@@ -1227,18 +1227,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storeWatchAdNotReady => 'Brak dostępnych reklam';
 
   @override
-  String get puSpeedBoostDesc => 'Zwiększa prędkość węża na 7 sekund.';
+  String get puSpeedBoostDesc => 'Zwiększa prędkość węża na 9 sekund.';
 
   @override
   String get puInvincibilityDesc =>
-      'Przenikaj przez ściany i samego siebie przez 6 sekund.';
+      'Przenikaj przez ściany i samego siebie przez 8 sekund.';
 
   @override
-  String get puScoreMultiplierDesc => 'Podwójne punkty przez 10 sekund.';
+  String get puScoreMultiplierDesc => 'Podwójne punkty przez 13 sekund.';
 
   @override
   String get puSlowMotionDesc =>
-      'Spowalnia grę dla większej precyzji (8 sekund).';
+      'Spowalnia grę dla większej precyzji (10 sekund).';
 
   @override
   String get storePowerUpsInfo =>
@@ -4067,7 +4067,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'Steruj wężem, jedz i rośnij jak najdłuższy, nie uderzając w ściany ani w siebie!';
+      'Jedz, żeby rosnąć. Ściana albo własne ciało kończą grę, a wąż przyspiesza, im dłużej wytrzymasz.';
 
   @override
   String get insControls => 'STEROWANIE';
@@ -4130,34 +4130,37 @@ class AppLocalizationsPl extends AppLocalizations {
   String get insRules => 'ZASADY';
 
   @override
-  String get insRule1 => 'Jedz, aby rosnąć i zdobywać punkty';
+  String get insRule1 => 'Jedz, żeby rosnąć i zdobywać punkty.';
 
   @override
-  String get insRule2 => 'Wąż przyspiesza z każdym poziomem';
+  String get insRule2 => 'Wąż przyspiesza, gdy rośnie i gdy wbijasz poziomy.';
 
   @override
-  String get insRule3 => 'Gra kończy się po uderzeniu w ścianę lub w siebie';
+  String get insRule3 => 'Uderzenie w ścianę lub własne ciało kończy grę.';
 
   @override
-  String get insRule4 => 'Jedzenie specjalne pojawia się co 10 zwykłych';
+  String get insRule4 => 'Bez zawracania: nie możesz cofnąć się na siebie.';
 
   @override
-  String get insRule5 => 'Jedzenie bonusowe znika po 15 sekundach';
+  String get insRule5 =>
+      'Rozbiłeś się? WSKRZEŚ na ekranie końca gry przywraca cię do gry: obejrzyj krótką reklamę albo zapłać monetami, zanim skończy się czas.';
 
   @override
   String get insProTips => 'PORADY PRO';
 
   @override
-  String get insTip1 => 'Planuj ruchy z wyprzedzeniem';
+  String get insTip1 =>
+      'Na początku trzymaj się krawędzi, a środek zostaw wolny.';
 
   @override
-  String get insTip2 => 'Wykorzystuj krawędzie do tworzenia bezpiecznych stref';
+  String get insTip2 => 'Myśl dwa zakręty do przodu, nie jeden.';
 
   @override
-  String get insTip3 => 'Obserwuj wizualne potwierdzenia przesunięć';
+  String get insTip3 =>
+      'Wykorzystaj Spowolnienie, żeby wydostać się z ciasnych miejsc.';
 
   @override
-  String get insTip4 => 'Ćwicz na różnych poziomach trudności';
+  String get insTip4 => 'Łącz kęsy: combo ×3 potraja każde jedzenie.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4752,7 +4755,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get insPoints25 => '25 punktów';
 
   @override
-  String get insPoints50 => '50 punktów + Nowy Poziom';
+  String get insPoints50 => '50 punktów';
 
   @override
   String get unRules =>
@@ -5308,12 +5311,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get insDpad => 'Pad kierunkowy na ekranie';
 
   @override
-  String get insDpadDesc =>
-      'Opcjonalne czterokierunkowe przyciski do skręcania zamiast przesuwania';
+  String get insDpadDesc => 'Cztery przyciski strzałek, po jednym na kierunek';
 
   @override
   String get insControlsNote =>
-      'Włączaj i wyłączaj sterowanie na ekranie, wybieraj D-Pad, przyciski skrętu lub joystick i ustaw Ruch skokowy w Ustawieniach → Sterowanie — lub z menu pauzy w trakcie gry.';
+      'Wybierz sterowanie i jego rozmiar w Ustawienia → Sterowanie albo w menu pauzy w trakcie gry.';
 
   @override
   String get insVersus => 'Versus';
@@ -5364,6 +5366,38 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'Na klawiaturze';
+
+  @override
+  String get insSwipe => 'Przesunięcie';
+
+  @override
+  String get insSwipeDesc =>
+      'Przesuń palcem w dowolnym miejscu ekranu: w górę, w dół, w lewo lub w prawo';
+
+  @override
+  String get insFoodNote =>
+      'Jedzenie pojawia się losowo. Im rzadsze, tym więcej warte.';
+
+  @override
+  String get insCombos => 'COMBO';
+
+  @override
+  String get insCombosBody =>
+      'Jedz dalej, by budować combo: 5 kęsów z rzędu daje ×1,5, 10 – ×2, 20 – ×3. Sześć sekund bez jedzenia je zeruje (nigdy w trybie Tryb Zen).';
+
+  @override
+  String get insPowerUps => 'BONUSY';
+
+  @override
+  String get insPowerUpsBody =>
+      'Od czasu do czasu na planszy pojawia się bonus. Najedź na niego, a zadziała od razu.';
+
+  @override
+  String get insModes => 'TRYBY GRY';
+
+  @override
+  String get insModesNote =>
+      'Wszystkie za darmo. Zmień tryb strzałkami ◀ ▶ na ekranie głównym.';
 
   @override
   String get settingsSectionYourGame => 'TWOJA GRA';
@@ -5861,6 +5895,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String lbGoContinueProSub(String len) {
     return 'gratis z Pro · zachowaj dł. $len';
   }
+
+  @override
+  String get lbGoRevive => 'WSKRZEŚ';
+
+  @override
+  String get lbGoReviveWatchAd => 'OBEJRZYJ REKLAMĘ';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'lub $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'GRATIS · PRO';
+
+  @override
+  String get lbGoReviveTimedOut => 'CZAS MINĄŁ';
 
   @override
   String lbGoEarned(String coins) {

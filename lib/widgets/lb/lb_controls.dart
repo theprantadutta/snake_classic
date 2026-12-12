@@ -231,7 +231,13 @@ class LBSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      // Lines the label up with the edge of the blocks under it: they sit
+      // LB.blockSpace inside the column, the label at LB.inset as before.
+      padding: const EdgeInsetsDirectional.only(
+        start: LB.blockSpace - LB.inset,
+        end: LB.blockSpace - LB.inset,
+        bottom: 4,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -242,8 +248,10 @@ class LBSectionLabel extends StatelessWidget {
               style: LBText.label(p, color: color),
             ),
           ),
+          // Expanded, not Flexible: a loose child sits at the start of its
+          // half, so the aside never reached the right edge.
           if (trailing != null)
-            Flexible(
+            Expanded(
               child: Text(
                 trailing!.toUpperCase(),
                 maxLines: 1,

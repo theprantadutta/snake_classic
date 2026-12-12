@@ -579,15 +579,14 @@ class VersusResultCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                LBBlock(
-                  height: cell * 3,
-                  alignment: Alignment.center,
-                  semanticLabel: l10n.lbBackToLobby,
+                // REMATCH is the block; the way back is text.
+                SizedBox(height: cell * .3),
+                LBTextAction(
+                  icon: LBIcon.back,
+                  label: l10n.lbBackToLobby,
+                  color: p.inkMuted,
+                  size: 13,
                   onTap: onBackToLobby,
-                  child: Text(
-                    l10n.lbBackToLobby,
-                    style: LBText.button(p, color: p.head, size: 13.5).copyWith(letterSpacing: 2.6),
-                  ),
                 ),
               ],
             ),

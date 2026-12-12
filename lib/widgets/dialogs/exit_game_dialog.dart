@@ -64,14 +64,12 @@ Future<bool?> _showRunConfirmDialog(
                 Row(
                   children: [
                     Expanded(
-                      child: LBBlock(
-                        height: cell * 2.5,
-                        alignment: Alignment.center,
+                      // Cancel is the way back, not a second choice: text.
+                      child: LBTextAction(
+                        label: l10n.lbCancel,
+                        size: 13,
+                        color: p.inkMuted,
                         onTap: () => Navigator.of(dialogContext).pop(false),
-                        child: Text(
-                          l10n.lbCancel,
-                          style: LBText.button(p, size: 13).copyWith(letterSpacing: 2),
-                        ),
                       ),
                     ),
                     Expanded(

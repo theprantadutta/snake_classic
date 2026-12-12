@@ -87,7 +87,7 @@ void main() {
 
       expect(find.text('OBJECTIVE'), findsOneWidget);
       expect(
-        find.textContaining('eat food and grow', findRichText: true),
+        find.textContaining('Eat to grow', findRichText: true),
         findsOneWidget,
       );
     });
@@ -97,10 +97,13 @@ void main() {
 
       const headings = [
         'OBJECTIVE',
-        'CONTROLS',
-        'VERSUS',
-        'FOOD TYPES',
         'RULES',
+        'CONTROLS',
+        'FOOD TYPES',
+        'COMBOS',
+        'POWER-UPS',
+        'GAME MODES',
+        'VERSUS',
         'PRO TIPS',
       ];
       var previousY = -1.0;
@@ -149,7 +152,7 @@ void main() {
       await pump(tester);
 
       final rule = tester.widget<Text>(
-        find.text('Eat food to grow and increase score'),
+        find.text('Eat food to grow and score.'),
       );
       expect(rule.data, isNot(startsWith('•')));
       expect(rule.data, isNot(startsWith('-')));
@@ -160,7 +163,26 @@ void main() {
 
       expect(find.text('Normal Food'), findsOneWidget);
       expect(find.text('10 points'), findsOneWidget);
-      expect(find.text('50 points + Level Up'), findsOneWidget);
+      // Special food is worth 50 and nothing more: it never levels you up.
+      expect(find.text('50 points'), findsOneWidget);
+      expect(find.textContaining('Level Up'), findsNothing);
+    });
+
+    testWidgets('power-ups carry the durations the game uses', (tester) async {
+      await pump(tester);
+
+      // PowerUpType durations: 9 / 8 / 13 / 10 s.
+      expect(find.textContaining('9 seconds'), findsOneWidget);
+      expect(find.textContaining('8 seconds'), findsOneWidget);
+      expect(find.textContaining('13 seconds'), findsOneWidget);
+      expect(find.textContaining('10 seconds'), findsOneWidget);
+    });
+
+    testWidgets('no promise the game does not keep', (tester) async {
+      await pump(tester);
+
+      expect(find.textContaining('every 10'), findsNothing);
+      expect(find.textContaining('expires'), findsNothing);
     });
   });
 
@@ -180,7 +202,7 @@ void main() {
 
     testWidgets('every reference section sits in a board block', (tester) async {
       // How to Play must not drift from the shared surfaces: each of the
-      // five reference sections is one outline LBBlock under a section
+      // eight reference sections is one outline LBBlock under a section
       // label, and the objective is not carded.
       await pump(tester);
 
@@ -193,11 +215,11 @@ void main() {
           )
           .toList();
 
-      expect(blocks, hasLength(5), reason: 'five sections are blocked');
+      expect(blocks, hasLength(8), reason: 'eight sections are blocked');
       for (final block in blocks) {
         expect(block.kind, LBBlockKind.outline);
       }
-      expect(find.byType(LBSectionLabel), findsNWidgets(6));
+      expect(find.byType(LBSectionLabel), findsNWidgets(9));
     });
 
     testWidgets('the back action still pops', (tester) async {

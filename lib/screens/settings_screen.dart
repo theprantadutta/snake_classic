@@ -225,7 +225,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlDpad,
@@ -243,7 +242,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlTurn,
@@ -263,7 +261,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlStick,
@@ -867,12 +864,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           leading: const LBPixelIcon(LBIcon.play, cell: 3.4),
           onTap: _showReplayTutorialSheet,
         ),
-        SettingsValueRow(
-          title: l10n.lbCtrlReference,
-          subtitle: l10n.lbCtrlReferenceSub,
-          leading: const LBPixelIcon(LBIcon.target, cell: 3.4),
-          onTap: _showControlReferenceSheet,
-        ),
+        // "Gestures & keys" was here: an older copy of the controls list
+        // that still promised tap-to-pause. How to Play (above) is the one
+        // reference now.
         SettingsValueRow(
           title: l10n.settingsAboutCredits,
           subtitle: l10n.settingsAboutCreditsSubtitle,
@@ -979,92 +973,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// The controls reference: the gesture, and what it does. Documentation,
   /// not a menu — two columns, no chevrons.
-  void _showControlReferenceSheet() {
-    final l10n = AppLocalizations.of(context)!;
-    final desktop =
-        kIsWeb ||
-        (!defaultTargetPlatform.toString().contains('android') &&
-            !defaultTargetPlatform.toString().contains('ios'));
-    final rows = <Widget>[
-      if (desktop) ...[
-        // Desktop/Web controls
-        _refLabel(l10n.settingsDesktopControls),
-        _refRow(l10n.settingsArrowKeys, l10n.settingsChangeDirection),
-        _refRow(l10n.settingsWasdKeys, l10n.settingsChangeDirection),
-        _refRow(l10n.settingsSpacebar, l10n.settingsPauseResume),
-        _refRow(l10n.settingsMouseClick, l10n.settingsPauseResume),
-        if (!kIsWeb) ...[
-          const SizedBox(height: 12),
-          _refLabel(l10n.settingsTouchControlsIfAvailable),
-          _refRow(l10n.settingsSwipeGestures, l10n.settingsChangeDirection),
-          _refRow(l10n.settingsTapScreen, l10n.settingsPauseResume),
-        ],
-      ] else ...[
-        // Mobile controls
-        _refLabel(l10n.settingsTouchControls),
-        _refRow(l10n.settingsSwipeUp, l10n.settingsMoveSnakeUp),
-        _refRow(l10n.settingsSwipeDown, l10n.settingsMoveSnakeDown),
-        _refRow(l10n.settingsSwipeLeft, l10n.settingsMoveSnakeLeft),
-        _refRow(l10n.settingsSwipeRight, l10n.settingsMoveSnakeRight),
-        _refRow(
-          l10n.settingsOnScreenControls,
-          l10n.settingsOnScreenControlsDesc,
-        ),
-        _refRow(l10n.settingsTapScreen, l10n.settingsPauseResume),
-      ],
-    ];
-    showLBSheet<void>(
-      context: context,
-      title: l10n.lbCtrlReference,
-      builder: (_) => SingleChildScrollView(
-        child: LBBlock(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: rows,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _refLabel(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text.toUpperCase(), style: LBText.label(context.lb)),
-  );
-
-  Widget _refRow(String control, String action) {
-    final p = context.lb;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              control,
-              style: LBText.body(
-                p,
-                color: p.ink,
-                size: 12.5,
-              ).copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 5,
-            child: Text(
-              action,
-              textAlign: TextAlign.end,
-              style: LBText.body(p, size: 11.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ==================== LEGAL ====================
 
   void _openLegalDoc(

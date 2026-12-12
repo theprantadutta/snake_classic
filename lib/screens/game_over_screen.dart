@@ -1,3 +1,4 @@
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb/lb_crash_copy.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/game_over_beat_sheet.dart';
@@ -420,7 +421,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   BeatIn(
                     animation: reveal.headline,
                     rise: -8,
-                    child: Row(
+                    child: _BlockAligned(child: Row(
                       children: [
                         Expanded(
                           child: Text(
@@ -436,18 +437,9 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             ).copyWith(letterSpacing: 1.6),
                           ),
                         ),
-                        if (_runNumber > 0) ...[
-                          const SizedBox(width: 10),
-                          Text(
-                            l10n.lbGoRun(context.formatInt(_runNumber)),
-                            style: LBText.label(
-                              p,
-                              color: p.inkDim,
-                            ).copyWith(fontSize: 10.5),
-                          ),
-                        ],
+                        // RUN n was dropped from the headline (owner, 2026-12-12).
                       ],
-                    ),
+                    )),
                   ),
                   if (gameCubitState.isTournamentMode &&
                       gameCubitState.tournamentMode != null) ...[
@@ -477,13 +469,17 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                     ),
                   ],
                   SizedBox(height: cell),
-                  _ScoreRow(
-                    score: gameState.score,
-                    best: displayHighScore,
-                    isNewBest: isHighScore,
-                    reveal: reveal,
+                  _BlockAligned(
+                    child: _ScoreRow(
+                      score: gameState.score,
+                      best: displayHighScore,
+                      isNewBest: isHighScore,
+                      reveal: reveal,
+                    ),
                   ),
-                  SizedBox(height: cell * 1.2),
+                  // One rhythm: a cell between sections, the blocks' own
+                  // space (8 dp) between rows inside a section.
+                  SizedBox(height: cell),
                   BeatIn(
                     animation: reveal.chartLabel,
                     child: LBSectionLabel(
@@ -495,7 +491,6 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
                   KeyedSubtree(
                     key: _chartKey,
                     // Drawn in left to right; LBRunChart's own column
@@ -547,7 +542,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   ],
                 ];
                 final actions = <Widget>[
-                  SizedBox(height: cell * .8),
+                  SizedBox(height: cell),
                   // Inert until AGAIN has arrived: the tap that skips
                   // the reveal must not press a row it was hiding.
                   AbsorbPointer(
@@ -576,23 +571,72 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             animation: reveal.action(
                               _GameOverActions.trophyRow,
                             ),
-                            child: LBRow(
-                              kind: LBBlockKind.gold,
-                              leading: const LBPixelIcon(
-                                LBIcon.trophy,
-                                cell: 3.4,
-                                color: LB.gold,
+                            // A line, not a box: the unlock is news, the
+                            // tap is a side trip.
+                            child: LBPressable(
+                              onTap: () {
+                                LBFeedback.tap();
+                                context.push(AppRoutes.achievements);
+                              },
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: LB.blockSpace + 8,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const LBPixelIcon(
+                                        LBIcon.trophy,
+                                        cell: 3,
+                                        color: LB.gold,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text.rich(
+                                          TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text:
+                                                    '${l10n.lbTrophies} · ${_recentAchievements.length}   ',
+                                                style: LBText.button(
+                                                  p,
+                                                  color: LB.gold,
+                                                  size: 12,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: _recentAchievements
+                                                    .map(
+                                                      (a) => a.localizedTitle(
+                                                        l10n,
+                                                      ),
+                                                    )
+                                                    .join(' · '),
+                                                style: LBText.body(
+                                                  p,
+                                                  size: 11.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Text(
+                                        '→',
+                                        style: LBText.button(
+                                          p,
+                                          color: LB.gold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              title:
-                                  '${l10n.lbTrophies} · ${_recentAchievements.length}',
-                              subtitle: _recentAchievements
-                                  .map((a) => a.localizedTitle(l10n))
-                                  .join(' · '),
-                              trailing: Text(
-                                '→',
-                                style: LBText.button(p, color: LB.gold),
-                              ),
-                              onTap: () => context.push(AppRoutes.achievements),
                             ),
                           ),
                         ],
@@ -610,8 +654,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // NEXT UP: today's dailies, Season XP, tomorrow's
                         // login reward. From the second game on, so the
                         // very first game-over stays about the run (C1).
+                        // Half a cell: the text row above already keeps
+                        // its own tap-target space under the words.
                         if (_runNumber >= 2) ...[
-                          SizedBox(height: cell * .6),
+                          SizedBox(height: cell * .5),
                           BeatIn(
                             animation: reveal.action(
                               _GameOverActions.trophyRow,
@@ -770,6 +816,22 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
 /// On the beat sheet: SCORE fades in, the digits count up from 0 and land,
 /// then BEST fades in, or for a new best the gold NEW BEST flashes and the
 /// number pops. Without a [reveal] it is drawn at rest.
+/// Text that sits outside a block, lined up with the edges of the blocks
+/// around it (they keep LB.blockSpace inside the column).
+class _BlockAligned extends StatelessWidget {
+  const _BlockAligned({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: LB.blockSpace - LB.inset,
+    ),
+    child: child,
+  );
+}
+
 class _ScoreRow extends StatelessWidget {
   const _ScoreRow({
     required this.score,
@@ -880,8 +942,9 @@ class _ScoreRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Half and half: BEST and its lines get room to breathe instead of
+        // wrapping into a narrow strip.
         Expanded(
-          flex: 3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -907,9 +970,12 @@ class _ScoreRow extends StatelessWidget {
                       animation: r.scoreCount,
                       value: score,
                       steps: 14,
+                      // Smaller than before (owner, 2026-12-12) and still
+                      // fitted to its column: a long score scales down to
+                      // the width it has instead of overflowing.
                       builder: (context, shown, landed) => LBCellText(
                         '$shown',
-                        cell: cell * .9,
+                        cell: cell * .68,
                         glow: landed,
                         color: scoreColor,
                       ),
@@ -921,7 +987,7 @@ class _ScoreRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 14),
-        Expanded(flex: 2, child: RepaintBoundary(child: bestColumn)),
+        Expanded(child: RepaintBoundary(child: bestColumn)),
       ],
     );
   }
@@ -962,7 +1028,7 @@ class _GameOverActions extends StatefulWidget {
   // coins block is not one of them: it pops on its own, earlier beat.
   static const int noticeRow = 0;
   static const int againRow = 1;
-  static const int smallRow = 2;
+  // Slot 2 was the 2x coins row; it now arrives inside the coins block.
   static const int homeRow = 3;
   static const int trophyRow = 4;
 
@@ -1254,13 +1320,56 @@ class _GameOverActionsState extends State<_GameOverActions> {
                         Expanded(flex: 5, child: again),
                         Expanded(
                           flex: 3,
-                          child: LBBlock(
+                          // Lit while it can be taken (owner, 2026-12-12: the
+                          // outline-only tile went unseen beside AGAIN): a warm
+                          // gold wash and glow under a full-strength gold
+                          // stroke. Not the solid gold of the Pro CTA, so AGAIN
+                          // stays the primary action. Grey once it times out.
+                          child: Stack(
+                            children: [
+                              // The wash and glow sit exactly under the block,
+                              // not in the space it keeps around itself.
+                              if (canContinue)
+                                Positioned.fill(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(
+                                      LB.blockSpace,
+                                    ),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      LB.blockRadius,
+                                    ),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        LB.gold.withValues(alpha: .26),
+                                        LB.gold.withValues(alpha: .12),
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: LB.gold.withValues(alpha: .28),
+                                        blurRadius: 16,
+                                      ),
+                                    ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              LBBlock(
                             kind: canContinue
                                 ? LBBlockKind.gold
                                 : LBBlockKind.muted,
+                            selected: canContinue,
                             height: cell * 5,
                             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-                            semanticLabel: l10n.lbGoContinue,
+                            semanticLabel: !canContinue
+                                ? '${l10n.lbGoRevive}, ${l10n.lbGoReviveTimedOut}'
+                                : isPro
+                                ? '${l10n.lbGoRevive}, ${l10n.lbGoReviveFreePro}'
+                                : '${l10n.lbGoRevive}, ${l10n.lbGoReviveWatchAd}',
                             onTap: canContinue
                                 ? () => _continue(context)
                                 : null,
@@ -1275,7 +1384,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                         alignment:
                                             AlignmentDirectional.centerStart,
                                         child: Text(
-                                          l10n.lbGoContinue,
+                                          l10n.lbGoRevive,
                                           style: LBText.button(
                                             p,
                                             // Closed reads as closed: the block
@@ -1304,43 +1413,100 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                   ],
                                 ),
                                 // The block is a fixed five cells, beside AGAIN; at
-                                // large system text the sub-line shrinks to fit the
-                                // room left under the countdown instead of
-                                // overflowing it. Gone once the offer closes:
-                                // a price under a dead block promised a tap
-                                // that did nothing.
+                                // large system text the lines shrink to fit the
+                                // room under the countdown instead of overflowing.
+                                // Gone once the offer closes: a price under a dead
+                                // block promised a tap that did nothing.
+                                //
+                                // Says what the tap gets (owner, 2026-12-12): the
+                                // old "1,500¢ or ad" read as a price, so the free
+                                // option leads, as a labelled ad with the TV icon
+                                // (rewarded-ad disclosure: the player knows it is
+                                // an ad before choosing it).
                                 if (!canContinue)
-                                  const Spacer()
+                                  Expanded(
+                                    child: LBFitHeight(
+                                    alignment: AlignmentDirectional.bottomStart,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        LBPixelIcon(
+                                          LBIcon.hourglass,
+                                          cell: 3,
+                                          color: p.inkDim,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          l10n.lbGoReviveTimedOut,
+                                          style: LBText.button(
+                                            p,
+                                            color: p.inkDim,
+                                            size: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  )
                                 else
                                 Expanded(
                                   child: LBFitHeight(
                                     alignment: AlignmentDirectional.bottomStart,
-                                    child: Text(
-                                      // Two whole lines ("1,500¢ or ad" / "keep len 3"),
-                                      // never a wrap that strands the number: every
-                                      // locale joins the halves with " · ".
-                                      (isPro
-                                              ? l10n.lbGoContinueProSub(
-                                                  '${widget.gameState.snake.length}',
-                                                )
-                                              : l10n.lbGoContinueSub(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (!isPro) ...[
+                                              LBPixelIcon(
+                                                LBIcon.tv,
+                                                cell: 3,
+                                                color: LB.gold,
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
+                                            Text(
+                                              isPro
+                                                  ? l10n.lbGoReviveFreePro
+                                                  : l10n.lbGoReviveWatchAd,
+                                              style: LBText.button(
+                                                p,
+                                                color: LB.gold,
+                                                size: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          isPro
+                                              ? l10n
+                                                  .lbGoContinueProSub(
+                                                    '${widget.gameState.snake.length}',
+                                                  )
+                                                  .split(' · ')
+                                                  .last
+                                              : l10n.lbGoReviveOrCoins(
                                                   context.formatInt(
                                                     cubit.currentReviveCoinCost,
                                                   ),
-                                                  '${widget.gameState.snake.length}',
-                                                ))
-                                          .replaceFirst(' · ', '\n'),
-                                      maxLines: 3,
-                                      style: LBText.body(
-                                        p,
-                                        color: LB.gold.withValues(alpha: .75),
-                                        size: 11,
-                                      ),
+                                                ),
+                                          style: LBText.body(
+                                            p,
+                                            color: LB.gold.withValues(alpha: .7),
+                                            size: 11,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+                          ),
+                            ],
                           ),
                         ),
                       ],
@@ -1352,44 +1518,69 @@ class _GameOverActionsState extends State<_GameOverActions> {
             child: BeatPop(
               animation: reveal.coins,
               from: .8,
+              // One fixed height whatever arrives inside it: the run's coins
+              // are only final when the revive countdown ends, and the card
+              // used to change shape then (and push the rows below it).
               child: LBBlock(
                 kind: LBBlockKind.outline,
+                height: cell * 4,
                 onTap: widget.claimable.isEmpty || widget.claimingAll
                     ? null
                     : widget.onClaimAll,
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
                 child: Row(
                   children: [
                     Expanded(
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Counts up in the reveal; when the coins land
+                          // later (end of the countdown) the digits roll.
                           BeatCount(
                             animation: reveal.coinsCount,
                             value: widget.coinsEarned,
-                            builder: (context, shown, _) => Text(
-                              l10n.lbGoEarned(context.formatInt(shown)),
-                              style: LBText.button(
-                                p,
-                                color: p.head,
-                                size: 15,
-                              ).copyWith(letterSpacing: 1.8),
+                            builder: (context, shown, _) => FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LBRollingNumber(
+                                shown,
+                                format: (v) =>
+                                    l10n.lbGoEarned(context.formatInt(v)),
+                                style: LBText.button(
+                                  p,
+                                  color: p.head,
+                                  size: 15,
+                                ).copyWith(letterSpacing: 1.8),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 5),
-                          Text(
-                            // Coins from the run are already banked; "nothing
-                            // to claim" under "+2¢ EARNED" read as a contradiction.
-                            widget.claimable.isEmpty
-                                ? (widget.coinsEarned > 0
-                                      ? l10n.lbGoCoinsBanked
-                                      : l10n.lbGoNothingToClaim)
-                                : l10n.lbGoRewardsLine(
-                                    '${widget.claimable.length}',
-                                    context.formatInt(claimCoins),
-                                    context.formatInt(claimXp),
-                                  ),
-                            style: LBText.body(p, size: 11.5),
+                          AnimatedSwitcher(
+                            duration: LBMotion.base,
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: AlignmentDirectional.topStart,
+                              children: [...previous, ?current],
+                            ),
+                            child: Text(
+                              // Coins from the run are already banked; "nothing
+                              // to claim" under "+2¢ EARNED" read as a contradiction.
+                              widget.claimable.isEmpty
+                                  ? (widget.coinsEarned > 0
+                                        ? l10n.lbGoCoinsBanked
+                                        : l10n.lbGoNothingToClaim)
+                                  : l10n.lbGoRewardsLine(
+                                      '${widget.claimable.length}',
+                                      context.formatInt(claimCoins),
+                                      context.formatInt(claimXp),
+                                    ),
+                              key: ValueKey(
+                                '${widget.claimable.length}:${widget.coinsEarned > 0}',
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: LBText.body(p, size: 11.5),
+                            ),
                           ),
                         ],
                       ),
@@ -1399,97 +1590,120 @@ class _GameOverActionsState extends State<_GameOverActions> {
                         '${l10n.lbClaim} →',
                         style: LBText.button(p, color: LB.gold, size: 13),
                       ),
+                    // The 2x offer lives with the coins it doubles, and
+                    // arrives in place instead of adding a row.
+                    AnimatedSwitcher(
+                      duration: LBMotion.base,
+                      transitionBuilder: (child, a) => FadeTransition(
+                        opacity: a,
+                        child: ScaleTransition(
+                          scale: Tween(begin: .85, end: 1.0).animate(
+                            CurvedAnimation(
+                              parent: a,
+                              curve: LBMotion.easeOutSoft,
+                            ),
+                          ),
+                          child: child,
+                        ),
+                      ),
+                      child: widget.doubleCoins == null ||
+                              widget.claimable.isNotEmpty
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 8,
+                              ),
+                              child: LBBlock(
+                                kind: LBBlockKind.gold,
+                                selected: true,
+                                height: cell * 2.6,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                alignment: Alignment.center,
+                                semanticLabel: l10n.lbGoDoubleCoins,
+                                onTap: widget.doubleCoins,
+                                // "2× COINS" over "▶ AD": the reward and,
+                                // in words, that it costs an ad (rewarded-ad
+                                // disclosure). Every locale's label has the
+                                // " · " split.
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      l10n.lbGoDoubleCoins.split(' · ').first,
+                                      style: LBText.button(
+                                        p,
+                                        color: LB.gold,
+                                        size: 12,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        LBPixelIcon(
+                                          LBIcon.tv,
+                                          cell: 2.4,
+                                          color: LB.gold,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          l10n.lbGoDoubleCoins
+                                              .split(' · ')
+                                              .last,
+                                          style: LBText.body(
+                                            p,
+                                            color: LB.gold.withValues(
+                                              alpha: .8,
+                                            ),
+                                            size: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                    ),
                   ],
                 ),
               ),
             ),
           ),
+          // The way out: plain text, no boxes. AGAIN and REVIVE are the
+          // blocks that matter on this screen.
+          SizedBox(height: cell * .2),
           BeatIn(
-            animation: reveal.action(_GameOverActions.smallRow),
+            animation: reveal.action(_GameOverActions.homeRow),
             child: Row(
               children: [
-                if (widget.doubleCoins != null)
-                  Expanded(
-                    child: _SmallAction(
-                      kind: LBBlockKind.gold,
-                      icon: LBIcon.coin,
-                      label: l10n.lbGoDoubleCoins,
-                      onTap: widget.doubleCoins!,
-                    ),
-                  ),
                 Expanded(
-                  child: _SmallAction(
-                    kind: LBBlockKind.outline,
+                  child: LBTextAction(
                     icon: LBIcon.film,
                     label: l10n.lbGoWatchReplay,
+                    color: p.head,
+                    size: 13.5,
                     onTap: () => _replay(context),
+                  ),
+                ),
+                Container(width: 1, height: 18, color: p.inkDim.withValues(alpha: .4)),
+                Expanded(
+                  child: LBTextAction(
+                    icon: LBIcon.back,
+                    label: l10n.lbHome,
+                    color: p.head,
+                    size: 13.5,
+                    onTap: () => _home(context),
                   ),
                 ),
               ],
             ),
           ),
-          BeatIn(
-            animation: reveal.action(_GameOverActions.homeRow),
-            child: _SmallAction(
-              kind: LBBlockKind.outline,
-              icon: LBIcon.back,
-              label: l10n.lbHome,
-              onTap: () => _home(context),
-              feedback: true,
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _SmallAction extends StatelessWidget {
-  const _SmallAction({
-    required this.kind,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.feedback = false,
-  });
-
-  final LBBlockKind kind;
-  final LBIcon icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool feedback;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.lb;
-    final fg = LBBlock.foregroundOf(kind, p);
-    return LBBlock(
-      kind: kind,
-      height: context.lbCell * 2.8,
-      alignment: Alignment.center,
-      feedback: feedback,
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          LBPixelIcon(icon, cell: 3, color: fg),
-          const SizedBox(width: 10),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: LBText.button(
-                  p,
-                  color: fg,
-                  size: 12.5,
-                ).copyWith(letterSpacing: 1.4),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

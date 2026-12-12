@@ -214,11 +214,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'दो बड़े बटन, हर कोने में एक: बाएँ मुड़ें, दाएँ मुड़ें। कभी उल्टा नहीं';
 
   @override
-  String get insJoystick => 'जॉयस्टिक';
+  String get insJoystick => 'स्टिक';
 
   @override
   String get insJoystickDesc =>
-      'बार में कहीं भी जिस दिशा में जाना है उधर धकेलें; दबाए रखकर चलाते रहें';
+      'कंट्रोल एरिया में कहीं भी छुएँ और ऊपर, नीचे, बाएँ या दाएँ खिसकाएँ';
 
   @override
   String get insSnap => 'सेल-दर-सेल चाल';
@@ -1228,17 +1228,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeWatchAdNotReady => 'अभी कोई विज्ञापन उपलब्ध नहीं';
 
   @override
-  String get puSpeedBoostDesc => '7 सेकंड के लिए साँप की गति बढ़ाता है।';
+  String get puSpeedBoostDesc => '9 सेकंड के लिए साँप की गति बढ़ाता है।';
 
   @override
   String get puInvincibilityDesc =>
-      '6 सेकंड के लिए दीवारों और खुद से आर-पार निकलें।';
+      '8 सेकंड के लिए दीवारों और खुद से आर-पार निकलें।';
 
   @override
-  String get puScoreMultiplierDesc => '10 सेकंड के लिए दोगुने अंक।';
+  String get puScoreMultiplierDesc => '13 सेकंड के लिए दोगुने अंक।';
 
   @override
-  String get puSlowMotionDesc => 'सटीकता के लिए गेम धीमा करता है (8 सेकंड)।';
+  String get puSlowMotionDesc => 'सटीकता के लिए गेम धीमा करता है (10 सेकंड)।';
 
   @override
   String get storePowerUpsInfo =>
@@ -4043,7 +4043,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get insObjectiveBody =>
-      'साँप को नियंत्रित करें, खाना खाएँ और दीवारों या खुद से टकराए बिना जितना हो सके लंबे बनें!';
+      'बढ़ने के लिए खाओ। दीवार या अपना ही शरीर रन खत्म कर देता है, और जितनी देर टिकोगे साँप उतना तेज़ होगा।';
 
   @override
   String get insControls => 'नियंत्रण';
@@ -4106,34 +4106,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get insRules => 'नियम';
 
   @override
-  String get insRule1 => 'खाना खाकर बढ़ें और स्कोर बढ़ाएँ';
+  String get insRule1 => 'बढ़ने और अंक पाने के लिए खाओ।';
 
   @override
-  String get insRule2 => 'लेवल बढ़ने पर साँप तेज़ होता है';
+  String get insRule2 => 'साँप बढ़ने और लेवल ऊपर जाने पर तेज़ होता है।';
 
   @override
-  String get insRule3 => 'दीवार या खुद से टकराने पर गेम ख़त्म';
+  String get insRule3 => 'दीवार या अपने शरीर से टकराने पर रन खत्म।';
 
   @override
-  String get insRule4 => 'हर 10 सामान्य खाने पर ख़ास खाना आता है';
+  String get insRule4 => 'यू-टर्न नहीं: साँप उल्टा अपने ऊपर नहीं मुड़ सकता।';
 
   @override
-  String get insRule5 => 'बोनस खाना 15 सेकंड में ग़ायब हो जाता है';
+  String get insRule5 =>
+      'टकरा गए? गेम ओवर स्क्रीन पर फिर जिएँ आपको वापस लाता है: समय खत्म होने से पहले छोटा विज्ञापन देखें या सिक्के दें।';
 
   @override
   String get insProTips => 'प्रो टिप्स';
 
   @override
-  String get insTip1 => 'अपनी चालें पहले से सोचें';
+  String get insTip1 => 'शुरू में किनारों के पास रहो और बीच की जगह खाली रखो।';
 
   @override
-  String get insTip2 => 'किनारों से सुरक्षित जगह बनाएँ';
+  String get insTip2 => 'एक नहीं, दो मोड़ आगे की सोचो।';
 
   @override
-  String get insTip3 => 'स्वाइप के दृश्य संकेत देखें';
+  String get insTip3 => 'तंग जगह से निकलने के लिए स्लो मोशन का इस्तेमाल करो।';
 
   @override
-  String get insTip4 => 'अलग-अलग कठिनाई स्तरों का अभ्यास करें';
+  String get insTip4 => 'लगातार खाओ: ×3 कॉम्बो हर खाने को तिगुना कर देता है।';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4720,7 +4721,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get insPoints25 => '25 अंक';
 
   @override
-  String get insPoints50 => '50 अंक + लेवल अप';
+  String get insPoints50 => '50 अंक';
 
   @override
   String get unRules =>
@@ -5270,11 +5271,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get insDpad => 'ऑन-स्क्रीन डी-पैड';
 
   @override
-  String get insDpadDesc => 'स्वाइप की जगह मुड़ने के लिए वैकल्पिक चार-दिशा बटन';
+  String get insDpadDesc => 'चार तीर वाले बटन, हर दिशा के लिए एक';
 
   @override
   String get insControlsNote =>
-      'स्क्रीन नियंत्रण चालू/बंद करें, डी-पैड, मोड़ बटन या जॉयस्टिक चुनें और सेल-दर-सेल चाल सेट करें — सेटिंग्स → नियंत्रण में, या खेल के बीच पॉज़ मेनू से।';
+      'अपने कंट्रोल और उनका आकार सेटिंग्स → कंट्रोल में चुनें, या गेम के बीच पॉज़ मेनू से।';
 
   @override
   String get insVersus => 'वर्सेस';
@@ -5324,6 +5325,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get insOnKeyboard => 'कीबोर्ड पर';
+
+  @override
+  String get insSwipe => 'स्वाइप';
+
+  @override
+  String get insSwipeDesc =>
+      'स्क्रीन पर कहीं भी स्वाइप करें: ऊपर, नीचे, बाएँ या दाएँ';
+
+  @override
+  String get insFoodNote =>
+      'खाना कहीं भी अचानक आता है। जितना दुर्लभ, उतना कीमती।';
+
+  @override
+  String get insCombos => 'कॉम्बो';
+
+  @override
+  String get insCombosBody =>
+      'लगातार खाते रहो और कॉम्बो बनाओ: लगातार 5 बाइट पर ×1.5, 10 पर ×2, 20 पर ×3। छह सेकंड बिना खाए कॉम्बो टूट जाता है (ज़ेन मोड में कभी नहीं)।';
+
+  @override
+  String get insPowerUps => 'पावर-अप';
+
+  @override
+  String get insPowerUpsBody =>
+      'बोर्ड पर बीच-बीच में एक पावर-अप आता है। उस पर से गुज़रो और वह तुरंत चालू हो जाता है।';
+
+  @override
+  String get insModes => 'गेम मोड';
+
+  @override
+  String get insModesNote => 'सभी मुफ़्त। होम स्क्रीन पर ◀ ▶ से मोड बदलें।';
 
   @override
   String get settingsSectionYourGame => 'आपका खेल';
@@ -5820,6 +5852,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String lbGoContinueProSub(String len) {
     return 'Pro के साथ मुफ़्त · लंबाई $len बचाएँ';
   }
+
+  @override
+  String get lbGoRevive => 'फिर जिएँ';
+
+  @override
+  String get lbGoReviveWatchAd => 'विज्ञापन देखें';
+
+  @override
+  String lbGoReviveOrCoins(String cost) {
+    return 'या $cost¢';
+  }
+
+  @override
+  String get lbGoReviveFreePro => 'मुफ़्त · PRO';
+
+  @override
+  String get lbGoReviveTimedOut => 'समय ख़त्म';
 
   @override
   String lbGoEarned(String coins) {

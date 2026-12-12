@@ -11,6 +11,14 @@ abstract class LB {
   // Grid
   static const double cell = 20.0; // every layout dimension is a multiple of this
   static const double inset = 1.0; // blocks sit 1 dp inside their cell bounds (2 dp visual gap)
+  /// Space each block keeps on every side (calm look, 2026-12-12): 8 dp
+  /// between neighbours instead of the original 2 dp, which read as one
+  /// solid wall of boxes. Set back to [inset] for the original look.
+  static const double blockSpace = 4.0;
+
+  /// Distance from the screen edge to the edge of the outermost blocks on
+  /// a phone (see `context.lbGutter`).
+  static const double screenEdge = 16.0;
   static const double blockRadius = 6.0;
   static const double snakeCellRadius = 3.0;
   static const double headRadius = 5.0;
@@ -65,6 +73,14 @@ abstract class LB {
     'NotoSansDevanagari',
     'NotoSansArabic',
   ];
+
+  /// Calmer look (redesign/calmer-icons-type, 2026-12-12): rounded line
+  /// icons instead of the 5x5 pixel set, and heavy type instead of the
+  /// dot-matrix cell font for titles, PLAY / AGAIN and hero numbers. The
+  /// logo, the board and the cell bars stay pixel. Flip either back to true
+  /// for the original look.
+  static const bool pixelIcons = false;
+  static const bool cellType = false;
 
   // Motion
   static const Duration tap = Duration(milliseconds: 90); // block press: scale 0.97

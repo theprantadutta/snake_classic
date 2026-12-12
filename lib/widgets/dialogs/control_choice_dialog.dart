@@ -142,21 +142,18 @@ class ControlsIntroDialog extends StatelessWidget {
                           false,
                           ControlLayout.dPad,
                         ),
-                        const SizedBox(width: 6),
                         choice(
                           l10n.lbCtrlDpad,
                           l10n.lbCtrlDpadSub,
                           true,
                           ControlLayout.dPad,
                         ),
-                        const SizedBox(width: 6),
                         choice(
                           l10n.lbCtrlTurn,
                           l10n.lbCtrlTurnSub,
                           true,
                           ControlLayout.turnButtons,
                         ),
-                        const SizedBox(width: 6),
                         choice(
                           l10n.lbCtrlStick,
                           l10n.lbCtrlStickSub,

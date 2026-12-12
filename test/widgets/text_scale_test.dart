@@ -187,6 +187,15 @@ class _GameOverAndHud extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: context.lbGutter),
               child: const GameOverScoreRowForTest(score: 3300, best: 3300, isNewBest: true),
             ),
+            // A long score scales down to its half of the row.
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.lbGutter),
+              child: const GameOverScoreRowForTest(
+                score: 1234567,
+                best: 1234567,
+                isNewBest: true,
+              ),
+            ),
           ],
         ),
       ),

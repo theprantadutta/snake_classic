@@ -206,7 +206,7 @@ class _LBBlockState extends State<LBBlock> with SingleTickerProviderStateMixin {
     );
 
     content = Padding(
-      padding: const EdgeInsets.all(LB.inset),
+      padding: const EdgeInsets.all(LB.blockSpace),
       child: SizedBox(width: widget.width, height: widget.height, child: content),
     );
 

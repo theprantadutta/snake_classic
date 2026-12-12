@@ -481,13 +481,13 @@ abstract class AppLocalizations {
   /// No description provided for @insJoystick.
   ///
   /// In en, this message translates to:
-  /// **'Joystick'**
+  /// **'Stick'**
   String get insJoystick;
 
   /// No description provided for @insJoystickDesc.
   ///
   /// In en, this message translates to:
-  /// **'Push anywhere in the bar toward where you want to go; keep pressing to keep steering'**
+  /// **'Touch anywhere in the control area and slide up, down, left or right'**
   String get insJoystickDesc;
 
   /// No description provided for @insSnap.
@@ -2197,25 +2197,25 @@ abstract class AppLocalizations {
   /// No description provided for @puSpeedBoostDesc.
   ///
   /// In en, this message translates to:
-  /// **'Increases snake speed for 7 seconds.'**
+  /// **'Increases snake speed for 9 seconds.'**
   String get puSpeedBoostDesc;
 
   /// No description provided for @puInvincibilityDesc.
   ///
   /// In en, this message translates to:
-  /// **'Pass through walls and yourself for 6 seconds.'**
+  /// **'Pass through walls and yourself for 8 seconds.'**
   String get puInvincibilityDesc;
 
   /// No description provided for @puScoreMultiplierDesc.
   ///
   /// In en, this message translates to:
-  /// **'Double points for 10 seconds.'**
+  /// **'Double points for 13 seconds.'**
   String get puScoreMultiplierDesc;
 
   /// No description provided for @puSlowMotionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Slows the game for precision (8 seconds).'**
+  /// **'Slows the game for precision (10 seconds).'**
   String get puSlowMotionDesc;
 
   /// No description provided for @storePowerUpsInfo.
@@ -7351,7 +7351,7 @@ abstract class AppLocalizations {
   /// No description provided for @insObjectiveBody.
   ///
   /// In en, this message translates to:
-  /// **'Control the snake to eat food and grow as long as possible without hitting walls or yourself!'**
+  /// **'Eat to grow. A wall or your own body ends the run, and the snake gets faster the longer you last.'**
   String get insObjectiveBody;
 
   /// No description provided for @insControls.
@@ -7477,31 +7477,31 @@ abstract class AppLocalizations {
   /// No description provided for @insRule1.
   ///
   /// In en, this message translates to:
-  /// **'Eat food to grow and increase score'**
+  /// **'Eat food to grow and score.'**
   String get insRule1;
 
   /// No description provided for @insRule2.
   ///
   /// In en, this message translates to:
-  /// **'Snake speeds up as you level up'**
+  /// **'The snake speeds up as it grows and as you level up.'**
   String get insRule2;
 
   /// No description provided for @insRule3.
   ///
   /// In en, this message translates to:
-  /// **'Game ends if you hit walls or yourself'**
+  /// **'Hitting a wall or your own body ends the run.'**
   String get insRule3;
 
   /// No description provided for @insRule4.
   ///
   /// In en, this message translates to:
-  /// **'Special food appears every 10 normal foods'**
+  /// **'No U-turns: the snake can\'t reverse into itself.'**
   String get insRule4;
 
   /// No description provided for @insRule5.
   ///
   /// In en, this message translates to:
-  /// **'Bonus food expires after 15 seconds'**
+  /// **'Crashed? REVIVE on the game-over screen brings you back: watch a short ad or pay coins before the timer runs out.'**
   String get insRule5;
 
   /// No description provided for @insProTips.
@@ -7513,25 +7513,25 @@ abstract class AppLocalizations {
   /// No description provided for @insTip1.
   ///
   /// In en, this message translates to:
-  /// **'Plan your moves ahead of time'**
+  /// **'Early on, hug the edges and keep the middle open.'**
   String get insTip1;
 
   /// No description provided for @insTip2.
   ///
   /// In en, this message translates to:
-  /// **'Use edges to create safe spaces'**
+  /// **'Think two turns ahead, not one.'**
   String get insTip2;
 
   /// No description provided for @insTip3.
   ///
   /// In en, this message translates to:
-  /// **'Watch for visual swipe feedback'**
+  /// **'Use Slow Motion to get out of tight spots.'**
   String get insTip3;
 
   /// No description provided for @insTip4.
   ///
   /// In en, this message translates to:
-  /// **'Practice different difficulty levels'**
+  /// **'Chain your bites: a ×3 combo triples every food.'**
   String get insTip4;
 
   /// No description provided for @dchClaimedReward.
@@ -8527,7 +8527,7 @@ abstract class AppLocalizations {
   /// No description provided for @insPoints50.
   ///
   /// In en, this message translates to:
-  /// **'50 points + Level Up'**
+  /// **'50 points'**
   String get insPoints50;
 
   /// No description provided for @unRules.
@@ -9493,13 +9493,13 @@ abstract class AppLocalizations {
   /// No description provided for @insDpadDesc.
   ///
   /// In en, this message translates to:
-  /// **'Optional four-way buttons for turning, instead of swiping'**
+  /// **'Four arrow buttons, one per direction'**
   String get insDpadDesc;
 
   /// No description provided for @insControlsNote.
   ///
   /// In en, this message translates to:
-  /// **'Turn on-screen controls on or off, choose D-Pad, Turn buttons or Joystick, and set Snap Movement in Settings → Controls — or from the pause menu mid-run.'**
+  /// **'Pick your controls and their size in Settings → Controls, or from the pause menu mid-run.'**
   String get insControlsNote;
 
   /// No description provided for @insVersus.
@@ -9591,6 +9591,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On a keyboard'**
   String get insOnKeyboard;
+
+  /// No description provided for @insSwipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe'**
+  String get insSwipe;
+
+  /// No description provided for @insSwipeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe anywhere on the screen: up, down, left or right'**
+  String get insSwipeDesc;
+
+  /// No description provided for @insFoodNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Food appears at random. The rarer it is, the more it\'s worth.'**
+  String get insFoodNote;
+
+  /// No description provided for @insCombos.
+  ///
+  /// In en, this message translates to:
+  /// **'COMBOS'**
+  String get insCombos;
+
+  /// No description provided for @insCombosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep eating to build a combo: 5 bites in a row score ×1.5, 10 score ×2, 20 score ×3. Six seconds without food resets it (never in Zen Mode).'**
+  String get insCombosBody;
+
+  /// No description provided for @insPowerUps.
+  ///
+  /// In en, this message translates to:
+  /// **'POWER-UPS'**
+  String get insPowerUps;
+
+  /// No description provided for @insPowerUpsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One shows up on the board now and then. Run over it and it works right away.'**
+  String get insPowerUpsBody;
+
+  /// No description provided for @insModes.
+  ///
+  /// In en, this message translates to:
+  /// **'GAME MODES'**
+  String get insModes;
+
+  /// No description provided for @insModesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'All free. Change mode with ◀ ▶ on the home screen.'**
+  String get insModesNote;
 
   /// No description provided for @settingsSectionYourGame.
   ///
@@ -10407,6 +10461,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'free with Pro · keep len {len}'**
   String lbGoContinueProSub(String len);
+
+  /// Game-over revive block title (replaces CONTINUE)
+  ///
+  /// In en, this message translates to:
+  /// **'REVIVE'**
+  String get lbGoRevive;
+
+  /// Game-over revive block: the rewarded-ad option, shown with a TV icon
+  ///
+  /// In en, this message translates to:
+  /// **'WATCH AD'**
+  String get lbGoReviveWatchAd;
+
+  /// Game-over revive block: the coin alternative
+  ///
+  /// In en, this message translates to:
+  /// **'or {cost}¢'**
+  String lbGoReviveOrCoins(String cost);
+
+  /// Game-over revive block for Pro players (revive is free)
+  ///
+  /// In en, this message translates to:
+  /// **'FREE · PRO'**
+  String get lbGoReviveFreePro;
+
+  /// Game-over revive block once its countdown ran out (greyed, no longer tappable)
+  ///
+  /// In en, this message translates to:
+  /// **'TIMED OUT'**
+  String get lbGoReviveTimedOut;
 
   /// Coins earned this run
   ///

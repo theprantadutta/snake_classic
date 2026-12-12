@@ -93,7 +93,7 @@ class TournamentCard extends StatelessWidget {
     final t = tournament;
     final typeColor = tournamentTypeColor(context, t.type);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.zero, // blocks keep LB.blockSpace
       child: LBBlock(
         selected: t.status == TournamentStatus.active,
         onTap: onTap,

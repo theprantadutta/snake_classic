@@ -359,8 +359,10 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
     if (available.isEmpty && !hasLockedPremium) return const [];
 
     return [
-      SizedBox(height: context.lbCell * .8),
+      // The section break belongs to the AVAILABLE NOW label: without it,
+      // the premium row just continues the list at the blocks' own gap.
       if (available.isNotEmpty) ...[
+        SizedBox(height: context.lbCell * .8),
         LBSectionLabel(l10n.bpAvailableNow, trailing: '${available.length}', color: LB.gold),
         for (final entry in available)
           SeasonClaimRow(

@@ -1,12 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/l10n/catalog_l10n.dart';
+import 'package:snake_classic/l10n/enum_l10n.dart';
+import 'package:snake_classic/models/power_up.dart';
+import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 
 /// How to Play, on the Living Board.
 ///
 /// The objective leads in plain text; everything below it is reference
-/// material in outline blocks under section labels: controls (phone and
-/// keyboard), Versus, food, rules and tips.
+/// material in outline blocks under section labels: rules, controls (phone
+/// and keyboard), food, combos, power-ups, modes, Versus and tips. Every
+/// number here is checked against the game code (Dec 2026 rewrite: the old
+/// text promised a star every 10 foods and a 15 s bonus expiry, neither of
+/// which the game does).
 ///
 /// The reference tables lay out as two flexible columns that can both wrap.
 /// The screen this grew out of put every control name in a fixed 140px pill,
@@ -29,15 +36,24 @@ class InstructionsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Objective(l10n: l10n),
+            // Rules first: what ends a run and what keeps it going.
+            _section(context, l10n.insRules, [
+              for (final rule in [
+                l10n.insRule1,
+                l10n.insRule2,
+                l10n.insRule3,
+                l10n.insRule4,
+                l10n.insRule5,
+              ])
+                _Bullet(rule, color: context.lb.inkDim),
+            ]),
+            // Stick first: it is what a new install starts on.
             _section(context, l10n.insControls, [
               _GroupLabel(l10n.insOnPhone),
-              _Row(l10n.insSwipeUp, l10n.insSwipeUpDesc),
-              _Row(l10n.insSwipeDown, l10n.insSwipeDownDesc),
-              _Row(l10n.insSwipeLeft, l10n.insSwipeLeftDesc),
-              _Row(l10n.insSwipeRight, l10n.insSwipeRightDesc),
+              _Row(l10n.insJoystick, l10n.insJoystickDesc),
+              _Row(l10n.insSwipe, l10n.insSwipeDesc),
               _Row(l10n.insDpad, l10n.insDpadDesc),
               _Row(l10n.insTurnButtons, l10n.insTurnButtonsDesc),
-              _Row(l10n.insJoystick, l10n.insJoystickDesc),
               _Row(l10n.insSnap, l10n.insSnapDesc),
               // "Tap Screen — Pause/Resume" used to be here, describing a
               // handler the game has never had. The pause button is the real
@@ -51,6 +67,32 @@ class InstructionsScreen extends StatelessWidget {
               const SizedBox(height: 12),
               _Footnote(l10n.insControlsNote),
             ]),
+            // Food spawns at random (8% star, 10% bonus); nothing is on a
+            // schedule and nothing expires. Say only that.
+            _section(context, l10n.insFoodTypes, [
+              _FoodRow(l10n.insNormalFood, l10n.insPoints10, context.lb.food),
+              _FoodRow(l10n.insBonusFood, l10n.insPoints25, _bonusFood),
+              _FoodRow(l10n.insSpecialFood, l10n.insPoints50, LB.gold),
+              const SizedBox(height: 8),
+              _Footnote(l10n.insFoodNote),
+            ]),
+            // GameState.calculateComboMultiplier + GameConstants.comboDecayMs.
+            _section(context, l10n.insCombos, [
+              _Para(l10n.insCombosBody),
+            ]),
+            // Names and durations come from the same strings the store uses.
+            _section(context, l10n.insPowerUps, [
+              _Para(l10n.insPowerUpsBody),
+              const SizedBox(height: 6),
+              for (final t in PowerUpType.values)
+                _Row(t.localizedName(l10n), t.localizedDescription(l10n)),
+            ]),
+            _section(context, l10n.insModes, [
+              for (final m in GameMode.values)
+                _Row(m.localizedName(l10n), _modeLine(l10n, m)),
+              const SizedBox(height: 8),
+              _Footnote(l10n.insModesNote),
+            ]),
             // Versus. Factual about Quick Match — it finds you an opponent —
             // because promising a person is a promise the matchmaker does
             // not make.
@@ -58,21 +100,6 @@ class InstructionsScreen extends StatelessWidget {
               _Row(l10n.insVersusOnline, l10n.insVersusOnlineDesc),
               _Row(l10n.insVersusQuick, l10n.insVersusQuickDesc),
               _Row(l10n.insVersusRoom, l10n.insVersusRoomDesc),
-            ]),
-            _section(context, l10n.insFoodTypes, [
-              _FoodRow(l10n.insNormalFood, l10n.insPoints10, context.lb.food),
-              _FoodRow(l10n.insBonusFood, l10n.insPoints25, _bonusFood),
-              _FoodRow(l10n.insSpecialFood, l10n.insPoints50, LB.gold),
-            ]),
-            _section(context, l10n.insRules, [
-              for (final rule in [
-                l10n.insRule1,
-                l10n.insRule2,
-                l10n.insRule3,
-                l10n.insRule4,
-                l10n.insRule5,
-              ])
-                _Bullet(rule, color: context.lb.inkDim),
             ]),
             _section(context, l10n.insProTips, [
               for (final tip in [l10n.insTip1, l10n.insTip2, l10n.insTip3, l10n.insTip4])
@@ -83,6 +110,18 @@ class InstructionsScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// The one-line mode summaries the Setup screen shows.
+  static String _modeLine(AppLocalizations l10n, GameMode m) => switch (m) {
+        GameMode.classic => l10n.lbModeLineClassic,
+        GameMode.zen => l10n.lbModeLineZen,
+        GameMode.speedChallenge => l10n.lbModeLineSpeed,
+        GameMode.multiFood => l10n.lbModeLineMultiFood,
+        GameMode.survival => l10n.lbModeLineSurvival,
+        GameMode.timeAttack => l10n.lbModeLineTimeAttack,
+        GameMode.powerUpMadness => l10n.lbModeLinePowerUp,
+        GameMode.perfectGame => l10n.lbModeLinePerfect,
+      };
 
   /// The bonus food's colour on the board. Not a theme colour: it is the
   /// food itself, the same on every theme.
@@ -271,6 +310,20 @@ class _Bullet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A plain paragraph inside a section block.
+class _Para extends StatelessWidget {
+  const _Para(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: LBText.body(context.lb, color: context.lb.ink.withValues(alpha: .85), size: 12.5)
+            .copyWith(height: 1.45),
+      );
 }
 
 class _Footnote extends StatelessWidget {

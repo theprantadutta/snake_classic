@@ -93,8 +93,8 @@
   "wtControlOptionsMsg": "Prefer buttons? Pause and pick a D-Pad, two big Turn buttons, or a floating Joystick. Turn on Snap Movement if you want every turn to land the instant you press. All of it lives in Settings → Controls too.",
   "insTurnButtons": "Turn Buttons",
   "insTurnButtonsDesc": "Two big buttons, one per corner: turn left, turn right. Never a reversal",
-  "insJoystick": "Joystick",
-  "insJoystickDesc": "Push anywhere in the bar toward where you want to go; keep pressing to keep steering",
+  "insJoystick": "Stick",
+  "insJoystickDesc": "Touch anywhere in the control area and slide up, down, left or right",
   "insSnap": "Snap Movement",
   "insSnapDesc": "Move cell by cell like the original, so turns land the instant you press",
   "settingsOnScreenControls": "On-Screen Controls",
@@ -625,10 +625,10 @@
   "storeWatchAdTitle": "Watch an ad — free Speed Boost",
   "storeWatchAdReady": "Adds 1 Speed Boost to your loadout",
   "storeWatchAdNotReady": "No ad available right now",
-  "puSpeedBoostDesc": "Increases snake speed for 7 seconds.",
-  "puInvincibilityDesc": "Pass through walls and yourself for 6 seconds.",
-  "puScoreMultiplierDesc": "Double points for 10 seconds.",
-  "puSlowMotionDesc": "Slows the game for precision (8 seconds).",
+  "puSpeedBoostDesc": "Increases snake speed for 9 seconds.",
+  "puInvincibilityDesc": "Pass through walls and yourself for 8 seconds.",
+  "puScoreMultiplierDesc": "Double points for 13 seconds.",
+  "puSlowMotionDesc": "Slows the game for precision (10 seconds).",
   "storePowerUpsInfo": "Buy with coins, then arm one in the LOADOUT on the Setup screen before a run — it activates 5s into the game.",
   "storePowerUps": "Power-Ups",
   "storePowerUpBundles": "Power-Up Bundles",
@@ -1536,7 +1536,7 @@
   },
   "insHowToPlay": "HOW TO PLAY",
   "insObjective": "OBJECTIVE",
-  "insObjectiveBody": "Control the snake to eat food and grow as long as possible without hitting walls or yourself!",
+  "insObjectiveBody": "Eat to grow. A wall or your own body ends the run, and the snake gets faster the longer you last.",
   "insControls": "CONTROLS",
   "insSwipeUp": "Swipe Up ↑",
   "insSwipeUpDesc": "Move snake up",
@@ -1557,16 +1557,16 @@
   "insBonusFood": "Bonus Food",
   "insSpecialFood": "Special Food",
   "insRules": "RULES",
-  "insRule1": "Eat food to grow and increase score",
-  "insRule2": "Snake speeds up as you level up",
-  "insRule3": "Game ends if you hit walls or yourself",
-  "insRule4": "Special food appears every 10 normal foods",
-  "insRule5": "Bonus food expires after 15 seconds",
+  "insRule1": "Eat food to grow and score.",
+  "insRule2": "The snake speeds up as it grows and as you level up.",
+  "insRule3": "Hitting a wall or your own body ends the run.",
+  "insRule4": "No U-turns: the snake can't reverse into itself.",
+  "insRule5": "Crashed? REVIVE on the game-over screen brings you back: watch a short ad or pay coins before the timer runs out.",
   "insProTips": "PRO TIPS",
-  "insTip1": "Plan your moves ahead of time",
-  "insTip2": "Use edges to create safe spaces",
-  "insTip3": "Watch for visual swipe feedback",
-  "insTip4": "Practice different difficulty levels",
+  "insTip1": "Early on, hug the edges and keep the middle open.",
+  "insTip2": "Think two turns ahead, not one.",
+  "insTip3": "Use Slow Motion to get out of tight spots.",
+  "insTip4": "Chain your bites: a ×3 combo triples every food.",
   "dchClaimedReward": "Claimed {coins} coins and {xp} XP!",
   "@dchClaimedReward": {
     "placeholders": {
@@ -1866,7 +1866,7 @@
   },
   "insPoints10": "10 points",
   "insPoints25": "25 points",
-  "insPoints50": "50 points + Level Up",
+  "insPoints50": "50 points",
   "unRules": "• 3-20 characters\n• Must start with a letter\n• Letters, numbers, and underscores only",
   "dcTitleScoreEasy": "Beginner Score",
   "dcTitleScoreMedium": "Skilled Player",
@@ -2182,8 +2182,8 @@
   "insHudPause": "Pause Button",
   "insHudPauseDesc": "Pause or resume — top right of the game screen",
   "insDpad": "On-Screen D-Pad",
-  "insDpadDesc": "Optional four-way buttons for turning, instead of swiping",
-  "insControlsNote": "Turn on-screen controls on or off, choose D-Pad, Turn buttons or Joystick, and set Snap Movement in Settings → Controls — or from the pause menu mid-run.",
+  "insDpadDesc": "Four arrow buttons, one per direction",
+  "insControlsNote": "Pick your controls and their size in Settings → Controls, or from the pause menu mid-run.",
   "insVersus": "Versus",
   "insVersusOnline": "Online 1v1",
   "insVersusOnlineDesc": "Classic rules, two snakes, one board, in real time",
@@ -2199,6 +2199,15 @@
   "hwHelpMsg": "Settings, plus trophies, replays, tournaments, friends and the rules: all behind this gear.",
   "insOnPhone": "On this device",
   "insOnKeyboard": "On a keyboard",
+  "insSwipe": "Swipe",
+  "insSwipeDesc": "Swipe anywhere on the screen: up, down, left or right",
+  "insFoodNote": "Food appears at random. The rarer it is, the more it's worth.",
+  "insCombos": "COMBOS",
+  "insCombosBody": "Keep eating to build a combo: 5 bites in a row score ×1.5, 10 score ×2, 20 score ×3. Six seconds without food resets it (never in Zen Mode).",
+  "insPowerUps": "POWER-UPS",
+  "insPowerUpsBody": "One shows up on the board now and then. Run over it and it works right away.",
+  "insModes": "GAME MODES",
+  "insModesNote": "All free. Change mode with ◀ ▶ on the home screen.",
   "settingsSectionYourGame": "YOUR GAME",
   "settingsStatisticsSubtitle": "Every run you have played, counted up",
   "settingsReplaysSubtitle": "Watch your saved runs back",
@@ -2931,6 +2940,31 @@
         "type": "String"
       }
     }
+  },
+  "lbGoRevive": "REVIVE",
+  "@lbGoRevive": {
+    "description": "Game-over revive block title (replaces CONTINUE)"
+  },
+  "lbGoReviveWatchAd": "WATCH AD",
+  "@lbGoReviveWatchAd": {
+    "description": "Game-over revive block: the rewarded-ad option, shown with a TV icon"
+  },
+  "lbGoReviveOrCoins": "or {cost}¢",
+  "@lbGoReviveOrCoins": {
+    "description": "Game-over revive block: the coin alternative",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "lbGoReviveFreePro": "FREE · PRO",
+  "@lbGoReviveFreePro": {
+    "description": "Game-over revive block for Pro players (revive is free)"
+  },
+  "lbGoReviveTimedOut": "TIMED OUT",
+  "@lbGoReviveTimedOut": {
+    "description": "Game-over revive block once its countdown ran out (greyed, no longer tappable)"
   },
   "lbGoEarned": "+{coins}¢ EARNED",
   "@lbGoEarned": {

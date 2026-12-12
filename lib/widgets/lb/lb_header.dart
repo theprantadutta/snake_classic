@@ -65,7 +65,13 @@ class LBHeader extends StatelessWidget {
           ),
           if (subtitle != null)
             Padding(
-              padding: EdgeInsets.only(top: cell * .9),
+              // Lined up with the block edges below (they keep
+              // LB.blockSpace inside the gutter).
+              padding: EdgeInsetsDirectional.only(
+                top: cell * .9,
+                start: LB.blockSpace,
+                end: LB.blockSpace,
+              ),
               child: Text(subtitle!, style: LBText.body(p, size: 12)),
             ),
         ],

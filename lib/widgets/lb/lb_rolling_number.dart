@@ -216,10 +216,16 @@ class _LBRollingNumberState extends State<LBRollingNumber>
   _RollTiming get _timing =>
       _RollTiming(_c, _c.duration ?? LBMotion.base, widget.stagger);
 
-  Widget _buildText(BuildContext context, String text, LBRollPlan? plan) {
+  Widget _buildText(
+    BuildContext context,
+    String text,
+    LBRollPlan? plan, {
+    TextStyle? styleOverride,
+  }) {
+    final ownStyle = styleOverride ?? widget.style;
     final label = Text(
       text,
-      style: widget.style,
+      style: ownStyle,
       textAlign: widget.textAlign,
       maxLines: widget.maxLines,
       overflow: widget.overflow,
@@ -228,7 +234,7 @@ class _LBRollingNumberState extends State<LBRollingNumber>
     );
     if (plan == null) return label;
     final defaults = DefaultTextStyle.of(context);
-    final style = defaults.style.merge(widget.style);
+    final style = defaults.style.merge(ownStyle);
     return Stack(
       clipBehavior: Clip.none,
       fit: StackFit.passthrough,
@@ -276,6 +282,32 @@ class _LBRollingNumberState extends State<LBRollingNumber>
       semanticsLabel: widget.semanticsLabel,
     );
     if (plan == null) return rest();
+    if (!LB.cellType) {
+      // Calm type: the same odometer roll as the text variant, in the box
+      // LBCellText uses at rest, so nothing moves when the roll ends.
+      final style = LBCellText.calmStyle(
+        cell,
+        widget.color ?? context.lb.lime,
+        glow: widget.glow,
+      );
+      return Semantics(
+        label: widget.semanticsLabel ?? text,
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: _buildText(
+            context,
+            LBCellText.calmText(text),
+            LBRollPlan.of(
+              LBCellText.calmText(plan.from.join()),
+              LBCellText.calmText(text),
+            ),
+            styleOverride: style,
+          ),
+        ),
+      );
+    }
     final from = _CellRun.of(plan.from);
     final to = _CellRun.of(plan.to);
     // A character outside the cell font: LBCellText falls back to type,
