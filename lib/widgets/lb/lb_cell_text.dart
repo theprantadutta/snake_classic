@@ -132,6 +132,12 @@ class LBCellText extends StatelessWidget {
     );
   }
 
+  /// Display text for the calm look. JetBrains Mono's zero carries a dot
+  /// (and its `zero` feature a slash), which reads as a pill at hero sizes;
+  /// its capital O is the same width and height with a clean counter, so
+  /// display numbers draw zeros as O. Semantics keep the real text.
+  static String calmText(String text) => text.toUpperCase().replaceAll('0', 'O');
+
   /// Keeps the full line box even where the text's own metrics would trim
   /// it (first line ascent / last line descent).
   static const TextHeightBehavior calmHeight = TextHeightBehavior(
@@ -143,7 +149,7 @@ class LBCellText extends StatelessWidget {
     final c = color ?? context.lb.lime;
     if (!LB.cellType) {
       Widget body = Text(
-        text.toUpperCase(),
+        calmText(text),
         maxLines: 1,
         softWrap: false,
         style: calmStyle(cell, c, glow: glow),

@@ -296,7 +296,15 @@ class _LBRollingNumberState extends State<LBRollingNumber>
         child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
-          child: _buildText(context, text, plan, styleOverride: style),
+          child: _buildText(
+            context,
+            LBCellText.calmText(text),
+            LBRollPlan.of(
+              LBCellText.calmText(plan.from.join()),
+              LBCellText.calmText(text),
+            ),
+            styleOverride: style,
+          ),
         ),
       );
     }

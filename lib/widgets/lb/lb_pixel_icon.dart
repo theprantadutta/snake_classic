@@ -96,7 +96,7 @@ class LBPixelIcon extends StatelessWidget {
     LBIcon.skull: Icons.sentiment_very_dissatisfied_rounded,
     LBIcon.sound: Icons.volume_up_rounded,
     LBIcon.star: Icons.star_rounded,
-    LBIcon.swords: Icons.sports_mma_rounded,
+    LBIcon.swords: Icons.sports_esports_rounded,
     LBIcon.target: Icons.track_changes_rounded,
     LBIcon.trophy: Icons.emoji_events_rounded,
     LBIcon.tv: Icons.ondemand_video_rounded,
