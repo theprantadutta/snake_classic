@@ -1489,6 +1489,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
       _matchActive = true;
       _myAliveLastTick = true;
       _predictor.reset();
+      _predictor.localClock = _multiplayerService.isLocalMatch;
       _matchTimer
         ..reset()
         ..start();
@@ -1745,6 +1746,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
           correctionPct:
               checked == 0 ? 0 : (_predictor.mispredictions * 100 ~/ checked),
           result: won ? 'win' : (result.isDraw ? 'draw' : 'loss'),
+          local: _predictor.localClock,
         ),
       );
     });

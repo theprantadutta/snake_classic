@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:signalr_netcore/ihub_protocol.dart' show MessageHeaders;
 import 'package:signalr_netcore/signalr_client.dart';
+import 'package:snake_classic/game/multiplayer/local_match/local_bot_match.dart';
+import 'package:snake_classic/game/multiplayer/local_match/local_match_room.dart';
 import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/models/multiplayer_error.dart';
 import 'package:snake_classic/models/multiplayer_game.dart';
@@ -168,6 +170,29 @@ class MultiplayerService {
   final _snapshotController = StreamController<MatchSnapshot>.broadcast();
   final _matchEndController = StreamController<MatchEndResult>.broadcast();
 
+  // ---- Local bot matches (docs/VERSUS_BOT_MATCHES_2026-12.md) -----------
+
+  /// The protocol this app speaks; the server sends `GameStarted.local`
+  /// only to apps that announced it.
+  static const int localMatchProtocol = 1;
+
+  /// A bot match this phone is playing (or has finished and is reporting).
+  /// While set, the match does not depend on the hub: server Ticks are
+  /// ignored and a dropped socket is not "reconnecting".
+  LocalBotMatch? _localMatch;
+  String? _localRoomCode;
+  Timer? _localSubmitTimer;
+  int _localSubmitAttempt = 0;
+  bool _localSubmitted = false;
+  DateTime? _localEndedAt;
+
+  /// Retry delays for reporting a finished local match; the server waits
+  /// 90 s past the match cap before it gives the match to the bot.
+  static const List<int> _localSubmitRetryMs = [0, 1000, 2000, 4000, 8000, 15000, 20000];
+
+  /// True while a local bot match owns the match on screen.
+  bool get isLocalMatch => _localMatch != null;
+
   MultiplayerService._internal();
 
   factory MultiplayerService() {
@@ -300,6 +325,8 @@ class MultiplayerService {
 
   /// Leave the current game and tear the connection down.
   Future<void> leaveGame() async {
+    // Leaving a local match forfeits it on the server too (LeaveRoom).
+    _endLocalMatch();
     try {
       final hub = _liveHub;
       if (_currentRoomCode != null && hub != null) {
@@ -369,6 +396,11 @@ class MultiplayerService {
   /// tiny frame and works against every server version. Resolves to the
   /// measured round trip, or null when nothing was measured.
   Future<Duration?> sendInput(Direction direction) async {
+    // A local match takes the turn on the next tick, with no round trip.
+    final local = _localMatch;
+    if (local != null) {
+      return local.queueInput(direction) ? Duration.zero : null;
+    }
     final roomCode = _currentRoomCode;
     final hub = _liveHub;
     if (roomCode == null || hub == null) return null;
@@ -582,6 +614,17 @@ class MultiplayerService {
           // MatchResumed reply re-syncs the snapshot mid-match.
           _hubConnection!.onreconnected(({connectionId}) {
             _isConnected = true;
+            _announceLocalMatches();
+            // A local match never left the phone: there is nothing to
+            // rejoin (a Reconnect would tell the server this phone lost it
+            // and forfeit it). Only a finished one still waiting to be
+            // reported needs the hub, and gets it now.
+            if (_localMatch != null) {
+              if (_localMatch!.isFinished && !_localSubmitted) {
+                _scheduleLocalSubmit(immediately: true);
+              }
+              return;
+            }
             _emitConnectionAction('connection_restored');
             final roomCode = _currentRoomCode;
             final queuedMode = _matchmakingMode;
@@ -617,8 +660,9 @@ class MultiplayerService {
           _hubConnection!.onreconnecting(({error}) {
             _isConnected = false;
             // Mid-match the board just froze with nothing to say why; the
-            // cubit shows "reconnecting" off this.
-            if (!_intentionalDisconnect) {
+            // cubit shows "reconnecting" off this. Not for a local match:
+            // its board never froze.
+            if (!_intentionalDisconnect && _localMatch == null) {
               _emitConnectionAction('connection_reconnecting');
             }
           });
@@ -629,12 +673,15 @@ class MultiplayerService {
             // release the guard so the next attempt isn't blocked.
             _isReconnecting = false;
             if (_intentionalDisconnect) return;
+            // A local match plays on; its report reconnects when it needs to.
+            if (_localMatch != null) return;
             _emitConnectionAction('connection_lost');
           });
 
           await _hubConnection!.start();
           _isConnected = true;
           _startHeartbeat();
+          _announceLocalMatches();
 
           AppLogger.network('Connected to SignalR hub: $hubUrl');
           return true;
@@ -991,16 +1038,147 @@ class MultiplayerService {
         _gameStreamController.add(_currentGame);
       }
 
+      final local = data['local'];
+      if (local is Map<String, dynamic> && _startLocalMatch(local, data['snapshot'])) {
+        return;
+      }
       _emitSnapshot(data['snapshot']);
     } catch (e) {
       AppLogger.error('Error handling GameStarted', e);
     }
   }
 
+  // ---- Local bot matches ----------------------------------------------
+
+  /// Tell the server this app can play bot matches on the phone. Every
+  /// (re)connect: the server only remembers it in memory. An older server
+  /// has no such method; that is fine.
+  void _announceLocalMatches() {
+    final hub = _liveHub;
+    if (hub == null) return;
+    hub.invoke('EnableLocalBotMatches', args: [localMatchProtocol]).catchError((Object e) {
+      AppLogger.info('Server does not offer local bot matches: $e');
+      return null;
+    });
+  }
+
+  /// Build the match the server seeded and play it here. False (and the
+  /// match stays server-run as far as this phone is concerned) only if the
+  /// payload is unusable, which the server never sends.
+  bool _startLocalMatch(Map<String, dynamic> local, Object? rawSnapshot) {
+    try {
+      if ((local['version'] as num?)?.toInt() != localMatchProtocol) return false;
+      if (rawSnapshot is! Map<String, dynamic>) return false;
+      final botUserId = local['bot_user_id']?.toString();
+      final initial = MatchSnapshot.fromJson(rawSnapshot);
+      final seats = [...initial.players]..sort((a, b) => a.playerIndex.compareTo(b.playerIndex));
+      if (botUserId == null || seats.length != 2) return false;
+      // The other seat is this player: the server only seeds one-human rooms.
+      final me = seats.firstWhere((s) => s.userId != botUserId).userId;
+
+      final room = LocalMatchRoom(
+        seed: (local['seed'] as num).toInt(),
+        boardSize: _boardSize,
+        seats: [
+          for (final s in seats)
+            LocalSeat(userId: s.userId, username: s.username, isBot: s.userId == botUserId),
+        ],
+        botProfile: LocalBotProfile.fromJson(local['bot_profile'] as Map<String, dynamic>),
+      );
+
+      // The server built the same opening from the same seed; a different
+      // one means the rules drifted. Play on (the server's replay decides),
+      // but say so.
+      if (room.food.$1 != initial.food.x || room.food.$2 != initial.food.y) {
+        AppLogger.warning(
+          'Local match opening differs from the server: food '
+          '${room.food} vs (${initial.food.x}, ${initial.food.y})',
+        );
+      }
+
+      _endLocalMatch();
+      _localRoomCode = _currentRoomCode;
+      _localSubmitted = false;
+      _localSubmitAttempt = 0;
+      _localEndedAt = null;
+      _localMatch = LocalBotMatch(
+        room: room,
+        humanUserId: me,
+        onSnapshot: (snapshot) {
+          if (_snapshotController.isClosed) return;
+          if (_currentGame?.isFinished ?? false) return;
+          _snapshotController.add(snapshot);
+        },
+        onEnded: (_) {
+          _localEndedAt = DateTime.now();
+          _scheduleLocalSubmit(immediately: true);
+        },
+      )..start();
+      AppLogger.info('Playing bot match $_localRoomCode on the phone');
+      return true;
+    } catch (e) {
+      AppLogger.error('Could not start a local bot match', e);
+      return false;
+    }
+  }
+
+  void _scheduleLocalSubmit({bool immediately = false}) {
+    _localSubmitTimer?.cancel();
+    if (_localMatch == null || _localSubmitted) return;
+    final i = _localSubmitAttempt.clamp(0, _localSubmitRetryMs.length - 1);
+    _localSubmitTimer = Timer(
+      Duration(milliseconds: immediately ? 0 : _localSubmitRetryMs[i]),
+      _submitLocalMatch,
+    );
+  }
+
+  /// Report the finished match. The server replays it and answers with
+  /// GameEnded, which ends the match here like any other.
+  Future<void> _submitLocalMatch() async {
+    final match = _localMatch;
+    final roomCode = _localRoomCode;
+    if (match == null || roomCode == null || _localSubmitted) return;
+    _localSubmitAttempt++;
+    try {
+      if (_liveHub == null && !await _connectSignalR()) {
+        throw StateError('hub unreachable');
+      }
+      final result = await _liveHub!.invoke(
+        'SubmitLocalMatch',
+        args: [roomCode, match.submission()],
+      );
+      _localSubmitted = true;
+      AppLogger.info('Local match $roomCode reported: $result');
+      // GameEnded follows. If it somehow never does, the cubit's
+      // no-result timers take the player back to the lobby.
+    } catch (e) {
+      AppLogger.warning('Reporting local match $roomCode failed (try $_localSubmitAttempt): $e');
+      final endedAt = _localEndedAt;
+      final waited = endedAt == null ? Duration.zero : DateTime.now().difference(endedAt);
+      if (waited < const Duration(seconds: 60)) {
+        _scheduleLocalSubmit();
+      } else {
+        // Out of time: the server will give this match to the bot. Let the
+        // cubit's connection handling explain it.
+        _endLocalMatch();
+        _emitConnectionAction('connection_lost');
+      }
+    }
+  }
+
+  void _endLocalMatch() {
+    _localSubmitTimer?.cancel();
+    _localSubmitTimer = null;
+    _localMatch?.stop();
+    _localMatch = null;
+    _localRoomCode = null;
+  }
+
   // ---- Server-authoritative match handlers ----
 
   /// The Tick payload IS the snapshot object directly.
   void _handleTick(List<Object?>? arguments) {
+    if (_localMatch != null) return; // the phone is the clock
     final data = _firstArgAsMap(arguments);
     if (data == null) return;
     _emitSnapshot(data);
@@ -1027,6 +1205,7 @@ class MultiplayerService {
       gameSettings: {...?_currentGame?.gameSettings, 'boardSize': _boardSize},
     );
     _gameStreamController.add(_currentGame);
+    if (_localMatch != null) return; // the phone is the clock
     _emitSnapshot(data['snapshot']);
   }
 
@@ -1049,6 +1228,7 @@ class MultiplayerService {
 
     try {
       final result = MatchEndResult.fromJson(data);
+      _endLocalMatch();
 
       final game = _currentGame;
       if (game != null) {
@@ -1355,6 +1535,7 @@ class MultiplayerService {
 
   /// Dispose the service.
   void dispose() {
+    _endLocalMatch();
     _stopHeartbeat();
     _disconnectSignalR();
     _gameStreamController.close();

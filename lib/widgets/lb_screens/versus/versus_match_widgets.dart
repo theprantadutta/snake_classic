@@ -1,8 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/models/snake_coins.dart';
+import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
+import 'package:snake_classic/services/ads/ad_service.dart';
+import 'package:snake_classic/services/analytics/analytics_facade.dart';
+import 'package:snake_classic/services/analytics/versus_events.dart';
+import 'package:snake_classic/widgets/ads/reward_toast.dart';
+import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/presentation/bloc/multiplayer/multiplayer_cubit.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
@@ -319,6 +328,110 @@ class VersusRewardLine extends StatelessWidget {
   }
 }
 
+/// "2× COINS · AD" under a Versus win (opt-in rewarded ad, Dec 2026): once
+/// the settlement has paid the win's coins, watching an ad pays them again
+/// through CoinsCubit, like solo's double-coins button. Hidden without ads
+/// (Pro), on a loss or draw, before the coins land, and once used.
+class VersusDoubleCoinsButton extends StatefulWidget {
+  const VersusDoubleCoinsButton({super.key});
+
+  @override
+  State<VersusDoubleCoinsButton> createState() => _VersusDoubleCoinsButtonState();
+}
+
+class _VersusDoubleCoinsButtonState extends State<VersusDoubleCoinsButton> {
+  bool _used = false;
+  bool _busy = false;
+  bool _shownLogged = false;
+
+  AnalyticsFacade? get _analytics =>
+      getIt.isRegistered<AnalyticsFacade>() ? getIt<AnalyticsFacade>() : null;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_used) return const SizedBox.shrink();
+    if (!getIt.isRegistered<AdService>() || !getIt<AdService>().adsEnabled) {
+      return const SizedBox.shrink();
+    }
+    return BlocBuilder<MultiplayerCubit, MultiplayerState>(
+      buildWhen: (prev, curr) =>
+          prev.settlementStatus != curr.settlementStatus || prev.settlement != curr.settlement,
+      builder: (context, state) {
+        final settled = state.settlement;
+        if (state.settlementStatus != SettlementStatus.applied ||
+            settled == null ||
+            settled.coinsAwarded <= 0) {
+          return const SizedBox.shrink();
+        }
+        if (!_shownLogged) {
+          _shownLogged = true;
+          unawaited(_analytics?.trackVersusDoubleCoins(stage: 'shown'));
+        }
+        final l10n = AppLocalizations.of(context)!;
+        final p = context.lb;
+        final cell = context.lbCell;
+        return Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: LBBlock(
+            kind: LBBlockKind.gold,
+            height: cell * 2.8,
+            alignment: Alignment.center,
+            semanticLabel: l10n.lbGoDoubleCoins,
+            onTap: _busy ? null : () => _watch(settled.coinsAwarded),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const LBPixelIcon(LBIcon.coin, cell: 3, color: LB.gold),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.lbGoDoubleCoins,
+                  style: LBText.button(p, color: LB.gold, size: 13.5).copyWith(letterSpacing: 2),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _watch(int coins) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ads = getIt<AdService>();
+    final coinsCubit = context.read<CoinsCubit>();
+    // Captured before the ad: onReward fires after it closes, across an
+    // async gap where reading context is unsafe.
+    final messenger = ScaffoldMessenger.of(context);
+    final noAd = arcadeSnackBar(context, message: l10n.goNoAdAvailable);
+    final loading = arcadeSnackBar(context, message: l10n.rvoLoadingAd);
+    final analytics = _analytics;
+    setState(() => _busy = true);
+    unawaited(analytics?.trackVersusDoubleCoins(stage: 'tapped'));
+    final outcome = await ads.showRewardedOrWait(
+      onWaitStart: () => messenger.showSnackBar(loading),
+      placement: 'versus_double_coins',
+      onReward: () {
+        coinsCubit.earnCoins(
+          CoinEarningSource.watchedAd,
+          customAmount: coins,
+          itemName: 'Versus win coins 2x',
+          metadata: const {'doubled': true, 'source': 'versus'},
+        );
+        unawaited(analytics?.trackVersusDoubleCoins(stage: 'rewarded'));
+        if (mounted) setState(() => _used = true);
+        showRewardToast(messenger, l10n.goCoinsDoubled(coins), icon: Icons.monetization_on);
+      },
+    );
+    if (mounted) setState(() => _busy = false);
+    if (outcome == RewardedOutcome.unavailable) {
+      unawaited(analytics?.trackVersusDoubleCoins(stage: 'unavailable'));
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(noAd);
+    }
+  }
+}
+
 enum VersusOutcome { victory, defeat, draw }
 
 /// The match verdict (render 20), shown in a dialog over the frozen board.
@@ -440,6 +553,7 @@ class VersusResultCard extends StatelessWidget {
                 if (lengths != null) statRow(l10n.lbLength, lengths!),
                 if (survived != null) statRow(l10n.lbSurvived, survived!),
                 const VersusRewardLine(),
+                if (outcome == VersusOutcome.victory) const VersusDoubleCoinsButton(),
                 SizedBox(height: cell * .7),
                 if (onRematch != null)
                   LBBlock(

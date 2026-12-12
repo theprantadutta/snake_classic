@@ -83,6 +83,15 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `sleighther_enabled` | true | bool |
 | `sleighther_start` | 20261215 | yyyymmdd, 20260101–20991231 |
 | `sleighther_end` | 20270101 | yyyymmdd (last day, inclusive), 20260101–20991231 |
+| `versus_local_bot` | true | bool (SERVER reads it) |
+| `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
+| `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |
+
+**Versus knobs (server-side, Dec 2026).** The app ignores these; the backend
+reads them (`VersusTuning`). `versus_local_bot` is the kill switch for bot
+matches played on the phone; `versus_rookie_pct` / `versus_rookie_matches`
+run the `versus_rookie_v1` test (arm = FNV-1a of `versus_rookie_v1:{userId}`
+% 100 < pct). Design: `docs/VERSUS_BOT_MATCHES_2026-12.md`.
 
 **Sleighther window (8.4.0+).** The limited free winter theme exists from
 `sleighther_start` 00:00 through the end of `sleighther_end`, on each
