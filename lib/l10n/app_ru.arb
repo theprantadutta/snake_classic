@@ -1727,6 +1727,7 @@
   "lbGoReviveWatchAd": "СМОТРЕТЬ РЕКЛАМУ",
   "lbGoReviveOrCoins": "или {cost}¢",
   "lbGoReviveFreePro": "БЕСПЛАТНО · PRO",
+  "lbGoReviveTimedOut": "ВРЕМЯ ВЫШЛО",
   "lbGoEarned": "+{coins}¢ ЗАРАБОТАНО",
   "lbGoRewardsLine": "заданий готово: {ready} · +{coins}¢ · +{xp} XP",
   "lbGoNothingToClaim": "забирать пока нечего · играй дальше",

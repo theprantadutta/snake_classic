@@ -2953,6 +2953,10 @@
   "@lbGoReviveFreePro": {
     "description": "Game-over revive block for Pro players (revive is free)"
   },
+  "lbGoReviveTimedOut": "TIMED OUT",
+  "@lbGoReviveTimedOut": {
+    "description": "Game-over revive block once its countdown ran out (greyed, no longer tappable)"
+  },
   "lbGoEarned": "+{coins}¢ EARNED",
   "@lbGoEarned": {
     "description": "Coins earned this run",

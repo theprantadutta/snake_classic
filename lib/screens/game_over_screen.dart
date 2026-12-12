@@ -1254,13 +1254,43 @@ class _GameOverActionsState extends State<_GameOverActions> {
                         Expanded(flex: 5, child: again),
                         Expanded(
                           flex: 3,
-                          child: LBBlock(
+                          // Lit while it can be taken (owner, 2026-12-12: the
+                          // outline-only tile went unseen beside AGAIN): a warm
+                          // gold wash and glow under a full-strength gold
+                          // stroke. Not the solid gold of the Pro CTA, so AGAIN
+                          // stays the primary action. Grey once it times out.
+                          child: DecoratedBox(
+                            decoration: canContinue
+                                ? BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      LB.blockRadius,
+                                    ),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        LB.gold.withValues(alpha: .26),
+                                        LB.gold.withValues(alpha: .12),
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: LB.gold.withValues(alpha: .28),
+                                        blurRadius: 16,
+                                      ),
+                                    ],
+                                  )
+                                : const BoxDecoration(),
+                            child: LBBlock(
                             kind: canContinue
                                 ? LBBlockKind.gold
                                 : LBBlockKind.muted,
+                            selected: canContinue,
                             height: cell * 5,
                             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-                            semanticLabel: isPro
+                            semanticLabel: !canContinue
+                                ? '${l10n.lbGoRevive}, ${l10n.lbGoReviveTimedOut}'
+                                : isPro
                                 ? '${l10n.lbGoRevive}, ${l10n.lbGoReviveFreePro}'
                                 : '${l10n.lbGoRevive}, ${l10n.lbGoReviveWatchAd}',
                             onTap: canContinue
@@ -1317,7 +1347,30 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                 // (rewarded-ad disclosure: the player knows it is
                                 // an ad before choosing it).
                                 if (!canContinue)
-                                  const Spacer()
+                                  Expanded(
+                                    child: LBFitHeight(
+                                    alignment: AlignmentDirectional.bottomStart,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        LBPixelIcon(
+                                          LBIcon.hourglass,
+                                          cell: 3,
+                                          color: p.inkDim,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          l10n.lbGoReviveTimedOut,
+                                          style: LBText.button(
+                                            p,
+                                            color: p.inkDim,
+                                            size: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  )
                                 else
                                 Expanded(
                                   child: LBFitHeight(
@@ -1375,6 +1428,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                 ),
                               ],
                             ),
+                          ),
                           ),
                         ),
                       ],

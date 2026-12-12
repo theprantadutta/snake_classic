@@ -1727,6 +1727,7 @@
   "lbGoReviveWatchAd": "VER ANÚNCIO",
   "lbGoReviveOrCoins": "ou {cost}¢",
   "lbGoReviveFreePro": "GRÁTIS · PRO",
+  "lbGoReviveTimedOut": "TEMPO ESGOTADO",
   "lbGoEarned": "+{coins}¢ GANHAS",
   "lbGoRewardsLine": "{ready} diários prontos · +{coins}¢ · +{xp} XP",
   "lbGoNothingToClaim": "nada para resgatar ainda · continue jogando",

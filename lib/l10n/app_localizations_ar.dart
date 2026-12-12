@@ -5829,6 +5829,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lbGoReviveFreePro => 'مجانًا · PRO';
 
   @override
+  String get lbGoReviveTimedOut => 'انتهى الوقت';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ مكتسبة';
   }

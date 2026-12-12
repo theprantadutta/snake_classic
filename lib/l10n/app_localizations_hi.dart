@@ -5836,6 +5836,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lbGoReviveFreePro => 'मुफ़्त · PRO';
 
   @override
+  String get lbGoReviveTimedOut => 'समय ख़त्म';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ कमाए';
   }

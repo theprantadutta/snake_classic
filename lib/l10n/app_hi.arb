@@ -1727,6 +1727,7 @@
   "lbGoReviveWatchAd": "विज्ञापन देखें",
   "lbGoReviveOrCoins": "या {cost}¢",
   "lbGoReviveFreePro": "मुफ़्त · PRO",
+  "lbGoReviveTimedOut": "समय ख़त्म",
   "lbGoEarned": "+{coins}¢ कमाए",
   "lbGoRewardsLine": "{ready} दैनिक तैयार · +{coins}¢ · +{xp} XP",
   "lbGoNothingToClaim": "अभी लेने को कुछ नहीं · खेलते रहिए",

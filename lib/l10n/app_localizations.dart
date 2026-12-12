@@ -10432,6 +10432,12 @@ abstract class AppLocalizations {
   /// **'FREE · PRO'**
   String get lbGoReviveFreePro;
 
+  /// Game-over revive block once its countdown ran out (greyed, no longer tappable)
+  ///
+  /// In en, this message translates to:
+  /// **'TIMED OUT'**
+  String get lbGoReviveTimedOut;
+
   /// Coins earned this run
   ///
   /// In en, this message translates to:

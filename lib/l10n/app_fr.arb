@@ -1727,6 +1727,7 @@
   "lbGoReviveWatchAd": "VOIR UNE PUB",
   "lbGoReviveOrCoins": "ou {cost}¢",
   "lbGoReviveFreePro": "GRATUIT · PRO",
+  "lbGoReviveTimedOut": "TEMPS ÉCOULÉ",
   "lbGoEarned": "+{coins}¢ GAGNÉS",
   "lbGoRewardsLine": "défis prêts : {ready} · +{coins}¢ · +{xp} XP",
   "lbGoNothingToClaim": "rien à récupérer · continue à jouer",

@@ -5919,6 +5919,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lbGoReviveFreePro => 'GRATUIT · PRO';
 
   @override
+  String get lbGoReviveTimedOut => 'TEMPS ÉCOULÉ';
+
+  @override
   String lbGoEarned(String coins) {
     return '+$coins¢ GAGNÉS';
   }

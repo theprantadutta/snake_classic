@@ -1727,6 +1727,7 @@
   "lbGoReviveWatchAd": "VER ANUNCIO",
   "lbGoReviveOrCoins": "o {cost}¢",
   "lbGoReviveFreePro": "GRATIS · PRO",
+  "lbGoReviveTimedOut": "SE ACABÓ",
   "lbGoEarned": "+{coins}¢ GANADAS",
   "lbGoRewardsLine": "{ready} diarios listos · +{coins}¢ · +{xp} XP",
   "lbGoNothingToClaim": "nada que reclamar aún · sigue jugando",
