@@ -6406,6 +6406,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lbCtrlStickSub => 'flutuante';
 
   @override
+  String get lbCtrlTagSwipe => 'Clássico';
+
+  @override
+  String get lbCtrlTagDpad => 'Preciso';
+
+  @override
+  String get lbCtrlTagTurn => 'Tranquilo';
+
+  @override
+  String get lbCtrlTagStick => 'Favorito do criador';
+
+  @override
+  String get gameJoystickHintDetail =>
+      'Deslize para cima, baixo, esquerda ou direita';
+
+  @override
   String get lbGameplay => 'JOGABILIDADE';
 
   @override

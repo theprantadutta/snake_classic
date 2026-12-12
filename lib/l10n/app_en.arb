@@ -3697,6 +3697,26 @@
   "@lbCtrlStickSub": {
     "description": "Control layout subline"
   },
+  "lbCtrlTagSwipe": "Classic",
+  "@lbCtrlTagSwipe": {
+    "description": "Tag on the Swipe control choice"
+  },
+  "lbCtrlTagDpad": "Precise",
+  "@lbCtrlTagDpad": {
+    "description": "Tag on the D-pad control choice"
+  },
+  "lbCtrlTagTurn": "Relaxed",
+  "@lbCtrlTagTurn": {
+    "description": "Tag on the Turn buttons control choice"
+  },
+  "lbCtrlTagStick": "Creator's favorite",
+  "@lbCtrlTagStick": {
+    "description": "Tag on the floating stick control choice (the developer's own pick)"
+  },
+  "gameJoystickHintDetail": "Slide up, down, left or right",
+  "@gameJoystickHintDetail": {
+    "description": "Second line under 'Push to steer' on the floating stick: the four directions"
+  },
   "lbGameplay": "GAMEPLAY",
   "@lbGameplay": {
     "description": "Section label"

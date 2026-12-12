@@ -11212,6 +11212,36 @@ abstract class AppLocalizations {
   /// **'floating'**
   String get lbCtrlStickSub;
 
+  /// Tag on the Swipe control choice
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get lbCtrlTagSwipe;
+
+  /// Tag on the D-pad control choice
+  ///
+  /// In en, this message translates to:
+  /// **'Precise'**
+  String get lbCtrlTagDpad;
+
+  /// Tag on the Turn buttons control choice
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed'**
+  String get lbCtrlTagTurn;
+
+  /// Tag on the floating stick control choice (the developer's own pick)
+  ///
+  /// In en, this message translates to:
+  /// **'Creator\'s favorite'**
+  String get lbCtrlTagStick;
+
+  /// Second line under 'Push to steer' on the floating stick: the four directions
+  ///
+  /// In en, this message translates to:
+  /// **'Slide up, down, left or right'**
+  String get gameJoystickHintDetail;
+
   /// Section label
   ///
   /// In en, this message translates to:

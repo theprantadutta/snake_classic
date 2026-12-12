@@ -340,6 +340,16 @@ class _PauseOverlayState extends State<PauseOverlay> {
                             child: LBControlChoice(
                               title: label,
                               subtitle: sub,
+                              tag: LBControlChoice.tagFor(
+                                l10n,
+                                onScreen: dPad,
+                                layout: layout,
+                              ).text,
+                              favorite: LBControlChoice.tagFor(
+                                l10n,
+                                onScreen: dPad,
+                                layout: layout,
+                              ).favorite,
                               selected: dPad
                                   ? settings.dPadEnabled &&
                                         settings.controlLayout == layout
@@ -600,12 +610,37 @@ class LBControlChoice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.preview,
+    this.tag,
+    this.favorite = false,
   });
 
   final String title;
   final String subtitle;
   final bool selected;
   final VoidCallback onTap;
+
+  /// A short chip above the preview ("Classic", "Precise", ...). Every
+  /// choice in a row should carry one so the previews stay aligned.
+  final String? tag;
+
+  /// Draws [tag] in gold: the creator's own pick, the floating stick.
+  final bool favorite;
+
+  /// The tag for each control style, in one place for every picker
+  /// (controls intro, pause sheet, settings). The stick is the creator's
+  /// favourite and the default for new installs (2026-12-12).
+  static ({String text, bool favorite}) tagFor(
+    AppLocalizations l10n, {
+    required bool onScreen,
+    required ControlLayout layout,
+  }) {
+    if (!onScreen) return (text: l10n.lbCtrlTagSwipe, favorite: false);
+    return switch (layout) {
+      ControlLayout.dPad => (text: l10n.lbCtrlTagDpad, favorite: false),
+      ControlLayout.turnButtons => (text: l10n.lbCtrlTagTurn, favorite: false),
+      ControlLayout.joystick => (text: l10n.lbCtrlTagStick, favorite: true),
+    };
+  }
 
   /// What the gameplay screen looks like with this control, shown above the
   /// title so nobody has to pick blind. See ControlLayoutPreview.
@@ -629,6 +664,22 @@ class LBControlChoice extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (tag != null) ...[
+              // One height for every chip: a long tag scales down to fit a
+              // narrow card, and a shorter chip would shift that card's
+              // preview out of line with its neighbours.
+              SizedBox(
+                height: 20,
+                child: Center(
+                  child: _ControlTag(
+                    text: tag!,
+                    favorite: favorite,
+                    onFill: selected ? fg : null,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+            ],
             if (preview != null) ...[preview!, const SizedBox(height: 8)],
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -654,6 +705,62 @@ class LBControlChoice extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ControlTag extends StatelessWidget {
+  const _ControlTag({required this.text, required this.favorite, this.onFill});
+
+  final String text;
+  final bool favorite;
+
+  /// The block's foreground when it is selected (a solid lime fill), where
+  /// gold and muted ink would not read.
+  final Color? onFill;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.lb;
+    final fill = onFill;
+    if (fill != null) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+          decoration: BoxDecoration(
+            color: fill.withValues(alpha: favorite ? .16 : 0),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: fill.withValues(alpha: .5)),
+          ),
+          child: Text(
+            text.toUpperCase(),
+            maxLines: 1,
+            style: LBText.button(p, color: fill, size: 8.5)
+                .copyWith(letterSpacing: 1.1),
+          ),
+        ),
+      );
+    }
+    final color = favorite ? LB.gold : p.inkMuted;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+        decoration: BoxDecoration(
+          color: favorite ? LB.goldFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: favorite ? LB.goldStroke : p.ink.withValues(alpha: .28),
+          ),
+        ),
+        child: Text(
+          text.toUpperCase(),
+          maxLines: 1,
+          style: LBText.button(p, color: color, size: 8.5)
+              .copyWith(letterSpacing: 1.1),
         ),
       ),
     );

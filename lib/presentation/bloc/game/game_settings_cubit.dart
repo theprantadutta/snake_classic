@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/services/statistics_service.dart';
@@ -85,11 +89,15 @@ class GameSettingsCubit extends Cubit<GameSettingsState> {
       final savedBoardSize = await _storageService.getBoardSize();
       final crashFeedbackDuration = await _storageService
           .getCrashFeedbackDuration();
-      final dPadEnabled = await _storageService.isDPadEnabled();
+      var dPadEnabled = await _storageService.isDPadEnabled();
       final dPadPosition = await _storageService.getDPadPosition();
       // Device-local feel preferences: never synced, never cleared on
       // logout (see device_preferences).
-      final controlLayout = await _storageService.getControlLayout();
+      var controlLayout = await _storageService.getControlLayout();
+      if (await applyNewInstallStickDefault(dPadEnabled, controlLayout)) {
+        dPadEnabled = true;
+        controlLayout = ControlLayout.joystick;
+      }
       final snapMovementEnabled =
           await _storageService.isSnapMovementEnabled();
       final controlSize = await _storageService.getControlSize();
@@ -298,6 +306,44 @@ class GameSettingsCubit extends Cubit<GameSettingsState> {
   }
 
   /// Update D-Pad enabled setting
+  /// Set once per install, the first time settings load on 8.6+.
+  static const newInstallStickDefaultKey = 'controls_default_stick_v1';
+
+  /// The floating stick is the default control for NEW installs (owner,
+  /// 2026-12-12); everyone who installed earlier keeps what they have.
+  ///
+  /// Decided once, on the first settings load of a build that has this: an
+  /// install that has not started a game and has not seen the controls intro
+  /// (`controls_intro_seen_v1`), still on the old default (swipe), gets the
+  /// stick. Any other install is left alone, and the flag is set either way,
+  /// so a later swipe choice is never overridden. FirstRunService has already
+  /// classified installs that predate its counter (main.dart runs
+  /// migrateExistingInstall before any cubit loads), so an old player who
+  /// never updated in between still counts as played.
+  ///
+  /// Public for tests only: [initialize] needs Firebase.
+  @visibleForTesting
+  Future<bool> applyNewInstallStickDefault(
+    bool dPadEnabled,
+    ControlLayout layout,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey(newInstallStickDefaultKey)) return false;
+      await prefs.setBool(newInstallStickDefaultKey, true);
+      final fresh = FirstRunService().gamesStarted == 0 &&
+          !(prefs.getBool('controls_intro_seen_v1') ?? false);
+      if (!fresh || dPadEnabled || layout != ControlLayout.dPad) return false;
+      await _storageService.setDPadEnabled(true);
+      await _storageService.setControlLayout(ControlLayout.joystick);
+      AppLogger.info('Controls: new install, floating stick is the default');
+      return true;
+    } catch (e) {
+      AppLogger.error('Controls: new-install default failed', e);
+      return false;
+    }
+  }
+
   Future<void> setDPadEnabled(bool enabled) async {
     if (state.dPadEnabled == enabled) return;
 

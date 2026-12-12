@@ -6413,6 +6413,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lbCtrlStickSub => 'fluttuante';
 
   @override
+  String get lbCtrlTagSwipe => 'Classico';
+
+  @override
+  String get lbCtrlTagDpad => 'Preciso';
+
+  @override
+  String get lbCtrlTagTurn => 'Rilassato';
+
+  @override
+  String get lbCtrlTagStick => 'Il preferito del creatore';
+
+  @override
+  String get gameJoystickHintDetail => 'Scorri su, giù, a sinistra o a destra';
+
+  @override
   String get lbGameplay => 'GIOCO';
 
   @override

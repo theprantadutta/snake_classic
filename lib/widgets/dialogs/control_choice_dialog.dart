@@ -81,10 +81,18 @@ class ControlsIntroDialog extends StatelessWidget {
                 String sub,
                 bool onScreen,
                 ControlLayout layout,
-              ) => Expanded(
+              ) {
+                final tag = LBControlChoice.tagFor(
+                  l10n,
+                  onScreen: onScreen,
+                  layout: layout,
+                );
+                return Expanded(
                 child: LBControlChoice(
                   title: title,
                   subtitle: sub,
+                  tag: tag.text,
+                  favorite: tag.favorite,
                   selected: onScreen
                       ? s.dPadEnabled && s.controlLayout == layout
                       : !s.dPadEnabled,
@@ -101,6 +109,7 @@ class ControlsIntroDialog extends StatelessWidget {
                   ),
                 ),
               );
+              }
               return SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

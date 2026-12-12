@@ -6349,6 +6349,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lbCtrlStickSub => 'floating';
 
   @override
+  String get lbCtrlTagSwipe => 'Classic';
+
+  @override
+  String get lbCtrlTagDpad => 'Precise';
+
+  @override
+  String get lbCtrlTagTurn => 'Relaxed';
+
+  @override
+  String get lbCtrlTagStick => 'Creator\'s favorite';
+
+  @override
+  String get gameJoystickHintDetail => 'Slide up, down, left or right';
+
+  @override
   String get lbGameplay => 'GAMEPLAY';
 
   @override

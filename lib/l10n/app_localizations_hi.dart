@@ -6348,6 +6348,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lbCtrlStickSub => 'फ़्लोटिंग';
 
   @override
+  String get lbCtrlTagSwipe => 'क्लासिक';
+
+  @override
+  String get lbCtrlTagDpad => 'सटीक';
+
+  @override
+  String get lbCtrlTagTurn => 'आरामदायक';
+
+  @override
+  String get lbCtrlTagStick => 'क्रिएटर की पसंद';
+
+  @override
+  String get gameJoystickHintDetail => 'ऊपर, नीचे, बाएँ या दाएँ खिसकाएँ';
+
+  @override
   String get lbGameplay => 'गेमप्ले';
 
   @override

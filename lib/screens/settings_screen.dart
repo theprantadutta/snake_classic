@@ -213,6 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: LBControlChoice(
                 title: l10n.lbCtrlSwipe,
                 subtitle: l10n.lbCtrlSwipeSub,
+                tag: l10n.lbCtrlTagSwipe,
                 selected: !s.dPadEnabled,
                 onTap: () => _chooseControl(dPad: false),
                 preview: ControlLayoutPreview(
@@ -229,6 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: LBControlChoice(
                 title: l10n.lbCtrlDpad,
                 subtitle: l10n.lbCtrlDpadSub,
+                tag: l10n.lbCtrlTagDpad,
                 selected: on(ControlLayout.dPad),
                 onTap: () =>
                     _chooseControl(dPad: true, layout: ControlLayout.dPad),
@@ -246,6 +248,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: LBControlChoice(
                 title: l10n.lbCtrlTurn,
                 subtitle: l10n.lbCtrlTurnSub,
+                tag: l10n.lbCtrlTagTurn,
                 selected: on(ControlLayout.turnButtons),
                 onTap: () => _chooseControl(
                   dPad: true,
@@ -265,6 +268,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: LBControlChoice(
                 title: l10n.lbCtrlStick,
                 subtitle: l10n.lbCtrlStickSub,
+                tag: l10n.lbCtrlTagStick,
+                favorite: true,
                 selected: on(ControlLayout.joystick),
                 onTap: () =>
                     _chooseControl(dPad: true, layout: ControlLayout.joystick),

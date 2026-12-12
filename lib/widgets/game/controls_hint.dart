@@ -68,11 +68,24 @@ class _ControlsHintState extends State<ControlsHint>
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: p.lime.withValues(alpha: .55)),
               ),
-              child: Text(
-                text.toUpperCase(),
-                textAlign: TextAlign.center,
-                style: LBText.button(p, color: p.lime, size: 13)
-                    .copyWith(letterSpacing: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    text.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: LBText.button(p, color: p.lime, size: 13)
+                        .copyWith(letterSpacing: 2),
+                  ),
+                  if (widget.controlScheme == 'joystick') ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.gameJoystickHintDetail,
+                      textAlign: TextAlign.center,
+                      style: LBText.body(p, color: p.ink, size: 11),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

@@ -6370,6 +6370,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lbCtrlStickSub => 'عائمة';
 
   @override
+  String get lbCtrlTagSwipe => 'كلاسيكي';
+
+  @override
+  String get lbCtrlTagDpad => 'دقيق';
+
+  @override
+  String get lbCtrlTagTurn => 'مريح';
+
+  @override
+  String get lbCtrlTagStick => 'المفضّل لدى المطوّر';
+
+  @override
+  String get gameJoystickHintDetail =>
+      'حرّك لأعلى أو لأسفل أو يسارًا أو يمينًا';
+
+  @override
   String get lbGameplay => 'اللعب';
 
   @override

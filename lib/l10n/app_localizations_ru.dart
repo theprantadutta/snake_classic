@@ -6395,6 +6395,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lbCtrlStickSub => 'плавающий';
 
   @override
+  String get lbCtrlTagSwipe => 'Классика';
+
+  @override
+  String get lbCtrlTagDpad => 'Точность';
+
+  @override
+  String get lbCtrlTagTurn => 'Спокойно';
+
+  @override
+  String get lbCtrlTagStick => 'Выбор автора';
+
+  @override
+  String get gameJoystickHintDetail => 'Ведите вверх, вниз, влево или вправо';
+
+  @override
   String get lbGameplay => 'ГЕЙМПЛЕЙ';
 
   @override

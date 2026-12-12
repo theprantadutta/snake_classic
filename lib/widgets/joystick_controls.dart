@@ -202,15 +202,27 @@ class _FloatingJoystickState extends State<FloatingJoystick> {
                     fit: BoxFit.scaleDown,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          LBPixelIcon(LBIcon.plus, cell: 3.4, color: p.lime.withValues(alpha: .7 * ink)),
-                          const SizedBox(width: 10),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              LBPixelIcon(LBIcon.plus, cell: 3.4, color: p.lime.withValues(alpha: .7 * ink)),
+                              const SizedBox(width: 10),
+                              Text(
+                                l10n.gameJoystickHint.toUpperCase(),
+                                style: LBText.button(p, color: p.head.withValues(alpha: .75 * ink), size: 11)
+                                    .copyWith(letterSpacing: 2.2),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          // The four directions spelled out: "push" alone
+                          // left new players unsure which way did what.
                           Text(
-                            l10n.gameJoystickHint.toUpperCase(),
-                            style: LBText.button(p, color: p.head.withValues(alpha: .75 * ink), size: 11)
-                                .copyWith(letterSpacing: 2.2),
+                            l10n.gameJoystickHintDetail,
+                            style: LBText.body(p, color: p.ink.withValues(alpha: .6 * ink), size: 10),
                           ),
                         ],
                       ),
