@@ -26,3 +26,4 @@ export 'lb_scaffold.dart';
 export 'lb_sheet.dart';
 export 'lb_stagger_in.dart';
 export 'lb_swipe_compass.dart';
+export 'lb_text_action.dart';

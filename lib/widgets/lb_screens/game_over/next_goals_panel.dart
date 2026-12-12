@@ -173,7 +173,8 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LBSectionLabel(l10n.goNextUp, color: p.lime),
-        for (final row in rows) ...[row, const SizedBox(height: 4)],
+        // Blocks keep their own space (LB.blockSpace); no extra gap.
+        ...rows,
       ],
     );
   }

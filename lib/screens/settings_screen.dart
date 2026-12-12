@@ -225,7 +225,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlDpad,
@@ -243,7 +242,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlTurn,
@@ -263,7 +261,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
             Expanded(
               child: LBControlChoice(
                 title: l10n.lbCtrlStick,

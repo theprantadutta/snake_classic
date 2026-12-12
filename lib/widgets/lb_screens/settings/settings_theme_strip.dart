@@ -74,7 +74,7 @@ class _SettingsThemeStripState extends State<SettingsThemeStrip> {
         // Slot = swatch + the inset on both sides, or an equal share of the
         // row when that is bigger.
         final itemWidth = math.max(
-          swatch + LB.inset * 2 + 4,
+          swatch + LB.blockSpace * 2,
           box.maxWidth / themes.length,
         );
         _revealCurrent(itemWidth);
@@ -139,8 +139,13 @@ class _Swatch extends StatelessWidget {
           LBFeedback.tap();
           onTap();
         },
+        // Same side space as an LBBlock: the first swatch lines up with
+        // the cards above, and swatches sit 8 dp apart like cards do.
         child: Padding(
-          padding: const EdgeInsets.all(LB.inset),
+          padding: const EdgeInsets.symmetric(
+            horizontal: LB.blockSpace,
+            vertical: LB.inset,
+          ),
           child: SizedBox(
             width: double.infinity,
             height: height,

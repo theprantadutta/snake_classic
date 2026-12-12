@@ -437,16 +437,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             ).copyWith(letterSpacing: 1.6),
                           ),
                         ),
-                        if (_runNumber > 0) ...[
-                          const SizedBox(width: 10),
-                          Text(
-                            l10n.lbGoRun(context.formatInt(_runNumber)),
-                            style: LBText.label(
-                              p,
-                              color: p.inkDim,
-                            ).copyWith(fontSize: 10.5),
-                          ),
-                        ],
+                        // RUN n was dropped from the headline (owner, 2026-12-12).
                       ],
                     )),
                   ),
@@ -580,23 +571,72 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             animation: reveal.action(
                               _GameOverActions.trophyRow,
                             ),
-                            child: LBRow(
-                              kind: LBBlockKind.gold,
-                              leading: const LBPixelIcon(
-                                LBIcon.trophy,
-                                cell: 3.4,
-                                color: LB.gold,
+                            // A line, not a box: the unlock is news, the
+                            // tap is a side trip.
+                            child: LBPressable(
+                              onTap: () {
+                                LBFeedback.tap();
+                                context.push(AppRoutes.achievements);
+                              },
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: LB.blockSpace + 8,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const LBPixelIcon(
+                                        LBIcon.trophy,
+                                        cell: 3,
+                                        color: LB.gold,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text.rich(
+                                          TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text:
+                                                    '${l10n.lbTrophies} · ${_recentAchievements.length}   ',
+                                                style: LBText.button(
+                                                  p,
+                                                  color: LB.gold,
+                                                  size: 12,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: _recentAchievements
+                                                    .map(
+                                                      (a) => a.localizedTitle(
+                                                        l10n,
+                                                      ),
+                                                    )
+                                                    .join(' · '),
+                                                style: LBText.body(
+                                                  p,
+                                                  size: 11.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Text(
+                                        '→',
+                                        style: LBText.button(
+                                          p,
+                                          color: LB.gold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              title:
-                                  '${l10n.lbTrophies} · ${_recentAchievements.length}',
-                              subtitle: _recentAchievements
-                                  .map((a) => a.localizedTitle(l10n))
-                                  .join(' · '),
-                              trailing: Text(
-                                '→',
-                                style: LBText.button(p, color: LB.gold),
-                              ),
-                              onTap: () => context.push(AppRoutes.achievements),
                             ),
                           ),
                         ],
@@ -614,8 +654,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // NEXT UP: today's dailies, Season XP, tomorrow's
                         // login reward. From the second game on, so the
                         // very first game-over stays about the run (C1).
+                        // Half a cell: the text row above already keeps
+                        // its own tap-target space under the words.
                         if (_runNumber >= 2) ...[
-                          SizedBox(height: cell),
+                          SizedBox(height: cell * .5),
                           BeatIn(
                             animation: reveal.action(
                               _GameOverActions.trophyRow,
@@ -1630,27 +1672,30 @@ class _GameOverActionsState extends State<_GameOverActions> {
               ),
             ),
           ),
-          // Then a section break, and the way out as an even pair.
-          SizedBox(height: cell),
+          // The way out: plain text, no boxes. AGAIN and REVIVE are the
+          // blocks that matter on this screen.
+          SizedBox(height: cell * .2),
           BeatIn(
             animation: reveal.action(_GameOverActions.homeRow),
             child: Row(
               children: [
                 Expanded(
-                  child: _SmallAction(
-                    kind: LBBlockKind.outline,
+                  child: LBTextAction(
                     icon: LBIcon.film,
                     label: l10n.lbGoWatchReplay,
+                    color: p.head,
+                    size: 13.5,
                     onTap: () => _replay(context),
                   ),
                 ),
+                Container(width: 1, height: 18, color: p.inkDim.withValues(alpha: .4)),
                 Expanded(
-                  child: _SmallAction(
-                    kind: LBBlockKind.outline,
+                  child: LBTextAction(
                     icon: LBIcon.back,
                     label: l10n.lbHome,
+                    color: p.head,
+                    size: 13.5,
                     onTap: () => _home(context),
-                    feedback: true,
                   ),
                 ),
               ],
@@ -1662,52 +1707,3 @@ class _GameOverActionsState extends State<_GameOverActions> {
   }
 }
 
-class _SmallAction extends StatelessWidget {
-  const _SmallAction({
-    required this.kind,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.feedback = false,
-  });
-
-  final LBBlockKind kind;
-  final LBIcon icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool feedback;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.lb;
-    final fg = LBBlock.foregroundOf(kind, p);
-    return LBBlock(
-      kind: kind,
-      height: context.lbCell * 2.8,
-      alignment: Alignment.center,
-      feedback: feedback,
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          LBPixelIcon(icon, cell: 3, color: fg),
-          const SizedBox(width: 10),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: LBText.button(
-                  p,
-                  color: fg,
-                  size: 12.5,
-                ).copyWith(letterSpacing: 1.4),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

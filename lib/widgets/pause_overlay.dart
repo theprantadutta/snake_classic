@@ -210,14 +210,12 @@ class _PauseOverlayState extends State<PauseOverlay> {
                         aside: l10n.lbRestartSub,
                         onTap: widget.onRestart,
                       ),
-                      const SizedBox(height: 8),
                       _PauseRow(
                         icon: LBIcon.gear,
                         title: l10n.lbPauseSettings,
                         aside: l10n.lbPauseSettingsSub,
                         onTap: () => _openSettings(context),
                       ),
-                      const SizedBox(height: 8),
                       _PauseRow(
                         icon: LBIcon.back,
                         title: l10n.lbQuit,
@@ -367,8 +365,6 @@ class _PauseOverlayState extends State<PauseOverlay> {
                               ),
                             ),
                           ),
-                          if (layout != ControlLayout.joystick)
-                            const SizedBox(width: 6),
                         ],
                       ],
                     ),

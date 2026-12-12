@@ -248,8 +248,10 @@ class LBSectionLabel extends StatelessWidget {
               style: LBText.label(p, color: color),
             ),
           ),
+          // Expanded, not Flexible: a loose child sits at the start of its
+          // half, so the aside never reached the right edge.
           if (trailing != null)
-            Flexible(
+            Expanded(
               child: Text(
                 trailing!.toUpperCase(),
                 maxLines: 1,

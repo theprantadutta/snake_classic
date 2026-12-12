@@ -521,32 +521,19 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
   }
 
   /// A quiet outline action with an icon (cancel, go back).
+  /// Cancel / go back while searching: text, not a box. The search
+  /// itself is what the screen is about.
   Widget _outlineAction({
     required String label,
     required LBIcon icon,
     required VoidCallback? onTap,
   }) {
     final p = context.lb;
-    return LBBlock(
-      height: context.lbCell * 2.4,
-      alignment: Alignment.center,
-      semanticLabel: label,
+    return LBTextAction(
+      icon: icon,
+      label: label.toUpperCase(),
+      color: p.inkMuted,
       onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          LBPixelIcon(icon, cell: 2.8, color: p.head),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LBText.button(p, size: 12.5).copyWith(letterSpacing: 2),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

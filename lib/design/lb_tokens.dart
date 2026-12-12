@@ -15,6 +15,10 @@ abstract class LB {
   /// between neighbours instead of the original 2 dp, which read as one
   /// solid wall of boxes. Set back to [inset] for the original look.
   static const double blockSpace = 4.0;
+
+  /// Distance from the screen edge to the edge of the outermost blocks on
+  /// a phone (see `context.lbGutter`).
+  static const double screenEdge = 16.0;
   static const double blockRadius = 6.0;
   static const double snakeCellRadius = 3.0;
   static const double headRadius = 5.0;
