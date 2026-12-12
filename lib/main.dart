@@ -485,6 +485,9 @@ Future<void> _bootstrap() async {
     PurchaseService().setUserIdGetter(() {
       return ApiService().currentUserId;
     });
+    PurchaseService().setCredentialCheck(
+      () => UnifiedUserService().hasRealCredential,
+    );
     AppLogger.info('Purchase service user ID getter wired');
 
     // A 401 clears the JWT. Re-mint it for the same Firebase session right
@@ -822,6 +825,9 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
       // don't wait on connectivity or a successful backend round-trip.
       await getIt<PremiumCubit>().recheckLocalExpiry();
       await UnifiedUserService().ensureBackendSession();
+      // A launch that started offline still owes its profile load (which is
+      // what arms sync for an anonymous account). No-op otherwise.
+      await UnifiedUserService().retryPendingBackendLoad();
       // Retry any pending offline purchases
       await PurchaseService().retryPendingVerifications();
       // Deliver anything the store now reports as paid that we have not

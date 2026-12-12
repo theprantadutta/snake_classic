@@ -325,6 +325,7 @@ class UnifiedUserService extends ChangeNotifier {
         _handleAuthStateChange,
       );
       AppLogger.success('Auth state listener set up');
+      _watchConnectivityForPendingLoad();
 
       // Check if user is already signed in
       final currentFirebaseUser = _auth.currentUser;
@@ -332,7 +333,11 @@ class UnifiedUserService extends ChangeNotifier {
         'Current Firebase user: ${currentFirebaseUser?.uid ?? "null"}',
       );
 
-      if (currentFirebaseUser != null) {
+      if (currentFirebaseUser != null &&
+          await _tryFastResume(currentFirebaseUser)) {
+        // Returning player: Home opens on the cached profile now, the usual
+        // backend load runs behind it (see _tryFastResume).
+      } else if (currentFirebaseUser != null) {
         AppLogger.user('Found existing user: ${currentFirebaseUser.uid}');
         _isInitializing = true;
         try {
@@ -420,6 +425,101 @@ class UnifiedUserService extends ChangeNotifier {
     }
   }
 
+  /// True when this session's profile load fell back to the cached profile
+  /// because the backend could not be reached (offline launch). That load is
+  /// also what arms the sync drain for an anonymous account and refreshes the
+  /// profile, so until it runs, progress made this session waited for the
+  /// NEXT online launch to reach the server. Cleared by a successful load.
+  bool _backendLoadPending = false;
+
+  StreamSubscription<bool>? _onlineSubscription;
+
+  /// Re-runs a profile load that failed for lack of a connection. Called when
+  /// the device comes back online and on app resume. Never changes who is
+  /// signed in: it loads the same Firebase account. No-op otherwise.
+  Future<void> retryPendingBackendLoad() async {
+    if (!_backendLoadPending) return;
+    final firebaseUser = _auth.currentUser;
+    if (firebaseUser == null) return;
+    if (GetIt.I.isRegistered<ConnectivityService>() &&
+        !GetIt.I<ConnectivityService>().isOnline) {
+      return;
+    }
+    AppLogger.user('Back online: retrying the backend profile load');
+    try {
+      await _loadOrCreateUser(firebaseUser);
+    } catch (e) {
+      AppLogger.error('Pending backend load retry failed', e);
+    }
+  }
+
+  void _watchConnectivityForPendingLoad() {
+    if (_onlineSubscription != null ||
+        !GetIt.I.isRegistered<ConnectivityService>()) {
+      return;
+    }
+    _onlineSubscription = GetIt.I<ConnectivityService>()
+        .onlineStatusStream
+        .where((online) => online)
+        .listen((_) => unawaited(retryPendingBackendLoad()));
+  }
+
+  /// Fast resume for a returning player (Dec 2026 startup audit).
+  ///
+  /// A cold start used to hold the loading screen for three sequential
+  /// network calls (Firebase ID token, /auth/firebase, /auth/me), ~0.8–1.7 s
+  /// from South Asia, even though the device already held everything needed
+  /// to play: a JWT valid for days and the profile from the last launch.
+  ///
+  /// Taken ONLY when all of these hold, else the old blocking path runs:
+  /// - the stored JWT is valid for 5+ more minutes ([ApiService.isAuthenticated]);
+  /// - the cached session is a versioned envelope owned by THIS Firebase
+  ///   account ([decideCacheRestore] says restoreCached, not legacy);
+  /// - that envelope's backend id is the one the JWT was minted for.
+  ///
+  /// Then the cached profile is adopted at once and the normal
+  /// [_loadOrCreateUser] runs in the background: it re-mints the JWT,
+  /// refreshes the profile, arms sync, and notifies listeners exactly as
+  /// before, just after Home is up instead of before.
+  Future<bool> _tryFastResume(User firebaseUser) async {
+    try {
+      if (!_apiService.isAuthenticated) return false;
+      final session = await _loadCachedSession();
+      if (!canFastResume(
+        jwtValid: _apiService.isAuthenticated,
+        session: session,
+        firebaseUid: firebaseUser.uid,
+        jwtUserId: _apiService.currentUserId,
+      )) {
+        return false;
+      }
+      final cached = await _restoreOwnedCachedUser(
+        firebaseUser,
+        reason: 'fast resume',
+      );
+      final user = cached.user;
+      if (user == null) return false;
+
+      _currentUser = user;
+      _currentFirebaseUid = firebaseUser.uid;
+      AppLogger.user(
+        'Fast resume: cached profile for ${user.username}; '
+        'refreshing from the backend in the background',
+      );
+      notifyListeners();
+
+      unawaited(
+        _loadOrCreateUser(firebaseUser).catchError((Object e, StackTrace s) {
+          AppLogger.error('Background profile refresh failed', e, s);
+        }),
+      );
+      return true;
+    } catch (e) {
+      AppLogger.warning('Fast resume unavailable, loading normally: $e');
+      return false;
+    }
+  }
+
   Future<void> _handleAuthStateChange(User? firebaseUser) async {
     if (firebaseUser != null) {
       // Skip if initialize() is already handling the first load — for THAT
@@ -452,6 +552,7 @@ class UnifiedUserService extends ChangeNotifier {
       _currentUser = null;
       _currentFirebaseUid = null;
       _currentUserIsUnverifiedRebuild = false;
+      _backendLoadPending = false;
       notifyListeners();
     }
   }
@@ -534,6 +635,7 @@ class UnifiedUserService extends ChangeNotifier {
             AppLogger.success(
               'User loaded from backend: ${_currentUser?.username}',
             );
+            _backendLoadPending = false;
 
             // Kick off the first-sign-in cloud pull. Two guards:
             //
@@ -632,6 +734,7 @@ class UnifiedUserService extends ChangeNotifier {
             // so we don't lose offline-accurate fields (highScore, etc).
             await _restoreFromCacheOrCreate(firebaseUser,
                 reason: '/auth/me unreachable');
+            _backendLoadPending = true;
           }
         } else {
           // Backend auth failed entirely. This is the common offline path
@@ -644,6 +747,7 @@ class UnifiedUserService extends ChangeNotifier {
           // to 0/stale offline. Restore from cache when possible instead.
           await _restoreFromCacheOrCreate(firebaseUser,
               reason: 'backend auth failed (likely offline)');
+          _backendLoadPending = true;
         }
       } else {
         // Offline path - try to load cached session
@@ -651,6 +755,7 @@ class UnifiedUserService extends ChangeNotifier {
           firebaseUser,
           reason: 'no Firebase ID token (offline)',
         );
+        _backendLoadPending = true;
       }
 
       notifyListeners();
@@ -1937,6 +2042,7 @@ class UnifiedUserService extends ChangeNotifier {
   @override
   void dispose() {
     _authSubscription?.cancel();
+    _onlineSubscription?.cancel();
     super.dispose();
   }
 }

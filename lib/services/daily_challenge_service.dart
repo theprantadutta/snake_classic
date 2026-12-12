@@ -157,7 +157,17 @@ class DailyChallengeService extends ChangeNotifier {
   ///
   /// Returns whether the server answered with today's list, so a screen
   /// can tell "no challenges today" from "could not reach the server".
-  Future<bool> refreshChallenges() async {
+  Future<bool> refreshChallenges() {
+    // Single-flight: at launch the startup cache, the provider and the
+    // post-drain top-up all asked at once and each sent its own GET. A
+    // caller arriving while one is running shares its answer.
+    return _refreshInFlight ??=
+        _refreshChallenges().whenComplete(() => _refreshInFlight = null);
+  }
+
+  Future<bool>? _refreshInFlight;
+
+  Future<bool> _refreshChallenges() async {
     if (!ApiService().isAuthenticated) return false;
     _isLoading = true;
     notifyListeners();

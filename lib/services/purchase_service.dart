@@ -230,6 +230,19 @@ class PurchaseService {
     _userIdGetter = getUserId;
   }
 
+  /// Whether the signed-in account holds a real credential (not anonymous).
+  /// The backend refuses purchases for anonymous accounts
+  /// (ANONYMOUS_ACCOUNT_PURCHASE_BLOCKED), so a pending verification is kept
+  /// but not re-sent until this turns true, i.e. until the player signs in.
+  /// Unset (tests, early start) counts as "yes", the old behaviour.
+  bool Function()? _hasRealCredential;
+
+  void setCredentialCheck(bool Function() hasRealCredential) {
+    _hasRealCredential = hasRealCredential;
+  }
+
+  Future<void>? _retryInFlight;
+
   Future<void> initialize() async {
     // Idempotency guard — prevent double initialization when called from
     // both main.dart and PremiumCubit.initialize().
@@ -777,7 +790,14 @@ class PurchaseService {
 
   /// Retry all pending verifications. Called on app resume and connectivity
   /// restore. Uses the batch endpoint when several are pending.
-  Future<void> retryPendingVerifications() async {
+  Future<void> retryPendingVerifications() {
+    // Single-flight: the post-auth drain and the resume hook both call this
+    // at launch, and each used to send the same verify.
+    return _retryInFlight ??= _retryPendingVerifications()
+        .whenComplete(() => _retryInFlight = null);
+  }
+
+  Future<void> _retryPendingVerifications() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final pending = prefs.getStringList(_pendingVerificationsKey) ?? [];
@@ -788,6 +808,14 @@ class PurchaseService {
       );
       final apiService = ApiService();
       if (!apiService.isAuthenticated) return;
+      if (!(_hasRealCredential?.call() ?? true)) {
+        // Kept, not dropped: it is credited the moment the player signs in
+        // (the new account fires the post-auth drain again).
+        AppLogger.info(
+          'Pending verifications wait for sign-in (anonymous account)',
+        );
+        return;
+      }
 
       // Parse all pending entries. Anything unparseable is dropped: it can
       // never be sent, so keeping it would only pin the queue.

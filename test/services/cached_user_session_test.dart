@@ -375,4 +375,84 @@ void main() {
       expect(kCachedSessionSchemaVersion, greaterThanOrEqualTo(2));
     });
   });
+
+  group('canFastResume: only a session that is provably this account', () {
+    CachedUserSession owned({
+      String? firebaseUid = kFirebaseUid,
+      String? backendUserId = kBackendGuid,
+      bool isLegacy = false,
+    }) =>
+        CachedUserSession(
+          userJson: backendProfile(),
+          firebaseUid: firebaseUid,
+          backendUserId: backendUserId,
+          isLegacy: isLegacy,
+        );
+
+    test('a valid JWT and an envelope owned by this account resume', () {
+      expect(
+        canFastResume(
+          jwtValid: true,
+          session: owned(),
+          firebaseUid: kFirebaseUid,
+          jwtUserId: kBackendGuid,
+        ),
+        isTrue,
+      );
+    });
+
+    test('an expired JWT waits for sign-in', () {
+      expect(
+        canFastResume(
+          jwtValid: false,
+          session: owned(),
+          firebaseUid: kFirebaseUid,
+          jwtUserId: kBackendGuid,
+        ),
+        isFalse,
+      );
+    });
+
+    test('another Firebase account never gets this profile', () {
+      expect(
+        canFastResume(
+          jwtValid: true,
+          session: owned(),
+          firebaseUid: kOtherFirebaseUid,
+          jwtUserId: kBackendGuid,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a JWT for another backend account never pairs with it', () {
+      expect(
+        canFastResume(
+          jwtValid: true,
+          session: owned(),
+          firebaseUid: kFirebaseUid,
+          jwtUserId: kOtherBackendGuid,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a legacy or missing cache takes the normal path', () {
+      for (final session in [
+        owned(isLegacy: true, firebaseUid: null),
+        owned(backendUserId: null),
+        null,
+      ]) {
+        expect(
+          canFastResume(
+            jwtValid: true,
+            session: session,
+            firebaseUid: kFirebaseUid,
+            jwtUserId: kBackendGuid,
+          ),
+          isFalse,
+        );
+      }
+    });
+  });
 }

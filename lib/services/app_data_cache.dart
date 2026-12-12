@@ -163,28 +163,16 @@ class AppDataCache extends ChangeNotifier {
         _warmWeeklyQuests(),
         _loadPlayerProgress(),
 
-        // Group 2: Network data (with timeout + fallback). Skipped entirely on
-        // a first run — see [skipNetwork]. The screen-level TTL refresh on
-        // each provider fetches this the moment the user actually opens
-        // Leaderboard / Tournaments / Friends, so nothing is permanently lost.
-        if (!skipNetwork)
-          _loadLeaderboards().timeout(const Duration(seconds: 4), onTimeout: () {
-            AppLogger.warning('AppDataCache: Leaderboards timed out');
-          }),
-        if (!skipNetwork)
-          _loadTournaments().timeout(const Duration(seconds: 4), onTimeout: () {
-            AppLogger.warning('AppDataCache: Tournaments timed out');
-          }),
-        if (!skipNetwork)
-          _loadSocialData().timeout(const Duration(seconds: 4), onTimeout: () {
-            AppLogger.warning('AppDataCache: Social data timed out');
-          }),
       ]);
 
-      // Only a full preload counts as "fully loaded" — a network-skipped run
-      // must NOT convince the leaderboard/tournament screens their cache is
-      // warm, or they would render empty instead of fetching on open.
-      _isFullyLoaded = !skipNetwork;
+      // Group 2 (leaderboards, tournaments, friends) runs in the BACKGROUND
+      // (Dec 2026 startup audit): Home shows none of it, and holding the
+      // loading screen for it cost ~1 s per cold start from South Asia.
+      // Until it lands, isFullyLoaded stays false, which is the state the
+      // Leaderboard / Tournaments / Friends screens already handle by
+      // fetching on open. Skipped entirely on a first run (no JWT, no
+      // standing).
+      if (!skipNetwork) unawaited(_preloadNetworkGroup());
       // The local group above is unconditional, so it is loaded either way.
       _isLocalDataLoaded = true;
       _lastRefreshTime = DateTime.now();
@@ -194,12 +182,38 @@ class AppDataCache extends ChangeNotifier {
       );
     } catch (e) {
       AppLogger.error('AppDataCache: Error during preload', e);
-      // Even if some fail, mark as loaded so screens can still function
-      _isFullyLoaded = true;
+      // Even if some fail, mark the local group loaded so screens can still
+      // function. isFullyLoaded is left to the background network group.
       _isLocalDataLoaded = true;
       _lastRefreshTime = DateTime.now();
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Leaderboards, tournaments and friends, fetched after Home is up. Only
+  /// a full network preload marks the cache [isFullyLoaded]: a partial one
+  /// must not convince those screens their cache is warm.
+  Future<void> _preloadNetworkGroup() async {
+    try {
+      await Future.wait([
+        _loadLeaderboards().timeout(const Duration(seconds: 8), onTimeout: () {
+          AppLogger.warning('AppDataCache: Leaderboards timed out');
+        }),
+        _loadTournaments().timeout(const Duration(seconds: 8), onTimeout: () {
+          AppLogger.warning('AppDataCache: Tournaments timed out');
+        }),
+        _loadSocialData().timeout(const Duration(seconds: 8), onTimeout: () {
+          AppLogger.warning('AppDataCache: Social data timed out');
+        }),
+      ]);
+      _isFullyLoaded = true;
+      _lastRefreshTime = DateTime.now();
+      AppLogger.success('AppDataCache: network group loaded (background)');
+    } catch (e) {
+      AppLogger.error('AppDataCache: background network preload', e);
+    } finally {
       notifyListeners();
     }
   }
@@ -274,6 +288,18 @@ class AppDataCache extends ChangeNotifier {
       // tight timeout so the cache holds real data on first paint, but
       // never block the loading screen for more than 4 s if the server is
       // slow or unreachable.
+      //
+      // Only when the device has nothing for TODAY, though: hydrateFromLocal
+      // loads today's rows only, so a non-empty list is already today's and
+      // the refresh can land after Home (Dec 2026 startup audit).
+      if (service.challenges.isNotEmpty) {
+        _dailyChallenges = service.challenges;
+        unawaited(service.refreshChallenges().then((_) {
+          _dailyChallenges = service.challenges;
+          notifyListeners();
+        }).catchError((Object _) {}));
+        return;
+      }
       try {
         await service
             .refreshChallenges()

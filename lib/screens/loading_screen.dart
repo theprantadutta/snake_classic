@@ -229,10 +229,13 @@ class _LoadingScreenState extends State<LoadingScreen>
         _drainSyncQueue(),
       ]);
 
-      // Step 6: Free users — hold (bounded) for the first rewarded ad so
-      // Home's Free button pops the ad instantly instead of "no ad ready".
+      // Step 6: the rewarded warm-up is NOT awaited any more (Dec 2026
+      // startup audit). Once sign-in moved off this screen it became the
+      // last ~1 s hold before Home, and Home's Free button never needed it:
+      // showRewardedOrWait waits for a fill on demand. The load itself was
+      // started in main() and keeps going in the background.
       await _updateProgress(0.80, _InitStep.ads);
-      await rewardedWarmup;
+      unawaited(rewardedWarmup);
 
       // Step 7: Initialize Audio System
       await _updateProgress(0.90, _InitStep.audio);

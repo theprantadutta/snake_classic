@@ -192,3 +192,27 @@ CacheRestoreDecision decideCacheRestore({
       ? CacheRestoreDecision.rebuildKeepCache
       : CacheRestoreDecision.rebuildAndCache;
 }
+
+/// Whether a cold start may open Home on the cached profile and refresh the
+/// account in the background (Dec 2026 startup audit), instead of waiting for
+/// the Firebase token, /auth/firebase and /auth/me first.
+///
+/// Every condition must hold, or the old blocking path runs:
+/// - [jwtValid]: the stored JWT has 5+ minutes left, so everything Home fires
+///   is authenticated without the re-mint;
+/// - the session is a versioned envelope (never [CachedUserSession.isLegacy])
+///   owned by this Firebase account ([decideCacheRestore] says restore);
+/// - its backend id is the account the JWT was minted for, so the profile and
+///   the token can't describe two different accounts.
+bool canFastResume({
+  required bool jwtValid,
+  required CachedUserSession? session,
+  required String? firebaseUid,
+  required String? jwtUserId,
+}) {
+  if (!jwtValid || session == null || firebaseUid == null) return false;
+  if (session.isLegacy || session.firebaseUid != firebaseUid) return false;
+  if (jwtUserId == null || session.backendUserId != jwtUserId) return false;
+  return decideCacheRestore(session: session, firebaseUid: firebaseUid) ==
+      CacheRestoreDecision.restoreCached;
+}
