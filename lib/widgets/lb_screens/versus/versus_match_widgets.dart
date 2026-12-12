@@ -7,6 +7,7 @@ import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
+import 'package:snake_classic/services/multiplayer_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/versus_events.dart';
@@ -365,7 +366,8 @@ class _VersusDoubleCoinsButtonState extends State<VersusDoubleCoinsButton> {
         }
         if (!_shownLogged) {
           _shownLogged = true;
-          unawaited(_analytics?.trackVersusDoubleCoins(stage: 'shown'));
+          unawaited(_analytics?.trackVersusDoubleCoins(
+              stage: 'shown', botSkill: MultiplayerService().botSkill));
         }
         final l10n = AppLocalizations.of(context)!;
         final p = context.lb;
@@ -406,7 +408,8 @@ class _VersusDoubleCoinsButtonState extends State<VersusDoubleCoinsButton> {
     final loading = arcadeSnackBar(context, message: l10n.rvoLoadingAd);
     final analytics = _analytics;
     setState(() => _busy = true);
-    unawaited(analytics?.trackVersusDoubleCoins(stage: 'tapped'));
+    unawaited(analytics?.trackVersusDoubleCoins(
+              stage: 'tapped', botSkill: MultiplayerService().botSkill));
     final outcome = await ads.showRewardedOrWait(
       onWaitStart: () => messenger.showSnackBar(loading),
       placement: 'versus_double_coins',
@@ -417,14 +420,16 @@ class _VersusDoubleCoinsButtonState extends State<VersusDoubleCoinsButton> {
           itemName: 'Versus win coins 2x',
           metadata: const {'doubled': true, 'source': 'versus'},
         );
-        unawaited(analytics?.trackVersusDoubleCoins(stage: 'rewarded'));
+        unawaited(analytics?.trackVersusDoubleCoins(
+              stage: 'rewarded', botSkill: MultiplayerService().botSkill));
         if (mounted) setState(() => _used = true);
         showRewardToast(messenger, l10n.goCoinsDoubled(coins), icon: Icons.monetization_on);
       },
     );
     if (mounted) setState(() => _busy = false);
     if (outcome == RewardedOutcome.unavailable) {
-      unawaited(analytics?.trackVersusDoubleCoins(stage: 'unavailable'));
+      unawaited(analytics?.trackVersusDoubleCoins(
+              stage: 'unavailable', botSkill: MultiplayerService().botSkill));
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(noAd);

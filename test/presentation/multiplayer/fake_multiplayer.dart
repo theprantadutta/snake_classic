@@ -76,6 +76,10 @@ class FakeMultiplayerService implements MultiplayerService {
 
   @override
   bool get isLocalMatch => false;
+  @override
+  String? get botSkill => null;
+  @override
+  String? get rookieArm => null;
 
   @override
   Future<JoinQueueOutcome> joinMatchmaking({

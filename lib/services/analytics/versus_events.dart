@@ -26,7 +26,9 @@ extension VersusEvents on AnalyticsClient {
   /// the longest gap; [correctionPct] is the share of locally predicted steps
   /// the server corrected. [result] is `win` / `loss` / `draw`. [local] is
   /// 1 for a bot match played on the phone (8.6+), whose gaps are the
-  /// phone's own frame timing, not the network's.
+  /// phone's own frame timing, not the network's. [botSkill] is the bot's
+  /// tier (`rookie`, `starter`, `beginner`, `skilled`, `expert`) or `human`;
+  /// with `result` it gives the win rate per tier.
   Future<void> trackVersusMatchQuality({
     required int roundTripMs,
     required int lateSnapshots,
@@ -34,9 +36,11 @@ extension VersusEvents on AnalyticsClient {
     required int correctionPct,
     required String result,
     bool local = false,
+    String? botSkill,
   }) =>
       trackEvent('versus_match_quality', {
         'local': local ? 1 : 0,
+        'bot_skill': botSkill ?? 'human',
         'rtt_ms': roundTripMs,
         'late_snapshots': lateSnapshots,
         'max_gap_ms': maxGapMs,
@@ -47,6 +51,14 @@ extension VersusEvents on AnalyticsClient {
   /// The opt-in "2× coins, watch an ad" offer on a Versus win. [stage]:
   /// `shown` (offered on the result card), `tapped`, `rewarded`,
   /// `unavailable` (no ad to show).
-  Future<void> trackVersusDoubleCoins({required String stage}) =>
-      trackEvent('versus_double_coins', {'stage': stage});
+  /// [botSkill] as in [trackVersusMatchQuality], so ad uptake can be split
+  /// by tier (and so by the versus_rookie_v1 arm).
+  Future<void> trackVersusDoubleCoins({required String stage, String? botSkill}) =>
+      trackEvent('versus_double_coins', {'stage': stage, 'bot_skill': botSkill ?? 'human'});
+
+  /// The versus_rookie_v1 arm (`rookie` / `control`) as a user property, so
+  /// GA4 retention reports can be split by arm. Set at each bot match while
+  /// the server runs the test; the arm never changes for a user.
+  Future<void> setVersusRookieArm(String arm) =>
+      setUserProperty('versus_rookie_v1', arm);
 }

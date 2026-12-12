@@ -92,6 +92,44 @@ On a Versus win, once the settlement has paid coins, the result card offers
 `CoinsCubit.earnCoins(watchedAd)`, like solo's double-coins button. Never a
 forced ad after a match.
 
+## Measuring it
+
+**Database (the verdict).** `snake-classic-backend/versus-rookie-readout.cs`
+(read-only):
+
+    dotnet run versus-rookie-readout.cs -- --since <start date> --pct 50
+
+Per arm: players, matches in their first 14 days, win rate over the first 3
+and first 10 matches, share who played a 2nd / 4th match, D1 / D7 return
+(any telemetry day, solo score or Versus match on that day; telemetry alone
+carries a user id on only ~5% of rows), and how many met a Rookie (all of the
+rookie arm, none of control, or the wiring is off). Baseline, as an A/A on
+players since 2026-11-01 split by the same hash: win rate in the first 3
+matches 12.4% / 11.7%, D1 21.0% / 21.1%, D7 6.2% / 4.6%, ~300 new Versus
+players per half in six weeks. At that rate a real D1 lift of ~7 points takes
+about 4-6 weeks per arm to show; don't call it at 2 weeks unless it is large.
+
+**GA4 (the why).**
+- `versus_match_quality`: `local` (1 = played on the phone), `bot_skill`
+  (`rookie` / `starter` / `beginner` / `skilled` / `expert`, `human` against
+  a person) with `result`: win rate per tier.
+- `versus_double_coins`: `stage` (`shown` / `tapped` / `rewarded` /
+  `unavailable`) with `bot_skill`: win-ad uptake = tapped ÷ shown, per tier.
+  The ad itself is `ad_impression_custom` / `rewarded_ad_completed` with
+  placement `versus_double_coins`.
+- User property `versus_rookie_v1` = `rookie` / `control`, set at a bot match
+  while the test runs (server sends `versus.rookie_arm` in GameStarted), so
+  retention and revenue reports can be split by arm.
+- Needs GA4 custom definitions before the reports show them: dimensions
+  `versus_local` ← `local`, `bot_skill` ← `bot_skill` (event scope),
+  `versus_rookie_v1` (user scope).
+
+**Server logs.** One `MatchEngine timing ... local=True|False` line per match,
+`local match desync` when the phone's claim differs from the replay, and the
+refusal reason when a submission is rejected. Each bot game row stores its
+`bot_skill` (it was always null before 2026-12-12: the chosen tier was never
+passed on, so every bot match played as Expert).
+
 ## Rollout
 
 1. Backend (backward compatible: only capable apps get local matches;

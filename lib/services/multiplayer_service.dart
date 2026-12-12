@@ -193,6 +193,17 @@ class MultiplayerService {
   /// True while a local bot match owns the match on screen.
   bool get isLocalMatch => _localMatch != null;
 
+  /// Analytics only, from GameStarted's `versus` block (servers from
+  /// 2026-12-12): the bot tier of the current match (`rookie`, `starter`,
+  /// ...), null against a human or on an older server.
+  String? get botSkill => _botSkill;
+  String? _botSkill;
+
+  /// Analytics only: `rookie` / `control` while the server runs
+  /// versus_rookie_v1, else null.
+  String? get rookieArm => _rookieArm;
+  String? _rookieArm;
+
   MultiplayerService._internal();
 
   factory MultiplayerService() {
@@ -1037,6 +1048,10 @@ class MultiplayerService {
         );
         _gameStreamController.add(_currentGame);
       }
+
+      final versus = data['versus'];
+      _botSkill = versus is Map ? versus['bot_skill'] as String? : null;
+      _rookieArm = versus is Map ? versus['rookie_arm'] as String? : null;
 
       final local = data['local'];
       if (local is Map<String, dynamic> && _startLocalMatch(local, data['snapshot'])) {

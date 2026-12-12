@@ -45,6 +45,7 @@ Direction? versusAutopilotDirection({
   required String userId,
   required int boardSize,
   required Direction heading,
+  bool lookAhead = true,
 }) {
   final me = snapshot.playerByUserId(userId);
   if (me == null || !me.alive || me.body.isEmpty) return null;
@@ -67,7 +68,8 @@ Direction? versusAutopilotDirection({
   // Where our head is when this input can take effect.
   var head = me.body.first;
   final ahead = head.move(heading);
-  if (inside(ahead) && !blocked.contains(ahead)) head = ahead;
+  // A local bot match applies input on the very next tick: no step ahead.
+  if (lookAhead && inside(ahead) && !blocked.contains(ahead)) head = ahead;
 
   int room(Position start, int cap) {
     final seen = HashSet<Position>()..add(start);
