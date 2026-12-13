@@ -59,7 +59,9 @@ class GameFeedback {
             if (event.newMultiplier >= 3.0) {
               unawaited(_hapticService.heavyImpact());
             }
-            _audioService.playSound('combo_up', volume: 0.6);
+            // Volumes here are set against the in-game music (0.4): each cue
+            // should sit a few dB over it (Dec 2026 sound set).
+            _audioService.playSound('combo_up');
           }
         case LeveledUpEvent():
           leveledUp = true;
@@ -76,7 +78,7 @@ class GameFeedback {
           // A quiet "aw" for a real streak, never for a short one.
           if (event.previousCombo >= 5) {
             unawaited(_hapticService.lightImpact());
-            _audioService.playSound('combo_break', volume: 0.35);
+            _audioService.playSound('combo_break', volume: 0.6);
           }
         case CrashEvent():
           break; // Crash feedback is owned by the crash/game-over flow.
@@ -119,7 +121,7 @@ class GameFeedback {
     }
     // A power-up wearing off gets its own soft cue (DESIGN_SPEC §6).
     if (_activePowerUpTypes.difference(activeTypes).isNotEmpty) {
-      _audioService.playSound('power_down', volume: 0.5);
+      _audioService.playSound('power_down', volume: 0.8);
     }
     _activePowerUpTypes = activeTypes;
   }

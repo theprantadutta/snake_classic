@@ -840,6 +840,9 @@ class GameCubit extends Cubit<GameCubitState> {
         );
       }
       _hapticService.selectionClick();
+      // Fires on every accepted turn, so the asset is a soft tick that sits
+      // under the music; 0.8 keeps it there next to eat/coin.
+      _audioService.playSound('turn', volume: 0.8);
       // Emit timestamp + direction so the edge bloom and snake-head intent
       // shimmer and the turn animation can fire. Clears after 400ms (the
       // turn feedback runs EffectCurves.turnDuration = 360ms).
@@ -1237,8 +1240,9 @@ class GameCubit extends Cubit<GameCubitState> {
   void _respawnAfterCrash(model.GameState current) {
     // Single service only — the legacy _audioService.playSound('game_over')
     // alongside this double-played the cue. The enhanced call stays because
-    // it supports the softer 0.6 volume this per-life crash wants.
-    _audioService.playSound('game_over', volume: 0.6);
+    // it supports the softer volume this per-life crash wants (0.8: the
+    // Dec 2026 game_over.wav is mastered quieter than the old one).
+    _audioService.playSound('game_over', volume: 0.8);
     _hapticService.heavyImpact();
 
     final newSnake = Snake.initial();

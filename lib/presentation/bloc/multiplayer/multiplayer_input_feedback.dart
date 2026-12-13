@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:snake_classic/models/input_result.dart';
+import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 
 /// Which cue, if any, one input earns.
@@ -28,9 +29,12 @@ enum InputCue {
 /// those used to fire their own, which is how an accepted turn came to buzz
 /// twice while a refused one buzzed once and animated success.
 class MultiplayerInputFeedback {
-  const MultiplayerInputFeedback(this._haptics);
+  const MultiplayerInputFeedback(this._haptics, {this._audio});
 
   final HapticService _haptics;
+
+  /// Plays the soft `turn` tick on an accepted turn, as solo play does.
+  final AudioService? _audio;
 
   /// Gap between the two clicks of a refusal. Long enough to be felt as two
   /// events rather than one longer buzz.
@@ -55,6 +59,7 @@ class MultiplayerInputFeedback {
         return;
       case InputCue.accepted:
         _haptics.lightImpact();
+        _audio?.playSound('turn', volume: 0.8);
       case InputCue.rejected:
         _haptics.selectionClick();
         Timer(rejectionGap, _haptics.selectionClick);

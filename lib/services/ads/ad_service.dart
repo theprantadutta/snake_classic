@@ -12,6 +12,7 @@ import 'package:snake_classic/services/ads/ad_config.dart';
 import 'package:snake_classic/services/ads/ad_load_stats.dart';
 import 'package:snake_classic/services/ads/game_over_ad_gate.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
+import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/utils/logger.dart';
@@ -68,6 +69,20 @@ class AdService {
   // nothing. 2 minutes still prevents the back-to-back ambush this guard
   // exists for, without silently cancelling the cadence above.
   static const Duration _fullScreenAdMinGap = Duration(minutes: 2);
+
+  /// Placements whose reward already has its own cue (a revive plays
+  /// `revive`), so the generic `ad_reward` chime would only stack on it.
+  static const Set<String> _placementsWithOwnRewardCue = {
+    'revive',
+    'game_over_continue',
+  };
+
+  /// The "you earned it" chime for a completed watch. Plays once the audio
+  /// engine is back from the ad (the ad paused the app), not into the void.
+  static void _playRewardCue(String placement) {
+    if (_placementsWithOwnRewardCue.contains(placement)) return;
+    AudioService().playSoundWhenReady('ad_reward', volume: 0.9);
+  }
 
   // App Open ads expire 4h after load (Google's documented limit). We only show
   // one on a genuine return after the user has been AWAY for [_appOpenMinAway]
@@ -761,6 +776,7 @@ class AdService {
       if (granted) return;
       granted = true;
       _analytics?.trackRewardedCompleted(placement);
+      _playRewardCue(placement);
       try {
         onReward();
       } catch (e) {
@@ -1217,6 +1233,7 @@ class AdService {
       if (granted) return;
       granted = true;
       _analytics?.trackRewardedCompleted(placement);
+      _playRewardCue(placement);
       try {
         onReward();
       } catch (e) {

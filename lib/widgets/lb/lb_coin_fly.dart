@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
+import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/utils/responsive.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart' show lbCellRect;
 
@@ -205,6 +206,9 @@ abstract final class LBCoinFly {
       if (released) return;
       released = true;
       target?.release();
+      // The clink as the counter starts rolling. The claim cue already
+      // played on the tap; this one marks the coins arriving.
+      AudioService().playSound('coin', volume: 0.8);
     }
 
     var removed = false;

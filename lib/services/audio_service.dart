@@ -207,6 +207,7 @@ class AudioService {
     _suspended = false;
     await _startEngine();
     _initialized = true;
+    _flushPendingSound();
     // A revive after a rewarded ad calls resumeGameplayMusic the moment the
     // ad closes — usually before this re-init has finished, when the call
     // can only record the intent. Honour it now, or the rest of the run
@@ -249,6 +250,41 @@ class AudioService {
       // Fallback to system sound if not pre-loaded
       _playSystemSound(soundName);
     }
+  }
+
+  /// A cue waiting for the engine to come back (see [playSoundWhenReady]).
+  ({String name, double volume, DateTime expires})? _pendingSound;
+
+  /// Like [playSound], but survives the engine being down. A reward granted
+  /// as a full-screen ad closes lands while the engine is suspended (the ad
+  /// paused the app) or still restarting, where [playSound] would drop it.
+  /// Held here, it plays the moment [_resume] brings the engine back. A
+  /// newer cue replaces an older one, and one that waits past [maxDelay] is
+  /// dropped, so a stale cue never fires long after its moment.
+  void playSoundWhenReady(
+    String soundName, {
+    double volume = 1.0,
+    Duration maxDelay = const Duration(seconds: 3),
+  }) {
+    if (_initialized) {
+      if (kDebugMode) debugPrint('Audio: cue $soundName played immediately');
+      playSound(soundName, volume: volume);
+      return;
+    }
+    if (kDebugMode) debugPrint('Audio: cue $soundName waits for the engine');
+    _pendingSound = (
+      name: soundName,
+      volume: volume,
+      expires: DateTime.now().add(maxDelay),
+    );
+  }
+
+  void _flushPendingSound() {
+    final pending = _pendingSound;
+    _pendingSound = null;
+    if (pending == null || DateTime.now().isAfter(pending.expires)) return;
+    if (kDebugMode) debugPrint('Audio: deferred cue ${pending.name} played after resume');
+    playSound(pending.name, volume: pending.volume);
   }
 
   void _playAtRate(AudioSource source, double volume, double rate) {

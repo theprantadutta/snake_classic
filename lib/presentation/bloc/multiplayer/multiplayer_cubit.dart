@@ -96,6 +96,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
   /// The only place a steering input produces a haptic.
   late final MultiplayerInputFeedback _feedback = MultiplayerInputFeedback(
     _hapticService,
+    audio: _audioService,
   );
 
   /// Reads each poll answer. Recreated per search so a previous search's
