@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/01-home.png",
+  "head": [
+   "YE. BÜYÜ."
+  ],
+  "sub": "Klasik yılan. Tek dokunuşla oyna.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/02-combo.png",
+  "head": [
+   "ZİNCİRLEME KOMBO"
+  ],
+  "sub": "Kombo yap. Durmadan ye.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/03-controls.png",
+  "head": [
+   "4 FARKLI",
+   "KONTROL"
+  ],
+  "sub": "Kaydır, yön tuşu, dönüş ya da joystick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/04-themes.png",
+  "head": [
+   "11 TEMA"
+  ],
+  "sub": "Uzayın derinliklerinden denizin dibine.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/05-power-ups.png",
+  "head": [
+   "GÜÇLENDİRMELER"
+  ],
+  "sub": "Ağır çekim, çift puan ve fazlası.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/06-versus.png",
+  "head": [
+   "CANLI 1V1"
+  ],
+  "sub": "Elma için gerçek bir oyuncuyla yarış.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/07-uncoiled.png",
+  "head": [
+   "YILANI UZAT"
+  ],
+  "sub": "Yediğin her elma, art arda dizili.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/tr/08-skins.png",
+  "head": [
+   "DAHA FAZLA TARZ"
+  ],
+  "sub": "Kostümler, izler ve açılacak temalar.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "tr"
+ }
+]

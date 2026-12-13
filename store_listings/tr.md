@@ -47,10 +47,11 @@ TURNUVALAR, GÖREVLER VE SAVAŞ BİLETİ
 • Oyuncu seviyeleri, günlük giriş bonusu ve ayrıntılı istatistikler
 
 SENİN TARZIN
-Retro, Neon, Siberpunk ve Uzay dahil 10 tahta temasından birini seçin, ardından 12 yılan kostümü ve 11 parlayan iz efektinin kilidini açın.
+Retro, Neon, Siberpunk ve Uzay dahil 11 tahta temasından birini seçin, ardından 12 yılan kostümü ve 11 parlayan iz efektinin kilidini açın.
 
 İSTEDİĞİN GİBİ OYNA
 • Tek oyunculu mod tamamen çevrimdışı çalışır, Wi-Fi gerekmez
+• Telefon ve tabletler için, tabletlerde yatay modda oynayın
 • Misafir olarak oynayın ya da ilerlemenizi yedeklemek ve cihazlar arasında eşitlemek için Google ile giriş yapın
 • En iyi turlarınızı kare kare tekrarlarla yeniden izleyin
 • Arkadaş ekleyin ve kimin çevrimiçi olduğunu görün
@@ -58,6 +59,9 @@ Retro, Neon, Siberpunk ve Uzay dahil 10 tahta temasından birini seçin, ardınd
 
 PRO'YA GEÇ
 İsteğe bağlı aylık veya yıllık abonelik: reklam yok, tüm premium temalar, kostümler ve izler, Savaş Bileti'nin premium yolu, iki kat jeton, her oyunda bir ücretsiz canlanma ve her fatura döneminde turnuva girişleri.
+
+REKLAMLARI KALDIR
+Reklamsız ve aboneliksiz bir yılan oyunu mu istiyorsunuz? Reklamları Kaldır, banner ve tam ekran reklamları tamamen kapatan tek seferlik bir satın almadır. Bonus reklamlar isteğe bağlı kalır.
 
 Snake Classic ücretsizdir; reklamlar ve isteğe bağlı uygulama içi satın almalar içerir.
 

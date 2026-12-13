@@ -173,8 +173,66 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
-#### macOS session: catch-up since iOS 8.4.1 (written 2026-12-13) — READ BEFORE THE 8.5.0 STEPS BELOW
-**The last iOS build in the App Store is 8.4.1 (95).** Everything below is on master and shared Dart, so the next IPA ships all of it. Build from the latest master (not the 8.5.0 commit): the checklist below still applies (Remove Ads IAP first, build_runner, clean). The version on master is still 8.5.0+96; ask the owner which number the iOS build gets before bumping anything.
+#### macOS session: ship iOS 9.0.0 (97) (written 2026-12-13, end of day) — START HERE
+**State on 2026-12-13:**
+- **Android 9.0.0+97** (commit `16d7f8b`) was sent to Play review on 2026-12-13 at full rollout, together with a new keyword listing and localized screenshots (one submission, 88 changes).
+- **Android 8.5.0+96** went live on Play 2026-12-11.
+- **iOS is still on 8.4.1 (95).** iOS 8.5.0 was never built. The next IPA is **9.0.0 (97)**, built from master, and it carries everything listed below. **Master is already at 9.0.0+97:** don't bump it. Ask the owner only if ASC refuses build 97.
+
+**Do these in order. Ask the owner before every upload, every App Review submission and every price change.**
+
+1. **Remove Ads IAP first (iOS does NOT have it yet).**
+   - Play has had it since 2026-12-11. The iOS app's code already sells it, but App Store Connect has no product.
+   - Follow "macOS session: Remove Ads IAP for the App Store" below in full:
+     - Non-Consumable `com.pranta.snakeclassic.remove_ads`, $2.99, plus regional prices.
+     - Localization and a review screenshot of Store → Pro.
+   - It is the first IAP of its kind, so it must be attached to the 9.0.0 version and submitted with it.
+   - If it can't be created, remove the Remove Ads bullet from every iOS What's New.
+   - Without the product, the Store → Pro card shows no price on iOS. Purchases verify once the product exists, because the backend is already deployed.
+2. **Sync and build.**
+   - `git pull`
+   - `dart run build_runner build --delete-conflicting-outputs`
+   - `flutter clean && flutter pub get`
+   - `./tools/release_ios.sh`: builds the IPA and uploads Sentry symbols.
+   - Commit any `Package.resolved` changes.
+3. **Simulator checks.**
+   - Run the 8.5.0 checks below: the Remove Ads card, My Stats, the daily bonus 2× popup, offline "Couldn't load", and the Home gear opening Settings.
+   - Then the 9.0.0 items in the list after these steps.
+   - Then the notification checks.
+   - On an iPad simulator, check landscape.
+4. **App Store Connect, version 9.0.0.**
+   - **What's New:** use the 9.0.0 Play blocks in `store_listings/release_notes.md`, per locale. That file's "App Store Connect — What's New (iOS)" section says when to drop the Remove Ads bullet or the landscape claim.
+   - Pick build 97, attach the Remove Ads IAP, and submit only with the owner's OK.
+5. **App Store screenshots, localized (new 2026-12-13).**
+   - Play now has its own screenshots in all 11 listing languages, captions translated. The App Store still shows English captions everywhere.
+   - **Rendered Play files:**
+     - Phone: `play_store_screenshots/<lang>/`.
+     - Tablet: `tablet_play_store_screenshots/{7-inch-1080x1920,10-inch-1440x2560}/<lang>/`.
+     - Languages: ar, es, fr, hi, it, pl, pt, ru, tr. The English set is in the parent folders.
+   - **Do not upload those files to the App Store.** They are Android captures at Play sizes, and the App Store must not show Android UI. Use the same captions on iOS captures instead.
+   - **Generator workflow:**
+     - Captions per language are in `tools/store_shots/captions_2026_12.json`.
+     - `make_localized_jobs.py` turns the English jobs files into `tools/store_shots/localized/jobs_*_<lang>.json`.
+     - A job with a `"lang"` key has its caption drawn by headless Chrome, so Arabic is shaped right-to-left and Hindi's Devanagari renders. On macOS the generator finds `/Applications/Google Chrome.app` itself; set `CHROME` if Chrome is installed elsewhere.
+   - **Steps for iOS:**
+     1. Capture iPhone 6.5" (1284×2778) and iPad 13" (2064×2752) on the simulators. Use `--dart-define=LB_AUTOPILOT=true` for gameplay, on the Pro test account so there are no ads.
+     2. Write iOS jobs files in the same shape as `jobs_play_2026_12_phone.json`: `ios_status_bar: false`, no crops, and **no** `STORE_SHOT_PLAY=1` (that variable is the Play 9:16 canvas).
+     3. Make per-language copies the way `make_localized_jobs.py` does, with the same captions.
+     4. Upload per App Store locale. App Store locales differ from Play: es-MX uses `es`, pt-BR uses `pt`, and en-GB and en-US use English.
+     5. Keep the order: classic green first, painted themes from slot 4, no Sleighther.
+   - Check the iPad captions fit. That canvas is wider than any Play size.
+   - Screenshots can change only while a version is editable, so do this inside the 9.0.0 version before submitting. If time is short, ship 9.0.0 with the current screenshots and do this in the next version.
+6. **Listing text (optional, with the owner's OK).**
+   - Play's full descriptions were keyword-tuned on 2026-12-13: `store_listings/<lang>.md`, with "snake game" ≈1.5M monthly searches as the main term.
+   - The App Store ranks on name, subtitle and the 100-character keyword field, not the description. Follow `store_listings/ios_metadata.md` / `ios_aso.md` and don't paste Play text into the subtitle.
+   - The descriptions can borrow the new Play wording: 11 themes, the tablet line, and the Remove Ads paragraph, but only once the IAP exists.
+   - Never use "Nokia" / "Xenzia".
+7. **Record what you did.** Mark these steps done here and in `store_listings/release_notes.md`. Commit and push to master. No co-author lines and no Claude/model names in commits.
+
+**New in 9.0.0 beyond the list below** (commit `7b99280`, device-tested on Android 2026-12-13; shared Dart, so it applies to iOS):
+- A swipe on Home never starts a run. Only a tap on PLAY does (owner's rule). The Home snake treats PLAY as a wall (`HomeSnakeTarget.opens: false`). Check it on the simulator: swipe up across PLAY, and no game should start.
+- No layout jump when the banner loads, for free or Pro players. The banner space is reserved only once entitlements are known (`PremiumState.entitlementsKnown`), and the adaptive banner size is prewarmed on the loading screen.
+- Account switch clears the leaderboard cache, Home readouts, daily challenges and battle pass. Google link fallback reuses the picked credential. No GO PRO on the pause sheet for Pro. The sign-in sheet is titled "Save your progress".
 
 What changed since 8.4.1 (commit range `c2ed3c1..master`):
 - **8.5.0 (Android: in Play production review 2026-12-11):** Remove Ads one-time purchase, Tournaments → My Stats loads (fresh ID token re-mint), daily bonus 2× ad shows once ads are ready, Home gear opens Settings (menu sheet gone; Settings starts with YOUR GAME), offline screens say "Couldn't load" + TRY AGAIN instead of empty lists.
@@ -193,7 +251,7 @@ Notifications to check on iOS (none of these could be tested on Windows):
 
 Store screenshots (iPhone 6.5" + iPad 13") are the macOS session's job: the Play sets refreshed on 2026-12-13 (`play_store_screenshots/`, `tablet_play_store_screenshots/`, raw captures in `screenshots/` and `tablet_screenshots/`, jobs files `tools/store_shots/jobs_play_2026_12_*.json`) show what to shoot. Capture them on the simulators with `--dart-define=LB_AUTOPILOT=true` for gameplay (a profile or debug build; the John Doe test account has Pro, so no ads), frame them with `tools/store_shots/gen_store_shots.py` (iOS captures: `ios_status_bar: false`, crop nothing), and keep the order: classic green first, painted themes from slot 4, no Sleighther (seasonal). Upload only with the owner's OK.
 
-#### macOS session: iOS 8.5.0 (96) (written 2026-12-11) — DO THIS FIRST
+#### macOS session: iOS 8.5.0 (96) (written 2026-12-11) — SUPERSEDED: ship 9.0.0 (97) instead (section above); its checks still apply
 Android **8.5.0+96** was built on Windows on 2026-12-11 from master and sent to Play production review the same day (full rollout). iOS is on 8.4.1 (95). Ship the same build on iOS:
 1. `git pull`, then `dart run build_runner build --delete-conflicting-outputs`, then `flutter clean && flutter pub get`.
 2. **Create the Remove Ads IAP first** (next section). The release's headline is Remove Ads, and a first-of-its-kind IAP must be submitted together with an app version.

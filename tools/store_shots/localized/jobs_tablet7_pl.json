@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/01-home.png",
+  "head": [
+   "JEDZ. ROŚNIJ."
+  ],
+  "sub": "Klasyczny wąż. Jedno dotknięcie i grasz.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/02-combo.png",
+  "head": [
+   "COMBO ZA COMBO"
+  ],
+  "sub": "Łącz combo. Nie przestawaj jeść.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/03-controls.png",
+  "head": [
+   "4 SPOSOBY",
+   "STEROWANIA"
+  ],
+  "sub": "Przesuń, krzyżak, skręt lub joystick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/04-themes.png",
+  "head": [
+   "11 MOTYWÓW"
+  ],
+  "sub": "Od kosmosu po dno oceanu.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/05-power-ups.png",
+  "head": [
+   "BONUSY"
+  ],
+  "sub": "Spowolnienie, podwójne punkty i więcej.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/06-versus.png",
+  "head": [
+   "1V1 NA ŻYWO"
+  ],
+  "sub": "Walcz z prawdziwym graczem o jabłko.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/07-uncoiled.png",
+  "head": [
+   "CAŁA PARTIA W LINII"
+  ],
+  "sub": "Każde zjedzone jabłko, jedno za drugim.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pl/08-skins.png",
+  "head": [
+   "WIĘCEJ STYLU"
+  ],
+  "sub": "Skórki, ślady i motywy do odblokowania.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pl"
+ }
+]

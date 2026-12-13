@@ -45,10 +45,11 @@ TORNEI, SFIDE E PASS BATTAGLIA
 • Livelli giocatore, bonus di accesso giornaliero e statistiche dettagliate
 
 RENDILO TUO
-Scegli tra 10 temi per il campo, tra cui Retrò, Neon, Cyberpunk e Spazio, poi sblocca 12 skin del serpente e 11 scie luminose.
+Scegli tra 11 temi per il campo, tra cui Retrò, Neon, Cyberpunk e Spazio, poi sblocca 12 skin del serpente e 11 scie luminose.
 
 GIOCA COME VUOI
 • La modalità giocatore singolo funziona completamente offline, senza Wi-Fi
+• Pensato per telefoni e tablet, con gioco in orizzontale sui tablet
 • Gioca come ospite o accedi con Google per salvare i progressi e sincronizzarli tra i dispositivi
 • Rivedi le tue partite migliori con replay fotogramma per fotogramma
 • Aggiungi amici e guarda chi è online
@@ -56,6 +57,9 @@ GIOCA COME VUOI
 
 PASSA A PRO
 Un abbonamento mensile o annuale facoltativo: niente pubblicità, tutti i temi, le skin e le scie premium, il percorso premium del Pass Battaglia, monete doppie, una rinascita gratuita in ogni partita e ingressi ai tornei a ogni ciclo di fatturazione.
+
+RIMUOVI PUBBLICITÀ
+Vuoi un gioco del serpente senza pubblicità e senza abbonamento? Rimuovi pubblicità è un acquisto unico che toglie banner e pubblicità a schermo intero per sempre. Le pubblicità bonus restano facoltative.
 
 Snake Classic è gratuito e include pubblicità e acquisti in-app facoltativi.
 

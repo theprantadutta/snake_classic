@@ -18,10 +18,21 @@ show another platform's UI). iOS simulator captures already have a real
 status bar: set ios_status_bar false and crop nothing.
 
 Headline glyphs: A-Z (no J or Q), 0-9 and ! . ? - / and space only.
+
+Localized jobs: add "lang" (e.g. "fr", "ar", "hi"). The headline and subtitle
+are then rendered by headless Chrome from the bundled fonts (JetBrains Mono,
+Noto Sans Arabic / Devanagari), because the pixel glyphs are Latin-only and
+Pillow without libraqm can't shape Arabic or Devanagari. Chrome path:
+CHROME env var, else the default install for Windows / macOS
+(/Applications/Google Chrome.app), else google-chrome on PATH.
 """
+import html
 import json
 import os
+import pathlib
+import subprocess
 import sys
+import tempfile
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -98,6 +109,57 @@ def ios_status_bar(scr, w):
     return scr
 
 
+_DEFAULT_CHROME = {
+    'win32': r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+    'darwin': '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+}.get(sys.platform, 'google-chrome')
+CHROME = os.environ.get('CHROME', _DEFAULT_CHROME)
+
+
+def _font_url(name):
+    return pathlib.Path(FONTS, name).resolve().as_uri()
+
+
+def chrome_caption(j):
+    """Headline + subtitle as a transparent RGBA image W px wide, shaped by
+    Chrome. Same colours and glow as the pixel headline."""
+    rtl = j['lang'] in ('ar', 'he', 'fa', 'ur')
+    lines = ''.join(
+        f'<div class="h{" acc" if i == j.get("accent", -1) else ""}">{html.escape(l)}</div>'
+        for i, l in enumerate(j['head']))
+    doc = f"""<!DOCTYPE html><html lang="{j['lang']}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><style>
+@font-face {{ font-family: JBX; src: url('{_font_url('JetBrainsMono-ExtraBold.ttf')}'); }}
+@font-face {{ font-family: JBS; src: url('{_font_url('JetBrainsMono-SemiBold.ttf')}'); }}
+@font-face {{ font-family: NAB; src: url('{_font_url('NotoSansArabic-Bold.ttf')}'); }}
+@font-face {{ font-family: NAR; src: url('{_font_url('NotoSansArabic-Regular.ttf')}'); }}
+@font-face {{ font-family: NDB; src: url('{_font_url('NotoSansDevanagari-Bold.ttf')}'); }}
+@font-face {{ font-family: NDR; src: url('{_font_url('NotoSansDevanagari-Regular.ttf')}'); }}
+html, body {{ margin: 0; background: transparent; }}
+#c {{ width: {W}px; padding: 10px 70px; box-sizing: border-box; text-align: center; }}
+.h {{ font-family: JBX, NAB, NDB; font-size: 118px; line-height: 1.12; color: rgb{LIME};
+      white-space: nowrap; text-shadow: 0 0 28px rgba(174,220,16,.45); }}
+.acc {{ color: rgb{GOLD}; text-shadow: 0 0 28px rgba(245,197,24,.45); }}
+.s {{ font-family: JBS, NAR, NDR; font-size: 40px; line-height: 1.3; margin-top: 34px; color: rgb(220,234,190); }}
+</style></head><body><div id="c">{lines}<div class="s">{html.escape(j['sub'])}</div></div>
+<script>
+for (const h of document.querySelectorAll('.h')) {{
+  let px = 118;
+  while (h.scrollWidth > {W - 140} && px > 40) {{ px -= 2; h.style.fontSize = px + 'px'; }}
+}}
+</script></body></html>"""
+    tmp = tempfile.mkdtemp()
+    page, shot = os.path.join(tmp, 'c.html'), os.path.join(tmp, 'c.png')
+    open(page, 'w', encoding='utf-8').write(doc)
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
+                    '--allow-file-access-from-files', '--default-background-color=00000000',
+                    f'--window-size={W},900', '--virtual-time-budget=2000',
+                    f'--screenshot={shot}', 'file:///' + page.replace('\\', '/')],
+                   check=True, capture_output=True)
+    img = Image.open(shot).convert('RGBA')
+    box = img.getbbox()
+    return img.crop((0, 0, W, box[3] + 8)) if box else img
+
+
 def render(j, base_dir):
     cv = Image.new('RGBA', (W, H), (8, 22, 11, 255))
     # Translucent strokes go on an overlay and are blended in; drawing them
@@ -145,14 +207,19 @@ def render(j, base_dir):
         x += bf.getlength(c) + sp
 
     # headline + subtitle
-    cell = min(26, (W - 140) / max(cols(l) for l in j['head']))
-    hy = 210
-    for i, line in enumerate(j['head']):
-        cell_text(cv, line, W / 2, hy, cell, GOLD if i == j.get('accent', -1) else LIME)
-        hy += cell * 6.2
-    d = ImageDraw.Draw(cv)
-    d.text((W / 2, hy + 18), j['sub'], font=font('JetBrainsMono-SemiBold.ttf', 40), fill=(220, 234, 190), anchor='ma')
-    devY = int(hy + 120)
+    if j.get('lang'):
+        cap = chrome_caption(j)
+        cv.alpha_composite(cap, (0, 196))
+        devY = int(196 + cap.height + 60)
+    else:
+        cell = min(26, (W - 140) / max(cols(l) for l in j['head']))
+        hy = 210
+        for i, line in enumerate(j['head']):
+            cell_text(cv, line, W / 2, hy, cell, GOLD if i == j.get('accent', -1) else LIME)
+            hy += cell * 6.2
+        d = ImageDraw.Draw(cv)
+        d.text((W / 2, hy + 18), j['sub'], font=font('JetBrainsMono-SemiBold.ttf', 40), fill=(220, 234, 190), anchor='ma')
+        devY = int(hy + 120)
 
     # device: shadow, body, rim, screen
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))

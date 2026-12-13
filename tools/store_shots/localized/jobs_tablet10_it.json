@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/01-home.png",
+  "head": [
+   "MANGIA. CRESCI."
+  ],
+  "sub": "Snake classico. Un tocco e giochi.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/02-combo.png",
+  "head": [
+   "COMBO A CATENA"
+  ],
+  "sub": "Accumula combo. Non smettere di mangiare.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/03-controls.png",
+  "head": [
+   "4 MODI",
+   "PER GIRARE"
+  ],
+  "sub": "Swipe, croce, svolta o joystick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/04-themes.png",
+  "head": [
+   "11 TEMI"
+  ],
+  "sub": "Dallo spazio profondo agli abissi.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/05-power-ups.png",
+  "head": [
+   "POTENZIAMENTI"
+  ],
+  "sub": "Rallentatore, punti doppi e altro.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/06-versus.png",
+  "head": [
+   "1V1 DAL VIVO"
+  ],
+  "sub": "Sfida un giocatore vero per la mela.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/07-uncoiled.png",
+  "head": [
+   "LA PARTITA SROTOLATA"
+  ],
+  "sub": "Ogni mela mangiata, in fila.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/08-skins.png",
+  "head": [
+   "PIÙ STILE"
+  ],
+  "sub": "Skin, scie e temi da sbloccare.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "it"
+ }
+]

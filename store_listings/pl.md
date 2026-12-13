@@ -45,10 +45,11 @@ TURNIEJE, WYZWANIA I PRZEPUSTKA BOJOWA
 • Poziomy gracza, codzienny bonus za logowanie i szczegółowe statystyki
 
 TWÓJ STYL
-Wybieraj spośród 10 motywów planszy, m.in. Retro, Neon, Cyberpunk i Kosmos, a potem odblokuj 12 skórek węża i 11 świecących efektów śladu.
+Wybieraj spośród 11 motywów planszy, m.in. Retro, Neon, Cyberpunk i Kosmos, a potem odblokuj 12 skórek węża i 11 świecących efektów śladu.
 
 GRAJ PO SWOJEMU
 • Tryb dla jednego gracza działa w pełni offline, bez Wi-Fi
+• Stworzona na telefony i tablety, z grą w poziomie na tabletach
 • Graj jako gość albo zaloguj się przez Google, aby zapisać postępy w chmurze i synchronizować je między urządzeniami
 • Oglądaj swoje najlepsze rundy w powtórkach klatka po klatce
 • Dodawaj znajomych i sprawdzaj, kto jest online
@@ -56,6 +57,9 @@ GRAJ PO SWOJEMU
 
 PRZEJDŹ NA PRO
 Opcjonalna subskrypcja miesięczna lub roczna: bez reklam, wszystkie motywy, skórki i ślady premium, ścieżka premium Przepustki bojowej, podwójne monety, darmowe wskrzeszenie w każdej grze i wejściówki na turnieje w każdym okresie rozliczeniowym.
+
+USUŃ REKLAMY
+Chcesz grę w węża bez reklam i bez subskrypcji? Usuń reklamy to jednorazowy zakup, który na dobre wyłącza banery i reklamy pełnoekranowe. Reklamy z bonusem pozostają opcjonalne.
 
 Snake Classic to darmowa gra z reklamami i opcjonalnymi zakupami w aplikacji.
 

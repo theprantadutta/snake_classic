@@ -29,6 +29,11 @@ What 9.0.0 changes over 8.5.0 (`d4fb4c5..master`):
 
 Every Play block fits the 500-character limit.
 
+**Status:** Play was sent for review on 2026-12-13: release 97 at full rollout,
+these notes in 11 locales, and the new listing text and localized screenshots,
+all in one submission. iOS is not built yet (see the section at the end).
+Archive this file as `release_notes_9.0.0.md` once both stores have shipped it.
+
 ---
 
 ## Play Console — Release notes (paste as-is)
@@ -166,3 +171,14 @@ Ads as the first bullet in every locale ONLY if the Remove Ads IAP exists in App
 Store Connect and is attached to the version (CLAUDE.md, "macOS session: Remove
 Ads IAP for the App Store"). Drop the tablet bullet's "landscape" claim on iOS
 only if iPad landscape was not checked on the simulator.
+
+- **Remove Ads bullet text:** the Play 9.0.0 notes above don't mention Remove
+  Ads, because Android already shipped it in 8.5.0. Take the per-locale
+  wording from the Remove Ads line in `release_notes_8.5.0.md`.
+- **Fitting under Apple's limit:** What's New allows 4,000 characters, so
+  there's room to put that bullet first.
+- **Locale mapping:** App Store es-MX uses the `es-419` block and pt-BR uses
+  the `pt-BR` block. en-GB uses the `en-US` text.
+- **8.5.0 features:** iOS users never got 8.5.0, so What's New may also
+  mention its other features: My Stats, the Home gear opening Settings, and
+  the offline "Couldn't load" screens.

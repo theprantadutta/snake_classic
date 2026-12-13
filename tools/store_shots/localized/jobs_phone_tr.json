@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/01-home.png",
+  "out": "../../../play_store_screenshots/tr/01-home.png",
+  "head": [
+   "YE. BÜYÜ."
+  ],
+  "sub": "Klasik yılan. Tek dokunuşla oyna.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/tr/02-combo.png",
+  "head": [
+   "ZİNCİRLEME KOMBO"
+  ],
+  "sub": "Kombo yap. Durmadan ye.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/03-controls.png",
+  "out": "../../../play_store_screenshots/tr/03-controls.png",
+  "head": [
+   "4 FARKLI",
+   "KONTROL"
+  ],
+  "sub": "Kaydır, yön tuşu, dönüş ya da joystick.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/tr/04-themes.png",
+  "head": [
+   "11 TEMA"
+  ],
+  "sub": "Uzayın derinliklerinden denizin dibine.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/tr/05-power-ups.png",
+  "head": [
+   "GÜÇLENDİRMELER"
+  ],
+  "sub": "Ağır çekim, çift puan ve fazlası.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/06-versus-live.png",
+  "out": "../../../play_store_screenshots/tr/06-versus.png",
+  "head": [
+   "CANLI 1V1"
+  ],
+  "sub": "Elma için gerçek bir oyuncuyla yarış.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/07-game-over.png",
+  "out": "../../../play_store_screenshots/tr/07-uncoiled.png",
+  "head": [
+   "YILANI UZAT"
+  ],
+  "sub": "Yediğin her elma, art arda dizili.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../screenshots/08-store-skins.png",
+  "out": "../../../play_store_screenshots/tr/08-skins.png",
+  "head": [
+   "DAHA FAZLA TARZ"
+  ],
+  "sub": "Kostümler, izler ve açılacak temalar.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "tr"
+ }
+]

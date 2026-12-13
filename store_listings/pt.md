@@ -45,10 +45,11 @@ TORNEIOS, DESAFIOS E PASSE DE BATALHA
 • Níveis de jogador, bônus diário de login e estatísticas detalhadas
 
 DO SEU JEITO
-Escolha entre 10 temas de tabuleiro, incluindo Retrô, Neon, Cyberpunk e Espaço, e desbloqueie 12 skins de cobra e 11 efeitos de rastro brilhantes.
+Escolha entre 11 temas de tabuleiro, incluindo Retrô, Neon, Cyberpunk e Espaço, e desbloqueie 12 skins de cobra e 11 efeitos de rastro brilhantes.
 
 JOGUE COMO QUISER
 • O modo para um jogador funciona totalmente offline, sem precisar de Wi-Fi
+• Feito para celulares e tablets, com modo paisagem nos tablets
 • Jogue como convidado ou entre com o Google para fazer backup do progresso e sincronizá-lo entre dispositivos
 • Reveja suas melhores partidas com replays quadro a quadro
 • Adicione amigos e veja quem está online
@@ -56,6 +57,9 @@ JOGUE COMO QUISER
 
 SEJA PRO
 Uma assinatura opcional mensal ou anual: sem anúncios, todos os temas, skins e rastros premium, a trilha premium do Passe de Batalha, moedas em dobro, um renascimento grátis em cada partida e entradas de torneio a cada ciclo de cobrança.
+
+REMOVER ANÚNCIOS
+Quer um jogo da cobrinha sem anúncios e sem assinatura? Remover anúncios é uma compra única que tira os banners e os anúncios de tela cheia de vez. Os anúncios de bônus continuam opcionais.
 
 Snake Classic é gratuito e inclui anúncios e compras opcionais no app.
 

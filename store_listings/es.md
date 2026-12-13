@@ -45,10 +45,11 @@ TORNEOS, DESAFÍOS Y PASE DE BATALLA
 • Niveles de jugador, bono diario por iniciar sesión y estadísticas detalladas
 
 HAZLO TUYO
-Elige entre 10 temas de tablero, como Retro, Neón, Cyberpunk y Espacio, y desbloquea 12 skins de serpiente y 11 estelas brillantes.
+Elige entre 11 temas de tablero, como Retro, Neón, Cyberpunk y Espacio, y desbloquea 12 skins de serpiente y 11 estelas brillantes.
 
 JUEGA A TU MANERA
 • El modo individual funciona totalmente sin conexión, sin necesidad de Wi-Fi
+• Hecho para teléfonos y tablets, con juego en horizontal en tablets
 • Juega como invitado o inicia sesión con Google para respaldar tu progreso y sincronizarlo entre dispositivos
 • Vuelve a ver tus mejores partidas con repeticiones cuadro por cuadro
 • Agrega amigos y mira quién está en línea
@@ -56,6 +57,9 @@ JUEGA A TU MANERA
 
 HAZTE PRO
 Una suscripción opcional mensual o anual: sin anuncios, todos los temas, skins y estelas premium, la línea premium del Pase de Batalla, monedas dobles, una reaparición gratis en cada partida y entradas a torneos en cada ciclo de facturación.
+
+QUITAR ANUNCIOS
+¿Quieres un juego de la viborita sin anuncios y sin suscripción? Quitar anuncios es una compra única que elimina los banners y los anuncios emergentes para siempre. Los anuncios de bonificación siguen siendo opcionales.
 
 Snake Classic es gratis e incluye anuncios y compras opcionales dentro de la app.
 

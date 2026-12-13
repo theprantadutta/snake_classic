@@ -7,7 +7,7 @@
 Serpent Snake Classic
 
 ## short (≤80)
-Jeu du serpent hors ligne : 8 modes, duels 1v1 en ligne, bonus, skins et thèmes
+Jeu du serpent hors ligne : 8 modes, duels 1v1 en ligne, power-ups et skins
 
 ## full (≤4000)
 Snake Classic, c'est le jeu du serpent rétro de votre enfance, repensé comme un jeu d'arcade moderne. Tournez, mangez, grandissez et ne touchez pas votre propre queue. La partie suivante n'est jamais qu'à un glissement de doigt. Jouez hors ligne partout, ou lancez-vous dans des matchs 1v1 en ligne.
@@ -45,10 +45,11 @@ TOURNOIS, DÉFIS ET PASSE DE COMBAT
 • Niveaux de joueur, bonus de connexion quotidien et statistiques détaillées
 
 À VOTRE IMAGE
-Choisissez parmi 10 thèmes de plateau, dont Rétro, Néon, Cyberpunk et Espace, puis débloquez 12 skins de serpent et 11 effets de traînée lumineux.
+Choisissez parmi 11 thèmes de plateau, dont Rétro, Néon, Cyberpunk et Espace, puis débloquez 12 skins de serpent et 11 effets de traînée lumineux.
 
 JOUEZ COMME VOUS VOULEZ
 • Le mode solo fonctionne entièrement hors ligne, sans Wi-Fi
+• Conçu pour téléphones et tablettes, avec le mode paysage sur tablette
 • Jouez en invité, ou connectez-vous avec Google pour sauvegarder votre progression et la synchroniser sur tous vos appareils
 • Revoyez vos meilleures parties avec des replays image par image
 • Ajoutez des amis et voyez qui est en ligne
@@ -56,6 +57,9 @@ JOUEZ COMME VOUS VOULEZ
 
 PASSEZ PRO
 Un abonnement mensuel ou annuel facultatif : aucune publicité, tous les thèmes, skins et traînées premium, la piste premium du Passe de combat, des pièces doublées, une réanimation gratuite à chaque partie et des entrées de tournoi à chaque cycle de facturation.
+
+SUPPRIMER LES PUBS
+Vous voulez un jeu du serpent sans pubs et sans abonnement ? Supprimer les pubs est un achat unique qui retire les bannières et les pubs plein écran pour de bon. Les pubs bonus restent facultatives.
 
 Snake Classic est gratuit et contient des publicités et des achats intégrés facultatifs.
 

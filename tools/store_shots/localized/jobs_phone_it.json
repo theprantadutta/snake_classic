@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/01-home.png",
+  "out": "../../../play_store_screenshots/it/01-home.png",
+  "head": [
+   "MANGIA. CRESCI."
+  ],
+  "sub": "Snake classico. Un tocco e giochi.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/it/02-combo.png",
+  "head": [
+   "COMBO A CATENA"
+  ],
+  "sub": "Accumula combo. Non smettere di mangiare.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/03-controls.png",
+  "out": "../../../play_store_screenshots/it/03-controls.png",
+  "head": [
+   "4 MODI",
+   "PER GIRARE"
+  ],
+  "sub": "Swipe, croce, svolta o joystick.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/it/04-themes.png",
+  "head": [
+   "11 TEMI"
+  ],
+  "sub": "Dallo spazio profondo agli abissi.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/it/05-power-ups.png",
+  "head": [
+   "POTENZIAMENTI"
+  ],
+  "sub": "Rallentatore, punti doppi e altro.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/06-versus-live.png",
+  "out": "../../../play_store_screenshots/it/06-versus.png",
+  "head": [
+   "1V1 DAL VIVO"
+  ],
+  "sub": "Sfida un giocatore vero per la mela.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/07-game-over.png",
+  "out": "../../../play_store_screenshots/it/07-uncoiled.png",
+  "head": [
+   "LA PARTITA SROTOLATA"
+  ],
+  "sub": "Ogni mela mangiata, in fila.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ },
+ {
+  "src": "../../../screenshots/08-store-skins.png",
+  "out": "../../../play_store_screenshots/it/08-skins.png",
+  "head": [
+   "PIÙ STILE"
+  ],
+  "sub": "Skin, scie e temi da sbloccare.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "it"
+ }
+]

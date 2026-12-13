@@ -1,0 +1,93 @@
+{
+  "_comment": "Localized captions for the Dec 2026 Play sets, by shot (01..08), same order as jobs_play_2026_12_*.json. head = lines, accent = gold line index. 'es' serves es-419 and es-ES.",
+  "es": [
+    {"head": ["COME. CRECE."], "sub": "Snake clásico. Un toque y a jugar."},
+    {"head": ["COMBOS EN CADENA"], "sub": "Encadena combos. No pares de comer."},
+    {"head": ["4 FORMAS", "DE GIRAR"], "accent": 0, "sub": "Desliza, cruceta, giro o joystick."},
+    {"head": ["11 TEMAS"], "sub": "Del espacio profundo al fondo del mar."},
+    {"head": ["POTENCIADORES"], "sub": "Cámara lenta, puntos dobles y más."},
+    {"head": ["1V1 EN VIVO"], "sub": "Compite con un jugador real por la manzana."},
+    {"head": ["TU PARTIDA, ESTIRADA"], "sub": "Cada manzana que comiste, en fila."},
+    {"head": ["MÁS ESTILO"], "sub": "Skins, estelas y temas por desbloquear."}
+  ],
+  "fr": [
+    {"head": ["MANGEZ. GRANDISSEZ."], "sub": "Le snake classique. Un geste pour jouer."},
+    {"head": ["COMBOS EN CHAÎNE"], "sub": "Enchaînez les combos. Ne vous arrêtez pas."},
+    {"head": ["4 FAÇONS", "DE TOURNER"], "accent": 0, "sub": "Glisser, croix, virage ou joystick."},
+    {"head": ["11 THÈMES"], "sub": "Du fond de l'espace au fond des mers."},
+    {"head": ["BONUS"], "sub": "Ralenti, points doubles et plus encore."},
+    {"head": ["1V1 EN DIRECT"], "sub": "Affrontez un vrai joueur pour la pomme."},
+    {"head": ["VOTRE PARTIE DÉROULÉE"], "sub": "Chaque pomme mangée, bout à bout."},
+    {"head": ["ENCORE PLUS DE STYLE"], "sub": "Skins, traînées et thèmes à débloquer."}
+  ],
+  "it": [
+    {"head": ["MANGIA. CRESCI."], "sub": "Snake classico. Un tocco e giochi."},
+    {"head": ["COMBO A CATENA"], "sub": "Accumula combo. Non smettere di mangiare."},
+    {"head": ["4 MODI", "PER GIRARE"], "accent": 0, "sub": "Swipe, croce, svolta o joystick."},
+    {"head": ["11 TEMI"], "sub": "Dallo spazio profondo agli abissi."},
+    {"head": ["POTENZIAMENTI"], "sub": "Rallentatore, punti doppi e altro."},
+    {"head": ["1V1 DAL VIVO"], "sub": "Sfida un giocatore vero per la mela."},
+    {"head": ["LA PARTITA SROTOLATA"], "sub": "Ogni mela mangiata, in fila."},
+    {"head": ["PIÙ STILE"], "sub": "Skin, scie e temi da sbloccare."}
+  ],
+  "pt": [
+    {"head": ["COMA. CRESÇA."], "sub": "Snake clássico. Um toque e pronto."},
+    {"head": ["COMBOS EM SEQUÊNCIA"], "sub": "Acumule combos. Não pare de comer."},
+    {"head": ["4 JEITOS", "DE VIRAR"], "accent": 0, "sub": "Deslize, direcional, virar ou joystick."},
+    {"head": ["11 TEMAS"], "sub": "Do espaço sideral ao fundo do mar."},
+    {"head": ["PODERES"], "sub": "Câmera lenta, pontos em dobro e mais."},
+    {"head": ["1V1 AO VIVO"], "sub": "Dispute a maçã com um jogador real."},
+    {"head": ["SUA PARTIDA ESTICADA"], "sub": "Cada maçã que você comeu, em fila."},
+    {"head": ["MUITO MAIS ESTILO"], "sub": "Skins, rastros e temas para liberar."}
+  ],
+  "pl": [
+    {"head": ["JEDZ. ROŚNIJ."], "sub": "Klasyczny wąż. Jedno dotknięcie i grasz."},
+    {"head": ["COMBO ZA COMBO"], "sub": "Łącz combo. Nie przestawaj jeść."},
+    {"head": ["4 SPOSOBY", "STEROWANIA"], "accent": 0, "sub": "Przesuń, krzyżak, skręt lub joystick."},
+    {"head": ["11 MOTYWÓW"], "sub": "Od kosmosu po dno oceanu."},
+    {"head": ["BONUSY"], "sub": "Spowolnienie, podwójne punkty i więcej."},
+    {"head": ["1V1 NA ŻYWO"], "sub": "Walcz z prawdziwym graczem o jabłko."},
+    {"head": ["CAŁA PARTIA W LINII"], "sub": "Każde zjedzone jabłko, jedno za drugim."},
+    {"head": ["WIĘCEJ STYLU"], "sub": "Skórki, ślady i motywy do odblokowania."}
+  ],
+  "ru": [
+    {"head": ["ЕШЬ. РАСТИ."], "sub": "Классическая змейка. Одно касание — и игра."},
+    {"head": ["КОМБО ПОДРЯД"], "sub": "Собирайте комбо. Не останавливайтесь."},
+    {"head": ["4 СПОСОБА", "УПРАВЛЕНИЯ"], "accent": 0, "sub": "Свайп, крестовина, повороты или стик."},
+    {"head": ["11 ТЕМ"], "sub": "От глубокого космоса до морских глубин."},
+    {"head": ["БОНУСЫ"], "sub": "Замедление, двойные очки и не только."},
+    {"head": ["1 НА 1 ВЖИВУЮ"], "sub": "Сразитесь с живым игроком за яблоко."},
+    {"head": ["ВСЯ ЗМЕЙКА В ЛИНИЮ"], "sub": "Каждое съеденное яблоко — в ряд."},
+    {"head": ["БОЛЬШЕ СТИЛЯ"], "sub": "Скины, следы и темы для открытия."}
+  ],
+  "tr": [
+    {"head": ["YE. BÜYÜ."], "sub": "Klasik yılan. Tek dokunuşla oyna."},
+    {"head": ["ZİNCİRLEME KOMBO"], "sub": "Kombo yap. Durmadan ye."},
+    {"head": ["4 FARKLI", "KONTROL"], "accent": 0, "sub": "Kaydır, yön tuşu, dönüş ya da joystick."},
+    {"head": ["11 TEMA"], "sub": "Uzayın derinliklerinden denizin dibine."},
+    {"head": ["GÜÇLENDİRMELER"], "sub": "Ağır çekim, çift puan ve fazlası."},
+    {"head": ["CANLI 1V1"], "sub": "Elma için gerçek bir oyuncuyla yarış."},
+    {"head": ["YILANI UZAT"], "sub": "Yediğin her elma, art arda dizili."},
+    {"head": ["DAHA FAZLA TARZ"], "sub": "Kostümler, izler ve açılacak temalar."}
+  ],
+  "ar": [
+    {"head": ["كُل. اكبر."], "sub": "لعبة الثعبان الكلاسيكية. لمسة واحدة وتبدأ."},
+    {"head": ["كومبو متتالي"], "sub": "اجمع الكومبو. لا تتوقف عن الأكل."},
+    {"head": ["4 طرق", "للتحكم"], "accent": 0, "sub": "سحب، أسهم، انعطاف أو عصا تحكم."},
+    {"head": ["11 ثيمًا"], "sub": "من أعماق الفضاء إلى أعماق البحر."},
+    {"head": ["معززات القوة"], "sub": "حركة بطيئة، نقاط مضاعفة والمزيد."},
+    {"head": ["1 ضد 1 مباشر"], "sub": "نافس لاعبًا حقيقيًا على التفاحة."},
+    {"head": ["الثعبان بطوله"], "sub": "كل تفاحة أكلتها، في صف واحد."},
+    {"head": ["أناقة أكثر"], "sub": "أشكال وآثار وثيمات لفتحها."}
+  ],
+  "hi": [
+    {"head": ["खाओ. बढ़ो."], "sub": "क्लासिक स्नेक. एक टैप और खेल शुरू."},
+    {"head": ["लगातार कॉम्बो"], "sub": "कॉम्बो जोड़ें. खाते रहें."},
+    {"head": ["कंट्रोल के", "4 तरीके"], "accent": 1, "sub": "स्वाइप, डी-पैड, टर्न या स्टिक."},
+    {"head": ["11 थीम"], "sub": "गहरे अंतरिक्ष से गहरे समुद्र तक."},
+    {"head": ["पावर-अप"], "sub": "स्लो-मो, डबल पॉइंट और भी बहुत कुछ."},
+    {"head": ["लाइव 1V1"], "sub": "सेब के लिए असली खिलाड़ी से मुकाबला."},
+    {"head": ["पूरा साँप सीधा"], "sub": "हर खाया सेब, एक कतार में."},
+    {"head": ["और भी स्टाइल"], "sub": "स्किन, ट्रेल और थीम अनलॉक करें."}
+  ]
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/01-home.png",
+  "head": [
+   "COMA. CRESÇA."
+  ],
+  "sub": "Snake clássico. Um toque e pronto.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/02-combo.png",
+  "head": [
+   "COMBOS EM SEQUÊNCIA"
+  ],
+  "sub": "Acumule combos. Não pare de comer.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/03-controls.png",
+  "head": [
+   "4 JEITOS",
+   "DE VIRAR"
+  ],
+  "sub": "Deslize, direcional, virar ou joystick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/04-themes.png",
+  "head": [
+   "11 TEMAS"
+  ],
+  "sub": "Do espaço sideral ao fundo do mar.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/05-power-ups.png",
+  "head": [
+   "PODERES"
+  ],
+  "sub": "Câmera lenta, pontos em dobro e mais.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/06-versus.png",
+  "head": [
+   "1V1 AO VIVO"
+  ],
+  "sub": "Dispute a maçã com um jogador real.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/07-uncoiled.png",
+  "head": [
+   "SUA PARTIDA ESTICADA"
+  ],
+  "sub": "Cada maçã que você comeu, em fila.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ },
+ {
+  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/pt/08-skins.png",
+  "head": [
+   "MUITO MAIS ESTILO"
+  ],
+  "sub": "Skins, rastros e temas para liberar.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "pt"
+ }
+]

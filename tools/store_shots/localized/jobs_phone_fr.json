@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/01-home.png",
+  "out": "../../../play_store_screenshots/fr/01-home.png",
+  "head": [
+   "MANGEZ. GRANDISSEZ."
+  ],
+  "sub": "Le snake classique. Un geste pour jouer.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/fr/02-combo.png",
+  "head": [
+   "COMBOS EN CHAÎNE"
+  ],
+  "sub": "Enchaînez les combos. Ne vous arrêtez pas.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/03-controls.png",
+  "out": "../../../play_store_screenshots/fr/03-controls.png",
+  "head": [
+   "4 FAÇONS",
+   "DE TOURNER"
+  ],
+  "sub": "Glisser, croix, virage ou joystick.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/fr/04-themes.png",
+  "head": [
+   "11 THÈMES"
+  ],
+  "sub": "Du fond de l'espace au fond des mers.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/fr/05-power-ups.png",
+  "head": [
+   "BONUS"
+  ],
+  "sub": "Ralenti, points doubles et plus encore.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/06-versus-live.png",
+  "out": "../../../play_store_screenshots/fr/06-versus.png",
+  "head": [
+   "1V1 EN DIRECT"
+  ],
+  "sub": "Affrontez un vrai joueur pour la pomme.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/07-game-over.png",
+  "out": "../../../play_store_screenshots/fr/07-uncoiled.png",
+  "head": [
+   "VOTRE PARTIE DÉROULÉE"
+  ],
+  "sub": "Chaque pomme mangée, bout à bout.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../screenshots/08-store-skins.png",
+  "out": "../../../play_store_screenshots/fr/08-skins.png",
+  "head": [
+   "ENCORE PLUS DE STYLE"
+  ],
+  "sub": "Skins, traînées et thèmes à débloquer.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "fr"
+ }
+]

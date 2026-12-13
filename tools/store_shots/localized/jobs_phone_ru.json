@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/01-home.png",
+  "out": "../../../play_store_screenshots/ru/01-home.png",
+  "head": [
+   "ЕШЬ. РАСТИ."
+  ],
+  "sub": "Классическая змейка. Одно касание — и игра.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/ru/02-combo.png",
+  "head": [
+   "КОМБО ПОДРЯД"
+  ],
+  "sub": "Собирайте комбо. Не останавливайтесь.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/03-controls.png",
+  "out": "../../../play_store_screenshots/ru/03-controls.png",
+  "head": [
+   "4 СПОСОБА",
+   "УПРАВЛЕНИЯ"
+  ],
+  "sub": "Свайп, крестовина, повороты или стик.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/ru/04-themes.png",
+  "head": [
+   "11 ТЕМ"
+  ],
+  "sub": "От глубокого космоса до морских глубин.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/ru/05-power-ups.png",
+  "head": [
+   "БОНУСЫ"
+  ],
+  "sub": "Замедление, двойные очки и не только.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/06-versus-live.png",
+  "out": "../../../play_store_screenshots/ru/06-versus.png",
+  "head": [
+   "1 НА 1 ВЖИВУЮ"
+  ],
+  "sub": "Сразитесь с живым игроком за яблоко.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/07-game-over.png",
+  "out": "../../../play_store_screenshots/ru/07-uncoiled.png",
+  "head": [
+   "ВСЯ ЗМЕЙКА В ЛИНИЮ"
+  ],
+  "sub": "Каждое съеденное яблоко — в ряд.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../screenshots/08-store-skins.png",
+  "out": "../../../play_store_screenshots/ru/08-skins.png",
+  "head": [
+   "БОЛЬШЕ СТИЛЯ"
+  ],
+  "sub": "Скины, следы и темы для открытия.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "ru"
+ }
+]

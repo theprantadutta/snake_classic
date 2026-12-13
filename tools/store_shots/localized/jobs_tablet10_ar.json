@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/01-home.png",
+  "head": [
+   "كُل. اكبر."
+  ],
+  "sub": "لعبة الثعبان الكلاسيكية. لمسة واحدة وتبدأ.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/02-combo.png",
+  "head": [
+   "كومبو متتالي"
+  ],
+  "sub": "اجمع الكومبو. لا تتوقف عن الأكل.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/03-controls.png",
+  "head": [
+   "4 طرق",
+   "للتحكم"
+  ],
+  "sub": "سحب، أسهم، انعطاف أو عصا تحكم.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/04-themes.png",
+  "head": [
+   "11 ثيمًا"
+  ],
+  "sub": "من أعماق الفضاء إلى أعماق البحر.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/05-power-ups.png",
+  "head": [
+   "معززات القوة"
+  ],
+  "sub": "حركة بطيئة، نقاط مضاعفة والمزيد.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/06-versus.png",
+  "head": [
+   "1 ضد 1 مباشر"
+  ],
+  "sub": "نافس لاعبًا حقيقيًا على التفاحة.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/07-uncoiled.png",
+  "head": [
+   "الثعبان بطوله"
+  ],
+  "sub": "كل تفاحة أكلتها، في صف واحد.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ },
+ {
+  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/ar/08-skins.png",
+  "head": [
+   "أناقة أكثر"
+  ],
+  "sub": "أشكال وآثار وثيمات لفتحها.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "ar"
+ }
+]
