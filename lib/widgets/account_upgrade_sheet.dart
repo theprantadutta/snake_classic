@@ -20,18 +20,27 @@ import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
 /// Returns `true` from [showAccountUpgradeSheet] if the user successfully
 /// linked an account (caller should re-check `isAnonymous` and proceed),
 /// `false` if they dismissed or cancelled.
-Future<bool> showAccountUpgradeSheet(BuildContext context) async {
+///
+/// [forPurchase] keeps the "Sign up to make purchases" copy for the store;
+/// Settings and Profile open it to save progress, where that title read
+/// wrong (owner review 2026-12-13).
+Future<bool> showAccountUpgradeSheet(
+  BuildContext context, {
+  bool forPurchase = false,
+}) async {
   final l10n = AppLocalizations.of(context)!;
   final result = await showLBSheet<bool>(
     context: context,
-    title: l10n.auTitle,
-    builder: (_) => const _AccountUpgradeSheet(),
+    title: forPurchase ? l10n.auTitle : l10n.auSignInTitle,
+    builder: (_) => _AccountUpgradeSheet(forPurchase: forPurchase),
   );
   return result ?? false;
 }
 
 class _AccountUpgradeSheet extends StatefulWidget {
-  const _AccountUpgradeSheet();
+  const _AccountUpgradeSheet({required this.forPurchase});
+
+  final bool forPurchase;
 
   @override
   State<_AccountUpgradeSheet> createState() => _AccountUpgradeSheetState();
@@ -50,7 +59,7 @@ class _AccountUpgradeSheetState extends State<_AccountUpgradeSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.auBody,
+            widget.forPurchase ? l10n.auBody : l10n.auSignInBody,
             style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
           ),
           const SizedBox(height: 18),

@@ -4347,6 +4347,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Konta gościa mogą grać i zapisywać postępy lokalnie, ale nie mogą kupować przedmiotów ani wykupić subskrypcji. Połącz konto, aby odblokować zakupy — Twoje monety, kosmetyki i rekordy pozostaną przypisane.';
 
   @override
+  String get auSignInTitle => 'Zapisz swoje postępy';
+
+  @override
+  String get auSignInBody =>
+      'Połącz konto, aby zachować monety, wygląd i rekordy oraz grać na dowolnym urządzeniu. Nie stracisz niczego, co masz.';
+
+  @override
   String get auApple => 'Kontynuuj z Apple';
 
   @override

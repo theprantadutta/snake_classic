@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/game_state.dart';
 import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
+import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
@@ -212,12 +213,18 @@ class _PauseOverlayState extends State<PauseOverlay> {
             label: l10n.poStore,
             onTap: () => context.push(AppRoutes.store),
           ),
-          Text('  ·  ', style: LBText.label(p, color: p.inkDim)),
-          _TextLink(
-            label: l10n.lbGoPro,
-            color: LB.gold,
-            onTap: () => context.push(AppRoutes.premiumBenefits),
-          ),
+          // Never sell Pro to a player who has it (seen on the Pro test
+          // account, 2026-12-13).
+          if (!context.select<PremiumCubit, bool>(
+            (c) => c.state.hasPremium,
+          )) ...[
+            Text('  ·  ', style: LBText.label(p, color: p.inkDim)),
+            _TextLink(
+              label: l10n.lbGoPro,
+              color: LB.gold,
+              onTap: () => context.push(AppRoutes.premiumBenefits),
+            ),
+          ],
         ],
       );
       // Three groups spread over the real screen height (header + run card,

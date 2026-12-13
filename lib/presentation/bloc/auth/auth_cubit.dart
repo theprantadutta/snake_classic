@@ -180,11 +180,13 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   /// Sign in with Google
-  Future<bool> signInWithGoogle() async {
+  Future<bool> signInWithGoogle({bool reuseLinkCredential = false}) async {
     emit(state.copyWith(isLoading: true, clearError: true));
 
     try {
-      final result = await _userService.signInWithGoogle();
+      final result = await _userService.signInWithGoogle(
+        reuseLinkCredential: reuseLinkCredential,
+      );
 
       if (result) {
         _analytics.trackSignInGoogle();
@@ -475,7 +477,9 @@ class AuthCubit extends Cubit<AuthState> {
           emit(state.copyWith(isLoading: false));
           return false;
         }
-        return signInWithGoogle();
+        // The player already picked this Google account for the link: sign
+        // in with that credential rather than showing the picker again.
+        return signInWithGoogle(reuseLinkCredential: true);
       }
       emit(state.copyWith(isLoading: false, errorMessage: e.code));
       return false;

@@ -211,6 +211,17 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
     }
   }
 
+  /// The signed-in account changed (sign-out to a guest, guest to Google, a
+  /// switch). The in-memory list belonged to the previous account: a new
+  /// guest showed DAILY 3/3 and the restored account 0/3 (2026-12-13).
+  /// Drop it, re-read what Drift holds now, then ask the server.
+  Future<void> accountChanged() async {
+    await _service.clearCache();
+    await _service.hydrateFromLocal();
+    _syncStateFromService();
+    await refresh();
+  }
+
   /// Refresh challenges from the server
   /// Automatically detects day changes and clears cache if needed
   Future<void> refresh() async {

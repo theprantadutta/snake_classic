@@ -73,11 +73,28 @@ class PremiumCubit extends Cubit<PremiumState> {
     emit(state.copyWith(status: PremiumStatus.loading));
 
     try {
-      await _purchaseService.initialize();
-
-      // Load saved premium state
+      // Saved Pro / Remove Ads first, before the store connection (which can
+      // take seconds): until these land the state reads as free, and the
+      // banner slot reserved its height for a Pro player, then collapsed
+      // (the layout shift the owner saw on Home, 2026-12-13).
       final isPremiumActive = await _storageService.isPremiumActive();
       final expiryDateStr = await _storageService.getPremiumExpirationDate();
+      final ownedBundles = await _storageService.getUnlockedBundles();
+      final DateTime? expiryDate = expiryDateStr == null
+          ? null
+          : DateTime.tryParse(expiryDateStr);
+      emit(
+        state.copyWith(
+          tier: isPremiumActive ? PremiumTier.pro : PremiumTier.free,
+          subscriptionExpiry: expiryDate,
+          ownedBundles: ownedBundles.toSet(),
+          entitlementsKnown: true,
+        ),
+      );
+
+      await _purchaseService.initialize();
+
+      // Load the rest of the saved premium state
       final selectedSkinId =
           await _storageService.getSelectedSkinId() ?? 'classic';
       final selectedTrailId =
@@ -86,13 +103,7 @@ class PremiumCubit extends Cubit<PremiumState> {
       final ownedSkins = await _storageService.getUnlockedSkins();
       final ownedTrails = await _storageService.getUnlockedTrails();
       final ownedPowerUps = await _storageService.getUnlockedPowerUps();
-      final ownedBundles = await _storageService.getUnlockedBundles();
       final tournamentEntries = await _storageService.getTournamentEntries();
-
-      DateTime? expiryDate;
-      if (expiryDateStr != null) {
-        expiryDate = DateTime.tryParse(expiryDateStr);
-      }
 
       // Migrate bare trail IDs to prefixed form (trail_particle, etc.)
       final migratedTrails = _migrateTrailIds(ownedTrails.toSet());
@@ -191,7 +202,12 @@ class PremiumCubit extends Cubit<PremiumState> {
     } catch (e) {
       AppLogger.error('Error initializing PremiumCubit', e);
       emit(
-        state.copyWith(status: PremiumStatus.error, errorMessage: e.toString()),
+        state.copyWith(
+          status: PremiumStatus.error,
+          errorMessage: e.toString(),
+          // Nothing more is coming: let the banner decide on what it has.
+          entitlementsKnown: true,
+        ),
       );
     }
   }

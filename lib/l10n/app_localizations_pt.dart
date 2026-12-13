@@ -4361,6 +4361,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Contas de convidado podem jogar e salvar o progresso localmente, mas não podem comprar itens nem assinar. Vincule uma conta para desbloquear as compras — suas moedas, cosméticos e recordes atuais continuam vinculados.';
 
   @override
+  String get auSignInTitle => 'Salve seu progresso';
+
+  @override
+  String get auSignInBody =>
+      'Vincule uma conta para manter suas moedas, cosméticos e recordes e jogar em qualquer aparelho. Você não perde nada do que tem.';
+
+  @override
   String get auApple => 'Continuar com a Apple';
 
   @override

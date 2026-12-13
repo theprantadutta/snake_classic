@@ -178,6 +178,13 @@ class PremiumState extends Equatable {
   /// server's owned lists don't know these claims and would strip them.
   final SeasonCosmetics seasonCosmetics;
 
+  /// The saved tier and owned bundles have been read from Drift. Until then
+  /// [tier] is the default free, so a Pro / Remove Ads player would look
+  /// like a free one: the banner slot waits on this (no reserve-then-collapse
+  /// layout shift at startup). Set before [status] turns ready, because the
+  /// store connection that precedes ready can take seconds.
+  final bool entitlementsKnown;
+
   /// The coin offer for [type] (`skin` / `trail` / `theme`) and [id], if
   /// the server sells it for coins.
   CoinCosmeticOffer? coinOfferFor(String type, String id) => coinCosmetics
@@ -225,6 +232,7 @@ class PremiumState extends Equatable {
     this.temporaryUnlocks = const {},
     this.coinCosmetics = const [],
     this.seasonCosmetics = SeasonCosmetics.none,
+    this.entitlementsKnown = false,
   });
 
   /// Initial state
@@ -258,6 +266,7 @@ class PremiumState extends Equatable {
     Map<String, DateTime>? temporaryUnlocks,
     List<CoinCosmeticOffer>? coinCosmetics,
     SeasonCosmetics? seasonCosmetics,
+    bool? entitlementsKnown,
   }) {
     return PremiumState(
       status: status ?? this.status,
@@ -289,6 +298,7 @@ class PremiumState extends Equatable {
       temporaryUnlocks: temporaryUnlocks ?? this.temporaryUnlocks,
       coinCosmetics: coinCosmetics ?? this.coinCosmetics,
       seasonCosmetics: seasonCosmetics ?? this.seasonCosmetics,
+      entitlementsKnown: entitlementsKnown ?? this.entitlementsKnown,
     );
   }
 
@@ -495,5 +505,6 @@ class PremiumState extends Equatable {
     temporaryUnlocks,
     coinCosmetics,
     seasonCosmetics,
+    entitlementsKnown,
   ];
 }

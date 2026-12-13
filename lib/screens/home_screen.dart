@@ -536,6 +536,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static int? _versusRating;
   static bool _versusRatingRequested = false;
 
+  /// The account the readouts above belong to. A sign-in to another
+  /// account (guest -> Google, or a switch) drops them, or the Ranks tile
+  /// keeps the previous player's rank (seen 2026-12-13).
+  // Static, like the Versus rating it guards: sign-out / sign-in builds a
+  // NEW Home, and an instance field let the next account inherit the
+  // previous one's rating (seen on the tablet, 2026-12-13).
+  static String? _readoutsUserId;
+  static bool _readoutsUserKnown = false;
+
+  void _onReadoutsUserChanged(String? userId) {
+    if (!_readoutsUserKnown) {
+      _readoutsUserKnown = true;
+      _readoutsUserId = userId;
+      return;
+    }
+    if (userId == _readoutsUserId) return;
+    _readoutsUserId = userId;
+    _globalRank = null;
+    _versusRating = null;
+    _versusRatingRequested = false;
+    // Post-frame: called from build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {});
+      // Only the Versus rating is refetched now: the rank cache is cleared
+      // by the sync engine's cross-account restore and refilled when the
+      // player opens Ranks (which re-reads it on the way back).
+      unawaited(_loadVersusRating());
+      unawaited(ref.read(dailyChallengesProvider.notifier).accountChanged());
+    });
+  }
+
   Future<void> _loadHomeReadouts() async {
     try {
       final info = await LeaderboardService().getCacheInfo(
@@ -546,6 +578,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (e) {
       AppLogger.warning('Home rank readout unavailable: $e');
     }
+    await _loadVersusRating();
+  }
+
+  Future<void> _loadVersusRating() async {
     if (_versusRatingRequested) return;
     _versusRatingRequested = true;
     try {
@@ -567,6 +603,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final walkthroughState = ref.watch(walkthroughProvider);
+    _onReadoutsUserChanged(
+      context.select<AuthCubit, String?>((c) => c.state.userId),
+    );
 
     // Re-entry for the deferred onboarding prompts: this Home instance may
     // have been created before the player's first game, in which case
@@ -806,6 +845,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         playR0L,
         playC0L + playWL,
         playR0L + playHL,
+        // A wall, not a door: only a tap on PLAY starts a run.
+        opens: false,
       ),
       HomeSnakeTarget(
         'best',
@@ -1109,7 +1150,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 'season':
         context.push(AppRoutes.battlePass);
       case 'ranks':
-        context.push(AppRoutes.leaderboard);
+        // The leaderboard screen refreshes the cached rank; read it again on
+        // the way back so the tile doesn't keep the number from app start.
+        context
+            .push(AppRoutes.leaderboard)
+            .then((_) => _loadHomeReadouts());
       case 'store':
         context.push(AppRoutes.store);
       case 'profile':
@@ -1193,7 +1238,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               : l10n.lbHomeSeasonSubNone,
           // Gold like the daily tile when something is waiting.
           kind: toClaim > 0 ? LBBlockKind.gold : LBBlockKind.outline,
-          progress: bp.isActive && bp.currentTier < bp.maxTier
+          // No bar while rewards wait: the gold tile already says so, and the
+          // two-line "rewards to claim" subtitle plus the bar overfilled the
+          // tile on 360 dp phones (title and bar pressed against its edges).
+          progress:
+              toClaim == 0 && bp.isActive && bp.currentTier < bp.maxTier
               ? bp.tierProgress
               : null,
           onTap: go,

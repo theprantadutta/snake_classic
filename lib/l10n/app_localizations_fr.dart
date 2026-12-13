@@ -4387,6 +4387,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les comptes invités peuvent jouer et sauvegarder leur progression en local, mais ne peuvent ni acheter ni s\'abonner. Associez un compte pour débloquer les achats — vos pièces, cosmétiques et records actuels restent rattachés.';
 
   @override
+  String get auSignInTitle => 'Sauvegarde ta progression';
+
+  @override
+  String get auSignInBody =>
+      'Associe un compte pour garder tes pièces, cosmétiques et records et jouer sur n\'importe quel appareil. Tu ne perds rien de ce que tu as.';
+
+  @override
   String get auApple => 'Continuer avec Apple';
 
   @override

@@ -4374,6 +4374,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Gli account ospite possono giocare e salvare i progressi in locale, ma non acquistare oggetti né abbonarsi. Collega un account per sbloccare gli acquisti: monete, cosmetici e record restano collegati.';
 
   @override
+  String get auSignInTitle => 'Salva i tuoi progressi';
+
+  @override
+  String get auSignInBody =>
+      'Collega un account per tenere al sicuro monete, cosmetici e record e giocare su qualsiasi dispositivo. Non perdi nulla di ciò che hai.';
+
+  @override
   String get auApple => 'Continua con Apple';
 
   @override

@@ -701,7 +701,7 @@ class _StoreScreenState extends State<StoreScreen>
   Future<bool> _ensurePurchasable() async {
     final user = context.read<AuthCubit>().state.user;
     if (user == null || !user.isAnonymous) return true;
-    await showAccountUpgradeSheet(context);
+    await showAccountUpgradeSheet(context, forPurchase: true);
     return false;
   }
 

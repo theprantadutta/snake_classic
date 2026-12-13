@@ -13,6 +13,7 @@ import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
 import 'package:snake_classic/services/achievement_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
+import 'package:snake_classic/widgets/ads/banner_ad_widget.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/data_sync_service.dart';
@@ -118,6 +119,15 @@ class _LoadingScreenState extends State<LoadingScreen>
     // has drawn (NativeSplash waits for the end of that frame).
     unawaited(NativeSplash.ready(landingBoard: _logoBoard));
     if (_brand.value < 1) unawaited(NativeSplash.exit.then(_revealBrand));
+
+    // The first Home banner reserves its exact height from frame one.
+    // Skipped for Pro / Remove Ads inside the banner itself (it reserves
+    // nothing); the size call is a cheap platform lookup, no ad request.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final width = MediaQuery.sizeOf(context).width.truncate();
+      unawaited(SnakeBannerAd.prewarmSize(width));
+    });
 
     unawaited(PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _version = info.version);

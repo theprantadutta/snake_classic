@@ -11,10 +11,22 @@ typedef HomeCell = (int, int);
 /// A block the home snake can be steered into. [cells] is the block's cell
 /// bounds (inclusive-exclusive), in the same grid as the snake.
 class HomeSnakeTarget {
-  const HomeSnakeTarget(this.id, this.left, this.top, this.right, this.bottom);
+  const HomeSnakeTarget(
+    this.id,
+    this.left,
+    this.top,
+    this.right,
+    this.bottom, {
+    this.opens = true,
+  });
 
   final String id;
   final int left, top, right, bottom;
+
+  /// False = a wall: the snake bumps it and goes back to its loop, nothing
+  /// opens. PLAY is one (owner, 2026-12-13): a stray swipe on Home steered
+  /// the snake into PLAY and started a run. A game starts only on a tap.
+  final bool opens;
 
   bool contains(HomeCell c) => c.$1 >= left && c.$1 < right && c.$2 >= top && c.$2 < bottom;
 }
@@ -222,6 +234,12 @@ class LBHomeSnakeState extends State<LBHomeSnake> {
     _freeSteps++;
     for (final t in widget.targets) {
       if (t.contains(next)) {
+        if (!t.opens) {
+          // Don't draw the head inside the wall; just go back to idling.
+          _resetToLoop();
+          _steer = null;
+          return;
+        }
         _eatFlashUntil = _now + const Duration(milliseconds: 120);
         widget.onEnter(t.id);
         // Settle back on the loop once the destination has opened (or on

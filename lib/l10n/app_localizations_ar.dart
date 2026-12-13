@@ -4303,6 +4303,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكن لحسابات الضيف اللعب وحفظ التقدم محليًا، لكن لا يمكنها شراء العناصر أو الاشتراك. اربط حسابًا لفتح المشتريات — وستبقى عملاتك وأزياؤك وأعلى نتائجك مرتبطة بك.';
 
   @override
+  String get auSignInTitle => 'احفظ تقدّمك';
+
+  @override
+  String get auSignInBody =>
+      'اربط حسابًا لتحافظ على عملاتك ومظاهرك وأعلى نتائجك وتلعب على أي جهاز. لن تفقد شيئًا مما لديك الآن.';
+
+  @override
   String get auApple => 'المتابعة باستخدام Apple';
 
   @override

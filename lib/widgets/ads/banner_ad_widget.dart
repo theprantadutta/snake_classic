@@ -60,6 +60,13 @@ class SnakeBannerAd extends StatefulWidget {
   /// inset instead of the bottom one, and the gap goes underneath it.
   final bool atTop;
 
+  /// Resolve the adaptive banner height for [width] ahead of the first
+  /// banner (called from the loading screen). Otherwise the first banner of
+  /// a session reserves the 50 dp fallback and grows a few dp when the size
+  /// call returns: a small layout shift on Home for every free player.
+  static Future<void> prewarmSize(int width) =>
+      _SnakeBannerAdState._ensureAdaptiveSize(width);
+
   @override
   State<SnakeBannerAd> createState() => _SnakeBannerAdState();
 }
@@ -363,6 +370,11 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
     // (even on the first frame) and a mid-session upgrade collapses it at once.
     return BlocBuilder<PremiumCubit, PremiumState>(
       builder: (context, _) {
+        // Waits for the saved Pro / Remove Ads state (see
+        // shouldReserveBannerSpace): reserving before it made a Pro player's
+        // screen claim the banner height, then give it back (owner,
+        // 2026-12-13). Drift answers in milliseconds, inside the loading
+        // screen.
         final reserve = _ads?.shouldReserveBannerSpace ?? false;
 
         // Pro / non-mobile → zero footprint from the first render.

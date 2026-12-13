@@ -1301,7 +1301,28 @@ class UnifiedUserService extends ChangeNotifier {
     }
   }
 
-  Future<bool> signInWithGoogle() async {
+  /// The Google credential from the last [linkAnonymousToGoogle] attempt.
+  /// When the link fails because that Google account already has its own
+  /// user, [signInWithGoogle] with `reuseLinkCredential` signs in with it
+  /// instead of opening the account picker a second time (2026-12-13).
+  AuthCredential? _lastGoogleLinkCredential;
+
+  Future<bool> signInWithGoogle({bool reuseLinkCredential = false}) async {
+    final reused = reuseLinkCredential ? _lastGoogleLinkCredential : null;
+    _lastGoogleLinkCredential = null;
+    if (reused != null) {
+      try {
+        AppLogger.user('Google sign-in with the credential the link picked');
+        final result = await _auth.signInWithCredential(reused);
+        if (result.user != null) {
+          await _loadOrCreateUser(result.user!);
+          return true;
+        }
+      } on FirebaseAuthException catch (e) {
+        // Token expired or refused: fall through to the normal picker.
+        AppLogger.user('Reusing the link credential failed: ${e.code}');
+      }
+    }
     try {
       AppLogger.user('Starting Google Sign-In from UnifiedUserService...');
 
@@ -1641,7 +1662,9 @@ class UnifiedUserService extends ChangeNotifier {
         return false;
       }
       final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
+      _lastGoogleLinkCredential = credential;
       final result = await user.linkWithCredential(credential);
+      _lastGoogleLinkCredential = null;
       AppLogger.success('Linked anon → Google: ${result.user?.uid}');
       if (result.user != null) {
         await _loadOrCreateUser(result.user!);

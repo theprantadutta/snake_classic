@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/data/daos/game_dao.dart';
 import 'package:snake_classic/data/daos/settings_dao.dart';
@@ -680,6 +681,14 @@ class SyncEngine {
         '${prefs.getString(_lastSyncedUserIdKey) ?? "no account"}, now $userId) '
         '— the cloud balance wins and guest coin rows are dropped',
       );
+      // The cached boards carry the PREVIOUS account's rank (Home's Ranks
+      // tile kept showing it after a switch, 2026-12-13). Refetched on the
+      // next visit.
+      try {
+        await LeaderboardService().clearCache();
+      } catch (e) {
+        AppLogger.warning('SyncEngine: leaderboard cache clear failed: $e');
+      }
     }
 
     while (true) {

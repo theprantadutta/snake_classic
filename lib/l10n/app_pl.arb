@@ -1297,6 +1297,8 @@
   "lgUnavailable": "Dokument jest obecnie niedostępny. Spróbuj ponownie później.",
   "auTitle": "Zarejestruj się, aby kupować",
   "auBody": "Konta gościa mogą grać i zapisywać postępy lokalnie, ale nie mogą kupować przedmiotów ani wykupić subskrypcji. Połącz konto, aby odblokować zakupy — Twoje monety, kosmetyki i rekordy pozostaną przypisane.",
+  "auSignInTitle": "Zapisz swoje postępy",
+  "auSignInBody": "Połącz konto, aby zachować monety, wygląd i rekordy oraz grać na dowolnym urządzeniu. Nie stracisz niczego, co masz.",
   "auApple": "Kontynuuj z Apple",
   "auAppleSub": "Zaloguj się przez Apple ID. Twój e-mail może pozostać prywatny.",
   "auGoogle": "Kontynuuj z Google",

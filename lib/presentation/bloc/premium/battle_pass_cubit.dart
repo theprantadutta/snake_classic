@@ -228,11 +228,15 @@ class BattlePassCubit extends Cubit<BattlePassState> {
         ),
       );
     } else {
-      // No cached data at all — use sample season as fallback
-      emit(state.copyWith(
-        status: BattlePassStatus.ready,
-        season: season,
-      ));
+      // No row: a fresh install, or sign-out just wiped Drift. Start from
+      // zero; copyWith kept the previous account's tier and claims on the
+      // guest's Home (Season "Tier 12" after sign-out, 2026-12-13).
+      emit(
+        BattlePassState.initial().copyWith(
+          status: BattlePassStatus.ready,
+          season: season,
+        ),
+      );
     }
   }
 

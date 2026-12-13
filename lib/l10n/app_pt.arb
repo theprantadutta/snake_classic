@@ -1297,6 +1297,8 @@
   "lgUnavailable": "Este documento está indisponível no momento. Tente novamente mais tarde.",
   "auTitle": "Cadastre-se para fazer compras",
   "auBody": "Contas de convidado podem jogar e salvar o progresso localmente, mas não podem comprar itens nem assinar. Vincule uma conta para desbloquear as compras — suas moedas, cosméticos e recordes atuais continuam vinculados.",
+  "auSignInTitle": "Salve seu progresso",
+  "auSignInBody": "Vincule uma conta para manter suas moedas, cosméticos e recordes e jogar em qualquer aparelho. Você não perde nada do que tem.",
   "auApple": "Continuar com a Apple",
   "auAppleSub": "Entre com seu Apple ID. Seu e-mail pode ficar privado.",
   "auGoogle": "Continuar com o Google",

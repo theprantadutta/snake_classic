@@ -4324,6 +4324,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Guest accounts can play and save progress locally, but cannot buy items or subscribe. Link an account to unlock purchases — your existing coins, cosmetics, and high scores stay attached.';
 
   @override
+  String get auSignInTitle => 'Save your progress';
+
+  @override
+  String get auSignInBody =>
+      'Link an account to keep your coins, cosmetics and high scores safe and play on any device. Nothing you have now is lost.';
+
+  @override
   String get auApple => 'Continue with Apple';
 
   @override

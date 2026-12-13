@@ -7852,6 +7852,18 @@ abstract class AppLocalizations {
   /// **'Guest accounts can play and save progress locally, but cannot buy items or subscribe. Link an account to unlock purchases — your existing coins, cosmetics, and high scores stay attached.'**
   String get auBody;
 
+  /// Title of the sign-in sheet opened from Settings / Profile (no purchase involved).
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress'**
+  String get auSignInTitle;
+
+  /// No description provided for @auSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an account to keep your coins, cosmetics and high scores safe and play on any device. Nothing you have now is lost.'**
+  String get auSignInBody;
+
   /// No description provided for @auApple.
   ///
   /// In en, this message translates to:

@@ -1297,6 +1297,8 @@
   "lgUnavailable": "Ce document est indisponible pour le moment. Veuillez réessayer plus tard.",
   "auTitle": "Inscrivez-vous pour acheter",
   "auBody": "Les comptes invités peuvent jouer et sauvegarder leur progression en local, mais ne peuvent ni acheter ni s'abonner. Associez un compte pour débloquer les achats — vos pièces, cosmétiques et records actuels restent rattachés.",
+  "auSignInTitle": "Sauvegarde ta progression",
+  "auSignInBody": "Associe un compte pour garder tes pièces, cosmétiques et records et jouer sur n'importe quel appareil. Tu ne perds rien de ce que tu as.",
   "auApple": "Continuer avec Apple",
   "auAppleSub": "Connectez-vous avec votre identifiant Apple. Votre e-mail peut rester privé.",
   "auGoogle": "Continuer avec Google",

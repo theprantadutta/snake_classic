@@ -295,7 +295,16 @@ class AdService {
   /// readiness and whether an ad has filled — so the space is reserved from the
   /// very first frame and the page never shifts when the ad pops in later.
   /// Pro users and non-mobile platforms reserve nothing (zero footprint).
-  bool get shouldReserveBannerSpace => _isMobile && !_isPro && !_adFree;
+  /// Nothing is reserved until the saved Pro / Remove Ads state has loaded
+  /// ([PremiumState.entitlementsKnown]), or a Pro player's screen would
+  /// claim the height and then give it back.
+  bool get shouldReserveBannerSpace =>
+      _isMobile && _entitlementsKnown && !_isPro && !_adFree;
+
+  bool get _entitlementsKnown {
+    if (!GetIt.I.isRegistered<PremiumCubit>()) return true;
+    return GetIt.I<PremiumCubit>().state.entitlementsKnown;
+  }
 
   /// Bumped every time a re-arm happens (network returned, consent changed,
   /// Pro lapsed). Widgets that own their own ad — the banner — listen and try
