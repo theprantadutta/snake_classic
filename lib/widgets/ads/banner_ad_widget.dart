@@ -91,7 +91,10 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
   bool _loading = false;
   int _failedAttempts = 0;
   Timer? _retryTimer;
-  bool _sizeRequested = false;
+
+  /// The window width the current ad (or the one loading) was sized for.
+  /// Null until the first size request.
+  int? _requestedWidth;
 
   AdService? get _ads =>
       GetIt.I.isRegistered<AdService>() ? GetIt.I<AdService>() : null;
@@ -108,18 +111,39 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_sizeRequested) return;
-    _sizeRequested = true;
     final width = MediaQuery.sizeOf(context).width.truncate();
-    unawaited(_ensureAdaptiveSize(width).then((_) {
-      if (!mounted) return;
-      setState(() {}); // reserve the exact height once known
-      // Tell the service what size to keep warm. On the first banner of the
-      // session this is what starts the warm-up; on every later one the ad is
-      // already sitting there.
-      _ads?.setBannerSize(_adaptiveSize ?? AdSize.banner);
-      _maybeLoad();
-    }));
+    if (_requestedWidth == width) return;
+    // The window changed width under a live banner: a tablet rotated (they
+    // ignore the portrait lock on Android 16) or a foldable unfolded. The
+    // ad on screen was sized for the old width, and a landscape 728 dp
+    // banner hung off the side of the portrait screen (tablet review
+    // 2026-12-13). Drop it and load one for the new width. Phones never
+    // change width, so they never take this path.
+    if (_requestedWidth != null) _dropAdForResize();
+    _requestedWidth = width;
+    unawaited(
+      _ensureAdaptiveSize(width).then((_) {
+        if (!mounted || _requestedWidth != width) return;
+        setState(() {}); // reserve the exact height once known
+        // Tell the service what size to keep warm. On the first banner of the
+        // session this is what starts the warm-up; on every later one the ad is
+        // already sitting there.
+        _ads?.setBannerSize(_adaptiveSize ?? AdSize.banner);
+        _maybeLoad();
+      }),
+    );
+  }
+
+  void _dropAdForResize() {
+    _retryTimer?.cancel();
+    final ad = _ad;
+    if (ad != null) {
+      _ads?.releaseBanner(ad);
+      ad.dispose();
+    }
+    _ad = null;
+    _loaded = false;
+    _failedAttempts = 0;
   }
 
   void _onRearm() {
@@ -153,10 +177,12 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
         // A/B test if large creatives ever win a real share.
         size = _profileLargeBanner
             ? await AdSize.getLargeAnchoredAdaptiveBannerAdSizeWithOrientation(
-                Orientation.portrait, width)
+                Orientation.portrait,
+                width,
+              )
             : await AdSize
-                // ignore: deprecated_member_use
-                .getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+              // ignore: deprecated_member_use
+              .getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
       } catch (_) {
         size = null; // fall back to AdSize.banner
       }
@@ -209,6 +235,7 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
     }
 
     _loading = true;
+    final requestWidth = _requestedWidth;
     final ad = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
       size: _adaptiveSize ?? AdSize.banner,
@@ -223,6 +250,14 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
           _ads?.noteBannerResult(filled: true);
           if (!mounted) {
             ad.dispose();
+            return;
+          }
+          // Sized for a width the window no longer has (it changed while
+          // this was loading): ask again at the new size.
+          if (requestWidth != _requestedWidth) {
+            ad.dispose();
+            _loading = false;
+            _maybeLoad();
             return;
           }
           _trackImpression();
@@ -339,8 +374,8 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
         // — long before any ad could fill — so the 320×50 fallback height is
         // only ever visible when no adaptive size exists at all.
         final ad = _ad;
-        final reservedHeight =
-            (_adaptiveSize?.height ?? AdSize.banner.height).toDouble();
+        final reservedHeight = (_adaptiveSize?.height ?? AdSize.banner.height)
+            .toDouble();
         // A banner pinned to the top of a screen owns the top inset; one at
         // the bottom owns the bottom inset.
         final banner = SafeArea(
@@ -372,8 +407,9 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
         // screen's content: above a bottom banner, below a top one.
         final gap = Container(
           height: widget.topGap,
-          alignment:
-              widget.atTop ? Alignment.topCenter : Alignment.bottomCenter,
+          alignment: widget.atTop
+              ? Alignment.topCenter
+              : Alignment.bottomCenter,
           child: Container(
             height: 1,
             color: Colors.white.withValues(alpha: 0.08),

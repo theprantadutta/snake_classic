@@ -135,11 +135,16 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
               final bigText = MediaQuery.textScalerOf(context).scale(10) > 11.5;
               final fits = h >= 540 && !bigText;
               final logo = (h * .06).clamp(34.0, 56.0) * (fits ? 1 : .8);
-              final digitCell = fits ? ((h - 440) / 7).clamp(12.0, 24.0) * scale : 12.0 * scale;
-              final buttonHeight = fits ? (h * .088).clamp(60.0, 82.0) : cell * 3.2;
+              final digitCell = fits
+                  ? ((h - 440) / 7).clamp(12.0, 24.0) * scale
+                  : 12.0 * scale;
+              final buttonHeight = fits
+                  ? (h * .088).clamp(60.0, 82.0)
+                  : cell * 3.2;
 
-              Widget gap(double flex, double fixed) =>
-                  fits ? Spacer(flex: (flex * 10).round()) : SizedBox(height: fixed);
+              Widget gap(double flex, double fixed) => fits
+                  ? Spacer(flex: (flex * 10).round())
+                  : SizedBox(height: fixed);
 
               final children = <Widget>[
                 gap(2, cell * .4),
@@ -148,7 +153,12 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
                 Center(
                   child: Semantics(
                     header: true,
-                    child: LBCellText(l10n.lbAdBreak, cell: 6.5 * scale, color: LB.gold, glow: true),
+                    child: LBCellText(
+                      l10n.lbAdBreak,
+                      cell: 6.5 * scale,
+                      color: LB.gold,
+                      glow: true,
+                    ),
                   ),
                 ),
                 gap(1.5, cell * .6),
@@ -156,7 +166,11 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
                 Text(
                   l10n.lbAdBreakLine(coins),
                   textAlign: TextAlign.center,
-                  style: LBText.body(p, color: p.ink, size: 14).copyWith(fontWeight: FontWeight.w700),
+                  style: LBText.body(
+                    p,
+                    color: p.ink,
+                    size: 14,
+                  ).copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -182,7 +196,10 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
                   child: Text(
                     l10n.lbAdStartsIn(secs),
                     textAlign: TextAlign.center,
-                    style: LBText.label(p, color: p.inkMuted).copyWith(fontSize: 10),
+                    style: LBText.label(
+                      p,
+                      color: p.inkMuted,
+                    ).copyWith(fontSize: 10),
                   ),
                 ),
                 gap(1.5, cell * .6),
@@ -194,14 +211,22 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const LBPixelIcon(LBIcon.coin, cell: 3.2, color: LB.gold),
+                        const LBPixelIcon(
+                          LBIcon.coin,
+                          cell: 3.2,
+                          color: LB.gold,
+                        ),
                         const SizedBox(width: 10),
                         Flexible(
                           child: Text(
                             l10n.lbAdRewardWhenEnds(coins),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: LBText.button(p, color: LB.gold, size: 12).copyWith(letterSpacing: 2),
+                            style: LBText.button(
+                              p,
+                              color: LB.gold,
+                              size: 12,
+                            ).copyWith(letterSpacing: 2),
                           ),
                         ),
                       ],
@@ -260,7 +285,7 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
                   // tablet.
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: context.lbGutter),
+                    padding: EdgeInsets.symmetric(horizontal: context.lbEdge),
                     child: fits
                         ? SizedBox(height: h, child: column)
                         : SingleChildScrollView(child: column),
@@ -321,7 +346,11 @@ class _IntroButtonState extends State<_IntroButton> {
           Text(
             widget.label,
             maxLines: 1,
-            style: LBText.button(p, color: fg, size: 13).copyWith(letterSpacing: 2.6),
+            style: LBText.button(
+              p,
+              color: fg,
+              size: 13,
+            ).copyWith(letterSpacing: 2.6),
           ),
         ],
       ),
@@ -343,7 +372,10 @@ class _IntroButtonState extends State<_IntroButton> {
                 decoration: BoxDecoration(
                   color: p.ink.withValues(alpha: .05),
                   borderRadius: BorderRadius.circular(LB.blockRadius),
-                  border: Border.all(color: p.ink.withValues(alpha: .85), width: 1.5),
+                  border: Border.all(
+                    color: p.ink.withValues(alpha: .85),
+                    width: 1.5,
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),

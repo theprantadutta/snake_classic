@@ -9,10 +9,13 @@ import 'package:snake_classic/design/scenes/sleighther_props.dart';
 /// (static), and only built while the Sleighther theme is worn.
 ///
 /// Returns positioned children for Home's Stack, laid out from the PLAY
-/// block's [play] rect and the [screenWidth].
+/// block's [play] rect and [rightLimit], the x where free space right of
+/// PLAY ends: the screen width in portrait, the tile column's left edge in
+/// landscape (the snowman stood on the STORE / POWER-UP tiles there,
+/// tablet review 2026-12-13).
 List<Widget> sleightherHomeDecor({
   required Rect play,
-  required double screenWidth,
+  required double rightLimit,
   required double cell,
 }) {
   final hatW = math.min(play.width * .3, 120.0);
@@ -23,22 +26,23 @@ List<Widget> sleightherHomeDecor({
     hatW,
     hatH,
   );
-  final cap = Rect.fromLTRB(play.left, play.top - cell, play.right, play.top + cell * 1.5);
+  final cap = Rect.fromLTRB(
+    play.left,
+    play.top - cell,
+    play.right,
+    play.top + cell * 1.5,
+  );
 
   // Snowman: right of the snake's loop round the block.
   final gapLeft = play.right + cell * 1.4;
-  final gap = screenWidth - gapLeft - 4;
+  final gap = rightLimit - gapLeft - 4;
   final manW = math.min(gap, play.height * .7);
   final manH = math.min(manW / .62, play.height * 1.2);
 
   return [
     Positioned.fromRect(
       rect: cap,
-      child: IgnorePointer(
-        child: CustomPaint(
-          painter: _CapPainter(cell),
-        ),
-      ),
+      child: IgnorePointer(child: CustomPaint(painter: _CapPainter(cell))),
     ),
     if (gap >= 34)
       Positioned(
@@ -47,7 +51,9 @@ List<Widget> sleightherHomeDecor({
         width: manW,
         height: manH,
         child: const IgnorePointer(
-          child: RepaintBoundary(child: CustomPaint(painter: _SnowmanPainter())),
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _SnowmanPainter()),
+          ),
         ),
       ),
     Positioned.fromRect(
@@ -66,10 +72,10 @@ class _CapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => SleightherProps.paintSnowCap(
-        canvas,
-        Rect.fromLTWH(0, cell, size.width, cell * 4),
-        radius: 8,
-      );
+    canvas,
+    Rect.fromLTWH(0, cell, size.width, cell * 4),
+    radius: 8,
+  );
 
   @override
   bool shouldRepaint(_CapPainter old) => old.cell != cell;

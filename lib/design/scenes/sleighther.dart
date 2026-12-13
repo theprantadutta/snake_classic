@@ -28,7 +28,6 @@ class SleightherThemeScene extends ThemeScene {
   static const Color _pine = Color(0xFF0E2B33);
   static const Color _pineFar = Color(0xFF1A3A4E);
 
-
   @override
   void paintBackdrop(Canvas canvas, Size size, {required bool menu}) {
     if (size.isEmpty) return;
@@ -47,8 +46,8 @@ class SleightherThemeScene extends ThemeScene {
     final snowY = wideMenu
         ? h - s * .17
         : menu
-            ? h - math.max(s * .3, h * (tallMenu ? .16 : .24))
-            : h - s * .2;
+        ? h - math.max(s * .3, h * (tallMenu ? .16 : .24))
+        : h - s * .2;
 
     // 1. Sky.
     canvas.drawRect(
@@ -64,24 +63,33 @@ class SleightherThemeScene extends ThemeScene {
 
     // 2. A low glow over the snow line (town lights far away).
     final glow = Rect.fromCenter(
-        center: Offset(w / 2, snowY), width: w * 1.6, height: s * .7);
+      center: Offset(w / 2, snowY),
+      width: w * 1.6,
+      height: s * .7,
+    );
     canvas.drawOval(
       glow,
       Paint()
-        ..shader = RadialGradient(colors: [
-          const Color(0xFF6E8FD0).withValues(alpha: .22 * light),
-          const Color(0xFF6E8FD0).withValues(alpha: 0),
-        ]).createShader(glow),
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF6E8FD0).withValues(alpha: .22 * light),
+            const Color(0xFF6E8FD0).withValues(alpha: 0),
+          ],
+        ).createShader(glow),
     );
 
     // 3. Stars, thinning toward the hills.
     final star = Paint();
     for (var i = 0; i < 110; i++) {
       final y = math.pow(rnd.nextDouble(), 1.4) * snowY * .8;
-      star.color = Colors.white
-          .withValues(alpha: (.18 + rnd.nextDouble() * .55) * light);
-      canvas.drawCircle(Offset(rnd.nextDouble() * w, y.toDouble()),
-          s * (.0009 + rnd.nextDouble() * .002), star);
+      star.color = Colors.white.withValues(
+        alpha: (.18 + rnd.nextDouble() * .55) * light,
+      );
+      canvas.drawCircle(
+        Offset(rnd.nextDouble() * w, y.toDouble()),
+        s * (.0009 + rnd.nextDouble() * .002),
+        star,
+      );
     }
     // A few brighter four-point stars.
     for (var i = 0; i < 6; i++) {
@@ -90,8 +98,15 @@ class SleightherThemeScene extends ThemeScene {
     }
 
     // 4. Far hills, then the near snow drifts.
-    _hill(canvas, size, snowY - s * .06, s * .07, 2.2, .3,
-        Paint()..color = Color.lerp(_hillFar, _skyLow, .2)!);
+    _hill(
+      canvas,
+      size,
+      snowY - s * .06,
+      s * .07,
+      2.2,
+      .3,
+      Paint()..color = Color.lerp(_hillFar, _skyLow, .2)!,
+    );
     // Far pines along the far ridge, at the edges only.
     final farPine = Paint()..color = _pineFar;
     for (var i = 0; i < 14; i++) {
@@ -100,8 +115,15 @@ class SleightherThemeScene extends ThemeScene {
           ? rnd.nextDouble() * w * .3
           : w - rnd.nextDouble() * w * .3;
       final ph = s * (.07 + rnd.nextDouble() * .06);
-      _pineTree(canvas, Offset(x, snowY - s * .03), ph, ph * .42, farPine,
-          null, rnd);
+      _pineTree(
+        canvas,
+        Offset(x, snowY - s * .03),
+        ph,
+        ph * .42,
+        farPine,
+        null,
+        rnd,
+      );
     }
     final drift = Rect.fromLTRB(0, snowY - s * .05, w, h);
     final driftPaint = Paint()
@@ -163,44 +185,61 @@ class SleightherThemeScene extends ThemeScene {
       }
     }
 
-    // 6. Strings of lights. Menus: one across the very top (above the
-    // header, clear of the score band) and one draped low over the snow.
-    // Board: two strands swagged along the top edge.
+    // 6. Strings of lights. Menus: one across the very top, hugging the
+    // edge with a shallow sag so its bulbs stay above the header text.
+    // There used to be a second one draped across the whole width over the
+    // snow; it ran behind game over's WATCH REPLAY · HOME row and landscape
+    // prep's progress cells (tablet review 2026-12-13), so menus keep only
+    // the lights wound round the edge pines. Board: two strands swagged
+    // along the top edge.
     if (menu) {
-      SleightherProps.paintLightString(canvas, Offset(-s * .02, s * .015),
-          Offset(w * .5, s * .02),
-          sag: s * .05, count: 7, r: s * .014, light: light);
-      SleightherProps.paintLightString(canvas, Offset(w * .5, s * .02),
-          Offset(w + s * .02, s * .015),
-          sag: s * .05, count: 7, r: s * .014, light: light, colorOffset: 2);
-      final y0 = snowY - s * (tallMenu ? .2 : .16) * pineScale;
-      SleightherProps.paintLightString(canvas, Offset(w * .02, y0),
-          Offset(w * .98, y0),
-          sag: s * .07, count: 13, r: s * .013, light: light, colorOffset: 1);
+      // Three shallow swags pinned to the top edge: a bulb hangs ~2.5 r
+      // below its wire, so a deep swag put bulbs over game over's headline
+      // and Home's title.
+      for (var k = 0; k < 3; k++) {
+        SleightherProps.paintLightString(
+          canvas,
+          Offset(k == 0 ? -s * .02 : w * k / 3, 0),
+          Offset(k == 2 ? w + s * .02 : w * (k + 1) / 3, 0),
+          sag: s * .012,
+          count: 5,
+          r: s * .01,
+          light: light,
+          colorOffset: k * 2,
+        );
+      }
     } else {
-      SleightherProps.paintLightString(canvas, Offset(-s * .02, s * .01),
-          Offset(w * .5, s * .015),
-          sag: s * .045, count: 8, r: s * .013, light: light);
-      SleightherProps.paintLightString(canvas, Offset(w * .5, s * .015),
-          Offset(w + s * .02, s * .01),
-          sag: s * .045, count: 8, r: s * .013, light: light, colorOffset: 3);
+      SleightherProps.paintLightString(
+        canvas,
+        Offset(-s * .02, s * .01),
+        Offset(w * .5, s * .015),
+        sag: s * .045,
+        count: 8,
+        r: s * .013,
+        light: light,
+      );
+      SleightherProps.paintLightString(
+        canvas,
+        Offset(w * .5, s * .015),
+        Offset(w + s * .02, s * .01),
+        sag: s * .045,
+        count: 8,
+        r: s * .013,
+        light: light,
+        colorOffset: 3,
+      );
     }
 
-    // A snowman on the snow: bottom left of the board; on wide menus at
-    // the right edge (phone Home gets its own beside PLAY).
+    // A snowman on the snow: bottom left of the board. None on menus: Home
+    // draws its own beside PLAY, and the one this used to paint at the
+    // right edge of wide menus stood behind landscape Home's tile column
+    // (tablet review 2026-12-13).
     if (!menu) {
       final sh = s * .3;
       SleightherProps.paintSnowman(
         canvas,
         Rect.fromLTWH(w * .2, snowY + s * .08 - sh, sh * .9, sh),
         light: .85,
-      );
-    } else if (!tallMenu) {
-      final sh = s * .26;
-      SleightherProps.paintSnowman(
-        canvas,
-        Rect.fromLTWH(w - sh * 1.15, snowY + s * .06 - sh, sh * .9, sh),
-        light: light,
       );
     }
 
@@ -212,8 +251,9 @@ class SleightherThemeScene extends ThemeScene {
     for (var i = 0; i < flakes; i++) {
       final p = Offset(rnd.nextDouble() * w, rnd.nextDouble() * h);
       if (!menu && (p - Offset(w / 2, h / 2)).distance < s * .38) continue;
-      flake.color = Colors.white
-          .withValues(alpha: (.3 + rnd.nextDouble() * .5) * light);
+      flake.color = Colors.white.withValues(
+        alpha: (.3 + rnd.nextDouble() * .5) * light,
+      );
       canvas.drawCircle(p, s * (.0025 + rnd.nextDouble() * .006), flake);
     }
 
@@ -232,14 +272,19 @@ class SleightherThemeScene extends ThemeScene {
     );
     if (!menu) {
       final c = Rect.fromCenter(
-          center: Offset(w / 2, h * .48), width: w * .95, height: h * .8);
+        center: Offset(w / 2, h * .48),
+        width: w * .95,
+        height: h * .8,
+      );
       canvas.drawOval(
         c,
         Paint()
-          ..shader = RadialGradient(colors: [
-            _skyTop.withValues(alpha: .66),
-            _skyTop.withValues(alpha: 0),
-          ]).createShader(c),
+          ..shader = RadialGradient(
+            colors: [
+              _skyTop.withValues(alpha: .66),
+              _skyTop.withValues(alpha: 0),
+            ],
+          ).createShader(c),
       );
     }
     canvas.drawRect(
@@ -250,16 +295,28 @@ class SleightherThemeScene extends ThemeScene {
 
   /// A rolling ridge across the full width at [baseY], [amp] high, filled
   /// down to the bottom.
-  static void _hill(Canvas canvas, Size size, double baseY, double amp,
-      double waves, double phase, Paint paint) {
+  static void _hill(
+    Canvas canvas,
+    Size size,
+    double baseY,
+    double amp,
+    double waves,
+    double phase,
+    Paint paint,
+  ) {
     final w = size.width;
     final path = Path()..moveTo(0, size.height);
     const steps = 40;
     for (var i = 0; i <= steps; i++) {
       final x = w * i / steps;
-      final y = baseY -
-          amp * (.6 * math.sin(i / steps * math.pi * waves + phase) +
-              .4 * math.sin(i / steps * math.pi * waves * 2.3 + phase * 1.7));
+      final y =
+          baseY -
+          amp *
+              (.6 * math.sin(i / steps * math.pi * waves + phase) +
+                  .4 *
+                      math.sin(
+                        i / steps * math.pi * waves * 2.3 + phase * 1.7,
+                      ));
       path.lineTo(x, y);
     }
     path
@@ -270,15 +327,26 @@ class SleightherThemeScene extends ThemeScene {
 
   /// A pine of stacked drooping tiers on a short trunk; [snow] (if any)
   /// caps the top of every tier.
-  static void _pineTree(Canvas canvas, Offset base, double height,
-      double width, Paint paint, Paint? snow, math.Random rnd) {
+  static void _pineTree(
+    Canvas canvas,
+    Offset base,
+    double height,
+    double width,
+    Paint paint,
+    Paint? snow,
+    math.Random rnd,
+  ) {
     final tiers = 5;
     final trunkH = height * .08;
     final crownH = height - trunkH;
     final top = base.dy - height;
     canvas.drawRect(
-      Rect.fromLTRB(base.dx - width * .05, base.dy - trunkH * 1.6,
-          base.dx + width * .05, base.dy),
+      Rect.fromLTRB(
+        base.dx - width * .05,
+        base.dy - trunkH * 1.6,
+        base.dx + width * .05,
+        base.dy,
+      ),
       paint,
     );
     for (var i = 0; i < tiers; i++) {
@@ -287,16 +355,35 @@ class SleightherThemeScene extends ThemeScene {
       final t1 = (i + 1) / tiers;
       final yTop = top + crownH * (t0 * .85);
       final yBot = top + crownH * t1;
-      final half = width / 2 * (.35 + .65 * t1) * (.92 + rnd.nextDouble() * .16);
+      final half =
+          width / 2 * (.35 + .65 * t1) * (.92 + rnd.nextDouble() * .16);
       final droop = (yBot - yTop) * .18;
       final tier = Path()
         ..moveTo(base.dx, yTop)
         ..quadraticBezierTo(
-            base.dx - half * .45, yTop + (yBot - yTop) * .55, base.dx - half, yBot)
-        ..quadraticBezierTo(base.dx - half * .5, yBot - droop, base.dx, yBot - droop * .4)
-        ..quadraticBezierTo(base.dx + half * .5, yBot - droop, base.dx + half, yBot)
+          base.dx - half * .45,
+          yTop + (yBot - yTop) * .55,
+          base.dx - half,
+          yBot,
+        )
         ..quadraticBezierTo(
-            base.dx + half * .45, yTop + (yBot - yTop) * .55, base.dx, yTop)
+          base.dx - half * .5,
+          yBot - droop,
+          base.dx,
+          yBot - droop * .4,
+        )
+        ..quadraticBezierTo(
+          base.dx + half * .5,
+          yBot - droop,
+          base.dx + half,
+          yBot,
+        )
+        ..quadraticBezierTo(
+          base.dx + half * .45,
+          yTop + (yBot - yTop) * .55,
+          base.dx,
+          yTop,
+        )
         ..close();
       canvas.drawPath(tier, paint);
       if (snow == null) continue;
@@ -305,15 +392,36 @@ class SleightherThemeScene extends ThemeScene {
       final ch = half * .62;
       final cap = Path()
         ..moveTo(base.dx, yTop - height * .004)
-        ..quadraticBezierTo(base.dx - ch * .35, yTop + (cy - yTop) * .5,
-            base.dx - ch, cy)
         ..quadraticBezierTo(
-            base.dx - ch * .6, cy - (cy - yTop) * .05, base.dx - ch * .35, cy + height * .006)
-        ..quadraticBezierTo(base.dx, cy - (cy - yTop) * .15, base.dx + ch * .35, cy + height * .006)
+          base.dx - ch * .35,
+          yTop + (cy - yTop) * .5,
+          base.dx - ch,
+          cy,
+        )
         ..quadraticBezierTo(
-            base.dx + ch * .6, cy - (cy - yTop) * .05, base.dx + ch, cy)
-        ..quadraticBezierTo(base.dx + ch * .35, yTop + (cy - yTop) * .5,
-            base.dx, yTop - height * .004)
+          base.dx - ch * .6,
+          cy - (cy - yTop) * .05,
+          base.dx - ch * .35,
+          cy + height * .006,
+        )
+        ..quadraticBezierTo(
+          base.dx,
+          cy - (cy - yTop) * .15,
+          base.dx + ch * .35,
+          cy + height * .006,
+        )
+        ..quadraticBezierTo(
+          base.dx + ch * .6,
+          cy - (cy - yTop) * .05,
+          base.dx + ch,
+          cy,
+        )
+        ..quadraticBezierTo(
+          base.dx + ch * .35,
+          yTop + (cy - yTop) * .5,
+          base.dx,
+          yTop - height * .004,
+        )
         ..close();
       canvas.drawPath(cap, snow);
     }
@@ -325,10 +433,12 @@ class SleightherThemeScene extends ThemeScene {
       c,
       r * 2.5,
       Paint()
-        ..shader = RadialGradient(colors: [
-          Colors.white.withValues(alpha: .35 * a),
-          Colors.white.withValues(alpha: 0),
-        ]).createShader(halo),
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: .35 * a),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ).createShader(halo),
     );
     final p = Paint()
       ..color = Colors.white.withValues(alpha: a)
@@ -349,7 +459,13 @@ class SleightherThemeScene extends ThemeScene {
 
   @override
   void paintMotion(Canvas canvas, Size size, double seconds) =>
-      SleightherProps.paintSnowfall(canvas, size, seconds, count: 60, scale: .7);
+      SleightherProps.paintSnowfall(
+        canvas,
+        size,
+        seconds,
+        count: 60,
+        scale: .7,
+      );
 
   @override
   void paintMenuMotion(Canvas canvas, Size size, double seconds) =>
@@ -375,43 +491,68 @@ class SleightherThemeScene extends ThemeScene {
     final c = cell.center + Offset(0, cell.height * .08 + bob);
     final box = Rect.fromCenter(center: c, width: u * 1.9, height: u * 1.55);
     final lid = Rect.fromCenter(
-        center: Offset(c.dx, box.top + u * .12), width: u * 2.12, height: u * .5);
+      center: Offset(c.dx, box.top + u * .12),
+      width: u * 2.12,
+      height: u * .5,
+    );
     // Dark rim around the whole present: reads on snow, night and snake.
     final rim = u * .16;
     canvas.drawRRect(
-        RRect.fromRectAndRadius(box.inflate(rim), Radius.circular(u * .22)), _fRim);
+      RRect.fromRectAndRadius(box.inflate(rim), Radius.circular(u * .22)),
+      _fRim,
+    );
     canvas.drawRRect(
-        RRect.fromRectAndRadius(lid.inflate(rim), Radius.circular(u * .2)), _fRim);
+      RRect.fromRectAndRadius(lid.inflate(rim), Radius.circular(u * .2)),
+      _fRim,
+    );
     // Box with a shaded right side, then the lid.
     canvas.drawRRect(
-        RRect.fromRectAndRadius(box, Radius.circular(u * .14)), _fBox);
+      RRect.fromRectAndRadius(box, Radius.circular(u * .14)),
+      _fBox,
+    );
     canvas.drawRect(
-        Rect.fromLTRB(box.center.dx + u * .5, box.top, box.right, box.bottom),
-        _fBoxDark);
+      Rect.fromLTRB(box.center.dx + u * .5, box.top, box.right, box.bottom),
+      _fBoxDark,
+    );
     canvas.drawRRect(
-        RRect.fromRectAndRadius(lid, Radius.circular(u * .12)), _fLid);
+      RRect.fromRectAndRadius(lid, Radius.circular(u * .12)),
+      _fLid,
+    );
     // Ribbon: vertical band, band across the lid, then a bow.
     canvas.drawRect(
-        Rect.fromCenter(center: c, width: u * .42, height: box.height), _fRibbon);
+      Rect.fromCenter(center: c, width: u * .42, height: box.height),
+      _fRibbon,
+    );
     canvas.drawRect(
-        Rect.fromCenter(center: lid.center, width: lid.width, height: u * .2),
-        _fRibbonDark);
+      Rect.fromCenter(center: lid.center, width: lid.width, height: u * .2),
+      _fRibbonDark,
+    );
     canvas.drawRect(
-        Rect.fromCenter(
-            center: Offset(c.dx, lid.center.dy), width: u * .42, height: lid.height),
-        _fRibbon);
+      Rect.fromCenter(
+        center: Offset(c.dx, lid.center.dy),
+        width: u * .42,
+        height: lid.height,
+      ),
+      _fRibbon,
+    );
     final knot = Offset(c.dx, lid.top - u * .08);
     for (final dir in const [-1.0, 1.0]) {
       final loop = Path()
         ..moveTo(knot.dx, knot.dy)
-        ..quadraticBezierTo(knot.dx + dir * u * .95, knot.dy - u * .85,
-            knot.dx + dir * u * .7, knot.dy + u * .05)
+        ..quadraticBezierTo(
+          knot.dx + dir * u * .95,
+          knot.dy - u * .85,
+          knot.dx + dir * u * .7,
+          knot.dy + u * .05,
+        )
         ..close();
       canvas.drawPath(loop, _fRibbon);
     }
     canvas.drawCircle(knot, u * .2, _fRibbonDark);
     canvas.drawRect(
-        Rect.fromLTWH(box.left + u * .12, box.top + u * .4, u * .22, u * .7), _fShine);
+      Rect.fromLTWH(box.left + u * .12, box.top + u * .4, u * .22, u * .7),
+      _fShine,
+    );
     return true;
   }
 
@@ -423,11 +564,15 @@ class SleightherThemeScene extends ThemeScene {
 
   @override
   Gradient get primaryGradient => const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFB2F7D4), GameConstants.sleightherSnake, Color(0xFF34B27C)],
-        stops: [0, .55, 1],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFFB2F7D4),
+      GameConstants.sleightherSnake,
+      Color(0xFF34B27C),
+    ],
+    stops: [0, .55, 1],
+  );
 
   /// Candy-cane body: red and white bands, one segment each from the neck
   /// (two-segment bands left a short snake all red), a dark wine edge so
@@ -435,12 +580,12 @@ class SleightherThemeScene extends ThemeScene {
   /// stays crisp on the night board. A bright red head.
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-        bodyGradient: [Color(0xFFF0283C), Color(0xFFC81B2E)],
-        stripes: [Color(0xFFF0283C), Color(0xFFFFFFFF)],
-        stripeLength: 1,
-        head: Color(0xFFFF3D4F),
-        edge: Color(0xFF5A0B16),
-        shine: .18,
-        tailFade: .12,
-      );
+    bodyGradient: [Color(0xFFF0283C), Color(0xFFC81B2E)],
+    stripes: [Color(0xFFF0283C), Color(0xFFFFFFFF)],
+    stripeLength: 1,
+    head: Color(0xFFFF3D4F),
+    edge: Color(0xFF5A0B16),
+    shine: .18,
+    tailFade: .12,
+  );
 }

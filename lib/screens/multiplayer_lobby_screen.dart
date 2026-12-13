@@ -151,7 +151,8 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
       builder: (sheetContext) => ListView.builder(
         shrinkWrap: true,
         itemCount: friends.length,
-        itemBuilder: (_, i) => _inviteFriendTile(sheetContext, friends[i], roomCode),
+        itemBuilder: (_, i) =>
+            _inviteFriendTile(sheetContext, friends[i], roomCode),
       ),
     );
   }
@@ -192,7 +193,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
               friend.displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: LBText.button(p, color: p.ink, size: 13.5).copyWith(letterSpacing: .4),
+              style: LBText.button(
+                p,
+                color: p.ink,
+                size: 13.5,
+              ).copyWith(letterSpacing: .4),
             ),
           ),
           const SizedBox(width: 10),
@@ -264,47 +269,48 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
 
   Widget _buildBody() {
     return BlocBuilder<MultiplayerCubit, MultiplayerState>(
-        builder: (context, multiplayerState) {
-          return BlocBuilder<AuthCubit, AuthState>(
-            builder: (context, authState) {
-              // Entering the match is the listener's job (_maybeEnterMatch),
-              // never this builder's.
-              final Widget content = multiplayerState.matchmakingUnreachable
-                  ? _buildMatchmakingUnreachableUI(context, multiplayerState)
-                  : multiplayerState.status == MultiplayerStatus.inMatchmaking
-                  ? _buildMatchmakingUI(context, multiplayerState)
-                  : multiplayerState.isInGame
-                  ? _buildGameLobby(context, multiplayerState, authState)
-                  : _buildMainLobby(context, multiplayerState);
+      builder: (context, multiplayerState) {
+        return BlocBuilder<AuthCubit, AuthState>(
+          builder: (context, authState) {
+            // Entering the match is the listener's job (_maybeEnterMatch),
+            // never this builder's.
+            final Widget content = multiplayerState.matchmakingUnreachable
+                ? _buildMatchmakingUnreachableUI(context, multiplayerState)
+                : multiplayerState.status == MultiplayerStatus.inMatchmaking
+                ? _buildMatchmakingUI(context, multiplayerState)
+                : multiplayerState.isInGame
+                ? _buildGameLobby(context, multiplayerState, authState)
+                : _buildMainLobby(context, multiplayerState);
 
-              return Scaffold(
-                backgroundColor: context.lb.board,
-                bottomNavigationBar: const LBBannerSlot(),
-                body: LBGridBackground(
-                  child: Stack(
-                    children: [
-                      SafeArea(bottom: false, child: content),
+            return Scaffold(
+              backgroundColor: context.lb.board,
+              bottomNavigationBar: const LBBannerSlot(),
+              body: LBGridBackground(
+                child: Stack(
+                  children: [
+                    SafeArea(bottom: false, child: content),
 
-                      // The start countdown scrim sits OUTSIDE the
-                      // SafeArea so it covers the status-bar and
-                      // nav-bar strips too. Inside, those strips
-                      // showed the lobby through an un-dimmed band.
-                      if (multiplayerState.currentGame?.status ==
-                          MultiplayerGameStatus.starting)
-                        Positioned.fill(
-                          child: VersusCountdownOverlay(
-                            seconds: multiplayerState.countdownSeconds,
-                            goLabel: AppLocalizations.of(context)!.mpLobbyGo,
-                            getReadyLabel: AppLocalizations.of(context)!.mpLobbyGetReady,
-                          ),
+                    // The start countdown scrim sits OUTSIDE the
+                    // SafeArea so it covers the status-bar and
+                    // nav-bar strips too. Inside, those strips
+                    // showed the lobby through an un-dimmed band.
+                    if (multiplayerState.currentGame?.status ==
+                        MultiplayerGameStatus.starting)
+                      Positioned.fill(
+                        child: VersusCountdownOverlay(
+                          seconds: multiplayerState.countdownSeconds,
+                          goLabel: AppLocalizations.of(context)!.mpLobbyGo,
+                          getReadyLabel: AppLocalizations.of(context)!
+                              .mpLobbyGetReady,
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              );
-            },
-          );
-        },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -328,7 +334,12 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(g, context.lbCell * .9, g, context.lbCell),
+          padding: EdgeInsets.fromLTRB(
+            g,
+            context.lbCell * .9,
+            g,
+            context.lbCell,
+          ),
           sliver: SliverFillRemaining(
             hasScrollBody: false,
             child: Column(
@@ -509,7 +520,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
               child: Text(
                 label.toUpperCase(),
                 maxLines: 1,
-                style: LBText.button(p, color: p.onLime, size: 15).copyWith(letterSpacing: 3),
+                style: LBText.button(
+                  p,
+                  color: p.onLime,
+                  size: 15,
+                ).copyWith(letterSpacing: 3),
               ),
             ),
           ),
@@ -543,18 +558,26 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
+    // Tablets: scaled padding and a taller FIND MATCH, so the screen's main
+    // action takes the spare height instead of the gaps around it (tablet
+    // review 2026-12-13). uiScale is 1.0 on phones: no change there.
+    final s = context.uiScale;
     return LBBlock(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: EdgeInsets.fromLTRB(16 * s, 16 * s, 16 * s, 14 * s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.lbQuickMatch, style: LBText.label(p)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8 * s),
           // 1v1 classic only in this release — the server match engine
           // enforces exactly two players, so no mode/count selectors.
-          Text(l10n.lbQuickMatchLine, style: LBText.body(p, color: p.ink, size: 12)),
-          const SizedBox(height: 14),
+          Text(
+            l10n.lbQuickMatchLine,
+            style: LBText.body(p, color: p.ink, size: 12),
+          ),
+          SizedBox(height: 14 * s),
           _fillAction(
+            height: context.lbCell * (s > 1 ? 3.4 : 2.6),
             icon: LBIcon.swords,
             label: multiplayerState.isLoading
                 ? l10n.mpLobbyFinding
@@ -644,7 +667,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const LBPixelIcon(LBIcon.hourglass, cell: 2.6, color: LB.gold),
+                        const LBPixelIcon(
+                          LBIcon.hourglass,
+                          cell: 2.6,
+                          color: LB.gold,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -684,8 +711,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     final p = context.lb;
     // One card, three reasons. The kind picks the icon and the words; the
     // actions are the same because the answer is the same: try again.
-    final (LBIcon icon, String title, String body) = switch (
-      multiplayerState.matchmakingFailure) {
+    final (
+      LBIcon icon,
+      String title,
+      String body,
+    ) = switch (multiplayerState.matchmakingFailure) {
       MatchmakingFailure.connectionLost => (
         LBIcon.x,
         l10n.mpLobbyConnectionLostTitle,
@@ -709,7 +739,10 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
         Expanded(
           child: Center(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: context.lbGutter, vertical: context.lbCell),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.lbGutter,
+                vertical: context.lbCell,
+              ),
               child: LBBlock(
                 padding: const EdgeInsets.fromLTRB(18, 22, 18, 14),
                 child: Column(
@@ -719,18 +752,32 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                     // Empty queue is an outcome, not a failure — so no red
                     // alarm, just the quiet outline the rest of the screen
                     // uses.
-                    Center(child: LBPixelIcon(icon, cell: 5, color: p.lime.withValues(alpha: .8))),
+                    Center(
+                      child: LBPixelIcon(
+                        icon,
+                        cell: 5,
+                        color: p.lime.withValues(alpha: .8),
+                      ),
+                    ),
                     const SizedBox(height: 18),
                     Text(
                       title.toUpperCase(),
                       textAlign: TextAlign.center,
-                      style: LBText.button(p, color: p.lime, size: 14).copyWith(letterSpacing: 2),
+                      style: LBText.button(
+                        p,
+                        color: p.lime,
+                        size: 14,
+                      ).copyWith(letterSpacing: 2),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       body,
                       textAlign: TextAlign.center,
-                      style: LBText.body(p, color: p.ink.withValues(alpha: .75), size: 12),
+                      style: LBText.body(
+                        p,
+                        color: p.ink.withValues(alpha: .75),
+                        size: 12,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     _fillAction(
@@ -799,12 +846,21 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     // not a set of alerts. Rating is gold — it is the reward number.
     return Row(
       children: [
-        Expanded(child: VersusRecordTile(label: l10n.lbWins, value: valueOf('wins'))),
-        Expanded(child: VersusRecordTile(label: l10n.lbLosses, value: valueOf('losses'))),
+        Expanded(
+          child: VersusRecordTile(label: l10n.lbWins, value: valueOf('wins')),
+        ),
+        Expanded(
+          child: VersusRecordTile(
+            label: l10n.lbLosses,
+            value: valueOf('losses'),
+          ),
+        ),
         // Draws used to appear only when there were any, which moved the
         // other three columns sideways the moment a draw was recorded.
         // Four columns, always.
-        Expanded(child: VersusRecordTile(label: l10n.lbDraws, value: valueOf('draws'))),
+        Expanded(
+          child: VersusRecordTile(label: l10n.lbDraws, value: valueOf('draws')),
+        ),
         Expanded(
           child: VersusRecordTile(
             label: l10n.lbRating,
@@ -822,13 +878,14 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
+    final s = context.uiScale; // 1.0 on phones
     return LBBlock(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: EdgeInsets.fromLTRB(16 * s, 16 * s, 16 * s, 14 * s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.lbGotCode, style: LBText.label(p)),
-          const SizedBox(height: 12),
+          SizedBox(height: 12 * s),
           // Secondary to quick match, like Create Room — you only reach for it
           // once you already have a code in hand.
           VersusCodeInput(
@@ -843,8 +900,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                     );
                   },
           ),
-          const SizedBox(height: 12),
-          Text(l10n.lbGotCodeLine, style: LBText.body(p, color: p.inkDim, size: 11)),
+          SizedBox(height: 12 * s),
+          Text(
+            l10n.lbGotCodeLine,
+            style: LBText.body(p, color: p.inkDim, size: 11),
+          ),
         ],
       ),
     ).gameEntrance(delay: 150.ms);
@@ -881,9 +941,10 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
   /// house account takes the seat (MatchmakingService / BotPolicy).
   Widget _buildHouseSnakeNote() {
     final p = context.lb;
+    final s = context.uiScale; // 1.0 on phones
     return LBBlock(
       kind: LBBlockKind.dashed,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: 16 * s, vertical: 14 * s),
       child: Row(
         children: [
           LBPixelIcon(LBIcon.user, cell: 3, color: p.inkMuted),
@@ -891,7 +952,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.lbHouseSnake,
-              style: LBText.body(p, color: p.ink.withValues(alpha: .7), size: 11.5),
+              style: LBText.body(
+                p,
+                color: p.ink.withValues(alpha: .7),
+                size: 11.5,
+              ),
             ),
           ),
         ],
@@ -919,14 +984,16 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
       title: game.mode.localizedName(l10n),
       subtitle: _getGameModeDescription(game.mode),
       titleColor: p.lime,
-      leading: LBPixelIcon(LBIcon.swords, cell: 3.4, color: p.lime, accent: LB.bonk),
+      leading: LBPixelIcon(
+        LBIcon.swords,
+        cell: 3.4,
+        color: p.lime,
+        accent: LB.bonk,
+      ),
     );
   }
 
-  Widget _buildPlayersSection(
-    MultiplayerGame game,
-    AuthState authState,
-  ) {
+  Widget _buildPlayersSection(MultiplayerGame game, AuthState authState) {
     final l10n = AppLocalizations.of(context)!;
     final currentUserId = authState.userId;
     // You first, then your rival — the room reads top-down as "you vs them".
@@ -981,7 +1048,8 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isCurrentUser = authState.userId == player.userId;
     final status = switch (player.status) {
-      PlayerStatus.waiting => isCurrentUser ? l10n.lbWaitingYou : l10n.lbWaiting,
+      PlayerStatus.waiting =>
+        isCurrentUser ? l10n.lbWaitingYou : l10n.lbWaiting,
       PlayerStatus.ready => isCurrentUser ? l10n.lbReadyYou : l10n.lbReadyThem,
       _ => _getStatusText(player.status),
     };
@@ -991,7 +1059,8 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
       isYou: isCurrentUser,
       youLabel: l10n.lbYou,
       ready: player.status == PlayerStatus.ready,
-      dim: player.status == PlayerStatus.crashed ||
+      dim:
+          player.status == PlayerStatus.crashed ||
           player.status == PlayerStatus.disconnected,
       height: rowH - LB.inset * 2,
     );
@@ -1032,9 +1101,7 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     final VoidCallback? toggleReady = multiplayerState.isLoading
         ? null
         : () {
-            context.read<MultiplayerCubit>().markPlayerReady(
-              isReady: !isReady,
-            );
+            context.read<MultiplayerCubit>().markPlayerReady(isReady: !isReady);
           };
 
     return Column(
@@ -1092,7 +1159,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  LBPixelIcon(LBIcon.check, cell: 4.6 * context.uiScale, color: p.onLime),
+                  LBPixelIcon(
+                    LBIcon.check,
+                    cell: 4.6 * context.uiScale,
+                    color: p.onLime,
+                  ),
                   SizedBox(width: cell * .8),
                   Flexible(
                     child: LBCellText(
@@ -1119,7 +1190,11 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                 const SizedBox(width: 12),
                 Text(
                   l10n.mpLobbyReadyDone.toUpperCase(),
-                  style: LBText.button(p, color: p.lime, size: 15).copyWith(letterSpacing: 3),
+                  style: LBText.button(
+                    p,
+                    color: p.lime,
+                    size: 15,
+                  ).copyWith(letterSpacing: 3),
                 ),
               ],
             ),

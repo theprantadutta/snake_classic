@@ -105,165 +105,169 @@ class _PauseOverlayState extends State<PauseOverlay> {
         ),
       );
     } else {
-      // Three groups spread over the real screen height (header + run card,
-      // actions, footer) instead of one block floating in the middle with a
-      // dead third below it (owner review 2026-11-21). Scrolls when short.
-      content = LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          // Full width between the standard gutters (owner: "take more
-          // width"); tablets cap the column at 480 dp below.
-          padding: EdgeInsets.symmetric(
-            horizontal: context.lbGutter,
-            vertical: 20,
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(0, box.maxHeight - 40),
-            ),
-            child: Center(
-              // Center loosens constraints, so the min height is restated
-              // here or the spacers have nothing to fill.
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 480,
-                  minHeight: math.max(0, box.maxHeight - 40),
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // One block, sitting a little above centre; the
-                      // footer links pin to the bottom.
-                      const Spacer(flex: 2),
-                      Center(
-                        child: Semantics(
-                          header: true,
-                          child: LBCellText(
-                            l10n.lbPauseTitle,
-                            cell: 11 * context.uiScale,
-                            glow: true,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        l10n.lbPauseLine,
-                        textAlign: TextAlign.center,
-                        style: LBText.body(
-                          p,
-                          color: p.ink.withValues(alpha: .75),
-                          size: 13,
-                        ),
-                      ),
-                      if (gs != null) ...[
-                        SizedBox(height: cell * 1.2),
-                        _RunCard(
-                          score: context.formatInt(gs.score),
-                          length: '${gs.snake.length}',
-                          time: _elapsed(gs),
-                          scoreLabel: l10n.lbScoreLabel,
-                          lengthLabel: l10n.lbLength,
-                          timeLabel: l10n.rvTime.toUpperCase(),
-                        ),
-                      ],
-                      SizedBox(height: cell * 1.6),
-                      LBBlock(
-                        kind: LBBlockKind.fill,
-                        height: cell * 4.4,
-                        alignment: Alignment.center,
-                        semanticLabel: l10n.lbResume,
-                        onTap: _startResume,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            LBPixelIcon(LBIcon.play, cell: 4, color: p.onLime),
-                            const SizedBox(width: 16),
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.lbResume,
-                                  style: LBText.button(
-                                    p,
-                                    color: p.onLime,
-                                    size: 18,
-                                  ).copyWith(letterSpacing: 4),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  l10n.lbResumeSub,
-                                  style: LBText.label(
-                                    p,
-                                    color: p.onLime.withValues(alpha: .7),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      _PauseRow(
-                        icon: LBIcon.restart,
-                        title: l10n.lbRestart,
-                        aside: l10n.lbRestartSub,
-                        onTap: widget.onRestart,
-                      ),
-                      _PauseRow(
-                        icon: LBIcon.gear,
-                        title: l10n.lbPauseSettings,
-                        aside: l10n.lbPauseSettingsSub,
-                        onTap: () => _openSettings(context),
-                      ),
-                      _PauseRow(
-                        icon: LBIcon.back,
-                        title: l10n.lbQuit,
-                        aside: l10n.lbQuitSub,
-                        kind: LBBlockKind.danger,
-                        onTap: widget.onHome,
-                      ),
-                      // A downloaded Play update waiting for a restart. Only
-                      // ever visible once the download has landed.
-                      ValueListenableBuilder<bool>(
-                        valueListenable:
-                            InAppUpdateService().updateReadyToInstall,
-                        builder: (context, ready, _) => ready
-                            ? _PauseRow(
-                                icon: LBIcon.gift,
-                                title: l10n.poUpdateReady,
-                                kind: LBBlockKind.gold,
-                                onTap: () =>
-                                    InAppUpdateService().completeUpdate(),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      const Spacer(flex: 3),
-                      SizedBox(height: cell * .8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _TextLink(
-                            label: l10n.poStore,
-                            onTap: () => context.push(AppRoutes.store),
-                          ),
-                          Text('  ·  ',
-                              style: LBText.label(p, color: p.inkDim)),
-                          _TextLink(
-                            label: l10n.lbGoPro,
-                            color: LB.gold,
-                            onTap: () =>
-                                context.push(AppRoutes.premiumBenefits),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      final header = <Widget>[
+        Center(
+          child: Semantics(
+            header: true,
+            child: LBCellText(
+              l10n.lbPauseTitle,
+              cell: 11 * context.uiScale,
+              glow: true,
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.lbPauseLine,
+          textAlign: TextAlign.center,
+          style: LBText.body(p, color: p.ink.withValues(alpha: .75), size: 13),
+        ),
+        if (gs != null) ...[
+          SizedBox(height: cell * 1.2),
+          _RunCard(
+            score: context.formatInt(gs.score),
+            length: '${gs.snake.length}',
+            time: _elapsed(gs),
+            scoreLabel: l10n.lbScoreLabel,
+            lengthLabel: l10n.lbLength,
+            timeLabel: l10n.rvTime.toUpperCase(),
+          ),
+        ],
+      ];
+      final actions = <Widget>[
+        LBBlock(
+          kind: LBBlockKind.fill,
+          height: cell * 4.4,
+          alignment: Alignment.center,
+          semanticLabel: l10n.lbResume,
+          onTap: _startResume,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LBPixelIcon(LBIcon.play, cell: 4, color: p.onLime),
+              const SizedBox(width: 16),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.lbResume,
+                    style: LBText.button(
+                      p,
+                      color: p.onLime,
+                      size: 18,
+                    ).copyWith(letterSpacing: 4),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    l10n.lbResumeSub,
+                    style: LBText.label(
+                      p,
+                      color: p.onLime.withValues(alpha: .7),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _PauseRow(
+          icon: LBIcon.restart,
+          title: l10n.lbRestart,
+          aside: l10n.lbRestartSub,
+          onTap: widget.onRestart,
+        ),
+        _PauseRow(
+          icon: LBIcon.gear,
+          title: l10n.lbPauseSettings,
+          aside: l10n.lbPauseSettingsSub,
+          onTap: () => _openSettings(context),
+        ),
+        _PauseRow(
+          icon: LBIcon.back,
+          title: l10n.lbQuit,
+          aside: l10n.lbQuitSub,
+          kind: LBBlockKind.danger,
+          onTap: widget.onHome,
+        ),
+        // A downloaded Play update waiting for a restart. Only
+        // ever visible once the download has landed.
+        ValueListenableBuilder<bool>(
+          valueListenable: InAppUpdateService().updateReadyToInstall,
+          builder: (context, ready, _) => ready
+              ? _PauseRow(
+                  icon: LBIcon.gift,
+                  title: l10n.poUpdateReady,
+                  kind: LBBlockKind.gold,
+                  onTap: () => InAppUpdateService().completeUpdate(),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ];
+      final links = Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _TextLink(
+            label: l10n.poStore,
+            onTap: () => context.push(AppRoutes.store),
+          ),
+          Text('  ·  ', style: LBText.label(p, color: p.inkDim)),
+          _TextLink(
+            label: l10n.lbGoPro,
+            color: LB.gold,
+            onTap: () => context.push(AppRoutes.premiumBenefits),
+          ),
+        ],
+      );
+      // Three groups spread over the real screen height (header + run card,
+      // actions, footer) instead of one block floating in the middle with a
+      // dead third below it (owner review 2026-11-21). Scrolls when short.
+      // Landscape (tablets, Android 16 ignores the portrait lock): header on
+      // the left, actions on the right, so nothing needs a scroll to reach
+      // QUIT (tablet review 2026-12-13).
+      content = LayoutBuilder(
+        builder: (context, box) => box.maxWidth > box.maxHeight * 1.25
+            ? _landscape(context, box, header, actions, links)
+            : SingleChildScrollView(
+                // Full width between the standard gutters (owner: "take more
+                // width"); tablets cap the column at 480 dp below.
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.lbGutter,
+                  vertical: 20,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, box.maxHeight - 40),
+                  ),
+                  child: Center(
+                    // Center loosens constraints, so the min height is restated
+                    // here or the spacers have nothing to fill.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 480,
+                        minHeight: math.max(0, box.maxHeight - 40),
+                      ),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // One block, sitting a little above centre; the
+                            // footer links pin to the bottom.
+                            const Spacer(flex: 2),
+                            ...header,
+                            SizedBox(height: cell * 1.6),
+                            ...actions,
+                            const Spacer(flex: 3),
+                            SizedBox(height: cell * .8),
+                            links,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
       );
     }
 
@@ -279,6 +283,52 @@ class _PauseOverlayState extends State<PauseOverlay> {
         child: ColoredBox(
           color: p.board.withValues(alpha: .62),
           child: SafeArea(child: content),
+        ),
+      ),
+    );
+  }
+
+  /// Landscape pause: header (title, line, run card) on the left, actions
+  /// and links on the right, both centred in the height. Each side scrolls
+  /// on its own only if a very short window still can't hold it.
+  Widget _landscape(
+    BuildContext context,
+    BoxConstraints box,
+    List<Widget> header,
+    List<Widget> actions,
+    Widget links,
+  ) {
+    Widget side(List<Widget> children) => Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1000),
+        child: Padding(
+          // lbEdge, not lbGutter: the box is already capped, and the
+          // gutter's tablet inset is sized from the full screen width.
+          padding: EdgeInsets.symmetric(horizontal: context.lbEdge),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: side(header)),
+              SizedBox(width: context.lbEdge * 3),
+              Expanded(
+                child: side([
+                  ...actions,
+                  SizedBox(height: context.lbCell * .8),
+                  links,
+                ]),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -446,34 +496,34 @@ class _RunCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     Widget stat(String label, String value, Color color) => Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: LBText.value(p, color: color, size: 24),
-                ),
-              ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: LBText.label(p, color: p.inkMuted),
-                ),
-              ),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: LBText.value(p, color: color, size: 24),
+            ),
           ),
-        );
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: LBText.label(p, color: p.inkMuted),
+            ),
+          ),
+        ],
+      ),
+    );
     Widget divider() => Container(
-          width: 1,
-          height: context.lbCell * 1.6,
-          color: p.lime.withValues(alpha: .18),
-        );
+      width: 1,
+      height: context.lbCell * 1.6,
+      color: p.lime.withValues(alpha: .18),
+    );
     return LBBlock(
       kind: LBBlockKind.outline,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
@@ -734,8 +784,11 @@ class _ControlTag extends StatelessWidget {
           child: Text(
             text.toUpperCase(),
             maxLines: 1,
-            style: LBText.button(p, color: fill, size: 8.5)
-                .copyWith(letterSpacing: 1.1),
+            style: LBText.button(
+              p,
+              color: fill,
+              size: 8.5,
+            ).copyWith(letterSpacing: 1.1),
           ),
         ),
       );
@@ -755,8 +808,11 @@ class _ControlTag extends StatelessWidget {
         child: Text(
           text.toUpperCase(),
           maxLines: 1,
-          style: LBText.button(p, color: color, size: 8.5)
-              .copyWith(letterSpacing: 1.1),
+          style: LBText.button(
+            p,
+            color: color,
+            size: 8.5,
+          ).copyWith(letterSpacing: 1.1),
         ),
       ),
     );

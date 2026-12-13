@@ -367,6 +367,36 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  /// The HUD strip (level, combo, power-ups, pause). Its own scoped rebuild
+  /// on score/level/combo/power-up changes, so a bite repaints just this
+  /// strip, not the whole gameplay tree. Across the top in portrait; at the
+  /// top of the control column in landscape. Only one is ever mounted, so
+  /// the pause button's GlobalKey stays unique.
+  Widget _topBar(GameState fallback, {double? horizontalPadding}) =>
+      BlocBuilder<GameCubit, GameCubitState>(
+        buildWhen: (previous, current) {
+          final prev = previous.gameState;
+          final curr = current.gameState;
+          if (prev == null || curr == null) return true;
+          return prev.score != curr.score ||
+              prev.level != curr.level ||
+              prev.currentCombo != curr.currentCombo ||
+              prev.activePowerUps.length != curr.activePowerUps.length ||
+              prev.status != curr.status ||
+              previous.tournamentId != current.tournamentId;
+        },
+        builder: (context, hudState) => LBGameTopBar(
+          gameState: hudState.gameState ?? fallback,
+          onPause: () => context.read<GameCubit>().togglePause(),
+          tournamentMode: hudState.tournamentId != null
+              ? hudState.tournamentMode
+              : null,
+          pauseButtonKey: GameTutorialKeys.pauseButtonKey,
+          tickEvents: hudState.tickEvents,
+          horizontalPadding: horizontalPadding,
+        ),
+      );
+
   /// The control zone under the board. Its size comes from the layout
   /// above, the same for every control layout; what fills it follows the
   /// settings live, so a change made from the Pause sheet shows at once.
@@ -409,14 +439,18 @@ class _GameScreenState extends State<GameScreen>
   /// a thumb can steer from the bottom of the screen instead of reaching
   /// over the board, with the compass showing what each swipe did.
   Widget _swipeZone(double height) => SwipeControlZone(
-        height: height,
-        onDirection: _handleSwipe,
-        cue: _swipeCue,
-      );
+    height: height,
+    onDirection: _handleSwipe,
+    cue: _swipeCue,
+  );
 
   /// The strip under the board (power-ups, clock, lives, length, speed).
   /// Scoped rebuild: only the fields it shows.
-  Widget _boardInfoRow(GameState fallback, double width) {
+  Widget _boardInfoRow(
+    GameState fallback,
+    double width, {
+    double? horizontalPadding,
+  }) {
     return SizedBox(
       width: width,
       child: BlocBuilder<GameCubit, GameCubitState>(
@@ -434,6 +468,7 @@ class _GameScreenState extends State<GameScreen>
           gameState: state.gameState ?? fallback,
           showJoke: !context.read<GameSettingsCubit>().state.dPadEnabled,
           callout: _callout,
+          horizontalPadding: horizontalPadding,
         ),
       ),
     );
@@ -492,12 +527,14 @@ class _GameScreenState extends State<GameScreen>
     if (_exitDialogOpen) return;
     final gameCubit = context.read<GameCubit>();
     _exitDialogOpen = true;
-    showRestartGameDialog(context).then((confirmed) {
-      if (confirmed == true) gameCubit.startGame();
-    }).whenComplete(() {
-      _exitDialogOpen = false;
-      _restoreGameplayFocus();
-    });
+    showRestartGameDialog(context)
+        .then((confirmed) {
+          if (confirmed == true) gameCubit.startGame();
+        })
+        .whenComplete(() {
+          _exitDialogOpen = false;
+          _restoreGameplayFocus();
+        });
   }
 
   /// Give the keyboard back to the board after a modal takes it away.
@@ -827,72 +864,24 @@ class _GameScreenState extends State<GameScreen>
                                                                 .maxHeight;
                                                         final isSmallScreen =
                                                             screenHeight < 700;
+                                                        // Same test as the board's landscape
+                                                        // branch below.
+                                                        final landscape =
+                                                            constraints
+                                                                .maxWidth >
+                                                            constraints
+                                                                    .maxHeight *
+                                                                1.25;
 
                                                         return Column(
                                                           children: [
-                                                            // HUD — its own scoped rebuild on
-                                                            // score/level/combo/power-up changes
-                                                            // so a bite repaints just this strip,
-                                                            // not the whole gameplay tree.
-                                                            BlocBuilder<
-                                                              GameCubit,
-                                                              GameCubitState
-                                                            >(
-                                                              buildWhen: (previous, current) {
-                                                                final prev =
-                                                                    previous
-                                                                        .gameState;
-                                                                final curr =
-                                                                    current
-                                                                        .gameState;
-                                                                if (prev ==
-                                                                        null ||
-                                                                    curr ==
-                                                                        null) {
-                                                                  return true;
-                                                                }
-                                                                return prev.score !=
-                                                                        curr.score ||
-                                                                    prev.level !=
-                                                                        curr.level ||
-                                                                    prev.currentCombo !=
-                                                                        curr.currentCombo ||
-                                                                    prev.activePowerUps.length !=
-                                                                        curr
-                                                                            .activePowerUps
-                                                                            .length ||
-                                                                    prev.status !=
-                                                                        curr.status ||
-                                                                    previous.tournamentId !=
-                                                                        current
-                                                                            .tournamentId;
-                                                              },
-                                                              builder: (context, hudState) {
-                                                                return LBGameTopBar(
-                                                                  gameState:
-                                                                      hudState
-                                                                          .gameState ??
-                                                                      gameState,
-                                                                  onPause: () => context
-                                                                      .read<
-                                                                        GameCubit
-                                                                      >()
-                                                                      .togglePause(),
-                                                                  tournamentMode:
-                                                                      hudState.tournamentId !=
-                                                                          null
-                                                                      ? hudState
-                                                                            .tournamentMode
-                                                                      : null,
-                                                                  pauseButtonKey:
-                                                                      GameTutorialKeys
-                                                                          .pauseButtonKey,
-                                                                  tickEvents:
-                                                                      hudState
-                                                                          .tickEvents,
-                                                                );
-                                                              },
-                                                            ),
+                                                            // HUD across the top. Landscape puts it
+                                                            // at the top of the control column
+                                                            // instead, so the board gets the height.
+                                                            if (!landscape)
+                                                              _topBar(
+                                                                gameState,
+                                                              ),
 
                                                             // Game Board - always clean, no overlays
                                                             Expanded(
@@ -967,13 +956,21 @@ class _GameScreenState extends State<GameScreen>
                                                                     // when the player switches controls. It gets at least
                                                                     // this much, and any spare height on a tall phone goes
                                                                     // to it too rather than to a dead band.
-                                                                    final controls = context.read<GameSettingsCubit>().state;
-final zoneMin = GameBottomBar.zoneMin(
-  context,
-  dPadEnabled: controls.dPadEnabled,
-  layout: controls.controlLayout,
-  size: controls.controlSize,
-);
+                                                                    final controls = context
+                                                                        .read<
+                                                                          GameSettingsCubit
+                                                                        >()
+                                                                        .state;
+                                                                    final zoneMin = GameBottomBar.zoneMin(
+                                                                      context,
+                                                                      dPadEnabled:
+                                                                          controls
+                                                                              .dPadEnabled,
+                                                                      layout: controls
+                                                                          .controlLayout,
+                                                                      size: controls
+                                                                          .controlSize,
+                                                                    );
                                                                     final topGap =
                                                                         context
                                                                             .lbCell *
@@ -1018,28 +1015,61 @@ final zoneMin = GameBottomBar.zoneMin(
                                                                     // lock): the board takes the full height and the control zone
                                                                     // becomes a column on the right, instead of a small board above
                                                                     // a wide strip.
-                                                                    if (boardConstraints.maxWidth > boardConstraints.maxHeight * 1.25) {
-                                                                      final cell = context.lbCell;
+                                                                    if (boardConstraints
+                                                                            .maxWidth >
+                                                                        boardConstraints.maxHeight *
+                                                                            1.25) {
                                                                       final zoneW = math.max(
-                                                                        240 * context.uiScale,
-                                                                        boardConstraints.maxWidth * .3,
+                                                                        240 *
+                                                                            context.uiScale,
+                                                                        boardConstraints.maxWidth *
+                                                                            .3,
                                                                       );
                                                                       final availW =
-                                                                          boardConstraints.maxWidth - zoneW - sideMargin * 3;
+                                                                          boardConstraints
+                                                                              .maxWidth -
+                                                                          zoneW -
+                                                                          sideMargin *
+                                                                              3;
                                                                       // Height left after the level wall (one wall cell is
-                                                                      // boardW / min(cols, 20)), its gaps and the info row.
-                                                                      final fixedH = topGap + 7 + cell * 2;
-                                                                      final wallPerH = aspect / math.min(gameState.boardWidth, 20);
-                                                                      var lh = (boardConstraints.maxHeight - fixedH) / (1 + wallPerH);
-                                                                      var lw = lh * aspect;
-                                                                      if (lw > availW) {
-                                                                        lw = availW;
-                                                                        lh = lw / aspect;
+                                                                      // boardW / min(cols, 20)), its gaps and a bottom margin.
+                                                                      // The HUD and the info row live in the control column,
+                                                                      // so the board gets the rest of the height (tablet
+                                                                      // review 2026-12-13: it read small under a banner).
+                                                                      final fixedH =
+                                                                          topGap +
+                                                                          7 +
+                                                                          sideMargin;
+                                                                      final wallPerH =
+                                                                          aspect /
+                                                                          math.min(
+                                                                            gameState.boardWidth,
+                                                                            20,
+                                                                          );
+                                                                      var lh =
+                                                                          (boardConstraints.maxHeight -
+                                                                              fixedH) /
+                                                                          (1 +
+                                                                              wallPerH);
+                                                                      var lw =
+                                                                          lh *
+                                                                          aspect;
+                                                                      if (lw >
+                                                                          availW) {
+                                                                        lw =
+                                                                            availW;
+                                                                        lh =
+                                                                            lw /
+                                                                            aspect;
                                                                       }
                                                                       return Row(
-                                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
                                                                         children: [
-                                                                          SizedBox(width: sideMargin),
+                                                                          SizedBox(
+                                                                            width:
+                                                                                sideMargin,
+                                                                          ),
                                                                           Expanded(
                                                                             child: Column(
                                                                               children: [
@@ -1061,22 +1091,32 @@ final zoneMin = GameBottomBar.zoneMin(
                                                                                   child: SwipeDetector(
                                                                                     onSwipe: _handleSwipe,
                                                                                     child: _boardWithPopups(
-                                                                                      FlameGameBoard(
-                                                                                        gameState: gameState,
-                                                                                        isTournamentMode: gameCubitState.isTournamentMode,
-                                                                                      ),
+                                                                                      FlameGameBoard(gameState: gameState, isTournamentMode: gameCubitState.isTournamentMode),
                                                                                     ),
                                                                                   ),
                                                                                 ),
-                                                                                _boardInfoRow(gameState, lw),
                                                                               ],
                                                                             ),
                                                                           ),
                                                                           SizedBox(
-                                                                            width: zoneW,
+                                                                            width:
+                                                                                zoneW,
                                                                             child: Padding(
-                                                                              padding: EdgeInsets.fromLTRB(0, topGap, sideMargin, sideMargin),
-                                                                              child: _controlZone(gameState, theme, isSmallScreen),
+                                                                              padding: EdgeInsets.fromLTRB(
+                                                                                0,
+                                                                                topGap,
+                                                                                sideMargin,
+                                                                                sideMargin,
+                                                                              ),
+                                                                              child: Column(
+                                                                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                                                children: [
+                                                                                  _topBar(gameState, horizontalPadding: 0),
+                                                                                  _boardInfoRow(gameState, zoneW - sideMargin, horizontalPadding: 0),
+                                                                                  SizedBox(height: topGap),
+                                                                                  Expanded(child: _controlZone(gameState, theme, isSmallScreen)),
+                                                                                ],
+                                                                              ),
                                                                             ),
                                                                           ),
                                                                         ],
@@ -1100,13 +1140,14 @@ final zoneMin = GameBottomBar.zoneMin(
                                                                           buildWhen: (a, b) =>
                                                                               a.gameState?.level != b.gameState?.level ||
                                                                               a.gameState?.score != b.gameState?.score,
-                                                                          builder: (
-                                                                            context,
-                                                                            wallState,
-                                                                          ) => LBLevelWall(
-                                                                            gameState: wallState.gameState ?? gameState,
-                                                                            width: boardW,
-                                                                            tickEvents: wallState.tickEvents,
+                                                                          builder: (context, wallState) => LBLevelWall(
+                                                                            gameState:
+                                                                                wallState.gameState ??
+                                                                                gameState,
+                                                                            width:
+                                                                                boardW,
+                                                                            tickEvents:
+                                                                                wallState.tickEvents,
                                                                           ),
                                                                         ),
                                                                         const SizedBox(
@@ -1150,7 +1191,6 @@ final zoneMin = GameBottomBar.zoneMin(
                                                         );
                                                       },
                                                     ),
-
 
                                                     // Level-Up Corner Popup
                                                   ],
@@ -1217,8 +1257,8 @@ final zoneMin = GameBottomBar.zoneMin(
                                               a.lastAcceptedInputAt !=
                                                   b.lastAcceptedInputAt,
                                           builder: (context, _) {
-                                            final gc =
-                                                context.read<GameCubit>();
+                                            final gc = context
+                                                .read<GameCubit>();
                                             return gc.showControlsHint
                                                 ? ControlsHint(
                                                     controlScheme:

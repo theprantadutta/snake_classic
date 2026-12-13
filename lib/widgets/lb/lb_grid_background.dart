@@ -74,6 +74,12 @@ extension LBLayout on BuildContext {
   ///
   /// It used to be one grid cell (~22 dp) plus the block's space: 26 dp of
   /// margin on a 384 dp phone read as a narrow column (owner, 2026-12-12).
+  /// [lbGutter] without the tablet centring inset: the 16 dp block edge
+  /// alone. Use it inside a box that is already width-capped (a dialog, a
+  /// side column), where adding the screen-wide inset again would squeeze
+  /// the content to nothing on a landscape tablet.
+  double get lbEdge => (LB.screenEdge - LB.blockSpace) * uiScale;
+
   double get lbGutter {
     final edge = (LB.screenEdge - LB.blockSpace) * uiScale;
     final inset = sideInset();
@@ -89,8 +95,12 @@ class _ScenePainter extends CustomPainter {
   // The menu variant of the scene: calmer, since text sits on it.
   @override
   void paint(Canvas canvas, Size size) => ThemeScenes.paint(
-      canvas, size, theme,
-      menu: true, pixelRatio: ThemeScenes.devicePixelRatio);
+    canvas,
+    size,
+    theme,
+    menu: true,
+    pixelRatio: ThemeScenes.devicePixelRatio,
+  );
 
   @override
   bool shouldRepaint(_ScenePainter old) => old.theme != theme;
@@ -119,5 +129,6 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GridPainter old) => old.cell != cell || old.color != color;
+  bool shouldRepaint(_GridPainter old) =>
+      old.cell != cell || old.color != color;
 }

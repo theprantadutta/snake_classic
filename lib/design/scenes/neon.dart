@@ -48,27 +48,41 @@ class NeonThemeScene extends ThemeScene {
     final triF = tall ? const Offset(.01, .45) : const Offset(.04, .4);
     final boltF = tall ? const Offset(.93, .56) : const Offset(.9, .62);
     final chevF = tall ? const Offset(.08, .62) : const Offset(.06, .66);
-    final snakeY = h * (tall ? .42 : .55);
+    // The neon snake: half off the LEFT edge, between the triangle and the
+    // chevrons. Across the middle it ran behind the text and buttons of
+    // every screen but Home (prep chips and cards, ad-break countdown,
+    // game-over AGAIN), portrait and landscape alike (tablet review
+    // 2026-12-13).
+    final snakeY = h * .53;
+    final snakeX = -w * (tall ? .1 : .06);
+    final snakeLen = w * (tall ? .3 : .2);
     final gemF = tall ? const Offset(.86, .68) : const Offset(.92, .48);
     Offset at(Offset f) => Offset(f.dx * w, f.dy * h);
 
     // Light spill from the signs onto the wall.
     _wash(canvas, at(ringF), s * .75, _cyan, .24);
     _wash(canvas, at(triF), s * .65, _pink, .24);
-    _wash(canvas, Offset(w * .5, snakeY), s * .6, _lime, .1);
+    _wash(canvas, Offset(snakeX + snakeLen / 2, snakeY), s * .6, _lime, .1);
     _wash(canvas, at(gemF), s * .5, _violet, .2);
 
     final u = s * (tall ? 1 : .8);
     const sa = .6; // menu signs glow at 60%: ambience, not content
     final ringC = at(ringF);
-    _tube(canvas, Path()..addOval(Rect.fromCircle(center: ringC, radius: u * .15)),
-        _cyan, u * .011, a: sa);
     _tube(
-        canvas,
-        Path()
-          ..addArc(Rect.fromCircle(center: ringC, radius: u * .095), -2.6, 3.6),
-        _pink,
-        u * .008, a: sa);
+      canvas,
+      Path()..addOval(Rect.fromCircle(center: ringC, radius: u * .15)),
+      _cyan,
+      u * .011,
+      a: sa,
+    );
+    _tube(
+      canvas,
+      Path()
+        ..addArc(Rect.fromCircle(center: ringC, radius: u * .095), -2.6, 3.6),
+      _pink,
+      u * .008,
+      a: sa,
+    );
     final triC = at(triF);
     _tube(canvas, _triangle(triC, u * .14, -.12), _pink, u * .011, a: sa);
     _tube(canvas, _bolt(at(boltF), u * .09), _lime, u * .009, a: sa);
@@ -77,30 +91,77 @@ class NeonThemeScene extends ThemeScene {
     final gc = at(gemF);
     _tube(canvas, _diamond(gc, u * .1), _violet, u * .009, a: sa);
     _tube(canvas, _diamond(gc, u * .05), _cyan, u * .006, a: sa);
-        _tube(canvas, _plus(Offset(w * (tall ? .9 : .95), h * (tall ? .3 : .28)), u * .025), _pink,
-        u * .006, a: sa);
-    _tube(canvas, _plus(Offset(w * .55, h * (tall ? .66 : .63)), u * .02), _lime,
-        u * .005, a: sa);
+    _tube(
+      canvas,
+      _plus(Offset(w * (tall ? .9 : .95), h * (tall ? .3 : .28)), u * .025),
+      _pink,
+      u * .006,
+      a: sa,
+    );
+    // At the left edge, just above the floor. Mid-screen it sat behind
+    // game-over buttons and inside the prep cards. Wide screens have no
+    // free edge spot for it (the chevrons hold that one), so it's left out.
+    if (tall) {
+      _tube(
+        canvas,
+        _plus(Offset(w * .05, h * .71), u * .02),
+        _lime,
+        u * .005,
+        a: sa,
+      );
+    }
     // The neon snake: a wavy tube with an eye.
-    final snake = _wave(Offset(w * .26, snakeY), w * .46, u * .035, 2.5);
+    final snake = _wave(Offset(snakeX, snakeY), snakeLen, u * .035, 2.5);
     _tube(canvas, snake, _lime, u * .012, a: sa);
-    _tube(canvas, Path()..addOval(Rect.fromCircle(
-        center: Offset(w * .72 + u * .035, snakeY), radius: u * .013)),
-        _lime, u * .006, a: sa);
+    _tube(
+      canvas,
+      Path()..addOval(
+        Rect.fromCircle(
+          center: Offset(snakeX + snakeLen + u * .035, snakeY),
+          radius: u * .013,
+        ),
+      ),
+      _lime,
+      u * .006,
+      a: sa,
+    );
     _sparkles(canvas, size, rnd, 40, horizon);
 
     // Floor.
     _floor(canvas, size, horizon, s, menu: true);
     // Wet reflections of the signs on the floor.
-    _streak(canvas, Offset(ringC.dx, horizon), w * .12, (h - horizon) * .8, _cyan, .22);
-    _streak(canvas, Offset(triC.dx, horizon), w * .1, (h - horizon) * .7, _pink, .2);
-    _streak(canvas, Offset(w * .52, horizon), w * .2, (h - horizon) * .5, _lime, .08);
+    _streak(
+      canvas,
+      Offset(ringC.dx, horizon),
+      w * .12,
+      (h - horizon) * .8,
+      _cyan,
+      .22,
+    );
+    _streak(
+      canvas,
+      Offset(triC.dx, horizon),
+      w * .1,
+      (h - horizon) * .7,
+      _pink,
+      .2,
+    );
+    _streak(
+      canvas,
+      Offset(snakeX + snakeLen / 2, horizon),
+      w * .2,
+      (h - horizon) * .5,
+      _lime,
+      .08,
+    );
 
     _scanlines(canvas, size, s, .05);
     _vignette(canvas, size, .55);
     // Calm the whole thing so menu text reads.
-    canvas.drawRect(Offset.zero & size,
-        Paint()..color = Colors.black.withValues(alpha: .2));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = Colors.black.withValues(alpha: .2),
+    );
   }
 
   // --------------------------------------------------------------- board
@@ -173,15 +234,36 @@ class NeonThemeScene extends ThemeScene {
     circuit(Offset(0, h), 1, -1, _lime);
 
     // Small corner signs.
-    _tube(canvas, Path()..addOval(Rect.fromCircle(
-        center: Offset(w * .86, h * .14), radius: s * .06)),
-        _cyan, s * .007, a: .8);
-    _tube(canvas, _triangle(Offset(w * .14, h * .86), s * .065, .2), _pink,
-        s * .007, a: .8);
-    _tube(canvas, _bolt(Offset(w * .13, h * .13), s * .055), _lime, s * .006,
-        a: .75);
-    _tube(canvas, _chevrons(Offset(w * .8, h * .87), s * .022, 3), _pink,
-        s * .005, a: .75);
+    _tube(
+      canvas,
+      Path()..addOval(
+        Rect.fromCircle(center: Offset(w * .86, h * .14), radius: s * .06),
+      ),
+      _cyan,
+      s * .007,
+      a: .8,
+    );
+    _tube(
+      canvas,
+      _triangle(Offset(w * .14, h * .86), s * .065, .2),
+      _pink,
+      s * .007,
+      a: .8,
+    );
+    _tube(
+      canvas,
+      _bolt(Offset(w * .13, h * .13), s * .055),
+      _lime,
+      s * .006,
+      a: .75,
+    );
+    _tube(
+      canvas,
+      _chevrons(Offset(w * .8, h * .87), s * .022, 3),
+      _pink,
+      s * .005,
+      a: .75,
+    );
 
     // Clean, dark centre so the snake and food pop.
     canvas.drawRect(
@@ -200,16 +282,23 @@ class NeonThemeScene extends ThemeScene {
 
     // Double neon tube frame.
     final inset = s * .022;
-    final frame = RRect.fromRectAndRadius(full.deflate(inset), Radius.circular(s * .04));
+    final frame = RRect.fromRectAndRadius(
+      full.deflate(inset),
+      Radius.circular(s * .04),
+    );
     _tube(canvas, Path()..addRRect(frame), _cyan, s * .006, a: .85);
     _tube(
-        canvas,
-        Path()
-          ..addRRect(RRect.fromRectAndRadius(
-              full.deflate(inset + s * .018), Radius.circular(s * .028))),
-        _pink,
-        s * .0035,
-        a: .55);
+      canvas,
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          full.deflate(inset + s * .018),
+          Radius.circular(s * .028),
+        ),
+      ),
+      _pink,
+      s * .0035,
+      a: .55,
+    );
     _scanlines(canvas, size, s, .04);
   }
 
@@ -275,9 +364,15 @@ class NeonThemeScene extends ThemeScene {
     for (var y = r.top; y < r.bottom; y += bh, row++) {
       final off = row.isEven ? 0.0 : bw / 2;
       for (var x = r.left - off; x < r.right; x += bw) {
-        brick.color = Colors.white.withValues(alpha: .012 + rnd.nextDouble() * .018);
+        brick.color = Colors.white.withValues(
+          alpha: .012 + rnd.nextDouble() * .018,
+        );
         canvas.drawRect(Rect.fromLTWH(x, y, bw, bh), brick);
-        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + bh, r.bottom)), mortar);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x, math.min(y + bh, r.bottom)),
+          mortar,
+        );
       }
       canvas.drawLine(Offset(r.left, y), Offset(r.right, y), mortar);
     }
@@ -288,19 +383,26 @@ class NeonThemeScene extends ThemeScene {
       c,
       r,
       Paint()
-        ..shader = RadialGradient(colors: [
-          col.withValues(alpha: a),
-          col.withValues(alpha: a * .35),
-          col.withValues(alpha: 0),
-        ], stops: const [0, .45, 1])
-            .createShader(Rect.fromCircle(center: c, radius: r)),
+        ..shader = RadialGradient(
+          colors: [
+            col.withValues(alpha: a),
+            col.withValues(alpha: a * .35),
+            col.withValues(alpha: 0),
+          ],
+          stops: const [0, .45, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
   }
 
   /// A glowing neon tube: wide faint halo strokes, the coloured tube, then
   /// a hot near-white core.
-  static void _tube(Canvas canvas, Path p, Color col, double wd,
-      {double a = 1}) {
+  static void _tube(
+    Canvas canvas,
+    Path p,
+    Color col,
+    double wd, {
+    double a = 1,
+  }) {
     final pt = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -373,14 +475,21 @@ class NeonThemeScene extends ThemeScene {
       final t = i / steps;
       // Tapers in from the tail so it reads as a body, not a sine.
       final env = math.min(1.0, t * 2.2);
-      p.lineTo(start.dx + len * t,
-          start.dy + math.sin(t * turns * 2 * math.pi) * amp * env);
+      p.lineTo(
+        start.dx + len * t,
+        start.dy + math.sin(t * turns * 2 * math.pi) * amp * env,
+      );
     }
     return p;
   }
 
   static void _sparkles(
-      Canvas canvas, Size size, math.Random rnd, int n, double maxY) {
+    Canvas canvas,
+    Size size,
+    math.Random rnd,
+    int n,
+    double maxY,
+  ) {
     final s = math.min(size.width, size.height);
     final p = Paint();
     const tints = [_cyan, _pink, _lime, Colors.white];
@@ -394,8 +503,13 @@ class NeonThemeScene extends ThemeScene {
     }
   }
 
-  static void _floor(Canvas canvas, Size size, double horizon, double s,
-      {required bool menu}) {
+  static void _floor(
+    Canvas canvas,
+    Size size,
+    double horizon,
+    double s, {
+    required bool menu,
+  }) {
     final w = size.width;
     final h = size.height;
     final fr = Rect.fromLTRB(0, horizon, w, h);
@@ -418,8 +532,11 @@ class NeonThemeScene extends ThemeScene {
       colors: [_cyan.withValues(alpha: .05), _cyan.withValues(alpha: .5)],
     ).createShader(fr);
     for (var k = -16; k <= 16; k++) {
-      canvas.drawLine(Offset(w / 2 + k * w * .03, horizon),
-          Offset(w / 2 + k * w * .19, h), grid);
+      canvas.drawLine(
+        Offset(w / 2 + k * w * .03, horizon),
+        Offset(w / 2 + k * w * .19, h),
+        grid,
+      );
     }
     grid.shader = null;
     for (var k = 1; k <= 11; k++) {
@@ -458,8 +575,14 @@ class NeonThemeScene extends ThemeScene {
     );
   }
 
-  static void _streak(Canvas canvas, Offset top, double width, double len,
-      Color col, double a) {
+  static void _streak(
+    Canvas canvas,
+    Offset top,
+    double width,
+    double len,
+    Color col,
+    double a,
+  ) {
     final r = Rect.fromLTWH(top.dx - width / 2, top.dy, width, len);
     canvas.drawRect(
       r,
@@ -467,7 +590,10 @@ class NeonThemeScene extends ThemeScene {
         ..shader = RadialGradient(
           center: Alignment.topCenter,
           radius: 1,
-          colors: [col.withValues(alpha: a), col.withValues(alpha: 0)],
+          colors: [
+            col.withValues(alpha: a),
+            col.withValues(alpha: 0),
+          ],
         ).createShader(r),
     );
   }
@@ -489,7 +615,10 @@ class NeonThemeScene extends ThemeScene {
       Paint()
         ..shader = RadialGradient(
           radius: .9,
-          colors: [Colors.black.withValues(alpha: 0), Colors.black.withValues(alpha: a)],
+          colors: [
+            Colors.black.withValues(alpha: 0),
+            Colors.black.withValues(alpha: a),
+          ],
           stops: const [.55, 1],
         ).createShader(r),
     );
@@ -503,17 +632,17 @@ class NeonThemeScene extends ThemeScene {
 
   @override
   Gradient get primaryGradient => const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF00FFFF), Color(0xFF4FA8FF), Color(0xFFFF4FC8)],
-        stops: [0.0, 0.55, 1.0],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF00FFFF), Color(0xFF4FA8FF), Color(0xFFFF4FC8)],
+    stops: [0.0, 0.55, 1.0],
+  );
 
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-        bodyGradient: [_cyan, Color(0xFF2E9BFF), _violet],
-        edge: Color(0xFFCFFFFF),
-        shine: .28,
-        tailFade: .3,
-      );
+    bodyGradient: [_cyan, Color(0xFF2E9BFF), _violet],
+    edge: Color(0xFFCFFFFF),
+    shine: .28,
+    tailFade: .3,
+  );
 }

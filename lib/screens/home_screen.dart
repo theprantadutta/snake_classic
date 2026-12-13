@@ -508,10 +508,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       customAmount: bonus,
                       itemName: 'Daily bonus 2x',
                     );
-                    showRewardToast(
-                      messenger,
-                      l10n.homeBonusDoubled(bonus),
-                    );
+                    showRewardToast(messenger, l10n.homeBonusDoubled(bonus));
                   },
                   onWaitStart: () => messenger.showSnackBar(
                     arcadeSnackBarFor(theme, message: l10n.rvoLoadingAd),
@@ -666,7 +663,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     var bestRows = 5, playH = 4, tileH = 3;
     var showHint = true;
     int fixedRows() =>
-        2 + 1 + bestRows + scoreGap + 1 + playH + 1 + 1 + 1 + tileH * 3 + (showHint ? 1 : 0);
+        2 +
+        1 +
+        bestRows +
+        scoreGap +
+        1 +
+        playH +
+        1 +
+        1 +
+        1 +
+        tileH * 3 +
+        (showHint ? 1 : 0);
     final available = rows - 1 - top;
     var spare = available - fixedRows();
     if (spare < 0) {
@@ -794,7 +801,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final targets = <HomeSnakeTarget>[
       HomeSnakeTarget(
-          'play', playC0L, playR0L, playC0L + playWL, playR0L + playHL),
+        'play',
+        playC0L,
+        playR0L,
+        playC0L + playWL,
+        playR0L + playHL,
+      ),
       HomeSnakeTarget(
         'best',
         lc0,
@@ -877,61 +889,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.lbYourBest,
-                    style: LBText.label(
-                      p,
-                      color: LB.gold.withValues(alpha: .8),
-                    ).copyWith(fontSize: 10.5),
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.lbYourBest,
+                      style: LBText.label(
+                        p,
+                        color: LB.gold.withValues(alpha: .8),
+                      ).copyWith(fontSize: 10.5),
+                    ),
                   ),
-                ),
-                BlocBuilder<CoinsCubit, CoinsState>(
-                  builder: (context, coins) => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Today's login bonus, one tap away. Only once Drift
-                      // has loaded: before that "never claimed" is a guess.
-                      if (coins.status == CoinsStatus.ready &&
-                          coins.canCollectDailyBonus) ...[
-                        _DailyBonusPill(
-                          day: coins.nextClaimDay,
-                          onTap: () => _openDailyBonus(surface: 'home'),
+                  BlocBuilder<CoinsCubit, CoinsState>(
+                    builder: (context, coins) => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Today's login bonus, one tap away. Only once Drift
+                        // has loaded: before that "never claimed" is a guess.
+                        if (coins.status == CoinsStatus.ready &&
+                            coins.canCollectDailyBonus) ...[
+                          _DailyBonusPill(
+                            day: coins.nextClaimDay,
+                            onTap: () => _openDailyBonus(surface: 'home'),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Builder(
+                          builder: (context) {
+                            // Gold dot: something in the coin shop is
+                            // affordable now. Never in the first three games.
+                            final premium = context.watch<PremiumCubit>().state;
+                            final affordable =
+                                coins.status == CoinsStatus.ready &&
+                                CoinShop.goalsVisible(
+                                  onboardingDone:
+                                      FirstRunService().hasCompletedOnboarding,
+                                  signedIn: ApiService().isAuthenticated,
+                                  isPro: premium.hasPremium,
+                                ) &&
+                                premium.canAffordCoinItem(coins.total);
+                            return _CoinReadout(
+                              key: HomeWalkthrough.coinsKey,
+                              value: coins.total,
+                              affordable: affordable,
+                              onTap: () => context.push(
+                                affordable
+                                    ? '${AppRoutes.store}?tab=1'
+                                    : AppRoutes.store,
+                              ),
+                            );
+                          },
                         ),
-                        const SizedBox(width: 10),
                       ],
-                      Builder(
-                        builder: (context) {
-                          // Gold dot: something in the coin shop is
-                          // affordable now. Never in the first three games.
-                          final premium = context.watch<PremiumCubit>().state;
-                          final affordable =
-                              coins.status == CoinsStatus.ready &&
-                              CoinShop.goalsVisible(
-                                onboardingDone:
-                                    FirstRunService().hasCompletedOnboarding,
-                                signedIn: ApiService().isAuthenticated,
-                                isPro: premium.hasPremium,
-                              ) &&
-                              premium.canAffordCoinItem(coins.total);
-                          return _CoinReadout(
-                            key: HomeWalkthrough.coinsKey,
-                            value: coins.total,
-                            affordable: affordable,
-                            onTap: () => context.push(
-                              affordable
-                                  ? '${AppRoutes.store}?tab=1'
-                                  : AppRoutes.store,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
           Positioned.fromRect(
@@ -1029,7 +1041,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Positioned.fromRect(
               rect: tileRect(i),
               // Enters once (fade + rise, staggered); rebuilds don't replay it.
-              child: LBStaggerIn(index: i, child: _tile(context, tiles[i], tall: tileHL > 3)),
+              child: LBStaggerIn(
+                index: i,
+                child: _tile(context, tiles[i], tall: tileHL > 3),
+              ),
             ),
 
           if (showHintL)
@@ -1054,7 +1069,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ))
             ...sleightherHomeDecor(
               play: r(playC0L, playR0L, playWL, playHL),
-              screenWidth: w,
+              rightLimit: landscape ? r(tc0, 0, 1, 1).left : w,
               cell: cell,
             ),
 
@@ -1174,8 +1189,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           subtitle: toClaim > 0
               ? l10n.lbHomeSeasonClaim('${bp.currentTier}', toClaim)
               : bp.isActive && daysLeft != null && daysLeft >= 0
-                  ? l10n.lbHomeSeasonSub('${bp.currentTier}', daysLeft)
-                  : l10n.lbHomeSeasonSubNone,
+              ? l10n.lbHomeSeasonSub('${bp.currentTier}', daysLeft)
+              : l10n.lbHomeSeasonSubNone,
           // Gold like the daily tile when something is waiting.
           kind: toClaim > 0 ? LBBlockKind.gold : LBBlockKind.outline,
           progress: bp.isActive && bp.currentTier < bp.maxTier
@@ -1216,16 +1231,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             builder: (context, state) {
               final adsOn = ads?.adsEnabled ?? false;
               final armed = state.armed;
-              final owned = state.inventory.values.fold<int>(0, (a, b) => a + b);
+              final owned = state.inventory.values.fold<int>(
+                0,
+                (a, b) => a + b,
+              );
               return _HomeTile(
                 tall: tall,
                 icon: adsOn ? LBIcon.tv : LBIcon.bolt,
                 title: adsOn ? l10n.lbHomeFreePowerUp : l10n.lbHomePowerUps,
                 subtitle: armed != null
-                    ? l10n.lbArmedChip(loadoutLabelFor(l10n, armed).toUpperCase())
+                    ? l10n.lbArmedChip(
+                        loadoutLabelFor(l10n, armed).toUpperCase(),
+                      )
                     : adsOn
-                        ? l10n.lbHomeFreePowerUpSub
-                        : l10n.lbHomePowerUpsSub(context.formatInt(owned)),
+                    ? l10n.lbHomeFreePowerUpSub
+                    : l10n.lbHomePowerUpsSub(context.formatInt(owned)),
                 kind: adsOn ? LBBlockKind.gold : LBBlockKind.outline,
                 onTap: go,
               );
@@ -1336,7 +1356,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 /// Mark, name and greeting. Tapping the mark opens About.
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.player, required this.photoUrl, required this.onAvatar});
+  const _HomeHeader({
+    required this.player,
+    required this.photoUrl,
+    required this.onAvatar,
+  });
 
   /// Who is playing — the signed-in name, or the guest label.
   final String player;
@@ -1415,7 +1439,8 @@ class _CoinReadout extends StatelessWidget {
     final p = context.lb;
     return Semantics(
       button: true,
-      label: '${AppLocalizations.of(context)!.lbSnakeCoins} ${context.formatInt(value)}',
+      label:
+          '${AppLocalizations.of(context)!.lbSnakeCoins} ${context.formatInt(value)}',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -1558,7 +1583,6 @@ class _ModeCycler extends StatelessWidget {
   }
 }
 
-
 /// One destination block: icon + title, subtitle beneath.
 class _HomeTile extends StatelessWidget {
   const _HomeTile({
@@ -1603,50 +1627,50 @@ class _HomeTile extends StatelessWidget {
       // than overflowing the block (below that it lays out at full size).
       child: LBFitHeight(
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              LBPixelIcon(icon, cell: tall ? 3.8 : 3.2, color: fg),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LBText.button(
-                    p,
-                    color: fg,
-                    size: 14,
-                  ).copyWith(letterSpacing: 2),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                LBPixelIcon(icon, cell: tall ? 3.8 : 3.2, color: fg),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LBText.button(
+                      p,
+                      color: fg,
+                      size: 14,
+                    ).copyWith(letterSpacing: 2),
+                  ),
                 ),
+              ],
+            ),
+            SizedBox(height: tall ? 9 : 5),
+            Text(
+              subtitle,
+              // A tall (4-row) tile has room for a second line; a long
+              // translation wraps there instead of ellipsizing.
+              maxLines: tall ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: LBText.body(
+                p,
+                color: p.ink.withValues(alpha: .62),
+                size: 10.5,
+              ),
+            ),
+            if (progress != null) ...[
+              SizedBox(height: tall ? 7 : 5),
+              LBCellsBar(
+                count: 12,
+                value: progress!.clamp(0.0, 1.0),
+                color: fg,
+                offColor: fg.withValues(alpha: .14),
               ),
             ],
-          ),
-          SizedBox(height: tall ? 9 : 5),
-          Text(
-            subtitle,
-            // A tall (4-row) tile has room for a second line; a long
-            // translation wraps there instead of ellipsizing.
-            maxLines: tall ? 2 : 1,
-            overflow: TextOverflow.ellipsis,
-            style: LBText.body(
-              p,
-              color: p.ink.withValues(alpha: .62),
-              size: 10.5,
-            ),
-          ),
-          if (progress != null) ...[
-            SizedBox(height: tall ? 7 : 5),
-            LBCellsBar(
-              count: 12,
-              value: progress!.clamp(0.0, 1.0),
-              color: fg,
-              offColor: fg.withValues(alpha: .14),
-            ),
           ],
-        ],
         ),
       ),
     );
@@ -1744,25 +1768,28 @@ class _HomeAvatar extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: LB.gold,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                          child: MediaQuery.withNoTextScaling(
-                            child: Text(
-                              level,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: LBText.label(p, color: p.board).copyWith(
-                                fontSize: 8.5,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w800,
+                          decoration: BoxDecoration(
+                            color: LB.gold,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
+                            child: MediaQuery.withNoTextScaling(
+                              child: Text(
+                                level,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: LBText.label(p, color: p.board).copyWith(
+                                  fontSize: 8.5,
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
-                        ),
                         ),
                       ),
                     ),
