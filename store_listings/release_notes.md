@@ -6,27 +6,28 @@
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
 Paste-ready "What's new" for Play Console / App Store Connect. Written for
-**8.5.0+96** (2026-12-11). **Play: sent for production review 2026-12-11**
-(full rollout, all countries, managed publishing off, so it goes live on
-approval; notes below entered for all 11 languages). 8.4.1+95 is the previous release (archived in
-release_notes_8.4.1.md).
+**9.0.0+97** (2026-12-13), a major version at the owner's request. 8.5.0+96 is
+the previous release (live on Play, archived in release_notes_8.5.0.md).
 
-What 8.5.0 changes over 8.4.1 (device-tested on the A24, debug build against prod):
+What 9.0.0 changes over 8.5.0 (`d4fb4c5..master`):
 
-- **Remove Ads**, a $2.99 one-time purchase (`com.pranta.snakeclassic.remove_ads`)
-  on the store's Pro tab. Turns off banners, interstitials, the game-over ad and
-  App Open; opt-in rewarded ads stay. Play product is live with regional prices;
-  backend 624fb19 is deployed. Promised to a 3★ Play reviewer on 2026-12-11.
-- **Tournaments → My Stats** is filled from the server (backend ef8e680, deployed),
-  and an expired cached Firebase token no longer leaves the app without a backend
-  session.
-- **Daily bonus:** the "CLAIM 2× — WATCH AD" option appears once ads are ready
-  (it was missing on most cold starts).
-- Offline screens say "couldn't load" instead of looking empty; the Home gear
-  opens Settings.
+- **Calmer look** (`2c53bb4`): line icons, mono display type, 16 dp edges and
+  8 dp gaps everywhere, How to play rewritten.
+- **New sound set** (`3e8df32`): all 26 music and effect files replaced.
+- **Versus bot matches on the phone** (`c323345`) and an opt-in 2× coins ad
+  after a win; `versus_rookie_v1` experiment running.
+- **Revive window** 11 s (was 8 s), REVIVE · WATCH AD tile.
+- **New installs start on the floating stick**; tag chips on every control.
+- **Faster, offline-safe startup** (`89d7126`).
+- **Tablets** (`a561816`): landscape game, two-column pause, ad break, banner
+  after rotation.
+- **Fixes** (`7b99280`, device-tested on the A24 and Tab A9+): a swipe on Home
+  can't start a run (only a tap on PLAY), no banner layout shift for Pro or
+  free players, one Google picker when a guest signs in to an existing account,
+  no leftover rank / Versus rating / daily challenges / Season tier after an
+  account switch, no GO PRO on a Pro player's pause sheet, sign-in sheet title.
 
-Sleighther (Dec 15 to Jan 1) already shipped in 8.4.1. Every Play block fits the
-500-character limit.
+Every Play block fits the 500-character limit.
 
 ---
 
@@ -34,111 +35,134 @@ Sleighther (Dec 15 to Jan 1) already shipped in 8.4.1. Every Play block fits the
 
 ```
 <en-US>
-Remove ads, your way.
+Snake Classic 9.0: a fresh coat.
 
-• New: Remove Ads, a one-time purchase. No subscription. Banners and pop-up ads are gone for good, and bonus ads stay optional.
-• Tournaments: the My Stats tab now shows your entries, attempts and best score.
-• Daily bonus: the 2× option now shows up every time.
-• Clearer messages when you're offline.
-• Coming Dec 15: Sleighther, a free winter theme.
+• New look: calmer icons, cleaner text and more room to breathe.
+• All-new music and sound effects.
+• Versus: smoother matches, plus optional 2× coins after a win.
+• More time to revive after a crash.
+• Faster start, even offline.
+• Tablets: play in landscape.
+• Fixes: a swipe on Home no longer starts a game, and the screen no longer jumps when a banner loads.
 </en-US>
 <ar>
-أزل الإعلانات على طريقتك.
+Snake Classic 9.0: حُلّة جديدة.
 
-• جديد: إزالة الإعلانات بشراء لمرة واحدة، دون اشتراك. تختفي اللافتات والإعلانات المنبثقة نهائيًا، وتبقى الإعلانات الإضافية اختيارية.
-• البطولات: تبويب إحصائياتي يعرض الآن مشاركاتك ومحاولاتك وأفضل نتيجة.
-• المكافأة اليومية: خيار المضاعفة 2× يظهر الآن في كل مرة.
-• رسائل أوضح عند عدم الاتصال.
-• قريبًا في 15 ديسمبر: Sleighther، ثيم شتوي مجاني.
+• شكل جديد: أيقونات أهدأ ونصوص أوضح ومساحة أكبر.
+• موسيقى ومؤثرات صوتية جديدة بالكامل.
+• المواجهات: مباريات أكثر سلاسة، مع مضاعفة العملات 2× اختياريًا بعد الفوز.
+• وقت أطول للإنعاش بعد الاصطدام.
+• تشغيل أسرع، حتى دون اتصال.
+• الأجهزة اللوحية: العب بالوضع الأفقي.
+• إصلاحات: السحب في الشاشة الرئيسية لم يعد يبدأ لعبة، والشاشة لم تعد تقفز عند تحميل اللافتة.
 </ar>
 <es-419>
-Quita los anuncios a tu manera.
+Snake Classic 9.0: una nueva cara.
 
-• Nuevo: Quitar anuncios, una compra única. Sin suscripción. Los banners y anuncios emergentes desaparecen para siempre; los anuncios de bonificación siguen siendo opcionales.
-• Torneos: la pestaña Mis estadísticas ahora muestra tus participaciones, intentos y mejor puntuación.
-• Bono diario: la opción 2× ahora aparece siempre.
-• Mensajes más claros sin conexión.
-• Desde el 15 de dic.: Sleighther, un tema de invierno gratis.
+• Nuevo diseño: íconos más tranquilos, texto más claro y más espacio.
+• Música y efectos de sonido totalmente nuevos.
+• Versus: partidas más fluidas y monedas 2× opcionales al ganar.
+• Más tiempo para revivir tras un choque.
+• Inicio más rápido, incluso sin conexión.
+• Tablets: juega en horizontal.
+• Correcciones: deslizar en Inicio ya no empieza una partida y la pantalla ya no salta al cargar un banner.
 </es-419>
 <es-ES>
-Quita los anuncios a tu manera.
+Snake Classic 9.0: una nueva cara.
 
-• Nuevo: Quitar anuncios, una compra única. Sin suscripción. Los banners y anuncios emergentes desaparecen para siempre; los anuncios de bonificación siguen siendo opcionales.
-• Torneos: la pestaña Mis estadísticas ya muestra tus participaciones, intentos y mejor puntuación.
-• Bono diario: la opción 2× ya aparece siempre.
-• Mensajes más claros sin conexión.
-• Desde el 15 de dic.: Sleighther, un tema de invierno gratis.
+• Nuevo diseño: iconos más tranquilos, texto más claro y más espacio.
+• Música y efectos de sonido totalmente nuevos.
+• Versus: partidas más fluidas y monedas 2× opcionales al ganar.
+• Más tiempo para revivir tras un choque.
+• Inicio más rápido, incluso sin conexión.
+• Tablets: juega en horizontal.
+• Correcciones: deslizar en Inicio ya no empieza una partida y la pantalla ya no salta al cargar un banner.
 </es-ES>
 <fr-FR>
-Retirez les pubs, à votre façon.
+Snake Classic 9.0 : un coup de neuf.
 
-• Nouveau : Supprimer les pubs, un achat unique. Sans abonnement. Les bannières et pubs plein écran disparaissent pour de bon ; les pubs bonus restent facultatives.
-• Tournois : l'onglet Mes stats affiche vos participations, tentatives et meilleur score.
-• Bonus quotidien : l'option 2× s'affiche maintenant à chaque fois.
-• Messages plus clairs hors ligne.
-• Dès le 15 déc. : Sleighther, un thème d'hiver gratuit.
+• Nouveau look : icônes plus sobres, texte plus net et plus d'espace.
+• Musique et effets sonores entièrement nouveaux.
+• Versus : matchs plus fluides, et pièces ×2 en option après une victoire.
+• Plus de temps pour revivre après un crash.
+• Démarrage plus rapide, même hors ligne.
+• Tablettes : jouez en paysage.
+• Corrections : glisser sur l'accueil ne lance plus de partie, et l'écran ne saute plus au chargement d'une bannière.
 </fr-FR>
 <hi-IN>
-विज्ञापन हटाएँ, अपने तरीके से।
+Snake Classic 9.0: नया रूप।
 
-• नया: विज्ञापन हटाएँ, एक बार की खरीद। कोई सदस्यता नहीं। बैनर और पॉप-अप विज्ञापन हमेशा के लिए हट जाते हैं, बोनस विज्ञापन आपकी मर्ज़ी पर रहते हैं।
-• टूर्नामेंट: मेरे आँकड़े टैब अब आपकी एंट्री, प्रयास और सर्वश्रेष्ठ स्कोर दिखाता है।
-• दैनिक बोनस: 2× विकल्प अब हर बार दिखता है।
-• ऑफ़लाइन होने पर साफ़ संदेश।
-• 15 दिसंबर से: Sleighther, एक मुफ़्त सर्दियों की थीम।
+• नया डिज़ाइन: शांत आइकन, साफ़ अक्षर और ज़्यादा खुली जगह।
+• पूरी तरह नया संगीत और साउंड इफ़ेक्ट।
+• वर्सस: ज़्यादा स्मूद मैच, और जीत के बाद वैकल्पिक 2× सिक्के।
+• टक्कर के बाद रिवाइव के लिए ज़्यादा समय।
+• तेज़ शुरुआत, ऑफ़लाइन भी।
+• टैबलेट: लैंडस्केप में खेलें।
+• सुधार: होम पर स्वाइप करने से अब गेम शुरू नहीं होता, और बैनर लोड होने पर स्क्रीन नहीं खिसकती।
 </hi-IN>
 <it-IT>
-Togli le pubblicità, a modo tuo.
+Snake Classic 9.0: una rinfrescata.
 
-• Novità: Rimuovi pubblicità, un acquisto unico. Nessun abbonamento. Banner e pubblicità a schermo intero spariscono per sempre; le pubblicità bonus restano facoltative.
-• Tornei: la scheda Le mie statistiche ora mostra iscrizioni, tentativi e miglior punteggio.
-• Bonus giornaliero: l'opzione 2× ora appare sempre.
-• Messaggi più chiari offline.
-• Dal 15 dic.: Sleighther, un tema invernale gratuito.
+• Nuovo look: icone più sobrie, testo più pulito e più spazio.
+• Musica ed effetti sonori tutti nuovi.
+• Versus: partite più fluide e monete 2× facoltative dopo una vittoria.
+• Più tempo per rianimarti dopo uno schianto.
+• Avvio più rapido, anche offline.
+• Tablet: gioca in orizzontale.
+• Correzioni: uno swipe nella Home non avvia più una partita e lo schermo non salta più quando si carica un banner.
 </it-IT>
 <pl-PL>
-Usuń reklamy po swojemu.
+Snake Classic 9.0: odświeżona odsłona.
 
-• Nowość: Usuń reklamy, jednorazowy zakup. Bez subskrypcji. Banery i reklamy pełnoekranowe znikają na dobre, a reklamy z bonusem pozostają opcjonalne.
-• Turnieje: karta Moje statystyki pokazuje teraz udziały, próby i najlepszy wynik.
-• Bonus dzienny: opcja 2× pojawia się teraz zawsze.
-• Czytelniejsze komunikaty offline.
-• Od 15 grudnia: Sleighther, darmowy zimowy motyw.
+• Nowy wygląd: spokojniejsze ikony, czytelniejszy tekst i więcej przestrzeni.
+• Zupełnie nowa muzyka i efekty dźwiękowe.
+• Versus: płynniejsze mecze i opcjonalne 2× monet po wygranej.
+• Więcej czasu na wskrzeszenie po zderzeniu.
+• Szybszy start, także offline.
+• Tablety: graj w poziomie.
+• Poprawki: przesunięcie palcem na ekranie głównym nie rozpoczyna już gry, a ekran nie skacze przy ładowaniu banera.
 </pl-PL>
 <pt-BR>
-Tire os anúncios do seu jeito.
+Snake Classic 9.0: cara nova.
 
-• Novo: Remover anúncios, uma compra única. Sem assinatura. Banners e anúncios de tela cheia somem de vez; os anúncios de bônus continuam opcionais.
-• Torneios: a aba Minhas estatísticas agora mostra suas participações, tentativas e melhor pontuação.
-• Bônus diário: a opção 2× agora aparece sempre.
-• Mensagens mais claras quando offline.
-• A partir de 15 de dez.: Sleighther, um tema de inverno grátis.
+• Novo visual: ícones mais calmos, texto mais limpo e mais espaço.
+• Músicas e efeitos sonoros totalmente novos.
+• Versus: partidas mais fluidas e moedas 2× opcionais após vencer.
+• Mais tempo para reviver depois de uma batida.
+• Abertura mais rápida, até offline.
+• Tablets: jogue na horizontal.
+• Correções: deslizar no Início não começa mais uma partida, e a tela não pula mais quando um banner carrega.
 </pt-BR>
 <ru-RU>
-Уберите рекламу, как удобно вам.
+Snake Classic 9.0: новый облик.
 
-• Новое: «Убрать рекламу» — разовая покупка без подписки. Баннеры и полноэкранная реклама исчезают навсегда, бонусная реклама остаётся по желанию.
-• Турниры: вкладка «Моя статистика» теперь показывает участия, попытки и лучший счёт.
-• Ежедневный бонус: вариант 2× теперь появляется всегда.
-• Понятные сообщения без сети.
-• С 15 декабря: Sleighther, бесплатная зимняя тема.
+• Новый вид: спокойные иконки, чёткий текст и больше простора.
+• Полностью новая музыка и звуки.
+• Versus: более плавные матчи и монеты ×2 по желанию после победы.
+• Больше времени на возрождение после столкновения.
+• Быстрый запуск, даже без сети.
+• Планшеты: играйте в альбомной ориентации.
+• Исправления: свайп на главном экране больше не запускает игру, а экран не прыгает при загрузке баннера.
 </ru-RU>
 <tr-TR>
-Reklamları dilediğin gibi kaldır.
+Snake Classic 9.0: yepyeni bir görünüm.
 
-• Yeni: Reklamları Kaldır, tek seferlik satın alma. Abonelik yok. Banner ve tam ekran reklamlar tamamen kalkar; bonus reklamlar isteğe bağlı kalır.
-• Turnuvalar: İstatistiklerim sekmesi artık katılımlarını, denemelerini ve en iyi skorunu gösteriyor.
-• Günlük bonus: 2× seçeneği artık her seferinde görünüyor.
-• Çevrimdışıyken daha net mesajlar.
-• 15 Aralık'ta: Sleighther, ücretsiz kış teması.
+• Yeni tasarım: daha sade simgeler, daha net yazılar ve daha ferah ekranlar.
+• Tamamen yeni müzik ve ses efektleri.
+• Versus: daha akıcı maçlar ve kazandıktan sonra isteğe bağlı 2× jeton.
+• Çarpışmadan sonra canlanmak için daha fazla süre.
+• Daha hızlı açılış, çevrimdışı bile.
+• Tabletler: yatay modda oyna.
+• Düzeltmeler: Ana ekranda kaydırmak artık oyunu başlatmıyor ve banner yüklenirken ekran kaymıyor.
 </tr-TR>
 ```
 
 ## App Store Connect — What's New (iOS)
 
-iOS is on **8.4.1 (95)** (entered in ASC 2026-12-07). The Mac session ships
-**8.5.0 (96)** with the Play blocks above, verbatim, in all 10 App Store locales,
-BUT only after the Remove Ads IAP exists in App Store Connect and is attached to
-this version (CLAUDE.md, "macOS session: Remove Ads IAP for the App Store").
-If the IAP can't be created in time, drop the first bullet from every locale
-rather than promise something iOS players can't buy.
+iOS is on **8.4.1 (95)**; 8.5.0 (96) was never built for iOS. The Mac session
+ships **9.0.0 (97)** (or the next build number the owner gives) from master with
+the Play blocks above, verbatim, in all 10 App Store locales, and adds Remove
+Ads as the first bullet in every locale ONLY if the Remove Ads IAP exists in App
+Store Connect and is attached to the version (CLAUDE.md, "macOS session: Remove
+Ads IAP for the App Store"). Drop the tablet bullet's "landscape" claim on iOS
+only if iPad landscape was not checked on the simulator.
