@@ -169,7 +169,10 @@ def render(j, base_dir):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     img = cv.convert('RGB')
     if PLAY:
-        img = img.resize((1080, 1920), Image.LANCZOS)
+        # STORE_SHOT_OUT=1440x2560 renders the 10-inch tablet slot; the
+        # default 1080x1920 fits phones and 7-inch tablets.
+        ow, oh = (int(v) for v in os.environ.get('STORE_SHOT_OUT', '1080x1920').split('x'))
+        img = img.resize((ow, oh), Image.LANCZOS)
     img.save(out, 'PNG', optimize=True)
     print('wrote', out)
 

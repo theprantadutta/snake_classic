@@ -1,0 +1,92 @@
+[
+ {
+  "src": "../../tablet_screenshots/01-home.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/01-home.png",
+  "head": [
+   "EAT. GROW."
+  ],
+  "sub": "Classic snake. One tap to play.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/02-combo.png",
+  "head": [
+   "CHAIN BITES"
+  ],
+  "sub": "Stack combos. Catch fire. Keep chewing.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/03-controls.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/03-controls.png",
+  "head": [
+   "4 WAYS",
+   "TO STEER"
+  ],
+  "sub": "Swipe, d-pad, turn or stick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0
+ },
+ {
+  "src": "../../tablet_screenshots/04-gameplay-space.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/04-themes.png",
+  "head": [
+   "11 THEMES"
+  ],
+  "sub": "From deep space to the deep sea.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Slow-mo, double points and more.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/06-versus-live.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Race a real player for the apple.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/07-game-over.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/07-uncoiled.png",
+  "head": [
+   "RUN UNCOILED"
+  ],
+  "sub": "Every apple you ate, stacked up.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../tablet_screenshots/08-store-skins.png",
+  "out": "../../tablet_play_store_screenshots/10-inch-1440x2560/08-skins.png",
+  "head": [
+   "WAY MORE DRIP"
+  ],
+  "sub": "Skins, trails and themes to unlock.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false
+ }
+]

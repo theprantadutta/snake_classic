@@ -1,0 +1,92 @@
+[
+ {
+  "src": "../../screenshots/01-home.png",
+  "out": "../../play_store_screenshots/01-home.png",
+  "head": [
+   "EAT. GROW."
+  ],
+  "sub": "Classic snake. One tap to play.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/02-gameplay-combo.png",
+  "out": "../../play_store_screenshots/02-combo.png",
+  "head": [
+   "CHAIN BITES"
+  ],
+  "sub": "Stack combos. Catch fire. Keep chewing.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/03-controls.png",
+  "out": "../../play_store_screenshots/03-controls.png",
+  "head": [
+   "4 WAYS",
+   "TO STEER"
+  ],
+  "sub": "Swipe, d-pad, turn or stick.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0
+ },
+ {
+  "src": "../../screenshots/04-gameplay-space.png",
+  "out": "../../play_store_screenshots/04-themes.png",
+  "head": [
+   "11 THEMES"
+  ],
+  "sub": "From deep space to the deep sea.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../play_store_screenshots/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Slow-mo, double points and more.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/06-versus-live.png",
+  "out": "../../play_store_screenshots/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Race a real player for the apple.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/07-game-over.png",
+  "out": "../../play_store_screenshots/07-uncoiled.png",
+  "head": [
+   "RUN UNCOILED"
+  ],
+  "sub": "Every apple you ate, stacked up.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../screenshots/08-store-skins.png",
+  "out": "../../play_store_screenshots/08-skins.png",
+  "head": [
+   "WAY MORE DRIP"
+  ],
+  "sub": "Skins, trails and themes to unlock.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false
+ }
+]
