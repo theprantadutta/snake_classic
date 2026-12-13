@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/01-home.png",
+  "head": [
+   "ЕШЬ. РАСТИ."
+  ],
+  "sub": "Классическая змейка. Одно касание — и игра.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/02-combo.png",
+  "head": [
+   "КОМБО ПОДРЯД"
+  ],
+  "sub": "Собирайте комбо. Не останавливайтесь.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/03-controls.png",
+  "head": [
+   "4 СПОСОБА",
+   "УПРАВЛЕНИЯ"
+  ],
+  "sub": "Свайп, крестовина, повороты или стик.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/04-themes.png",
+  "head": [
+   "11 ТЕМ"
+  ],
+  "sub": "От глубокого космоса до морских глубин.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/05-power-ups.png",
+  "head": [
+   "БОНУСЫ"
+  ],
+  "sub": "Замедление, двойные очки и не только.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/06-versus.png",
+  "head": [
+   "1 НА 1 ВЖИВУЮ"
+  ],
+  "sub": "Сразитесь с живым игроком за яблоко.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/07-uncoiled.png",
+  "head": [
+   "ВСЯ ЗМЕЙКА В ЛИНИЮ"
+  ],
+  "sub": "Каждое съеденное яблоко — в ряд.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/ru/08-skins.png",
+  "head": [
+   "БОЛЬШЕ СТИЛЯ"
+  ],
+  "sub": "Скины, следы и темы для открытия.",
+  "ios_status_bar": false,
+  "lang": "ru"
+ }
+]

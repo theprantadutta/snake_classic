@@ -351,14 +351,18 @@ class NotificationService {
     // flattens to a solid white square).
     const androidInit = AndroidInitializationSettings(_smallIcon);
 
-    // iOS initialization settings
-    const iosInit = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+    // iOS initialization settings. The three request flags make the plugin
+    // fire the OS permission prompt from initialize(), so they follow
+    // [requestPermission] exactly like Android does: with a soft-ask in
+    // front, the only prompt comes from requestPermissionFlow(). (They were
+    // hardcoded to true, so every iOS install was prompted at launch.)
+    final iosInit = DarwinInitializationSettings(
+      requestAlertPermission: requestPermission,
+      requestBadgePermission: requestPermission,
+      requestSoundPermission: requestPermission,
     );
 
-    const initSettings = InitializationSettings(
+    final initSettings = InitializationSettings(
       android: androidInit,
       iOS: iosInit,
     );

@@ -53,6 +53,14 @@ W, H = 1284, 2778
 PLAY = os.environ.get('STORE_SHOT_PLAY') == '1'
 if PLAY:
     H = round(W * 16 / 9)
+# App Store iPad 13": STORE_SHOT_IPAD=1 renders the same design on a
+# 2064 x 2752 canvas, every size scaled by S, with an iPad-shaped frame that
+# runs off the bottom edge. Feed it iPad simulator captures.
+IPAD = os.environ.get('STORE_SHOT_IPAD') == '1'
+S = 1.0
+if IPAD:
+    W, H = 2064, 2752
+    S = 1.6
 
 
 def font(name, size):
@@ -135,16 +143,16 @@ def chrome_caption(j):
 @font-face {{ font-family: NDB; src: url('{_font_url('NotoSansDevanagari-Bold.ttf')}'); }}
 @font-face {{ font-family: NDR; src: url('{_font_url('NotoSansDevanagari-Regular.ttf')}'); }}
 html, body {{ margin: 0; background: transparent; }}
-#c {{ width: {W}px; padding: 10px 70px; box-sizing: border-box; text-align: center; }}
-.h {{ font-family: JBX, NAB, NDB; font-size: 118px; line-height: 1.12; color: rgb{LIME};
-      white-space: nowrap; text-shadow: 0 0 28px rgba(174,220,16,.45); }}
+#c {{ width: {W}px; padding: {int(10*S)}px {int(70*S)}px; box-sizing: border-box; text-align: center; }}
+.h {{ font-family: JBX, NAB, NDB; font-size: {int(118*S)}px; line-height: 1.12; color: rgb{LIME};
+      white-space: nowrap; text-shadow: 0 0 {int(28*S)}px rgba(174,220,16,.45); }}
 .acc {{ color: rgb{GOLD}; text-shadow: 0 0 28px rgba(245,197,24,.45); }}
-.s {{ font-family: JBS, NAR, NDR; font-size: 40px; line-height: 1.3; margin-top: 34px; color: rgb(220,234,190); }}
+.s {{ font-family: JBS, NAR, NDR; font-size: {int(40*S)}px; line-height: 1.3; margin-top: {int(34*S)}px; color: rgb(220,234,190); }}
 </style></head><body><div id="c">{lines}<div class="s">{html.escape(j['sub'])}</div></div>
 <script>
 for (const h of document.querySelectorAll('.h')) {{
-  let px = 118;
-  while (h.scrollWidth > {W - 140} && px > 40) {{ px -= 2; h.style.fontSize = px + 'px'; }}
+  let px = {int(118*S)};
+  while (h.scrollWidth > {W - int(140*S)} && px > 40) {{ px -= 2; h.style.fontSize = px + 'px'; }}
 }}
 </script></body></html>"""
     tmp = tempfile.mkdtemp()
@@ -152,7 +160,7 @@ for (const h of document.querySelectorAll('.h')) {{
     open(page, 'w', encoding='utf-8').write(doc)
     subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
                     '--allow-file-access-from-files', '--default-background-color=00000000',
-                    f'--window-size={W},900', '--virtual-time-budget=2000',
+                    f'--window-size={W},{int(900*S)}', '--virtual-time-budget=2000',
                     f'--screenshot={shot}', 'file:///' + page.replace('\\', '/')],
                    check=True, capture_output=True)
     img = Image.open(shot).convert('RGBA')
@@ -182,7 +190,11 @@ def render(j, base_dir):
     else:
         scr = raw
 
-    devW, scrW = 1040, 1040 - 34
+    if IPAD:
+        devW = int(W * .80)
+        scrW = devW - int(34 * S)
+    else:
+        devW, scrW = 1040, 1040 - 34
     scrH = int(scrW * scr.height / scr.width)
     bez = (devW - scrW) // 2
     devX = (W - devW) // 2
@@ -192,44 +204,46 @@ def render(j, base_dir):
     cv.alpha_composite(glow.filter(ImageFilter.GaussianBlur(260)))
 
     # brand row
-    icon = Image.open(ICON).convert('RGBA').resize((72, 72), Image.LANCZOS)
-    mask = Image.new('L', (72, 72), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 72, 72], radius=16, fill=255)
-    bf = font('JetBrainsMono-ExtraBold.ttf', 32)
-    label, sp = 'SNAKE CLASSIC', 32 * .22
+    isz = int(72 * S)
+    icon = Image.open(ICON).convert('RGBA').resize((isz, isz), Image.LANCZOS)
+    mask = Image.new('L', (isz, isz), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, isz, isz], radius=int(16 * S), fill=255)
+    bf = font('JetBrainsMono-ExtraBold.ttf', int(32 * S))
+    label, sp = 'SNAKE CLASSIC', 32 * S * .22
     lw = sum(bf.getlength(c) for c in label) + sp * (len(label) - 1)
-    bx, by = (W - (72 + 18 + lw)) / 2, 80
+    bx, by = (W - (isz + 18 * S + lw)) / 2, int(80 * S)
     cv.paste(icon, (int(bx), by), mask)
     d = ImageDraw.Draw(cv)
-    x = bx + 72 + 18
+    x = bx + isz + 18 * S
     for c in label:
-        d.text((x, by + 36), c, font=bf, fill=LIME, anchor='lm')
+        d.text((x, by + isz / 2), c, font=bf, fill=LIME, anchor='lm')
         x += bf.getlength(c) + sp
 
     # headline + subtitle
     if j.get('lang'):
         cap = chrome_caption(j)
-        cv.alpha_composite(cap, (0, 196))
-        devY = int(196 + cap.height + 60)
+        cv.alpha_composite(cap, (0, int(196 * S)))
+        devY = int(196 * S + cap.height + 60 * S)
     else:
-        cell = min(26, (W - 140) / max(cols(l) for l in j['head']))
-        hy = 210
+        cell = min(26 * S, (W - 140 * S) / max(cols(l) for l in j['head']))
+        hy = 210 * S
         for i, line in enumerate(j['head']):
             cell_text(cv, line, W / 2, hy, cell, GOLD if i == j.get('accent', -1) else LIME)
             hy += cell * 6.2
         d = ImageDraw.Draw(cv)
-        d.text((W / 2, hy + 18), j['sub'], font=font('JetBrainsMono-SemiBold.ttf', 40), fill=(220, 234, 190), anchor='ma')
-        devY = int(hy + 120)
+        d.text((W / 2, hy + 18 * S), j['sub'], font=font('JetBrainsMono-SemiBold.ttf', int(40 * S)), fill=(220, 234, 190), anchor='ma')
+        devY = int(hy + 120 * S)
 
     # device: shadow, body, rim, screen
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([devX, devY + 24, devX + devW, devY + scrH + bez * 2 + 24], radius=84, fill=(0, 0, 0, 150))
+    rad, srad = (int(60 * S), int(44 * S)) if IPAD else (84, 68)
+    ImageDraw.Draw(sh).rounded_rectangle([devX, devY + 24, devX + devW, devY + scrH + bez * 2 + 24], radius=rad, fill=(0, 0, 0, 150))
     cv.alpha_composite(sh.filter(ImageFilter.GaussianBlur(30)))
     d = ImageDraw.Draw(cv)
-    d.rounded_rectangle([devX, devY, devX + devW, devY + scrH + bez * 2], radius=84, fill=(18, 19, 17, 255), outline=(72, 96, 20), width=3)
+    d.rounded_rectangle([devX, devY, devX + devW, devY + scrH + bez * 2], radius=rad, fill=(18, 19, 17, 255), outline=(72, 96, 20), width=3)
     s = scr.resize((scrW, scrH), Image.LANCZOS)
     smask = Image.new('L', s.size, 0)
-    ImageDraw.Draw(smask).rounded_rectangle([0, 0, scrW, scrH], radius=68, fill=255)
+    ImageDraw.Draw(smask).rounded_rectangle([0, 0, scrW, scrH], radius=srad, fill=255)
     cv.paste(s, (devX + bez, devY + bez), smask)
 
     out = os.path.join(base_dir, j['out'])

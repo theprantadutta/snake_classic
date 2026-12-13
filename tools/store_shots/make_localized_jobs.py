@@ -15,6 +15,9 @@ SETS = {
     'phone': 'jobs_play_2026_12_phone.json',
     'tablet7': 'jobs_play_2026_12_tablet7.json',
     'tablet10': 'jobs_play_2026_12_tablet10.json',
+    # App Store (iOS captures; render iphone as-is, ipad with STORE_SHOT_IPAD=1)
+    'iphone': 'jobs_appstore_2026_12_iphone.json',
+    'ipad': 'jobs_appstore_2026_12_ipad.json',
 }
 
 captions = json.load(open(os.path.join(HERE, 'captions_2026_12.json'), encoding='utf-8'))

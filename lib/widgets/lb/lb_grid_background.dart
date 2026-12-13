@@ -25,6 +25,22 @@ class LBGridBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Fill the space we are given. The background sizes to its child, and a
+    // body that shrink-wraps (a SingleChildScrollView under the Scaffold's
+    // loose constraints) left a flat, grid-less band under short content:
+    // the bottom quarter of game over on an iPad, with or without a banner
+    // (owner, 2026-12-13). Unbounded (inside a scroll or a Column): as before.
+    return LayoutBuilder(
+      builder: (context, constraints) => _paint(
+        context,
+        constraints.hasBoundedWidth && constraints.hasBoundedHeight
+            ? SizedBox.expand(child: child)
+            : child,
+      ),
+    );
+  }
+
+  Widget _paint(BuildContext context, Widget child) {
     final p = context.lb;
     final cell = LB.cell * context.uiScale;
     // Themes with a scene paint it behind the grid instead of the flat

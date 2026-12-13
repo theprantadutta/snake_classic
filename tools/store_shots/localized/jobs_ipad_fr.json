@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/01-home.png",
+  "head": [
+   "MANGEZ. GRANDISSEZ."
+  ],
+  "sub": "Le snake classique. Un geste pour jouer.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/02-combo.png",
+  "head": [
+   "COMBOS EN CHAÎNE"
+  ],
+  "sub": "Enchaînez les combos. Ne vous arrêtez pas.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/03-controls.png",
+  "head": [
+   "4 FAÇONS",
+   "DE TOURNER"
+  ],
+  "sub": "Glisser, croix, virage ou joystick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/04-themes.png",
+  "head": [
+   "11 THÈMES"
+  ],
+  "sub": "Du fond de l'espace au fond des mers.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/05-power-ups.png",
+  "head": [
+   "BONUS"
+  ],
+  "sub": "Ralenti, points doubles et plus encore.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/06-versus.png",
+  "head": [
+   "1V1 EN DIRECT"
+  ],
+  "sub": "Affrontez un vrai joueur pour la pomme.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/07-uncoiled.png",
+  "head": [
+   "VOTRE PARTIE DÉROULÉE"
+  ],
+  "sub": "Chaque pomme mangée, bout à bout.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/fr/08-skins.png",
+  "head": [
+   "ENCORE PLUS DE STYLE"
+  ],
+  "sub": "Skins, traînées et thèmes à débloquer.",
+  "ios_status_bar": false,
+  "lang": "fr"
+ }
+]

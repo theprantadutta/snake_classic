@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/01-home.png",
+  "head": [
+   "COME. CRECE."
+  ],
+  "sub": "Snake clásico. Un toque y a jugar.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/02-combo.png",
+  "head": [
+   "COMBOS EN CADENA"
+  ],
+  "sub": "Encadena combos. No pares de comer.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/03-controls.png",
+  "head": [
+   "4 FORMAS",
+   "DE GIRAR"
+  ],
+  "sub": "Desliza, cruceta, giro o joystick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/04-themes.png",
+  "head": [
+   "11 TEMAS"
+  ],
+  "sub": "Del espacio profundo al fondo del mar.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/05-power-ups.png",
+  "head": [
+   "POTENCIADORES"
+  ],
+  "sub": "Cámara lenta, puntos dobles y más.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/06-versus.png",
+  "head": [
+   "1V1 EN VIVO"
+  ],
+  "sub": "Compite con un jugador real por la manzana.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/07-uncoiled.png",
+  "head": [
+   "TU PARTIDA, ESTIRADA"
+  ],
+  "sub": "Cada manzana que comiste, en fila.",
+  "ios_status_bar": false,
+  "lang": "es"
+ },
+ {
+  "src": "../../../ios_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/es/08-skins.png",
+  "head": [
+   "MÁS ESTILO"
+  ],
+  "sub": "Skins, estelas y temas por desbloquear.",
+  "ios_status_bar": false,
+  "lang": "es"
+ }
+]

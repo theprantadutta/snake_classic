@@ -1,19 +1,30 @@
-Snake Classic - App Store marketing screenshots (7.x)
-====================================================
+Snake Classic - App Store marketing screenshots (9.0.0, 2026-12-13)
+===================================================================
 
-One folder per App Store Connect upload slot. Upload each folder to the
-slot it is named after - never mix them; the sizes are not interchangeable.
+One folder per App Store Connect upload slot. Never mix them.
 
-  iphone-6.5/   1284 x 2778   App Store Connect > iPhone > 6.5" Display
-  ipad-13/      2048 x 2732   App Store Connect > iPad   > 13" Display
+  iphone-6.5/   1284 x 2778   iPhone > 6.5" Display   (APP_IPHONE_65)
+  ipad-13/      2064 x 2752   iPad   > 13" Display    (APP_IPAD_PRO_3GEN_129)
 
-10 frames each - App Store Connect's limit per slot. Upload in filename
-order; the first three appear on the install sheet, so 01-home and
-02-combo carry the most weight.
+8 frames each, uploaded in filename order: 01-home, 02-combo, 03-controls,
+04-themes, 05-power-ups, 06-versus, 07-uncoiled, 08-skins.
 
-The two sets are not identical: iPhone has 03-modes, iPad has 05-go
-(the versus countdown, which only the iPad capture caught).
+The top level of each folder is English (en-US; en-GB inherits it). The
+subfolders are the localized sets: es -> es-MX, pt -> pt-BR, fr -> fr-FR,
+it, pl, hi, ar -> ar-SA, tr. ru/ is rendered but the iOS listing has no
+Russian locale, so it is not uploaded.
 
-Raw captures these were built from:
-  ../ios_screenshots/          iPhone 17 Pro Max, 1320 x 2868
-  ../ios_tablet_screenshots/   iPad Pro 13",      2064 x 2752
+Built by tools/store_shots/gen_store_shots.py from
+  tools/store_shots/jobs_appstore_2026_12_iphone.json
+  tools/store_shots/jobs_appstore_2026_12_ipad.json   (run with STORE_SHOT_IPAD=1)
+  tools/store_shots/localized/jobs_{iphone,ipad}_<lang>.json
+(make_localized_jobs.py regenerates the localized job files.)
+
+Raw captures (debug build, LB_FAKE_REMOVE_ADS + LB_ALL_THEMES + LB_AUTOPILOT,
+seeded test accounts, 9:41 status bar):
+  ../ios_screenshots/          iPhone 17e,           1170 x 2532
+  ../ios_tablet_screenshots/   iPad Air 13" (M4),    2048 x 2732
+
+App previews (all 10 locales): ../app_store_previews/
+  iphone65_preview.mp4   886 x 1920, 28 s    ipad129_preview.mp4  1200 x 1600, 28.8 s
+  H.264 30 fps + silent stereo AAC (Apple requires an audio track).

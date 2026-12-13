@@ -687,8 +687,11 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   return Padding(
                     key: _contentKey,
                     padding: EdgeInsets.fromLTRB(side, cell * .6, side, 0),
+                    // Centred, not top-aligned: on a 4:3 iPad the two
+                    // columns are shorter than the screen and used to leave
+                    // the whole bottom empty. Taller content still scrolls.
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         SizedBox(
                           width: half,

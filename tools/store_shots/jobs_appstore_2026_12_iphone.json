@@ -1,0 +1,76 @@
+[
+ {
+  "src": "../../ios_screenshots/01-home.png",
+  "out": "../../app_store_screenshots/iphone-6.5/01-home.png",
+  "head": [
+   "EAT. GROW."
+  ],
+  "sub": "Classic snake. One tap to play.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/02-gameplay-combo.png",
+  "out": "../../app_store_screenshots/iphone-6.5/02-combo.png",
+  "head": [
+   "CHAIN BITES"
+  ],
+  "sub": "Stack combos. Catch fire. Keep chewing.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/03-controls.png",
+  "out": "../../app_store_screenshots/iphone-6.5/03-controls.png",
+  "head": [
+   "4 WAYS",
+   "TO STEER"
+  ],
+  "sub": "Swipe, d-pad, turn or stick.",
+  "ios_status_bar": false,
+  "accent": 0
+ },
+ {
+  "src": "../../ios_screenshots/04-gameplay-space.png",
+  "out": "../../app_store_screenshots/iphone-6.5/04-themes.png",
+  "head": [
+   "11 THEMES"
+  ],
+  "sub": "From deep space to the deep sea.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../app_store_screenshots/iphone-6.5/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Slow-mo, double points and more.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/06-versus-live.png",
+  "out": "../../app_store_screenshots/iphone-6.5/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Race a real player for the apple.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/07-game-over.png",
+  "out": "../../app_store_screenshots/iphone-6.5/07-uncoiled.png",
+  "head": [
+   "RUN UNCOILED"
+  ],
+  "sub": "Every apple you ate, stacked up.",
+  "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_screenshots/08-store-skins.png",
+  "out": "../../app_store_screenshots/iphone-6.5/08-skins.png",
+  "head": [
+   "WAY MORE DRIP"
+  ],
+  "sub": "Skins, trails and themes to unlock.",
+  "ios_status_bar": false
+ }
+]

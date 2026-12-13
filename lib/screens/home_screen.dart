@@ -736,6 +736,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       tileH = 4;
       spare -= 3;
     }
+    // Tablets keep growing instead of turning the extra rows into empty
+    // bands: tiles and PLAY take turns. Phones stop above, unchanged.
+    if (context.isTablet) {
+      if (spare >= 2) {
+        bestRows = 7;
+        spare -= 2;
+      }
+      var grew = true;
+      while (grew) {
+        grew = false;
+        if (tileH < 6 && spare >= 3) {
+          tileH++;
+          spare -= 3;
+          grew = true;
+        }
+        if (playH < 10 && spare >= 2) {
+          playH += 2;
+          spare -= 2;
+          grew = true;
+        }
+      }
+    }
     // Whatever is left becomes even gaps: above the tiles, under the
     // header, and between the mode row and the chips.
     final gaps = [0, 0, 0];
@@ -750,7 +772,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // As wide as the ring allows: three columns each side for the snake's
     // loop and the food, capped so it stays a button on wide screens, and
     // the same parity as the content so it centres on the grid.
-    var playW = math.min(contentCols - 6, 12);
+    // Wider when it grew taller on a tablet, so it stays a button shape.
+    var playW = math.min(contentCols - 6, playH > 6 ? 18 : 12);
     if ((contentCols - playW).isOdd) playW -= 1;
     final playC0 = c0 + (contentCols - playW) ~/ 2;
     final playR0 = gapRow + scoreGap + 1;
@@ -783,11 +806,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       tc0 = u0 + lCols + 2;
       tCols = usable - lCols - 2;
       final avail = rows - 1 - top;
-      bestRowsL = 5;
+      // Right column first: the six tiles take the height there is (they
+      // were capped at 5 cells, which left a 4:3 iPad half empty).
+      tilesTopL = top + 3;
+      showHintL = avail - 3 >= 3 * 3 + 1;
+      tileHL = ((avail - 3 - (showHintL ? 1 : 0)) / 3).floor().clamp(3, 9);
+      final rightH = tileHL * 3 + (showHintL ? 1 : 0);
+      // Left column matches it: best score, then PLAY grown to fill the
+      // rest (label + best + gap + PLAY + gap + mode bar + mode row).
+      bestRowsL = 7;
       playHL = 6;
-      int leftRows() => 3 + 1 + bestRowsL + 2 + playHL + 1 + 1 + 1;
-      if (leftRows() > avail) bestRowsL = 3;
-      while (leftRows() > avail && playHL > 4) {
+      int leftRows() => 1 + bestRowsL + 2 + playHL + 1 + 1 + 1;
+      playHL = (rightH - (leftRows() - playHL)).clamp(4, 10);
+      if (3 + leftRows() > avail) bestRowsL = 5;
+      if (3 + leftRows() > avail) bestRowsL = 3;
+      while (3 + leftRows() > avail && playHL > 4) {
         playHL--;
       }
       bestLabelRowL = top + 3;
@@ -795,13 +828,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       playR0L = bestRowL + bestRowsL + 2;
       modeBarRowL = playR0L + playHL + 1;
       modeRowL = modeBarRowL + 1;
-      playWL = math.min(lCols - 6, 14);
+      playWL = math.min(lCols - 6, 18);
       if ((lCols - playWL).isOdd) playWL -= 1;
       playC0L = lc0 + (lCols - playWL) ~/ 2;
-      tilesTopL = top + 3;
-      showHintL = avail - 3 >= 3 * 3 + 1;
-      tileHL = ((avail - 3 - (showHintL ? 1 : 0)) / 3).floor().clamp(3, 5);
       hintRowL = tilesTopL + tileHL * 3;
+
+      // Centre whatever height is left over under the header.
+      final blockEnd = math.max(modeRowL + 1, hintRowL + (showHintL ? 1 : 0));
+      final shift = math.max(0, (rows - 1 - blockEnd) ~/ 2);
+      bestLabelRowL += shift;
+      bestRowL += shift;
+      playR0L += shift;
+      modeBarRowL += shift;
+      modeRowL += shift;
+      tilesTopL += shift;
+      hintRowL += shift;
     }
 
     final settings = context.watch<GameSettingsCubit>().state;
@@ -937,7 +978,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       style: LBText.label(
                         p,
                         color: LB.gold.withValues(alpha: .8),
-                      ).copyWith(fontSize: 10.5),
+                      ).copyWith(fontSize: 10.5 * _tabletType(context)),
                     ),
                   ),
                   BlocBuilder<CoinsCubit, CoinsState>(
@@ -1001,7 +1042,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   LBFeedback.tap();
                   context.push(AppRoutes.statistics);
                 },
-                child: Align(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: LBRollingNumber.cells(
                     settings.highScore,
@@ -1042,6 +1084,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     style: LBText.label(
                       p,
                       color: p.onLime.withValues(alpha: .7),
+                    ).copyWith(
+                      fontSize:
+                          (LBText.label(p).fontSize ?? 10) *
+                          _tabletType(context),
                     ),
                   ),
                 ],
@@ -1099,7 +1145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: LBText.label(
                     p,
                     color: p.inkDim,
-                  ).copyWith(fontSize: 8.5),
+                  ).copyWith(fontSize: 8.5 * _tabletType(context)),
                 ),
               ),
             ),
@@ -1422,6 +1468,7 @@ class _HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     final s = context.lbCell * 2;
+    final k = _tabletType(context);
     return Row(
       children: [
         _HomeAvatar(
@@ -1446,7 +1493,7 @@ class _HomeHeader extends StatelessWidget {
                   style: LBText.button(
                     p,
                     color: p.lime,
-                    size: 12.5,
+                    size: 12.5 * k,
                   ).copyWith(letterSpacing: 3, height: 1.15),
                 ),
                 const SizedBox(height: 2),
@@ -1457,7 +1504,7 @@ class _HomeHeader extends StatelessWidget {
                   style: LBText.body(
                     p,
                     color: p.ink.withValues(alpha: .8),
-                    size: 12,
+                    size: 12 * k,
                   ).copyWith(height: 1.2),
                 ),
               ],
@@ -1486,6 +1533,8 @@ class _CoinReadout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
+    // It shares one grid row with YOUR BEST: a smaller step than the rest.
+    final k = context.isTablet ? 1.2 : 1.0;
     return Semantics(
       button: true,
       label:
@@ -1498,7 +1547,7 @@ class _CoinReadout extends StatelessWidget {
           onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: EdgeInsets.symmetric(vertical: k > 1 ? 0 : 2),
           // Rewards anywhere in the app fly their coins here (LBCoinFly):
           // the number rolls up as they land and the coin pops.
           child: LBCoinTarget(
@@ -1506,12 +1555,12 @@ class _CoinReadout extends StatelessWidget {
             builder: (context, shown, icon) => Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                icon(const LBPixelIcon(LBIcon.coin, cell: 3, color: LB.gold)),
+                icon(LBPixelIcon(LBIcon.coin, cell: 3 * k, color: LB.gold)),
                 const SizedBox(width: 7),
                 LBRollingNumber(
                   shown,
                   format: context.formatInt,
-                  style: LBText.value(p, color: LB.gold, size: 15),
+                  style: LBText.value(p, color: LB.gold, size: 15 * k),
                 ),
                 if (affordable) ...[
                   const SizedBox(width: 5),
@@ -1581,7 +1630,11 @@ class _ModeCycler extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
-    final style = LBText.label(p, color: p.inkMuted).copyWith(fontSize: 10.5);
+    final k = _tabletType(context);
+    final style = LBText.label(
+      p,
+      color: p.inkMuted,
+    ).copyWith(fontSize: 10.5 * k);
     Widget arrow(String glyph, VoidCallback onTap, String semantic) =>
         Semantics(
           button: true,
@@ -1595,7 +1648,7 @@ class _ModeCycler extends StatelessWidget {
             child: SizedBox(
               width: 44,
               child: Center(
-                child: Text(glyph, style: style.copyWith(fontSize: 14)),
+                child: Text(glyph, style: style.copyWith(fontSize: 14 * k)),
               ),
             ),
           ),
@@ -1633,6 +1686,11 @@ class _ModeCycler extends StatelessWidget {
 }
 
 /// One destination block: icon + title, subtitle beneath.
+/// Home's type size on tablets, where the grid cells (and so the blocks)
+/// are much bigger than on a phone: 1.4x, or the words float in empty
+/// blocks. Phones: 1.0, unchanged.
+double _tabletType(BuildContext context) => context.isTablet ? 1.4 : 1.0;
+
 class _HomeTile extends StatelessWidget {
   const _HomeTile({
     super.key,
@@ -1666,6 +1724,9 @@ class _HomeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     final fg = kind == LBBlockKind.gold ? LB.gold : p.head;
+    // Tablets grow the tiles into the spare rows; the type grows with them
+    // so the words don't float in an empty block. Phones: 1.0, unchanged.
+    final k = _tabletType(context);
     return LBBlock(
       kind: kind,
       onTap: onTap,
@@ -1681,8 +1742,8 @@ class _HomeTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                LBPixelIcon(icon, cell: tall ? 3.8 : 3.2, color: fg),
-                const SizedBox(width: 10),
+                LBPixelIcon(icon, cell: (tall ? 3.8 : 3.2) * k, color: fg),
+                SizedBox(width: 10 * k),
                 Expanded(
                   child: Text(
                     title,
@@ -1691,13 +1752,13 @@ class _HomeTile extends StatelessWidget {
                     style: LBText.button(
                       p,
                       color: fg,
-                      size: 14,
+                      size: 14 * k,
                     ).copyWith(letterSpacing: 2),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: tall ? 9 : 5),
+            SizedBox(height: (tall ? 9 : 5) * k),
             Text(
               subtitle,
               // A tall (4-row) tile has room for a second line; a long
@@ -1707,7 +1768,7 @@ class _HomeTile extends StatelessWidget {
               style: LBText.body(
                 p,
                 color: p.ink.withValues(alpha: .62),
-                size: 10.5,
+                size: 10.5 * k,
               ),
             ),
             if (progress != null) ...[

@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/01-home.png",
+  "head": [
+   "YE. BÜYÜ."
+  ],
+  "sub": "Klasik yılan. Tek dokunuşla oyna.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/02-combo.png",
+  "head": [
+   "ZİNCİRLEME KOMBO"
+  ],
+  "sub": "Kombo yap. Durmadan ye.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/03-controls.png",
+  "head": [
+   "4 FARKLI",
+   "KONTROL"
+  ],
+  "sub": "Kaydır, yön tuşu, dönüş ya da joystick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/04-themes.png",
+  "head": [
+   "11 TEMA"
+  ],
+  "sub": "Uzayın derinliklerinden denizin dibine.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/05-power-ups.png",
+  "head": [
+   "GÜÇLENDİRMELER"
+  ],
+  "sub": "Ağır çekim, çift puan ve fazlası.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/06-versus.png",
+  "head": [
+   "CANLI 1V1"
+  ],
+  "sub": "Elma için gerçek bir oyuncuyla yarış.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/07-uncoiled.png",
+  "head": [
+   "YILANI UZAT"
+  ],
+  "sub": "Yediğin her elma, art arda dizili.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/tr/08-skins.png",
+  "head": [
+   "DAHA FAZLA TARZ"
+  ],
+  "sub": "Kostümler, izler ve açılacak temalar.",
+  "ios_status_bar": false,
+  "lang": "tr"
+ }
+]

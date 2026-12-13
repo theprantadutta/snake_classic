@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/01-home.png",
+  "head": [
+   "JEDZ. ROŚNIJ."
+  ],
+  "sub": "Klasyczny wąż. Jedno dotknięcie i grasz.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/02-combo.png",
+  "head": [
+   "COMBO ZA COMBO"
+  ],
+  "sub": "Łącz combo. Nie przestawaj jeść.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/03-controls.png",
+  "head": [
+   "4 SPOSOBY",
+   "STEROWANIA"
+  ],
+  "sub": "Przesuń, krzyżak, skręt lub joystick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/04-themes.png",
+  "head": [
+   "11 MOTYWÓW"
+  ],
+  "sub": "Od kosmosu po dno oceanu.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/05-power-ups.png",
+  "head": [
+   "BONUSY"
+  ],
+  "sub": "Spowolnienie, podwójne punkty i więcej.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/06-versus.png",
+  "head": [
+   "1V1 NA ŻYWO"
+  ],
+  "sub": "Walcz z prawdziwym graczem o jabłko.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/07-uncoiled.png",
+  "head": [
+   "CAŁA PARTIA W LINII"
+  ],
+  "sub": "Każde zjedzone jabłko, jedno za drugim.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ },
+ {
+  "src": "../../../ios_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/pl/08-skins.png",
+  "head": [
+   "WIĘCEJ STYLU"
+  ],
+  "sub": "Skórki, ślady i motywy do odblokowania.",
+  "ios_status_bar": false,
+  "lang": "pl"
+ }
+]

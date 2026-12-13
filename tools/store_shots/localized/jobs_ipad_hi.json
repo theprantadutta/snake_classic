@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/01-home.png",
+  "head": [
+   "खाओ. बढ़ो."
+  ],
+  "sub": "क्लासिक स्नेक. एक टैप और खेल शुरू.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/02-combo.png",
+  "head": [
+   "लगातार कॉम्बो"
+  ],
+  "sub": "कॉम्बो जोड़ें. खाते रहें.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/03-controls.png",
+  "head": [
+   "कंट्रोल के",
+   "4 तरीके"
+  ],
+  "sub": "स्वाइप, डी-पैड, टर्न या स्टिक.",
+  "ios_status_bar": false,
+  "accent": 1,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/04-themes.png",
+  "head": [
+   "11 थीम"
+  ],
+  "sub": "गहरे अंतरिक्ष से गहरे समुद्र तक.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/05-power-ups.png",
+  "head": [
+   "पावर-अप"
+  ],
+  "sub": "स्लो-मो, डबल पॉइंट और भी बहुत कुछ.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/06-versus.png",
+  "head": [
+   "लाइव 1V1"
+  ],
+  "sub": "सेब के लिए असली खिलाड़ी से मुकाबला.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/07-uncoiled.png",
+  "head": [
+   "पूरा साँप सीधा"
+  ],
+  "sub": "हर खाया सेब, एक कतार में.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/hi/08-skins.png",
+  "head": [
+   "और भी स्टाइल"
+  ],
+  "sub": "स्किन, ट्रेल और थीम अनलॉक करें.",
+  "ios_status_bar": false,
+  "lang": "hi"
+ }
+]
