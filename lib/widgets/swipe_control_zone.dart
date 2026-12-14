@@ -47,7 +47,6 @@ class _SwipeControlZoneState extends State<SwipeControlZone> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.lb;
     final scale = context.uiScale;
     final size = math.min((widget.height - 20 * scale) * .8, 150 * scale);
     return LayoutBuilder(
@@ -83,12 +82,11 @@ class _SwipeControlZoneState extends State<SwipeControlZone> {
             final d = dirAt(pos);
             if (d != null) widget.onDirection(d);
           },
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: p.lime.withValues(alpha: .03),
-              borderRadius: BorderRadius.circular(12 * scale),
-              border: Border.all(color: p.lime.withValues(alpha: .14)),
-            ),
+          // No panel around the zone (Dec 2026): the whole strip is still a
+          // swipe surface, but an outlined box around a cross read as boxes
+          // in a box. The cross alone marks it.
+          child: ColoredBox(
+            color: Colors.transparent,
             child: Center(
               child: size < 54
                   ? const SizedBox.shrink()

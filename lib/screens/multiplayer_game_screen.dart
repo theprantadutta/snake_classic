@@ -19,6 +19,7 @@ import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/utils/game_animations.dart';
 import 'package:snake_classic/widgets/game_bottom_bar.dart';
+import 'package:snake_classic/widgets/board_frame.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_match_widgets.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_widgets.dart';
@@ -819,9 +820,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
           tablet: 640,
           largeTablet: 820,
         );
-        // The split row is one cell per column (18), plus its 3 dp gap and
-        // 1 dp wall, plus 4 dp before the board.
-        const splitCells = 18;
+        // The split meter (its track, 3 dp gap and 1 dp wall), plus 4 dp
+        // before the board.
+        final barH = LBMeter.heightOf(context);
         final topGap = cell * .5;
         final statusH = cell * 3.2;
         final zoneMin = _zoneMin(context);
@@ -829,10 +830,12 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
         // sat on the screen's own edge, where rounded corners and curved
         // glass hide them (same fix as the single-player board).
         var side = math.min(c.maxWidth - cell, cap);
-        final maxH = c.maxHeight - topGap - statusH - zoneMin - 8;
-        if (side + side / splitCells > maxH) {
-          side = math.max(0.0, maxH / (1 + 1 / splitCells));
-        }
+        final maxH = c.maxHeight - topGap - statusH - zoneMin - barH - 4;
+        if (side > maxH) side = math.max(0.0, maxH);
+        // Whole device pixels per cell, so the gaps (and the gap to the
+        // border) are even on every screen.
+        final cols = multiplayerState.boardSize;
+        side = BoardFrame.snapWidth(context, side, cols);
 
         final myScore = me?.score ?? 0;
         final rivalScore = opponent?.score ?? 0;
@@ -842,8 +845,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
         // right, same as single-player.
         if (c.maxWidth > c.maxHeight * 1.25) {
           final zoneW = math.max(240 * context.uiScale, c.maxWidth * .3);
-          var ls = (c.maxHeight - topGap - statusH - 8) / (1 + 1 / splitCells);
+          var ls = c.maxHeight - topGap - statusH - barH - 4;
           ls = math.min(ls, c.maxWidth - zoneW - cell * 1.5);
+          ls = BoardFrame.snapWidth(context, ls, cols);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -857,11 +861,10 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                       child: VersusSplitBar(
                         myScore: myScore,
                         rivalScore: rivalScore,
-                        count: splitCells,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    SizedBox(width: ls, height: ls, child: board),
+                    SizedBox(width: ls, height: ls, child: LBGridAligned(columns: cols, child: board)),
                     SizedBox(
                       width: ls,
                       height: statusH,
@@ -895,7 +898,6 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
               child: VersusSplitBar(
                 myScore: myScore,
                 rivalScore: rivalScore,
-                count: splitCells,
               ),
             ),
             const SizedBox(height: 4),
@@ -903,7 +905,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
             // swipe pad below). It used to wrap the whole column, so a drag
             // starting on the versus header could steer. The board is square;
             // size it HERE, so the frame wraps the playfield exactly.
-            SizedBox(width: side, height: side, child: board),
+            SizedBox(width: side, height: side, child: LBGridAligned(columns: cols, child: board)),
             SizedBox(
               width: side,
               height: statusH,

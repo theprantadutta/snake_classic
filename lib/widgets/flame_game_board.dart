@@ -124,6 +124,7 @@ class _FlameGameBoardState extends State<FlameGameBoard> {
                   child: BoardFrame(
                     theme: themeState.currentTheme,
                     tournament: widget.isTournamentMode,
+                    columns: gs?.boardWidth,
                     child: GameWidget(
                       key: ValueKey(
                         gs == null

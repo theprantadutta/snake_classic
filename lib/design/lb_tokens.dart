@@ -151,7 +151,9 @@ class LBPalette extends ThemeExtension<LBPalette> {
   Color get blockFill => lime.withValues(alpha: .09);
   Color get blockStroke => lime.withValues(alpha: .44);
   Color get cellOff => lime.withValues(alpha: .17);
-  Color get wall => lime.withValues(alpha: .55);
+  /// The board's edge. Was .55; the owner found it too contrasty next to
+  /// the cells (Dec 2026).
+  Color get wall => lime.withValues(alpha: .30);
 
   /// Text on a lime-filled block. Dark board tone keeps contrast on every theme.
   Color get onLime => Color.lerp(board, Colors.black, .4)!;

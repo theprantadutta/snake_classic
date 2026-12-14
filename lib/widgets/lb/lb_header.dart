@@ -80,8 +80,8 @@ class LBHeader extends StatelessWidget {
   }
 }
 
-/// A square 2×2-cell block holding one pixel icon — back buttons, header
-/// actions, the home menu block.
+/// A round 2-cell button holding one pixel icon — back buttons, header
+/// actions, pause, the home menu block.
 class LBIconBlock extends StatelessWidget {
   const LBIconBlock({
     super.key,
@@ -115,6 +115,9 @@ class LBIconBlock extends StatelessWidget {
       kind: kind,
       width: s - LB.inset * 2,
       height: s - LB.inset * 2,
+      // Round (Dec 2026): a lone icon button is a circle, so headers and
+      // the game bar aren't rows of little boxes next to boxed content.
+      radius: (s - LB.inset * 2) / 2,
       padding: EdgeInsets.zero,
       alignment: Alignment.center,
       semanticLabel: semanticLabel,

@@ -185,14 +185,11 @@ class _FloatingJoystickState extends State<FloatingJoystick> {
       onPointerMove: _move,
       onPointerUp: _end,
       onPointerCancel: _end,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(LB.blockRadius),
-        child: Container(
-          decoration: BoxDecoration(
-            color: p.lime.withValues(alpha: .05),
-            borderRadius: BorderRadius.circular(LB.blockRadius),
-            border: Border.all(color: p.lime.withValues(alpha: .32 * ink)),
-          ),
+      // No outlined panel around the stick's area (Dec 2026, "boxes in a
+      // box"); the idle hint marks where to put a thumb.
+      child: ClipRect(
+        child: ColoredBox(
+          color: Colors.transparent,
           child: Stack(
             children: [
               // Idle hint, gone the moment a thumb is down.
@@ -253,7 +250,7 @@ class _FloatingJoystickState extends State<FloatingJoystick> {
   }
 }
 
-/// The base: a rounded-square block outline where the thumb landed.
+/// The base: a round ring where the thumb landed.
 class _Ring extends StatelessWidget {
   const _Ring({required this.diameter, required this.color, required this.fill});
   final double diameter;
@@ -268,7 +265,7 @@ class _Ring extends StatelessWidget {
         height: diameter,
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(diameter * .22),
+          shape: BoxShape.circle,
           border: Border.all(color: color, width: 1.5),
         ),
       ),
@@ -276,7 +273,7 @@ class _Ring extends StatelessWidget {
   }
 }
 
-/// The knob: one lit snake cell, glowing like the head.
+/// The knob: a lit disc, glowing like the snake's head.
 class _Knob extends StatelessWidget {
   const _Knob({required this.diameter, required this.color});
   final double diameter;
@@ -290,7 +287,7 @@ class _Knob extends StatelessWidget {
         height: diameter,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(diameter * .22),
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
               color: color.withValues(alpha: 0.45),

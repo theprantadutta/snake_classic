@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/debug/autopilot.dart';
 import 'package:snake_classic/widgets/dialogs/control_choice_dialog.dart';
+import 'package:snake_classic/widgets/board_frame.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb/lb_game_hud.dart';
 import 'package:go_router/go_router.dart';
@@ -627,6 +628,8 @@ class _GameScreenState extends State<GameScreen>
           // ONE consolidated cue: the HUD level badge burst/scale (see
           // GameHUD._triggerLevelUpEffect) plus a light shake.
           _juiceController.levelUp();
+          // The level-up line goes under the board, in the info row; the
+          // owner didn't want it over the middle of the board (Dec 2026).
           _showCallout(l10n.lbLevelUp('${event.toLevel}'));
         case ComboBrokenEvent(:final previousCombo) when previousCombo >= 5:
           _showCallout(l10n.lbComboBroken.toUpperCase());
@@ -975,15 +978,10 @@ class _GameScreenState extends State<GameScreen>
                                                                         context
                                                                             .lbCell *
                                                                         .5;
-                                                                    // Leave room for the level-cell wall above the board
+                                                                    // Leave room for the level meter above the board
                                                                     // and the info row under it.
                                                                     final wallH =
-                                                                        maxW /
-                                                                            math.min(
-                                                                              gameState.boardWidth,
-                                                                              20,
-                                                                            ) +
-                                                                        3 +
+                                                                        LBLevelWall.heightOf(context) +
                                                                         4 +
                                                                         context.lbCell *
                                                                             2;
@@ -1010,6 +1008,16 @@ class _GameScreenState extends State<GameScreen>
                                                                           boardH *
                                                                           aspect;
                                                                     }
+                                                                    // Whole device pixels per cell, so the gaps (and
+                                                                    // the gap to the border) are even on every screen.
+                                                                    boardW = BoardFrame.snapWidth(
+                                                                      context,
+                                                                      boardW,
+                                                                      gameState.boardWidth,
+                                                                    );
+                                                                    boardH =
+                                                                        boardW /
+                                                                        aspect;
 
                                                                     // Landscape (tablets, where Android 16 ignores the portrait
                                                                     // lock): the board takes the full height and the control zone
@@ -1031,26 +1039,19 @@ class _GameScreenState extends State<GameScreen>
                                                                           zoneW -
                                                                           sideMargin *
                                                                               3;
-                                                                      // Height left after the level wall (one wall cell is
-                                                                      // boardW / min(cols, 20)), its gaps and a bottom margin.
-                                                                      // The HUD and the info row live in the control column,
-                                                                      // so the board gets the rest of the height (tablet
-                                                                      // review 2026-12-13: it read small under a banner).
+                                                                      // Height left after the level meter, its gap and a
+                                                                      // bottom margin. The HUD and the info row live in the
+                                                                      // control column, so the board gets the rest of the
+                                                                      // height (tablet review 2026-12-13: it read small
+                                                                      // under a banner).
                                                                       final fixedH =
                                                                           topGap +
-                                                                          7 +
+                                                                          LBLevelWall.heightOf(context) +
+                                                                          4 +
                                                                           sideMargin;
-                                                                      final wallPerH =
-                                                                          aspect /
-                                                                          math.min(
-                                                                            gameState.boardWidth,
-                                                                            20,
-                                                                          );
                                                                       var lh =
-                                                                          (boardConstraints.maxHeight -
-                                                                              fixedH) /
-                                                                          (1 +
-                                                                              wallPerH);
+                                                                          boardConstraints.maxHeight -
+                                                                          fixedH;
                                                                       var lw =
                                                                           lh *
                                                                           aspect;
@@ -1062,6 +1063,14 @@ class _GameScreenState extends State<GameScreen>
                                                                             lw /
                                                                             aspect;
                                                                       }
+                                                                      lw = BoardFrame.snapWidth(
+                                                                        context,
+                                                                        lw,
+                                                                        gameState.boardWidth,
+                                                                      );
+                                                                      lh =
+                                                                          lw /
+                                                                          aspect;
                                                                       return Row(
                                                                         crossAxisAlignment:
                                                                             CrossAxisAlignment.start,
@@ -1088,11 +1097,14 @@ class _GameScreenState extends State<GameScreen>
                                                                                 SizedBox(
                                                                                   width: lw,
                                                                                   height: lh,
-                                                                                  child: SwipeDetector(
+                                                                                  child: LBGridAligned(
+                                                                                    columns: gameState.boardWidth,
+                                                                                    child: SwipeDetector(
                                                                                     onSwipe: _handleSwipe,
                                                                                     child: _boardWithPopups(
                                                                                       FlameGameBoard(gameState: gameState, isTournamentMode: gameCubitState.isTournamentMode),
                                                                                     ),
+                                                                                  ),
                                                                                   ),
                                                                                 ),
                                                                               ],
@@ -1159,7 +1171,9 @@ class _GameScreenState extends State<GameScreen>
                                                                               boardW,
                                                                           height:
                                                                               boardH,
-                                                                          child: SwipeDetector(
+                                                                          child: LBGridAligned(
+                                                                            columns: gameState.boardWidth,
+                                                                            child: SwipeDetector(
                                                                             onSwipe:
                                                                                 _handleSwipe,
                                                                             child: _boardWithPopups(
@@ -1168,6 +1182,7 @@ class _GameScreenState extends State<GameScreen>
                                                                                 isTournamentMode: gameCubitState.isTournamentMode,
                                                                               ),
                                                                             ),
+                                                                          ),
                                                                           ),
                                                                         ),
                                                                         _boardInfoRow(

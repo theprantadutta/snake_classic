@@ -57,6 +57,8 @@ class MultiplayerFlameGame extends FlameGame {
     this.onLocalFoodEaten,
   }) : snapshot = snapshot,
        displayedFood = snapshot.food {
+    _localLag = _lagFor(prediction);
+    _lastReceived = snapshot;
     _startMatch(snapshot);
     _rebuildLocalPath();
   }
@@ -118,6 +120,19 @@ class MultiplayerFlameGame extends FlameGame {
   _LocalPath? _drawnLocalPath;
   int _seenResyncs = 0;
   final CorrectionBlend _localBlend = CorrectionBlend();
+
+  /// How far behind the newest snapshot the local clock is steered, in
+  /// ticks: the prediction's [LocalPrediction.decisionLag] plus
+  /// [_decisionMargin]. Kept from the last prediction while there is none.
+  double _localLag = _decisionMargin;
+
+  /// Slack on top of the decision lag for a snapshot (or the bot match's
+  /// timer) landing a little late: without it the next glide could start a
+  /// few frames before the cell it heads for is settled.
+  static const double _decisionMargin = .05;
+
+  static double _lagFor(LocalPrediction? p) =>
+      (p?.decisionLag ?? 0) + _decisionMargin;
   final List<_FoodEvent> _foodEvents = [];
 
   double _elapsed = 0;
@@ -175,16 +190,83 @@ class MultiplayerFlameGame extends FlameGame {
     LocalPrediction? prediction,
   }) {
     this.theme = theme;
-    final fresh = !identical(snapshot, this.snapshot);
+    // Compared with the snapshot as it was handed in: the one kept in
+    // [snapshot] may be a settled copy (see [_settleDeaths]).
+    final fresh = !identical(snapshot, _lastReceived);
+    _lastReceived = snapshot;
     // A stale snapshot comes with a stale prediction: ignore both.
-    if (fresh && !_ingest(snapshot)) return;
+    if (fresh && !_ingest(_settleDeaths(this.snapshot, snapshot))) return;
     // So does a prediction for a tick already superseded.
     if (prediction != null && prediction.baseTick < this.snapshot.tick) {
       prediction = this.prediction;
     }
     final predictionChanged = !identical(prediction, this.prediction);
     this.prediction = prediction;
+    if (prediction != null) _localLag = _lagFor(prediction);
     if (fresh || predictionChanged) _rebuildLocalPath();
+  }
+
+  /// The snapshot last passed to [syncState], before [_settleDeaths].
+  MatchSnapshot? _lastReceived;
+
+  /// [next] with every dead snake put back where it last stood alive.
+  ///
+  /// The match moves a snake into whatever kills it before it checks the
+  /// move: a snake that hits the wall has its head OUTSIDE the board and
+  /// its tail already gone. Drawn as sent, the head was clipped off the
+  /// board and the body jumped a cell on the crash ("we miss the head of
+  /// the snake", Dec 2026). Solo ends a run with the head against the wall
+  /// and the body whole; this draws a Versus crash the same way, for both
+  /// snakes, by keeping the body from the tick before. Only the drawing
+  /// changes: the cubit, the HUD and the result keep the server's snapshot.
+  MatchSnapshot _settleDeaths(MatchSnapshot before, MatchSnapshot next) {
+    final consecutive =
+        next.tick == before.tick || next.tick == before.tick + 1;
+    var changed = false;
+    final players = <MatchPlayerState>[];
+    for (final p in next.players) {
+      final was = before.playerByIndex(p.playerIndex);
+      List<Position>? body;
+      Direction? direction;
+      if (!p.alive && consecutive && was != null && was.body.isNotEmpty) {
+        // Alive a tick ago: that body. Dead already: its settled body.
+        body = was.body;
+        direction = was.direction;
+      } else if (!p.alive && p.body.length > 1) {
+        // No tick before to go back to (a reconnect): at least never draw
+        // a head off the board.
+        final head = p.body.first;
+        if (!head.isWithinBounds(boardSize, boardSize)) {
+          body = p.body.sublist(1);
+        }
+      }
+      if (body == null) {
+        players.add(p);
+        continue;
+      }
+      changed = true;
+      players.add(
+        MatchPlayerState(
+          playerIndex: p.playerIndex,
+          userId: p.userId,
+          username: p.username,
+          alive: p.alive,
+          connected: p.connected,
+          direction: direction ?? p.direction,
+          score: p.score,
+          deathReason: p.deathReason,
+          body: body,
+        ),
+      );
+    }
+    if (!changed) return next;
+    return MatchSnapshot(
+      tick: next.tick,
+      tickMs: next.tickMs,
+      elapsedGameMs: next.elapsedGameMs,
+      food: next.food,
+      players: players,
+    );
   }
 
   /// Fold a newly received snapshot in. False when it was ignored.
@@ -205,12 +287,17 @@ class MultiplayerFlameGame extends FlameGame {
     if (next.tick < newest.tick) return false; // stale; shown past it already
 
     if (next.tick == newest.tick + 1) {
-      _localClock.onArrival(next.tick, tickMs: next.tickMs);
+      _localClock.onArrival(next.tick, tickMs: next.tickMs, lag: _localLag);
       _noteFood(newest, next);
     } else {
       // A reconnect skipped ticks: what happened in between is not worth
       // animating. Take the server's word as it stands.
-      _localClock.onArrival(next.tick, tickMs: next.tickMs, resync: true);
+      _localClock.onArrival(
+        next.tick,
+        tickMs: next.tickMs,
+        lag: _localLag,
+        resync: true,
+      );
       _localHistory.clear();
       _foodEvents.clear();
       displayedFood = next.food;
@@ -226,7 +313,7 @@ class MultiplayerFlameGame extends FlameGame {
     snapshot = first;
     _localClock
       ..reset()
-      ..onArrival(first.tick, tickMs: first.tickMs);
+      ..onArrival(first.tick, tickMs: first.tickMs, lag: _localLag);
     _playout
       ..reset()
       ..push(first);
@@ -266,6 +353,19 @@ class MultiplayerFlameGame extends FlameGame {
   void _rebuildLocalPath() {
     final path = prediction;
     final me = snapshot.playerByUserId(currentUserId);
+    if (me != null && !me.alive && me.body.isNotEmpty && _localPath != null) {
+      // Crashed: walk on to where it died (the settled body, see
+      // [_settleDeaths]) and stop there, instead of dropping to the raw
+      // snapshot mid-glide. Nothing is predicted past a death.
+      final bodies = <int, List<Position>>{snapshot.tick: me.body};
+      var first = snapshot.tick;
+      while (_localHistory.containsKey(first - 1)) {
+        first--;
+        bodies[first] = _localHistory[first]!;
+      }
+      _localPath = _LocalPath(bodies, first: first, last: snapshot.tick);
+      return;
+    }
     if (path == null ||
         me == null ||
         !me.alive ||
@@ -341,7 +441,10 @@ class MultiplayerFlameGame extends FlameGame {
     }
     _drawnLocalPath = path;
     localCells = _localBlend.apply(target, dt);
-    localFacing = prediction?.facing;
+    // The eyes look where the head is gliding, as in solo — not at the
+    // newest input, which the body only acts on once the glide it is in
+    // has finished.
+    localFacing = path.headingAt(tick) ?? prediction?.facing;
   }
 
   void _updateRemoteSnakes() {
@@ -407,7 +510,7 @@ class MultiplayerFlameGame extends FlameGame {
       me.playerIndex: SnakePose(
         cells: cells,
         facing: localFacing ?? me.direction,
-        alive: true,
+        alive: me.alive,
       ),
     };
   }
@@ -429,6 +532,22 @@ class _LocalPath {
     if (tick >= last) return glideBody(_bodies[last]!, _bodies[last]!, 0);
     final i = tick.floor();
     return glideBody(_bodies[i]!, _bodies[i + 1]!, tick - i);
+  }
+
+  /// The way the head is moving at [tick]: the step it is gliding through,
+  /// or the last step taken while it waits at either end. Null when the
+  /// path has no step at all.
+  Direction? headingAt(double tick) {
+    if (last <= first) return null;
+    final i = tick.floor().clamp(first, last - 1);
+    final from = _bodies[i]!;
+    final to = _bodies[i + 1]!;
+    if (from.isEmpty || to.isEmpty) return null;
+    final dx = to.first.x - from.first.x;
+    final dy = to.first.y - from.first.y;
+    if (dx == 0 && dy == 0) return null;
+    if (dx.abs() >= dy.abs()) return dx > 0 ? Direction.right : Direction.left;
+    return dy > 0 ? Direction.down : Direction.up;
   }
 }
 

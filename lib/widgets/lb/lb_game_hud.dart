@@ -74,9 +74,8 @@ class LBGameTopBar extends StatelessWidget {
                       '${l10n.lbLevelShort('${gameState.level}')}, '
                       '${l10n.lbScoreLabel} ${gameState.score}',
                   excludeSemantics: true,
-                  child: Text(
-                    l10n.lbLevelShort('${gameState.level}'),
-                    maxLines: 1,
+                  child: LBLevelLabel(
+                    level: gameState.level,
                     style: LBText.button(
                       p,
                       color: p.lime,
@@ -267,9 +266,15 @@ class _LBComboChipState extends State<LBComboChip>
   }
 }
 
-/// The level-progress cell row that doubles as the board's top wall. A
-/// level-up lights the cells one by one left→right (LBMotion.cellStagger
-/// each), then the wall flashes lime once (DESIGN_SPEC §6).
+/// The level meter above the board, which doubles as its top wall: the
+/// snake meter (Dec 2026, see [LBMeter]). A little snake grows along the
+/// wall with every bite; the next level waits at the far end as an apple.
+///
+/// A level-up is the snake eating that apple: it runs on to it, chomps
+/// (crumbs fly), glows gold, and fades as the next level's snake appears
+/// and a new apple drops into place. The `LV` label in the top bar pops at
+/// the same moment ([LBLevelLabel]), and the info row under the board says
+/// which level began.
 class LBLevelWall extends StatefulWidget {
   const LBLevelWall({
     super.key,
@@ -282,107 +287,213 @@ class LBLevelWall extends StatefulWidget {
   final double width;
 
   /// Events of the tick behind [gameState]; a [LeveledUpEvent] starts the
-  /// sweep.
+  /// level-up.
   final List<TickEvent> tickEvents;
+
+  /// Height the meter takes above the board, for the screen's layout.
+  static double heightOf(BuildContext context) => LBMeter.heightOf(context);
+
+  /// The level-up, end to end.
+  static const Duration levelUpDuration = Duration(milliseconds: 1500);
 
   @override
   State<LBLevelWall> createState() => _LBLevelWallState();
 }
 
 class _LBLevelWallState extends State<LBLevelWall>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
+    with TickerProviderStateMixin {
+  /// The snake's length as drawn, eased toward the level's progress.
+  late final AnimationController _grow = AnimationController(
     vsync: this,
-    duration: _total,
+    duration: LBMotion.lingering,
+  );
+  late Animation<double> _length = AlwaysStoppedAnimation(
+    widget.gameState.levelProgress,
+  );
+
+  late final AnimationController _levelUp = AnimationController(
+    vsync: this,
+    duration: LBLevelWall.levelUpDuration,
     value: 1,
   );
 
-  int get _count => math.min(widget.gameState.boardWidth, 20);
-  Duration get _sweepDuration => EffectCurves.wallSweepDuration(_count);
-  Duration get _total => _sweepDuration + LBMotion.base;
+  /// The idle slither.
+  late final AnimationController _slither = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3600),
+  );
+
+  /// The snake's length when the level-up began, and the level it left.
+  double _levelUpFrom = 0;
+  int _levelBefore = 1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (LBMotion.reduced(context)) {
+      _slither.stop();
+    } else if (!_slither.isAnimating) {
+      _slither.repeat();
+    }
+  }
 
   @override
   void didUpdateWidget(LBLevelWall oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Keyed on the tick (state identity), read from its events.
     if (identical(widget.gameState, oldWidget.gameState)) return;
-    if (!widget.tickEvents.any((e) => e is LeveledUpEvent)) return;
-    if (LBMotion.reduced(context)) return;
-    _sweep.duration = _total;
-    _sweep.forward(from: 0);
+    final target = widget.gameState.levelProgress;
+    final leveled = widget.tickEvents.any((e) => e is LeveledUpEvent);
+    if (leveled && !LBMotion.reduced(context)) {
+      _levelUpFrom = _levelUp.isAnimating ? 0 : _length.value;
+      _levelBefore = oldWidget.gameState.level;
+      _grow.stop();
+      _length = AlwaysStoppedAnimation(target);
+      _levelUp.forward(from: 0);
+      return;
+    }
+    if ((target - _length.value).abs() < 1e-6) return;
+    if (LBMotion.reduced(context) || _levelUp.isAnimating) {
+      _length = AlwaysStoppedAnimation(target);
+      return;
+    }
+    _length = Tween(begin: _length.value, end: target).animate(
+      CurvedAnimation(parent: _grow, curve: Curves.easeInOutCubic),
+    );
+    _grow.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _sweep.dispose();
+    _grow.dispose();
+    _levelUp.dispose();
+    _slither.dispose();
+    super.dispose();
+  }
+
+  static double _phase(double t, double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.lb;
+    return Semantics(
+      label: AppLocalizations.of(context)!
+          .lbLevelShort('${widget.gameState.level}'),
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.width,
+          height: LBMeter.heightOf(context),
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_grow, _levelUp, _slither]),
+            builder: (context, _) {
+              final wave = _slither.value * 2 * math.pi;
+              final t = _levelUp.value;
+              if (t >= 1) {
+                return CustomPaint(
+                  painter: LBSnakeMeterPainter.level(
+                    palette: p,
+                    level: widget.gameState.level,
+                    progress: _length.value,
+                    wave: wave,
+                  ),
+                );
+              }
+              // .00–.18 run on to the apple · .18–.34 chomp · .20–.60
+              // crumbs · .30–.65 gold glow · .60–.80 the fed snake fades ·
+              // .70–1 the next apple drops in · .75–1 the new snake appears.
+              final run = LBMotion.easeOutSoft.transform(_phase(t, 0, .18));
+              final glowT = _phase(t, .30, .65);
+              return CustomPaint(
+                painter: LBSnakeMeterPainter.level(
+                  palette: p,
+                  level: _levelBefore,
+                  progress: _length.value,
+                  oldProgress: _levelUpFrom + (1 - _levelUpFrom) * run,
+                  wave: wave,
+                  levelUp: true,
+                  beat: LBMeterBeat(
+                    chomp: Curves.easeIn.transform(_phase(t, .18, .34)),
+                    burst: _phase(t, .20, .60),
+                    glow: math.sin(math.pi * glowT),
+                    oldFade: Curves.easeIn.transform(_phase(t, .60, .80)),
+                    newIn: Curves.easeOut.transform(_phase(t, .75, 1)),
+                    appleDrop: t < .70
+                        ? 0
+                        : LBMotion.springSoft.transform(_phase(t, .70, 1)),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `LV n` in the gameplay top bar: pops (a quick scale-up in gold, then
+/// settles back to lime) when the level changes, in step with the meter's
+/// flare.
+class LBLevelLabel extends StatefulWidget {
+  const LBLevelLabel({super.key, required this.level, required this.style});
+
+  final int level;
+  final TextStyle style;
+
+  @override
+  State<LBLevelLabel> createState() => _LBLevelLabelState();
+}
+
+class _LBLevelLabelState extends State<LBLevelLabel>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: LBMotion.slow,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(LBLevelLabel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.level > oldWidget.level && !LBMotion.reduced(context)) {
+      // Lands with the meter's flare (a quarter into its beat).
+      _pop.forward(from: -.35);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final p = context.lb;
-    // One cell per board column, capped so dense boards keep readable cells.
-    final count = _count;
-    final cell = widget.width / count;
-    final sweepMs = _sweepDuration.inMilliseconds;
-    final totalMs = sweepMs + LBMotion.base.inMilliseconds;
-    return Semantics(
-      label: AppLocalizations.of(context)!
-          .lbLevelShort('${widget.gameState.level}'),
-      child: SizedBox(
-        width: widget.width,
-        height: cell + 3,
-        child: AnimatedBuilder(
-          animation: _sweep,
-          builder: (context, _) {
-            final elapsedMs = (_sweep.value * totalMs).round();
-            final running = _sweep.value < 1;
-            final sweeping = running && elapsedMs < sweepMs;
-            // The flash follows the sweep: one lime wash fading over `base`.
-            final flash = running && !sweeping
-                ? EffectCurves.fadeOut(
-                    (elapsedMs - sweepMs) / LBMotion.base.inMilliseconds,
-                  )
-                : 0.0;
-            final wall = Column(
-              children: [
-                LBCellsBar(
-                  count: count,
-                  cell: cell,
-                  value: sweeping
-                      ? EffectCurves.wallLitCells(elapsedMs, count) / count
-                      : widget.gameState.levelProgress,
-                  colorAt: (i) => sweeping
-                      ? p.head
-                      : Color.lerp(
-                          p.lime.withValues(alpha: .55),
-                          p.lime.withValues(alpha: .8),
-                          i / count,
-                        )!,
-                ),
-                const SizedBox(height: 2),
-                Container(
-                  height: 1,
-                  color: flash > 0 ? Color.lerp(p.wall, p.head, flash) : p.wall,
-                ),
-              ],
-            );
-            if (flash <= 0) return wall;
-            return Stack(
-              children: [
-                wall,
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: ColoredBox(
-                      color: p.head.withValues(alpha: .4 * flash),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+    final text = AppLocalizations.of(context)!.lbLevelShort('${widget.level}');
+    return AnimatedBuilder(
+      animation: _pop,
+      builder: (context, child) {
+        final t = _pop.value.clamp(0.0, 1.0);
+        if (t >= 1 || _pop.value < 0) {
+          return Text(text, maxLines: 1, style: widget.style);
+        }
+        // Up to 1.35x by a third of the way, then a soft settle.
+        final up = t < .3 ? LBMotion.easeOutSoft.transform(t / .3) : 1.0;
+        final down = t < .3 ? 0.0 : LBMotion.springSoft.transform((t - .3) / .7);
+        final scale = 1 + .35 * up - .35 * down;
+        final gold = t < .3 ? up : 1 - down;
+        return Transform.scale(
+          scale: scale,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            text,
+            maxLines: 1,
+            style: widget.style.copyWith(
+              color: Color.lerp(widget.style.color, LB.gold, gold),
+            ),
+          ),
+        );
+      },
     );
   }
 }

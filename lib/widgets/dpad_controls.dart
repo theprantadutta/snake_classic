@@ -3,12 +3,11 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
-import 'package:snake_classic/widgets/lb_screens/overlays/lb_overlay_parts.dart';
 
 /// On-screen D-Pad controller for touch-based directional input.
 /// Provides an alternative to swipe controls for users who prefer buttons.
 ///
-/// Hit testing is deliberately NOT per-button. The four circles are pure
+/// Hit testing is deliberately NOT per-button. The drawn arms are pure
 /// visuals; a single pointer layer spans the whole square and resolves the
 /// touch point to a quadrant. Four discrete button hit boxes only covered
 /// ~45% of the control's footprint - every diagonal gap between them was
@@ -124,14 +123,10 @@ class _DPadControlsState extends State<DPadControls> {
 
   @override
   Widget build(BuildContext context) {
-    // Square arms in a plus. 0.30 is the largest square that keeps the
-    // diagonal neighbours from touching with the 0.04 edge spacing (squares
-    // reach further into the corners than the old circles did). These are
-    // the DRAWN size only — the live hit area is the full square, so the
-    // effective target is the whole control.
+    // Where each arm's accessible button sits. The live hit area for
+    // touch is the full square (the Listener below), not these.
     final buttonSize = widget.size * 0.30;
     final spacing = widget.size * 0.04;
-    final hubSize = widget.size * 0.10;
     final p = context.lb;
 
     return Listener(
@@ -146,22 +141,20 @@ class _DPadControlsState extends State<DPadControls> {
       // touched inside the square is the whole input. A Listener adds no
       // semantics of its own; the accessible control is the four labelled
       // buttons underneath, each of which carries its own tap action.
-      child: Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(
-          color: p.board.withValues(alpha: .55),
-          borderRadius: BorderRadius.circular(LB.blockRadius * 1.5),
-          border: Border.all(color: p.lime.withValues(alpha: widget.opacity * 0.2)),
+      // One plus-shaped piece, no frame around it (Dec 2026): it used to be
+      // five square blocks in an outlined box.
+      child: CustomPaint(
+        size: Size.square(widget.size),
+        painter: LBCrossPadPainter(
+          palette: p,
+          lit: _activeDirection,
+          litAmount: _activeDirection == null ? 0 : 1,
+          dim: widget.opacity,
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Centre hub: one dim cell, so the plus reads as one control.
-            SizedBox.square(
-              dimension: hubSize,
-              child: CustomPaint(painter: _HubPainter(p.cellOff)),
-            ),
+            SizedBox.square(dimension: widget.size),
             Positioned(
               top: spacing,
               child: _buildDirectionButton(direction: Direction.up, buttonSize: buttonSize),
@@ -196,12 +189,7 @@ class _DPadControlsState extends State<DPadControls> {
       button: true,
       label: _labelFor(context, direction),
       onTap: () => widget.onDirection(direction),
-      child: _DPadButton(
-        direction: direction,
-        size: buttonSize,
-        opacity: widget.opacity,
-        isPressed: _activeDirection == direction,
-      ),
+      child: _DPadButton(size: buttonSize),
     );
   }
 
@@ -220,53 +208,15 @@ class _DPadControlsState extends State<DPadControls> {
   }
 }
 
-/// Pure visual for one arm of the d-pad: an outline block with a pixel
-/// arrow, lit to the selected stroke while pressed. Pointer handling lives in
-/// the parent's single pointer layer.
+/// One arm's accessible stand-in: an empty box where the arm is drawn, so a
+/// screen reader can find and tap it. The pad itself is painted in one
+/// piece by [LBCrossPadPainter]; pointer handling lives in the parent's
+/// single pointer layer.
 class _DPadButton extends StatelessWidget {
-  final Direction direction;
   final double size;
-  final double opacity;
-  final bool isPressed;
 
-  const _DPadButton({
-    required this.direction,
-    required this.size,
-    required this.opacity,
-    required this.isPressed,
-  });
+  const _DPadButton({required this.size});
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.lb;
-    final strength = isPressed ? 1.0 : (0.55 + 0.45 * opacity).clamp(0.0, 1.0);
-    return SizedBox.square(
-      dimension: size,
-      child: LBBlock(
-        width: size - LB.inset * 2,
-        height: size - LB.inset * 2,
-        selected: isPressed,
-        padding: EdgeInsets.zero,
-        alignment: Alignment.center,
-        child: LBArrowIcon(
-          direction: direction,
-          cell: (size * .11).clamp(2.5, 7.0),
-          color: p.lime.withValues(alpha: strength),
-        ),
-      ),
-    );
-  }
-}
-
-class _HubPainter extends CustomPainter {
-  _HubPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      canvas.drawRRect(lbCellRect(0, 0, size.width), Paint()..color = color);
-
-  @override
-  bool shouldRepaint(_HubPainter old) => old.color != color;
+  Widget build(BuildContext context) => SizedBox.square(dimension: size);
 }

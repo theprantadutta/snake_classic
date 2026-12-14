@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
@@ -134,7 +136,9 @@ class _TurnButtonState extends State<_TurnButton> {
     final p = context.lb;
     // Ink strength follows the bar's opacity; a press always lights fully.
     final strength = _pressed ? 1.0 : (0.55 + 0.45 * widget.opacity).clamp(0.0, 1.0);
-    final fg = p.lime.withValues(alpha: strength);
+    // Held, the paddle fills lime, so its ink goes dark.
+    final pressedInk = Color.lerp(p.board, Colors.black, .35)!;
+    final fg = _pressed ? pressedInk : p.lime.withValues(alpha: strength);
     return Semantics(
       button: true,
       label: widget.label,
@@ -149,13 +153,31 @@ class _TurnButtonState extends State<_TurnButton> {
             scale: _pressed ? .97 : 1,
             duration: LB.tap,
             curve: Curves.easeOut,
-            // An outline block that lights to the selected stroke while held.
-            // Visual only: the Listener above owns every press.
-            child: LBBlock(
+            // A soft paddle in the same material as the steering cross
+            // (LBCrossPadPainter): one fill, a thin rim, big rounded ends,
+            // lit lime while held. Visual only: the Listener above owns
+            // every press.
+            child: Container(
               height: widget.height - LB.inset * 2,
-              selected: _pressed,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: _pressed
+                      ? [p.head, p.lime]
+                      : [
+                          Color.lerp(p.board, p.lime, .10 + .06 * widget.opacity + .06)!,
+                          Color.lerp(p.board, p.lime, .10 + .06 * widget.opacity)!,
+                        ],
+                ),
+                borderRadius: BorderRadius.circular(math.min(28.0, widget.height * .22)),
+                border: Border.all(color: p.lime.withValues(alpha: .22 + .18 * widget.opacity)),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x38000000), offset: Offset(0, 3)),
+                ],
+              ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
@@ -170,7 +192,7 @@ class _TurnButtonState extends State<_TurnButton> {
                     Text(
                       widget.caption,
                       maxLines: 1,
-                      style: LBText.button(p, color: p.head.withValues(alpha: strength), size: 12)
+                      style: LBText.button(p, color: _pressed ? pressedInk : p.head.withValues(alpha: strength), size: 12)
                           .copyWith(letterSpacing: 2.6),
                     ),
                   ],

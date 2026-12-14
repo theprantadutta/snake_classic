@@ -15,6 +15,14 @@ void main() {
   const lead = MultiplayerFlameGame.maxLocalLead;
   const eps = 1e-6;
 
+  // The local snake trails the newest snapshot by the decision lag (see
+  // LocalPrediction.decisionLag): 1 − 180/300 at the predictor's default
+  // round trip, plus the board's .05 margin. It starts the match holding
+  // still for that long, because the first step is not settled yet, so its
+  // motion is judged from just after kickoff.
+  const decisionLag = .45;
+  const kickoff = .4;
+
   // The first second and a half is the match starting: the rival's
   // playback deliberately holds on the first snapshot until it is a delay
   // behind, and the clocks are still settling.
@@ -40,9 +48,9 @@ void main() {
       );
       expect(
         ahead,
-        greaterThanOrEqualTo(-behind - eps),
+        greaterThanOrEqualTo(-behind - decisionLag - eps),
         reason:
-            'never more than $behind ticks behind the newest snapshot '
+            'never more than $behind ticks (plus the decision lag) behind the newest snapshot '
             '(t=${s.time.toStringAsFixed(3)})',
       );
     }
@@ -50,12 +58,12 @@ void main() {
 
   group('your own snake', () {
     test(
-      'steady snapshots: exactly the server speed, peaking a tick ahead',
+      'steady snapshots: exactly the server speed, never past the next tick',
       () {
         final run = play(
           deliveries(ticks: 60, tickMsAt: (_) => 300, jitterMs: 0),
         );
-        final m = MotionStats(run.samples, (s) => s.localX);
+        final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
         expect(m.minStep, greaterThan(0));
         expect(m.maxStepRatio, lessThan(1.02));
         expect(m.longestStall, 0);
@@ -74,7 +82,7 @@ void main() {
             seed: seed,
           ),
         );
-        final m = MotionStats(run.samples, (s) => s.localX);
+        final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
         expect(m.minStep, greaterThan(0), reason: 'seed $seed: $m');
         expect(m.maxStepRatio, lessThan(1.25), reason: 'seed $seed: $m');
         expect(m.longestStall, 0, reason: 'seed $seed: $m');
@@ -96,7 +104,7 @@ void main() {
             seed: seed,
           ),
         );
-        final m = MotionStats(run.samples, (s) => s.localX);
+        final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
         expect(m.minStep, greaterThanOrEqualTo(0), reason: 'seed $seed: $m');
         expect(m.maxStepRatio, lessThan(1.25), reason: 'seed $seed: $m');
         expect(m.longestStall, lessThan(.25), reason: 'seed $seed: $m');
@@ -117,7 +125,7 @@ void main() {
               : Delivery(d.snapshot, d.at < late ? late : d.at),
       ];
       final run = play(plan);
-      final m = MotionStats(run.samples, (s) => s.localX);
+      final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
       expect(m.minStep, greaterThanOrEqualTo(0), reason: '$m');
       // Catching up runs faster for a while, but nothing like a jump.
       expect(m.maxStepRatio, lessThan(1.4), reason: '$m');
@@ -132,7 +140,7 @@ void main() {
       final run = play(
         deliveries(ticks: 150, tickMsAt: (_) => 200, jitterMs: 100),
       );
-      final m = MotionStats(run.samples, (s) => s.localX);
+      final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
       expect(m.minStep, greaterThan(0), reason: '$m');
       expect(m.maxStepRatio, lessThan(1.25), reason: '$m');
       expect(m.longestStall, 0, reason: '$m');
@@ -142,7 +150,7 @@ void main() {
     test('the speed ramp changes the tick mid-match without a hitch', () {
       int tickMs(int tick) => tick < 50 ? 300 : (tick < 90 ? 250 : 200);
       final run = play(deliveries(ticks: 140, tickMsAt: tickMs, jitterMs: 100));
-      final m = MotionStats(run.samples, (s) => s.localX);
+      final m = MotionStats(run.samples, (s) => s.localX, after: kickoff);
       expect(m.minStep, greaterThan(0), reason: '$m');
       expect(m.maxStepRatio, lessThan(1.25), reason: '$m');
       expect(m.longestStall, 0, reason: '$m');
@@ -169,7 +177,7 @@ void main() {
         final after = run.samples.where((s) => s.newestTick >= 60).toList();
         // The very first frame after the jump is on the new stretch...
         expect(after.first.localX, greaterThanOrEqualTo(headXAt(60) + .5 - .5));
-        expect(after.first.localTick, greaterThanOrEqualTo(60 - eps));
+        expect(after.first.localTick, greaterThanOrEqualTo(60 - decisionLag - eps));
         // ...nothing was drawn in between...
         for (final s in run.samples) {
           final x = s.localX!;
@@ -177,7 +185,7 @@ void main() {
           expect(inGap, isFalse, reason: 'no slide across the gap at $x');
         }
         // ...and from there it is smooth again.
-        final m = MotionStats(after, (s) => s.localX);
+        final m = MotionStats(after, (s) => s.localX, after: kickoff);
         expect(m.minStep, greaterThan(0), reason: '$m');
         expect(m.maxStepRatio, lessThan(1.25), reason: '$m');
         expect(m.longestStall, 0, reason: '$m');
@@ -197,7 +205,7 @@ void main() {
       run.runFor(.1);
       expect(
         run.game.localRenderTick,
-        inInclusiveRange(startTick, startTick + 1),
+        inInclusiveRange(startTick - decisionLag, startTick + 1),
       );
       expect(run.game.remoteRenderTick, lessThanOrEqualTo(startTick + eps));
       expect(
@@ -390,11 +398,13 @@ void main() {
             expect(pose.alive, isTrue, reason: 'not yet at t=${s.time}');
           } else {
             expect(pose.alive, isFalse);
-            expect(pose.cells.first.dx, closeTo(headXAt(deathTick) + .5, eps));
+            // At rest where it last stood alive: the death tick's cell is the
+            // one that killed it (see MultiplayerFlameGame._settleDeaths).
+            expect(pose.cells.first.dx, closeTo(headXAt(deathTick - 1) + .5, eps));
           }
           expect(
             pose.cells.first.dx,
-            lessThanOrEqualTo(headXAt(deathTick) + .5 + eps),
+            lessThanOrEqualTo(headXAt(deathTick - 1) + .5 + eps),
           );
         },
       )..start();

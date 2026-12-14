@@ -112,8 +112,7 @@ class ClassicThemeScene extends ThemeScene {
         ).createShader(Rect.fromLTWH(0, 0, s * 1.4, s * 1.4)),
     );
 
-    // 7. Bezel: a dark inner shadow on every edge plus corner falloff, and
-    // a faint lime lip just inside it.
+    // 7. Bezel: a dark inner shadow on every edge plus corner falloff.
     final edge = s * (menu ? .07 : .06);
     final shade = Colors.black.withValues(alpha: menu ? .34 : .26);
     final clear = Colors.black.withValues(alpha: 0);
@@ -138,16 +137,9 @@ class ClassicThemeScene extends ThemeScene {
           stops: const [.6, 1],
         ).createShader(full),
     );
-    if (!menu) {
-      final lip = s * .012;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(full.deflate(lip), Radius.circular(s * .02)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, s / 400)
-          ..color = LB.lime.withValues(alpha: .1),
-      );
-    }
+    // No lime lip inside the board's edge any more: BoardFrame's wall sits
+    // just outside the cells, and a second line a step inside it read as a
+    // box in a box (owner, Dec 2026).
   }
 
   /// The grid cell the screen grid uses at [size] (LB.cell x uiScale for

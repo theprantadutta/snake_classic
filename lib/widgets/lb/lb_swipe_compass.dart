@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/direction.dart';
+import 'package:snake_classic/widgets/lb/lb_cross_pad.dart';
 
 /// One steering input as the player made it: which way, and whether the game
 /// took it (a reversal into your own neck is refused).
@@ -98,130 +99,43 @@ class _LBSwipeCompassState extends State<LBSwipeCompass>
             animation: widget.pressed == null
                 ? _fade
                 : Listenable.merge([_fade, widget.pressed]),
-            builder: (context, _) => CustomPaint(
-              size: Size.square(widget.size),
-              painter: _CompassPainter(
-                cue: widget.cue.value,
-                pressed: widget.pressed?.value,
-                t: _fade.value,
-                off: p.cellOff,
-                lit: p.lime,
-                head: p.head,
-              ),
-            ),
+            builder: (context, _) {
+              final pressed = widget.pressed?.value;
+              final cue = widget.cue.value;
+              // Held: fully lit. A swipe: lit for the first 30%, then fades,
+              // so a tap's flash is long enough to see.
+              final t = _fade.value;
+              final fade = t < .3 ? 1.0 : Curves.easeOut.transform((1 - t) / .7);
+              final Direction? lit;
+              final double amount;
+              Color? color;
+              if (pressed != null) {
+                lit = pressed;
+                amount = 1;
+              } else if (cue != null && fade > 0) {
+                lit = cue.direction;
+                amount = fade;
+                if (cue.rejected) color = LB.bonk;
+              } else {
+                lit = null;
+                amount = 0;
+              }
+              return CustomPaint(
+                size: Size.square(widget.size),
+                painter: LBCrossPadPainter(
+                  palette: p,
+                  lit: lit,
+                  litAmount: amount,
+                  litColor: color,
+                  // The snake's head in the middle, so the shape reads as
+                  // "you".
+                  centre: p.head.withValues(alpha: .7),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
-}
-
-class _CompassPainter extends CustomPainter {
-  _CompassPainter({
-    required this.cue,
-    this.pressed,
-    required this.t,
-    required this.off,
-    required this.lit,
-    required this.head,
-  });
-
-  final LBSwipeCue? cue;
-  final Direction? pressed;
-
-  /// 0 at the swipe, 1 when the cue has faded out.
-  final double t;
-  final Color off;
-  final Color lit;
-  final Color head;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.width / 3;
-    const inset = 3.0;
-    final r = Radius.circular(c * .18);
-    void cell(int col, int row, Color color) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-            col * c + inset,
-            row * c + inset,
-            c - inset * 2,
-            c - inset * 2,
-          ),
-          r,
-        ),
-        Paint()..color = color,
-      );
-    }
-
-    // Centre: the snake's head, always there, so the shape reads as "you".
-    cell(1, 1, head.withValues(alpha: .55));
-
-    final arms = <Direction, (int, int)>{
-      Direction.up: (1, 0),
-      Direction.right: (2, 1),
-      Direction.down: (1, 2),
-      Direction.left: (0, 1),
-    };
-    // Held fully lit for the first 30%, then fades: a tap's flash must be
-    // long enough to see.
-    final fade = t < .3 ? 1.0 : Curves.easeOut.transform((1 - t) / .7);
-    for (final MapEntry(key: dir, value: (col, row)) in arms.entries) {
-      var color = off;
-      var arrow = lit.withValues(alpha: .75);
-      if (pressed == dir) {
-        color = lit;
-        arrow = const Color(0xFF0B1A10);
-      } else if (cue != null && cue!.direction == dir && fade > 0) {
-        final accent = cue!.rejected ? LB.bonk : lit;
-        color = Color.lerp(off, accent, fade)!;
-        arrow = Color.lerp(arrow, const Color(0xFF0B1A10), fade)!;
-      }
-      cell(col, row, color);
-      _arrow(
-        canvas,
-        Offset((col + .5) * c, (row + .5) * c),
-        c * .2,
-        dir,
-        arrow,
-      );
-    }
-  }
-
-  /// A solid triangle pointing [dir], centred on [centre].
-  static void _arrow(
-    Canvas canvas,
-    Offset centre,
-    double r,
-    Direction dir,
-    Color color,
-  ) {
-    final (ax, ay) = switch (dir) {
-      Direction.up => (0.0, -1.0),
-      Direction.down => (0.0, 1.0),
-      Direction.left => (-1.0, 0.0),
-      Direction.right => (1.0, 0.0),
-    };
-    final tip = centre + Offset(ax, ay) * r;
-    final back = centre - Offset(ax, ay) * r * .7;
-    final side = Offset(-ay, ax) * r;
-    canvas.drawPath(
-      Path()
-        ..moveTo(tip.dx, tip.dy)
-        ..lineTo((back + side).dx, (back + side).dy)
-        ..lineTo((back - side).dx, (back - side).dy)
-        ..close(),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CompassPainter old) =>
-      old.t != t ||
-      old.cue != cue ||
-      old.pressed != pressed ||
-      old.off != off ||
-      old.lit != lit ||
-      old.head != head;
 }

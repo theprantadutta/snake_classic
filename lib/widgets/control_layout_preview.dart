@@ -106,7 +106,7 @@ class _ControlLayoutPreviewState extends State<ControlLayoutPreview> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
+                    shape: BoxShape.circle,
                     border: Border.all(color: p.lime.withValues(alpha: .4)),
                   ),
                 ),
@@ -115,11 +115,13 @@ class _ControlLayoutPreviewState extends State<ControlLayoutPreview> {
           ),
         ),
         const SizedBox(height: 10),
-        // Level wall.
+        // The level meter (the real painter, a third of the way to 2).
         SizedBox(
           width: side,
           height: 17,
-          child: CustomPaint(painter: _WallPainter(p.lime)),
+          child: CustomPaint(
+            painter: LBSnakeMeterPainter.level(palette: p, level: 1, progress: .35),
+          ),
         ),
         const SizedBox(height: 4),
         SizedBox(
@@ -129,7 +131,7 @@ class _ControlLayoutPreviewState extends State<ControlLayoutPreview> {
             painter: _BoardPainter(
               board: p.board,
               line: p.lime.withValues(alpha: .09),
-              wall: p.lime.withValues(alpha: .32),
+              wall: p.wall,
               snake: p.lime,
               head: p.head,
               apple: LB.apple,
@@ -169,18 +171,11 @@ class _ControlLayoutPreviewState extends State<ControlLayoutPreview> {
 
   /// Mirrors the gameplay swipe pad.
   Widget _swipePad(BuildContext context, double height) {
-    final p = context.lb;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.lime.withValues(alpha: .03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.lime.withValues(alpha: .14)),
-      ),
-      child: Center(
-        child: LBSwipeCompass(
-          cue: _cue,
-          size: ((height - 20) * .8).clamp(54, 150),
-        ),
+    // No box around it, like the game's own swipe zone.
+    return Center(
+      child: LBSwipeCompass(
+        cue: _cue,
+        size: ((height - 20) * .8).clamp(54, 150),
       ),
     );
   }
@@ -193,31 +188,6 @@ class _ControlLayoutPreviewState extends State<ControlLayoutPreview> {
       borderRadius: BorderRadius.circular(height / 3),
     ),
   );
-}
-
-class _WallPainter extends CustomPainter {
-  _WallPainter(this.lime);
-
-  final Color lime;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const count = 20;
-    final c = size.width / count;
-    for (var i = 0; i < count; i++) {
-      final lit = i < 7;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(i * c + 1, 0, c - 2, size.height - 3),
-          Radius.circular(c * .22),
-        ),
-        Paint()..color = lime.withValues(alpha: lit ? .7 : .12),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WallPainter old) => old.lime != lime;
 }
 
 /// A 20×20 board with a short snake heading toward an apple.
@@ -279,12 +249,17 @@ class _BoardPainter extends CustomPainter {
       c * .32,
       Paint()..color = apple,
     );
-    canvas.drawRect(
-      Offset.zero & size,
+    // The wall one cell-gap outside the cells, rounded like them
+    // (BoardFrame).
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(.5),
+        Radius.circular(c * .28),
+      ),
       Paint()
         ..color = wall
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
+        ..strokeWidth = 1,
     );
   }
 

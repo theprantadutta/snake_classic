@@ -59,7 +59,23 @@ class LocalPrediction {
     required this.facing,
     required this.stalled,
     this.steps = const [],
+    this.decisionLag = 0,
   });
+
+  /// How far, in ticks, the board must draw the local snake behind the
+  /// newest snapshot so that a glide only ever heads into a cell an input
+  /// can no longer change.
+  ///
+  /// An input sent less than a round trip before tick N+1 is due reaches the
+  /// server too late for it; one sent earlier still can. So the step into
+  /// N+1 is only settled `tick_ms − round trip` after snapshot N lands, and
+  /// a glide that starts before then can be re-aimed mid-way: the head
+  /// slides into a cell, then back out of it to make the turn (the
+  /// "overshoot" players reported, Dec 2026). Drawing `1 − rtt/tick_ms`
+  /// ticks behind starts every glide at that moment. A bot match on the
+  /// phone has no round trip, so a whole tick: the same timing as solo,
+  /// which also only glides into cells the game has already decided.
+  final double decisionLag;
 
   /// Tick of the authoritative snapshot [from] was taken from.
   final int baseTick;
@@ -362,7 +378,10 @@ class LocalSnakePredictor {
     }
 
     final heading = directions.first;
+    final tickMs = base.tickMs > 0 ? base.tickMs : 300;
+    final rttTicks = roundTrip.inMicroseconds / 1000.0 / tickMs;
     _prediction = LocalPrediction(
+      decisionLag: (1 - rttTicks).clamp(0.0, 1.0),
       baseTick: base.tick,
       from: me.body,
       to: steps.isEmpty ? me.body : steps.first,

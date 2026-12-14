@@ -101,6 +101,7 @@ class _MultiplayerFlameBoardState extends State<MultiplayerFlameBoard> {
           child: RepaintBoundary(
             child: BoardFrame(
               theme: theme,
+              columns: widget.boardSize,
               child: GameWidget(
                 key: ValueKey('mp-${widget.boardSize}'),
                 game: _game,

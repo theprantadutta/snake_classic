@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/core/di/injection.dart';
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
@@ -231,37 +232,98 @@ class _Side extends StatelessWidget {
   }
 }
 
-/// The split progress row (render 19): one cell per board column, lime for
-/// your share of the combined score, red for the rival's. The scores are on
-/// screen as numbers too, so colour is never the only signal.
-class VersusSplitBar extends StatelessWidget {
-  const VersusSplitBar({super.key, required this.myScore, required this.rivalScore, this.count = 18});
+/// The tug-of-war above the board (Dec 2026 redesign, see [LBMeter]): lime
+/// from your side for your share of the combined score, the rival's red
+/// from theirs, meeting at a bright divider. When someone scores, the
+/// divider eases over and the scorer's side brightens for a moment. The
+/// scores are on screen as numbers too, so colour is never the only signal.
+class VersusSplitBar extends StatefulWidget {
+  const VersusSplitBar({super.key, required this.myScore, required this.rivalScore});
 
   final int myScore;
   final int rivalScore;
-  final int count;
+
+  /// Neither side ever shrinks below this share, so nobody reads as wiped
+  /// out.
+  static const double minShare = .06;
+
+  static double shareOf(int mine, int theirs) {
+    final total = mine + theirs;
+    if (total <= 0) return .5;
+    return (mine / total).clamp(minShare, 1 - minShare).toDouble();
+  }
+
+  @override
+  State<VersusSplitBar> createState() => _VersusSplitBarState();
+}
+
+class _VersusSplitBarState extends State<VersusSplitBar> with TickerProviderStateMixin {
+  late final AnimationController _move = AnimationController(vsync: this, duration: LBMotion.lingering);
+  late final AnimationController _myFlash = AnimationController(vsync: this, duration: LBMotion.slow, value: 1);
+  late final AnimationController _theirFlash = AnimationController(vsync: this, duration: LBMotion.slow, value: 1);
+  late Animation<double> _share = AlwaysStoppedAnimation(VersusSplitBar.shareOf(widget.myScore, widget.rivalScore));
+
+  /// The two snakes' idle slither.
+  late final AnimationController _slither = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (LBMotion.reduced(context)) {
+      _slither.stop();
+    } else if (!_slither.isAnimating) {
+      _slither.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(VersusSplitBar old) {
+    super.didUpdateWidget(old);
+    final reduced = LBMotion.reduced(context);
+    if (widget.myScore > old.myScore && !reduced) _myFlash.forward(from: 0);
+    if (widget.rivalScore > old.rivalScore && !reduced) _theirFlash.forward(from: 0);
+    final target = VersusSplitBar.shareOf(widget.myScore, widget.rivalScore);
+    final from = _share.value;
+    if ((target - from).abs() < 1e-6) return;
+    if (reduced) {
+      _share = AlwaysStoppedAnimation(target);
+      return;
+    }
+    _share = Tween(begin: from, end: target).animate(CurvedAnimation(parent: _move, curve: Curves.easeInOutCubic));
+    _move.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _move.dispose();
+    _myFlash.dispose();
+    _theirFlash.dispose();
+    _slither.dispose();
+    super.dispose();
+  }
+
+  static double _flash(AnimationController c) => c.value >= 1 ? 0 : 1 - Curves.easeOut.transform(c.value);
 
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
-    final total = myScore + rivalScore;
-    // Each side keeps at least one cell so neither ever reads as wiped out.
-    final frac = total == 0
-        ? .5
-        : (myScore / total).clamp(1 / count, (count - 1) / count).toDouble();
     return ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          LBCellsBar(
-            count: count,
-            value: frac + 1e-6,
-            color: p.lime,
-            offColor: LB.rival.withValues(alpha: .55),
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: LBMeter.heightOf(context),
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_move, _myFlash, _theirFlash, _slither]),
+            builder: (context, _) => CustomPaint(
+              painter: LBSnakeMeterPainter.split(
+                palette: p,
+                share: _share.value,
+                wave: _slither.value * 2 * math.pi,
+                leftFlash: _flash(_myFlash),
+                rightFlash: _flash(_theirFlash),
+              ),
+            ),
           ),
-          const SizedBox(height: 3),
-          Container(height: 1, color: p.wall),
-        ],
+        ),
       ),
     );
   }

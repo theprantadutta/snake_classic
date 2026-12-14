@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/design/scenes/scenes.dart';
@@ -10,7 +12,7 @@ import 'package:snake_classic/widgets/lb/scene_menu_motion.dart';
 ///
 /// The grid is painted once into its own layer, so a screen animating above
 /// it never repaints the lines.
-class LBGridBackground extends StatelessWidget {
+class LBGridBackground extends StatefulWidget {
   const LBGridBackground({super.key, required this.child, this.color});
 
   final Widget child;
@@ -24,6 +26,126 @@ class LBGridBackground extends StatelessWidget {
       ThemeScenes.ofPalette(context.lb) != null;
 
   @override
+  State<LBGridBackground> createState() => _LBGridBackgroundState();
+}
+
+/// Where a game board sits inside an [LBGridBackground], and how many cells
+/// it has across: the background grid then takes the board's cell size and
+/// lines, so the squares outside the board run straight into the board's
+/// own (owner, Dec 2026: the board looked out of place on a grid of a
+/// different size). Reported by [LBGridAligned].
+@immutable
+class LBGridAnchor {
+  const LBGridAnchor(this.rect, this.columns);
+
+  /// The board, in the background's own coordinates.
+  final Rect rect;
+  final int columns;
+
+  double get cell => rect.width / columns;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LBGridAnchor && other.rect == rect && other.columns == columns;
+
+  @override
+  int get hashCode => Object.hash(rect, columns);
+}
+
+class _LBGridScope extends InheritedWidget {
+  const _LBGridScope({
+    required this.anchor,
+    required this.paintKey,
+    required super.child,
+  });
+
+  final ValueNotifier<LBGridAnchor?> anchor;
+  final GlobalKey paintKey;
+
+  @override
+  bool updateShouldNotify(_LBGridScope old) => false;
+}
+
+/// Wrap a game board in this to line the background grid up with it: see
+/// [LBGridAnchor]. It measures itself after every layout; outside an
+/// [LBGridBackground] it does nothing.
+class LBGridAligned extends StatefulWidget {
+  const LBGridAligned({super.key, required this.columns, required this.child});
+
+  final int columns;
+  final Widget child;
+
+  @override
+  State<LBGridAligned> createState() => _LBGridAlignedState();
+}
+
+class _LBGridAlignedState extends State<LBGridAligned> {
+  _LBGridScope? _scope;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scope = context.getInheritedWidgetOfExactType<_LBGridScope>();
+  }
+
+  void _measure() {
+    if (!mounted) return;
+    final scope = _scope;
+    final me = context.findRenderObject();
+    final host = scope?.paintKey.currentContext?.findRenderObject();
+    if (scope == null ||
+        me is! RenderBox ||
+        host is! RenderBox ||
+        !me.hasSize ||
+        !host.hasSize ||
+        widget.columns <= 0) {
+      return;
+    }
+    final topLeft = me.localToGlobal(Offset.zero, ancestor: host);
+    final next = LBGridAnchor(topLeft & me.size, widget.columns);
+    if (scope.anchor.value != next) scope.anchor.value = next;
+  }
+
+  @override
+  void dispose() {
+    final scope = _scope;
+    if (scope != null) {
+      // Not during the tree's teardown frame: the notifier may repaint.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        // The background may have gone in the same frame (the whole screen
+        // closed); its notifier is disposed then.
+        if (scope.paintKey.currentContext == null) return;
+        if (scope.anchor.value?.columns == widget.columns) {
+          scope.anchor.value = null;
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // After every layout, so a rotation or a resized banner moves the grid
+    // with the board.
+    SchedulerBinding.instance.addPostFrameCallback((_) => _measure());
+    return widget.child;
+  }
+}
+
+class _LBGridBackgroundState extends State<LBGridBackground> {
+  final ValueNotifier<LBGridAnchor?> _anchor = ValueNotifier(null);
+  final GlobalKey _paintKey = GlobalKey();
+
+  Widget get child => widget.child;
+  Color? get color => widget.color;
+
+  @override
+  void dispose() {
+    _anchor.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Fill the space we are given. The background sizes to its child, and a
     // body that shrink-wraps (a SingleChildScrollView under the Scaffold's
@@ -31,11 +153,15 @@ class LBGridBackground extends StatelessWidget {
     // the bottom quarter of game over on an iPad, with or without a banner
     // (owner, 2026-12-13). Unbounded (inside a scroll or a Column): as before.
     return LayoutBuilder(
-      builder: (context, constraints) => _paint(
-        context,
-        constraints.hasBoundedWidth && constraints.hasBoundedHeight
-            ? SizedBox.expand(child: child)
-            : child,
+      builder: (context, constraints) => _LBGridScope(
+        anchor: _anchor,
+        paintKey: _paintKey,
+        child: _paint(
+          context,
+          constraints.hasBoundedWidth && constraints.hasBoundedHeight
+              ? SizedBox.expand(child: child)
+              : child,
+        ),
       ),
     );
   }
@@ -53,7 +179,8 @@ class LBGridBackground extends StatelessWidget {
         isComplex: true,
         willChange: false,
         child: CustomPaint(
-          painter: _GridPainter(cell: cell, color: p.gridLine),
+          key: _paintKey,
+          painter: _GridPainter(cell: cell, color: p.gridLine, anchor: _anchor),
           isComplex: true,
           willChange: false,
           child: scene.hasMenuMotion
@@ -71,7 +198,8 @@ class LBGridBackground extends StatelessWidget {
     return ColoredBox(
       color: color ?? p.board,
       child: CustomPaint(
-        painter: _GridPainter(cell: cell, color: p.gridLine),
+        key: _paintKey,
+        painter: _GridPainter(cell: cell, color: p.gridLine, anchor: _anchor),
         isComplex: true,
         willChange: false,
         child: child,
@@ -123,16 +251,50 @@ class _ScenePainter extends CustomPainter {
 }
 
 class _GridPainter extends CustomPainter {
-  _GridPainter({required this.cell, required this.color});
+  _GridPainter({required this.cell, required this.color, this.anchor})
+    : super(repaint: anchor);
 
   final double cell;
   final Color color;
+
+  /// A board to line up with ([LBGridAligned]); null: the plain grid.
+  final ValueListenable<LBGridAnchor?>? anchor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1;
+    final a = anchor?.value;
+    if (a != null && a.cell > 2) {
+      // The board's own cell size and lines, carried out to the screen's
+      // edges, each running right up to the board's border (it sits one
+      // cell-gap outside the cells, BoardFrame). Inside, the board draws
+      // its own lines.
+      final pitch = a.cell;
+      final out = pitch * .06 + 1;
+      final r = a.rect;
+      final x0 = r.left % pitch;
+      final y0 = r.top % pitch;
+      const eps = .5;
+      for (var x = x0; x <= size.width; x += pitch) {
+        if (x >= r.left - eps && x <= r.right + eps) {
+          canvas.drawLine(Offset(x, 0), Offset(x, r.top - out), paint);
+          canvas.drawLine(Offset(x, r.bottom + out), Offset(x, size.height), paint);
+        } else {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+        }
+      }
+      for (var y = y0; y <= size.height; y += pitch) {
+        if (y >= r.top - eps && y <= r.bottom + eps) {
+          canvas.drawLine(Offset(0, y), Offset(r.left - out, y), paint);
+          canvas.drawLine(Offset(r.right + out, y), Offset(size.width, y), paint);
+        } else {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+        }
+      }
+      return;
+    }
     // Centre the grid horizontally so the lines line up with content that is
     // centred by sideInset() on tablets; on a 360 dp phone this is 0.
     final x0 = ((size.width % cell) / 2);
@@ -146,5 +308,5 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridPainter old) =>
-      old.cell != cell || old.color != color;
+      old.cell != cell || old.color != color || old.anchor != anchor;
 }
