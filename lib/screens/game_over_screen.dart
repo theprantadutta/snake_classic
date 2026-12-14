@@ -11,6 +11,8 @@ import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/services/notification_service.dart';
 import 'package:snake_classic/widgets/game_mode_picker_sheet.dart';
@@ -209,7 +211,13 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   /// lands after the score + achievement reveals rather than over them.
   void _maybeShowLevelUp() {
     if (_levelUpShown || !mounted) return;
-    final level = _progressionService.pendingLevelUp;
+    // Debug-only: `--dart-define=LB_FORCE_LEVEL_UP=true` opens the dialog on
+    // every game over (as level 7, a 50-coin level) to test it on a device.
+    // It credits nothing itself; only the 2× ad pays. Compiled out of release.
+    final level = _progressionService.pendingLevelUp ??
+        (kDebugMode && const bool.fromEnvironment('LB_FORCE_LEVEL_UP')
+            ? 7
+            : null);
     if (level == null) return;
     _levelUpShown = true;
     _progressionService.clearPendingLevelUp();

@@ -1130,7 +1130,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // Enters once (fade + rise, staggered); rebuilds don't replay it.
               child: LBStaggerIn(
                 index: i,
-                child: _tile(context, tiles[i], tall: tileHL > 3),
+                child: _tile(
+                  context,
+                  tiles[i],
+                  tall: tileHL > 3,
+                  grown: tileHL > 4,
+                ),
               ),
             ),
 
@@ -1215,13 +1220,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Widget _tile(BuildContext context, String id, {bool tall = false}) {
+  Widget _tile(
+    BuildContext context,
+    String id, {
+    bool tall = false,
+    bool grown = false,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     void go() => _enter(context, id);
     switch (id) {
       case 'versus':
         return _HomeTile(
           tall: tall,
+          grown: grown,
           key: HomeWalkthrough.versusKey,
           icon: LBIcon.swords,
           title: l10n.lbHomeVersus,
@@ -1246,6 +1257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ).difference(now);
         return _HomeTile(
           tall: tall,
+          grown: grown,
           key: HomeWalkthrough.dailyChallengesKey,
           icon: LBIcon.calendar,
           title: daily.totalCount == 0
@@ -1275,6 +1287,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final toClaim = bp.claimableRewardCount;
         return _HomeTile(
           tall: tall,
+          grown: grown,
           icon: LBIcon.star,
           title: l10n.lbHomeSeason,
           subtitle: toClaim > 0
@@ -1297,6 +1310,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final best = context.watch<GameSettingsCubit>().state.highScore;
         return _HomeTile(
           tall: tall,
+          grown: grown,
           icon: LBIcon.trophy,
           title: l10n.lbHomeRanks,
           subtitle: _globalRank != null
@@ -1307,6 +1321,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 'store':
         return _HomeTile(
           tall: tall,
+          grown: grown,
           key: HomeWalkthrough.storeKey,
           icon: LBIcon.coin,
           title: l10n.lbHomeStore,
@@ -1332,6 +1347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               );
               return _HomeTile(
                 tall: tall,
+                grown: grown,
                 icon: adsOn ? LBIcon.tv : LBIcon.bolt,
                 title: adsOn ? l10n.lbHomeFreePowerUp : l10n.lbHomePowerUps,
                 subtitle: armed != null
@@ -1700,9 +1716,13 @@ class _HomeTile extends StatelessWidget {
     required this.onTap,
     this.kind = LBBlockKind.outline,
     this.tall = false,
+    this.grown = false,
     this.semanticSubtitle,
     this.progress,
   });
+
+  /// Taller than four rows: a tablet that had spare rows to give the tiles.
+  final bool grown;
 
   /// A thin cell bar under the subtitle (0–1), for tiles whose next reward
   /// is a distance to cover: Season XP to the next tier, dailies done.
@@ -1724,9 +1744,13 @@ class _HomeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     final fg = kind == LBBlockKind.gold ? LB.gold : p.head;
-    // Tablets grow the tiles into the spare rows; the type grows with them
-    // so the words don't float in an empty block. Phones: 1.0, unchanged.
-    final k = _tabletType(context);
+    // The type follows the tile. A tablet that grew the tiles into spare rows
+    // gets 1.4x so the words don't float in an empty block. One that had no
+    // rows to give (an 8-inch tablet with a banner) keeps 1.0: the root
+    // textScaler already enlarges tablet text, and on top of it a two-line
+    // subtitle pressed the title and its last line against the tile's edges
+    // (SM-X115, 2026-12-14). Phones: 1.0, unchanged.
+    final k = grown ? _tabletType(context) : 1.0;
     return LBBlock(
       kind: kind,
       onTap: onTap,

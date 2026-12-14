@@ -242,7 +242,14 @@ class AdService {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
+  /// Debug-only: `--dart-define=LB_FAKE_FREE=true` shows ads to a Pro test
+  /// account, to check layouts with a real (test) banner without signing it
+  /// out. Ads only; Pro perks stay. Compiled out of release builds.
+  static const bool _debugFakeFree =
+      kDebugMode && bool.fromEnvironment('LB_FAKE_FREE');
+
   bool get _isPro {
+    if (_debugFakeFree) return false;
     if (!GetIt.I.isRegistered<PremiumCubit>()) return false;
     return GetIt.I<PremiumCubit>().state.hasPremium;
   }
@@ -1745,6 +1752,9 @@ class AdService {
   static const String placementBattlePassXp = 'bp_xp';
   static const String placementTournamentEntry = 'tournament_entry';
   static const String placementWeeklyQuest2x = 'weekly_quest_2x';
+
+  /// Level-up dialog: "2× COINS · AD" pays the level's coins once more.
+  static const String placementLevelUp2x = 'level_up_2x';
 
   /// "Try it for a day": two of these unlock a premium cosmetic for 24 h.
   static const String placementCosmeticTrial = 'cosmetic_trial';
