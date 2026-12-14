@@ -1187,6 +1187,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get storePreview => 'معاينة';
+
+  @override
+  String get storePreviewTitle => 'معاينة';
+
+  @override
+  String get storePreviewInGame => 'في اللعبة';
+
+  @override
+  String get storePreviewHome => 'الرئيسية';
+
+  @override
+  String get storePreviewNote =>
+      'مجرد نظرة. لا شيء يتغير حتى تشتريه أو تطبّقه.';
+
+  @override
   String storeTrialAgainIn(int days) {
     return 'جرّبه مجددًا بعد $days ي';
   }

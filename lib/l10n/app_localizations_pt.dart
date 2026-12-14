@@ -1208,6 +1208,22 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get storePreview => 'Pré-visualizar';
+
+  @override
+  String get storePreviewTitle => 'Pré-visualização';
+
+  @override
+  String get storePreviewInGame => 'No jogo';
+
+  @override
+  String get storePreviewHome => 'Início';
+
+  @override
+  String get storePreviewNote =>
+      'Só uma espiada. Nada muda até você comprar ou aplicar.';
+
+  @override
   String storeTrialAgainIn(int days) {
     return 'Tente de novo em $days d';
   }

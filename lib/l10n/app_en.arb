@@ -603,6 +603,26 @@
       }
     }
   },
+  "storePreview": "Preview",
+  "@storePreview": {
+    "description": "Store link under a theme: opens a full-screen look at it without equipping it"
+  },
+  "storePreviewTitle": "Preview",
+  "@storePreviewTitle": {
+    "description": "Small label above the theme name on the theme preview screen"
+  },
+  "storePreviewInGame": "In game",
+  "@storePreviewInGame": {
+    "description": "Theme preview tab: how a game looks in this theme"
+  },
+  "storePreviewHome": "Home",
+  "@storePreviewHome": {
+    "description": "Theme preview tab: how Home looks in this theme"
+  },
+  "storePreviewNote": "Just a look. Nothing changes until you buy or apply it.",
+  "@storePreviewNote": {
+    "description": "Theme preview footnote: the preview does not equip or unlock anything"
+  },
   "storeTrialAgainIn": "Try again in {days} d",
   "@storeTrialAgainIn": {
     "description": "Store button under a cosmetic whose free trial was used in the last 7 days: days until it can be tried again, rounded up",

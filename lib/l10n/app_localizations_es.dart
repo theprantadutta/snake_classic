@@ -1212,6 +1212,22 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get storePreview => 'Vista previa';
+
+  @override
+  String get storePreviewTitle => 'Vista previa';
+
+  @override
+  String get storePreviewInGame => 'En partida';
+
+  @override
+  String get storePreviewHome => 'Inicio';
+
+  @override
+  String get storePreviewNote =>
+      'Solo un vistazo. Nada cambia hasta que lo compres o lo apliques.';
+
+  @override
   String storeTrialAgainIn(int days) {
     return 'Pruébalo de nuevo en $days d';
   }

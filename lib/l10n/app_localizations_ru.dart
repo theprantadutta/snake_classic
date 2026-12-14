@@ -1197,6 +1197,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get storePreview => 'Предпросмотр';
+
+  @override
+  String get storePreviewTitle => 'Предпросмотр';
+
+  @override
+  String get storePreviewInGame => 'В игре';
+
+  @override
+  String get storePreviewHome => 'Главная';
+
+  @override
+  String get storePreviewNote =>
+      'Просто посмотреть. Ничего не изменится, пока ты не купишь или не применишь тему.';
+
+  @override
   String storeTrialAgainIn(int days) {
     return 'Снова через $days дн.';
   }

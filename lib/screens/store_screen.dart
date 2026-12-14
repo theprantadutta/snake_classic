@@ -38,6 +38,7 @@ import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_pro_parts.dart';
+import 'package:snake_classic/widgets/lb_screens/store/theme_preview.dart';
 
 /// The store (Living Board screens 14/15).
 ///
@@ -1420,6 +1421,25 @@ class _StoreScreenState extends State<StoreScreen>
         ),
       );
     }
+    // "Preview": a full-screen look without equipping it. Not for the
+    // theme already on (the player is looking at it).
+    if (!isActive) {
+      featuredAction = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          featuredAction,
+          LBTextAction(
+            key: ValueKey('theme-preview-${TemporaryGrant.themeGrantId(target)}'),
+            label: l10n.storePreview,
+            icon: LBIcon.eye,
+            alignment: Alignment.centerLeft,
+            minHeight: 40,
+            onTap: () => _openThemePreview(target),
+          ),
+        ],
+      );
+    }
     final trialFootnote = isTemporary
         ? temporaryUnlockFootnote(
             l10n,
@@ -1453,6 +1473,66 @@ class _StoreScreenState extends State<StoreScreen>
           ? l10n.lbOrFreeWithPro
           : null),
     );
+  }
+
+  /// Opens the theme preview and carries out what the player chose there.
+  ///
+  /// The preview only reports a choice. Everything is checked again here,
+  /// against the state at the moment the preview closed, and done through
+  /// the same paths as the store's own buttons: a purchase still asks for
+  /// confirmation and goes through the store; APPLY only for a theme the
+  /// player really has (owned, Pro, or on a running trial) and that is
+  /// available now. Anything else does nothing.
+  Future<void> _openThemePreview(GameTheme target) async {
+    final l10n = AppLocalizations.of(context)!;
+    final premium = context.read<PremiumCubit>().state;
+    final current = context.read<ThemeCubit>().state.currentTheme;
+    final productId = _productIdForTheme(target);
+    final pending =
+        productId != null && _pendingProductIds.contains(productId);
+
+    ThemePreviewAction? action;
+    if (pending || current == target) {
+      action = null;
+    } else if (premium.isThemeUnlocked(target)) {
+      action = ThemePreviewAction(
+        choice: ThemePreviewChoice.apply,
+        label: l10n.storePillApply,
+        kind: LBBlockKind.fill,
+      );
+    } else if (productId != null) {
+      final price = PurchaseService().getStorePriceOrDefault(
+        productId,
+        1.99,
+        localeTag: Localizations.localeOf(context).toLanguageTag(),
+      );
+      action = ThemePreviewAction(
+        choice: ThemePreviewChoice.buy,
+        label: l10n.lbBuyPrice(price),
+        kind: LBBlockKind.goldFill,
+      );
+    }
+
+    final choice = await showThemePreview(
+      context,
+      theme: target,
+      action: action,
+    );
+    if (choice == null || !mounted) return;
+
+    final now = context.read<PremiumCubit>().state;
+    setState(() => _focusTheme = target);
+    switch (choice) {
+      case ThemePreviewChoice.apply:
+        if (!PremiumContent.isThemeAvailable(target)) return;
+        if (!now.isThemeUnlocked(target)) return;
+        await context.read<ThemeCubit>().setTheme(target);
+      case ThemePreviewChoice.buy:
+        if (productId == null) return;
+        if (_pendingProductIds.contains(productId)) return;
+        if (now.isThemePermanentlyUnlocked(target)) return;
+        await _purchaseThemeProduct(productId, target.name);
+    }
   }
 
   /// A featured card's main action with a second one under it (buy under

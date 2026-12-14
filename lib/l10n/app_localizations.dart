@@ -2158,6 +2158,36 @@ abstract class AppLocalizations {
   /// **'{name} is yours for 24 hours!'**
   String storeTrialUnlockedToast(String name);
 
+  /// Store link under a theme: opens a full-screen look at it without equipping it
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get storePreview;
+
+  /// Small label above the theme name on the theme preview screen
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get storePreviewTitle;
+
+  /// Theme preview tab: how a game looks in this theme
+  ///
+  /// In en, this message translates to:
+  /// **'In game'**
+  String get storePreviewInGame;
+
+  /// Theme preview tab: how Home looks in this theme
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get storePreviewHome;
+
+  /// Theme preview footnote: the preview does not equip or unlock anything
+  ///
+  /// In en, this message translates to:
+  /// **'Just a look. Nothing changes until you buy or apply it.'**
+  String get storePreviewNote;
+
   /// Store button under a cosmetic whose free trial was used in the last 7 days: days until it can be tried again, rounded up
   ///
   /// In en, this message translates to:

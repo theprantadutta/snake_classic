@@ -1205,6 +1205,22 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get storePreview => 'झलक';
+
+  @override
+  String get storePreviewTitle => 'झलक';
+
+  @override
+  String get storePreviewInGame => 'खेल में';
+
+  @override
+  String get storePreviewHome => 'होम';
+
+  @override
+  String get storePreviewNote =>
+      'बस एक झलक। जब तक आप इसे खरीदते या लगाते नहीं, कुछ नहीं बदलता।';
+
+  @override
   String storeTrialAgainIn(int days) {
     return '$days दिन में फिर आज़माएँ';
   }
