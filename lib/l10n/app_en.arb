@@ -3924,7 +3924,7 @@
   "@lbCreateRoomLine": {
     "description": "Create room line"
   },
-  "lbHouseSnake": "Nobody brave online? The house snake joins after 30s. It doesn't trash talk.",
+  "lbHouseSnake": "Nobody brave online? The house snake joins after 15s. It doesn't trash talk.",
   "@lbHouseSnake": {
     "description": "Bot opponent note"
   },

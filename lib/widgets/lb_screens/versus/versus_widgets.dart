@@ -20,9 +20,12 @@ class VersusBusyCells extends StatefulWidget {
   State<VersusBusyCells> createState() => _VersusBusyCellsState();
 }
 
-class _VersusBusyCellsState extends State<VersusBusyCells> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+class _VersusBusyCellsState extends State<VersusBusyCells>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
 
   @override
   void dispose() {
@@ -54,7 +57,12 @@ class _VersusBusyCellsState extends State<VersusBusyCells> with SingleTickerProv
 /// Four small cells in a row: a player's colour swatch (lime = you,
 /// red = rival) in the room rows and the match header.
 class VersusPlayerCells extends StatelessWidget {
-  const VersusPlayerCells({super.key, required this.color, this.cell = 7, this.dim = false});
+  const VersusPlayerCells({
+    super.key,
+    required this.color,
+    this.cell = 7,
+    this.dim = false,
+  });
 
   final Color color;
   final double cell;
@@ -90,12 +98,17 @@ class VersusVsChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: LB.gold,
         borderRadius: BorderRadius.circular(5),
-        boxShadow: [BoxShadow(color: LB.gold.withValues(alpha: .35), blurRadius: 10)],
+        boxShadow: [
+          BoxShadow(color: LB.gold.withValues(alpha: .35), blurRadius: 10),
+        ],
       ),
       child: Text(
         label,
-        style: LBText.button(context.lb, color: const Color(0xFF1E1600), size: 12)
-            .copyWith(letterSpacing: 2),
+        style: LBText.button(
+          context.lb,
+          color: const Color(0xFF1E1600),
+          size: 12,
+        ).copyWith(letterSpacing: 2),
       ),
     );
   }
@@ -103,7 +116,12 @@ class VersusVsChip extends StatelessWidget {
 
 /// A quiet uppercase text action (`LEAVE ROOM`), with a 48 dp hit target.
 class VersusTextLink extends StatelessWidget {
-  const VersusTextLink({super.key, required this.label, required this.onTap, this.color});
+  const VersusTextLink({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
 
   final String label;
   final VoidCallback onTap;
@@ -126,8 +144,11 @@ class VersusTextLink extends StatelessWidget {
           child: Center(
             child: Text(
               label.toUpperCase(),
-              style: LBText.button(p, color: color ?? p.inkMuted, size: 12.5)
-                  .copyWith(letterSpacing: 3),
+              style: LBText.button(
+                p,
+                color: color ?? p.inkMuted,
+                size: 12.5,
+              ).copyWith(letterSpacing: 3),
             ),
           ),
         ),
@@ -140,7 +161,12 @@ class VersusTextLink extends StatelessWidget {
 /// the tile keeps its shape and breathes a placeholder, so nothing below it
 /// moves when the fetch lands.
 class VersusRecordTile extends StatelessWidget {
-  const VersusRecordTile({super.key, required this.label, required this.value, this.color});
+  const VersusRecordTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.color,
+  });
 
   final String label;
   final String? value;
@@ -160,7 +186,11 @@ class VersusRecordTile extends StatelessWidget {
           children: [
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label.toUpperCase(), maxLines: 1, style: LBText.label(p)),
+              child: Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                style: LBText.label(p),
+              ),
             ),
             const SizedBox(height: 6),
             SizedBox(
@@ -168,21 +198,25 @@ class VersusRecordTile extends StatelessWidget {
               child: Center(
                 child: value == null
                     ? Container(
-                        width: 30,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: p.cellOff,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      )
-                        .animate(onPlay: (c) => c.repeat(reverse: true))
-                        .fade(begin: .45, end: 1, duration: 700.ms)
+                            width: 30,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: p.cellOff,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          )
+                          .animate(onPlay: (c) => c.repeat(reverse: true))
+                          .fade(begin: .45, end: 1, duration: 700.ms)
                     : FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           value!,
                           maxLines: 1,
-                          style: LBText.value(p, color: color ?? p.ink, size: 22),
+                          style: LBText.value(
+                            p,
+                            color: color ?? p.ink,
+                            size: 22,
+                          ),
                         ),
                       ).animate().fadeIn(duration: 220.ms),
               ),
@@ -196,7 +230,12 @@ class VersusRecordTile extends StatelessWidget {
 
 /// Room code drawn as letter cells (render 18). Pure display.
 class VersusCodeCells extends StatelessWidget {
-  const VersusCodeCells({super.key, required this.code, this.length = 6, this.cellHeight});
+  const VersusCodeCells({
+    super.key,
+    required this.code,
+    this.length = 6,
+    this.cellHeight,
+  });
 
   final String code;
   final int length;
@@ -211,23 +250,26 @@ class VersusCodeCells extends StatelessWidget {
     return Semantics(
       label: code,
       excludeSemantics: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < n; i++)
-            Flexible(
-              child: LBBlock(
-                width: h * .66,
-                height: h,
-                padding: EdgeInsets.zero,
-                alignment: Alignment.center,
-                child: Text(
-                  i < chars.length ? chars[i] : '',
-                  style: LBText.value(p, color: p.lime, size: h * .42),
+      // Letters on soft tiles, not six outlined boxes.
+      child: LBInset(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < n; i++)
+              Flexible(
+                child: LBBlock(
+                  width: h * .66,
+                  height: h,
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.center,
+                  child: Text(
+                    i < chars.length ? chars[i] : '',
+                    style: LBText.value(p, color: p.lime, size: h * .42),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -316,7 +358,9 @@ class _VersusCodeInputState extends State<VersusCodeInput> {
                       keyboardType: TextInputType.visiblePassword,
                       textInputAction: TextInputAction.go,
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                        FilteringTextInputFormatter.allow(
+                          RegExp('[A-Za-z0-9]'),
+                        ),
                         LengthLimitingTextInputFormatter(widget.length),
                       ],
                       onSubmitted: (_) => widget.onGo?.call(),
@@ -333,7 +377,9 @@ class _VersusCodeInputState extends State<VersusCodeInput> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       if (_focus.hasFocus) {
-                        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+                        SystemChannels.textInput.invokeMethod<void>(
+                          'TextInput.show',
+                        );
                       } else {
                         _focus.requestFocus();
                       }
@@ -346,7 +392,9 @@ class _VersusCodeInputState extends State<VersusCodeInput> {
                               height: h - LB.inset * 2,
                               padding: EdgeInsets.zero,
                               alignment: Alignment.center,
-                              selected: focused && i == text.length.clamp(0, widget.length - 1),
+                              selected:
+                                  focused &&
+                                  i == text.length.clamp(0, widget.length - 1),
                               child: Text(
                                 i < text.length ? text[i] : '',
                                 style: LBText.value(p, color: p.lime, size: 20),
@@ -432,13 +480,22 @@ class VersusPlayerRow extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: LBText.button(p, color: dim ? p.inkDim : p.ink, size: 14)
-                            .copyWith(letterSpacing: .6),
+                        style: LBText.button(
+                          p,
+                          color: dim ? p.inkDim : p.ink,
+                          size: 14,
+                        ).copyWith(letterSpacing: .6),
                       ),
                     ),
                     if (isYou) ...[
                       const SizedBox(width: 8),
-                      Text(youLabel, style: LBText.label(p, color: p.lime).copyWith(fontSize: 10)),
+                      Text(
+                        youLabel,
+                        style: LBText.label(
+                          p,
+                          color: p.lime,
+                        ).copyWith(fontSize: 10),
+                      ),
                     ],
                   ],
                 ),
@@ -448,7 +505,9 @@ class VersusPlayerRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.body(p, color: statusColor, size: 11.5)
-                      .copyWith(fontWeight: ready ? FontWeight.w700 : FontWeight.w500),
+                      .copyWith(
+                        fontWeight: ready ? FontWeight.w700 : FontWeight.w500,
+                      ),
                 ),
               ],
             ),
@@ -537,7 +596,11 @@ class VersusReadyCheck extends StatelessWidget {
                 label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: LBText.button(p, color: color, size: 11.5).copyWith(letterSpacing: 2),
+                style: LBText.button(
+                  p,
+                  color: color,
+                  size: 11.5,
+                ).copyWith(letterSpacing: 2),
               ),
             ),
             const SizedBox(width: 12),
@@ -560,8 +623,11 @@ class VersusReadyCheck extends StatelessWidget {
               child: Text(
                 secondsLabel,
                 textAlign: TextAlign.end,
-                style: LBText.button(p, color: urgent ? LB.gold : p.ink, size: 13)
-                    .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                style: LBText.button(
+                  p,
+                  color: urgent ? LB.gold : p.ink,
+                  size: 13,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ),
           ],
@@ -588,9 +654,19 @@ class VersusStatusNote extends StatelessWidget {
         liveRegion: true,
         child: Row(
           children: [
-            if (busy) ...[const VersusBusyCells(cell: 5), const SizedBox(width: 12)],
+            if (busy) ...[
+              const VersusBusyCells(cell: 5),
+              const SizedBox(width: 12),
+            ],
             Expanded(
-              child: Text(text, style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12)),
+              child: Text(
+                text,
+                style: LBText.body(
+                  p,
+                  color: p.ink.withValues(alpha: .8),
+                  size: 12,
+                ),
+              ),
             ),
           ],
         ),
@@ -648,7 +724,11 @@ class VersusCountdownOverlay extends StatelessWidget {
                 const SizedBox(height: 28),
                 Text(
                   value > 0 ? getReadyLabel.toUpperCase() : '',
-                  style: LBText.button(p, color: p.inkMuted, size: 14).copyWith(letterSpacing: 3),
+                  style: LBText.button(
+                    p,
+                    color: p.inkMuted,
+                    size: 14,
+                  ).copyWith(letterSpacing: 3),
                 ),
               ],
             ),

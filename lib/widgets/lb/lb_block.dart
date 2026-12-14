@@ -108,8 +108,35 @@ class LBBlock extends StatefulWidget {
         LBBlockKind.outline || LBBlockKind.dashed || LBBlockKind.sheet => p.head,
       };
 
+  /// True when [context] sits inside another block's content. A block
+  /// drawn there is "inset": no outline, a soft fill, so cards and dialogs
+  /// never show a box inside a box.
+  static bool isInset(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_LBBlockScope>() != null;
+
   @override
   State<LBBlock> createState() => _LBBlockState();
+}
+
+/// Draws every [LBBlock] under [child] inset (soft fill, no outline), as if
+/// it sat inside a card: for rows of small cells (code letters) that would
+/// otherwise read as a row of boxes.
+class LBInset extends StatelessWidget {
+  const LBInset({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _LBBlockScope(child: child);
+}
+
+/// Marks a block's content, so blocks inside it draw inset (see
+/// [LBBlock.isInset]).
+class _LBBlockScope extends InheritedWidget {
+  const _LBBlockScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_LBBlockScope old) => false;
 }
 
 class _LBBlockState extends State<LBBlock> with SingleTickerProviderStateMixin {
@@ -152,6 +179,7 @@ class _LBBlockState extends State<LBBlock> with SingleTickerProviderStateMixin {
     final fg = LBBlock.foregroundOf(widget.kind, p);
     final r = BorderRadius.circular(widget.radius);
     final pulsing = _syncPulse(context);
+    final inset = LBBlock.isInset(context);
 
     Widget content = DefaultTextStyle.merge(
       style: TextStyle(color: fg, fontFamily: LB.font, fontFamilyFallback: LB.fontFallback),
@@ -173,9 +201,10 @@ class _LBBlockState extends State<LBBlock> with SingleTickerProviderStateMixin {
         radius: widget.radius,
         selected: widget.selected,
         accent: widget.accent,
-        glow: !pulsing,
+        glow: !pulsing && !inset,
+        inset: inset,
       ),
-      child: ClipRRect(borderRadius: r, child: content),
+      child: ClipRRect(borderRadius: r, child: _LBBlockScope(child: content)),
     );
 
     // The breathing glow sits behind the block in its own layer, so a pulse
@@ -281,6 +310,7 @@ class _BlockPainter extends CustomPainter {
     required this.selected,
     this.accent,
     this.glow = true,
+    this.inset = false,
   });
 
   final LBBlockKind kind;
@@ -293,11 +323,17 @@ class _BlockPainter extends CustomPainter {
   /// draws a breathing one instead.
   final bool glow;
 
+  /// Drawn inside another block: no outline, a soft fill (see
+  /// [LBBlock.isInset]). Filled kinds stay solid; a selected one gets a
+  /// stronger fill instead of the stroke.
+  final bool inset;
+
   @override
   void paint(Canvas canvas, Size size) {
     final p = palette;
     final rect = Offset.zero & size;
     final rr = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    if (inset && _paintInset(canvas, rr)) return;
     // Inner stroke: deflate by half the stroke so it sits inside the bounds.
     final stroke = rr.deflate(.5);
 
@@ -367,6 +403,27 @@ class _BlockPainter extends CustomPainter {
     }
   }
 
+  /// Inset look for the outlined kinds. Returns false for kinds that keep
+  /// their normal look (filled ones).
+  bool _paintInset(Canvas canvas, RRect rr) {
+    final p = palette;
+    final Color fill = switch (kind) {
+      LBBlockKind.outline => (accent ?? p.lime).withValues(alpha: .10),
+      LBBlockKind.gold => (accent ?? LB.gold).withValues(alpha: .14),
+      LBBlockKind.danger => LB.bonk.withValues(alpha: .16),
+      LBBlockKind.muted => p.lime.withValues(alpha: .05),
+      LBBlockKind.dashed => p.lime.withValues(alpha: .05),
+      LBBlockKind.sheet => p.lime.withValues(alpha: .07),
+      LBBlockKind.fill || LBBlockKind.goldFill => const Color(0x00000000),
+    };
+    if (fill.a == 0) return false;
+    canvas.drawRRect(
+      rr,
+      Paint()..color = selected ? fill.withValues(alpha: (fill.a * 2.4).clamp(0, 1)) : fill,
+    );
+    return true;
+  }
+
   void _stroke(Canvas canvas, RRect rr, Color c) => canvas.drawRRect(
         rr,
         Paint()
@@ -410,5 +467,6 @@ class _BlockPainter extends CustomPainter {
       old.radius != radius ||
       old.selected != selected ||
       old.accent != accent ||
-      old.glow != glow;
+      old.glow != glow ||
+      old.inset != inset;
 }

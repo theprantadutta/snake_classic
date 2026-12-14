@@ -6611,7 +6611,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Nessun coraggioso online? Il serpente della casa entra dopo 30s. Non provoca.';
+      'Nessun coraggioso online? Il serpente della casa entra dopo 15s. Non provoca.';
 
   @override
   String get lbTournamentsLive => 'TORNEI · LIVE';

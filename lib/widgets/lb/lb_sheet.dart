@@ -4,6 +4,7 @@ import 'package:snake_classic/utils/responsive.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/widgets/lb/lb_cells_bar.dart';
+import 'package:snake_classic/widgets/lb/lb_text_action.dart';
 
 /// Opens a Living Board bottom sheet: a `sheet` block docked to the bottom,
 /// a three-cell grab handle, an optional cell-font title and the body.
@@ -142,16 +143,13 @@ Future<T?> showLBDialog<T>({
                     style: LBText.button(p, color: LBBlock.foregroundOf(primaryKind, p), size: 13),
                   ),
                 ),
+                // The way back is text, not a second box.
                 if (secondaryLabel != null)
-                  LBBlock(
-                    kind: LBBlockKind.muted,
-                    height: 46,
-                    alignment: Alignment.center,
+                  LBTextAction(
+                    label: secondaryLabel,
+                    size: 12,
+                    color: p.inkMuted,
                     onTap: onSecondary ?? () => Navigator.of(ctx).pop(),
-                    child: Text(
-                      secondaryLabel.toUpperCase(),
-                      style: LBText.button(p, color: p.inkMuted, size: 12),
-                    ),
                   ),
               ],
             ),

@@ -6565,7 +6565,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'لا أحد شجاع متصل؟ ثعبان الدار ينضم بعد 30 ثانية. ولا يتفوّه بالإهانات.';
+      'لا أحد شجاع متصل؟ ثعبان الدار ينضم بعد 15 ثانية. ولا يتفوّه بالإهانات.';
 
   @override
   String get lbTournamentsLive => 'البطولات · مباشر';

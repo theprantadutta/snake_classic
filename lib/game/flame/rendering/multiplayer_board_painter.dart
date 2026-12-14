@@ -50,8 +50,10 @@ class MultiplayerGridBackgroundPainter extends CustomPainter {
 
     final cellWidth = size.width / boardSize;
     final cellHeight = size.height / boardSize;
+    // A touch quieter than solo's .09: two snakes and two name tags
+    // already fill a Versus board (owner, 2026-12-14).
     final paint = Paint()
-      ..color = palette.lime.withValues(alpha: .09)
+      ..color = palette.lime.withValues(alpha: .07)
       ..strokeWidth = lineWidth;
 
     for (int x = 0; x <= boardSize; x++) {

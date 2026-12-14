@@ -6602,7 +6602,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Nikt odważny online? Po 30 s dołączy nasz domowy wąż. On nie docina.';
+      'Nikt odważny online? Po 15 s dołączy nasz domowy wąż. On nie docina.';
 
   @override
   String get lbTournamentsLive => 'TURNIEJE · NA ŻYWO';

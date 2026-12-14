@@ -11569,7 +11569,7 @@ abstract class AppLocalizations {
   /// Bot opponent note
   ///
   /// In en, this message translates to:
-  /// **'Nobody brave online? The house snake joins after 30s. It doesn\'t trash talk.'**
+  /// **'Nobody brave online? The house snake joins after 15s. It doesn\'t trash talk.'**
   String get lbHouseSnake;
 
   /// Tournaments link

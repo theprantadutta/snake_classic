@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
+import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/widgets/lb/lb_feedback.dart';
 import 'package:snake_classic/widgets/lb/lb_pixel_icon.dart';
@@ -189,13 +190,16 @@ class LBChip extends StatelessWidget {
       LBChipKind.danger => (LB.bonk, LB.bonkFill, LB.bonkStroke),
       LBChipKind.outline => (p.head, p.blockFill, p.blockStroke),
     };
+    // Inside a card or dialog a chip is a soft pill, not another outlined
+    // box (see LBBlock.isInset).
+    final inset = LBBlock.isInset(context);
     return Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: stroke),
+        color: inset ? fg.withValues(alpha: .14) : fill,
+        borderRadius: BorderRadius.circular(inset ? height / 2 : 5),
+        border: inset ? null : Border.all(color: stroke),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

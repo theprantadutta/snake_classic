@@ -1916,7 +1916,7 @@
   "lbGotCodeLine": "Sei lettere. Maiuscole? Non importa. L'amicizia sì.",
   "lbCreateRoom": "CREA STANZA",
   "lbCreateRoomLine": "Invita un amico. O un amico-nemico.",
-  "lbHouseSnake": "Nessun coraggioso online? Il serpente della casa entra dopo 30s. Non provoca.",
+  "lbHouseSnake": "Nessun coraggioso online? Il serpente della casa entra dopo 15s. Non provoca.",
   "lbTournamentsLive": "TORNEI · LIVE",
   "lbTournamentsLine": "Bronzo gratis · Argento e Oro con ingresso",
   "lbRoomTitle": "STANZA",

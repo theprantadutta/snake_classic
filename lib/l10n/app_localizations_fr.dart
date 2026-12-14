@@ -6633,7 +6633,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Personne de courageux en ligne ? Le serpent maison arrive après 30 s. Il ne chambre pas.';
+      'Personne de courageux en ligne ? Le serpent maison arrive après 15 s. Il ne chambre pas.';
 
   @override
   String get lbTournamentsLive => 'TOURNOIS · EN COURS';

@@ -6604,7 +6604,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Ninguém corajoso online? A cobra da casa entra após 30s. Ela não provoca.';
+      'Ninguém corajoso online? A cobra da casa entra após 15s. Ela não provoca.';
 
   @override
   String get lbTournamentsLive => 'TORNEIOS · AO VIVO';

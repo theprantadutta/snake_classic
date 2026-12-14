@@ -1916,7 +1916,7 @@
   "lbGotCodeLine": "Seis letras. Maiúscula não importa. Amizade, talvez.",
   "lbCreateRoom": "CRIAR SALA",
   "lbCreateRoomLine": "Convide um amigo. Ou um inimigo íntimo.",
-  "lbHouseSnake": "Ninguém corajoso online? A cobra da casa entra após 30s. Ela não provoca.",
+  "lbHouseSnake": "Ninguém corajoso online? A cobra da casa entra após 15s. Ela não provoca.",
   "lbTournamentsLive": "TORNEIOS · AO VIVO",
   "lbTournamentsLine": "Bronze grátis · Prata e Ouro com entrada",
   "lbRoomTitle": "SALA",

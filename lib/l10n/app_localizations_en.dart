@@ -6543,7 +6543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Nobody brave online? The house snake joins after 30s. It doesn\'t trash talk.';
+      'Nobody brave online? The house snake joins after 15s. It doesn\'t trash talk.';
 
   @override
   String get lbTournamentsLive => 'TOURNAMENTS · LIVE';

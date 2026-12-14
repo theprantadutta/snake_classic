@@ -6611,7 +6611,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      '¿Nadie valiente en línea? La serpiente de la casa entra a los 30s. No se burla de ti.';
+      '¿Nadie valiente en línea? La serpiente de la casa entra a los 15s. No se burla de ti.';
 
   @override
   String get lbTournamentsLive => 'TORNEOS · EN VIVO';

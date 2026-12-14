@@ -6544,7 +6544,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'कोई बहादुर ऑनलाइन नहीं? 30s बाद घर का साँप आ जाता है। वो ताने नहीं मारता।';
+      'कोई बहादुर ऑनलाइन नहीं? 15s बाद घर का साँप आ जाता है। वो ताने नहीं मारता।';
 
   @override
   String get lbTournamentsLive => 'टूर्नामेंट · लाइव';

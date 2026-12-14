@@ -6589,7 +6589,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lbHouseSnake =>
-      'Смельчаков онлайн нет? Через 30 с зайдёт змейка заведения. Она не дерзит.';
+      'Смельчаков онлайн нет? Через 15 с зайдёт змейка заведения. Она не дерзит.';
 
   @override
   String get lbTournamentsLive => 'ТУРНИРЫ · ИДУТ';

@@ -36,20 +36,26 @@ class LBGridBackground extends StatefulWidget {
 /// different size). Reported by [LBGridAligned].
 @immutable
 class LBGridAnchor {
-  const LBGridAnchor(this.rect, this.columns);
+  const LBGridAnchor(this.rect, this.columns, {this.strength = 1});
 
   /// The board, in the background's own coordinates.
   final Rect rect;
   final int columns;
 
+  /// Multiplies the grid lines' alpha (below 1 = quieter grid).
+  final double strength;
+
   double get cell => rect.width / columns;
 
   @override
   bool operator ==(Object other) =>
-      other is LBGridAnchor && other.rect == rect && other.columns == columns;
+      other is LBGridAnchor &&
+      other.rect == rect &&
+      other.columns == columns &&
+      other.strength == strength;
 
   @override
-  int get hashCode => Object.hash(rect, columns);
+  int get hashCode => Object.hash(rect, columns, strength);
 }
 
 class _LBGridScope extends InheritedWidget {
@@ -70,10 +76,19 @@ class _LBGridScope extends InheritedWidget {
 /// [LBGridAnchor]. It measures itself after every layout; outside an
 /// [LBGridBackground] it does nothing.
 class LBGridAligned extends StatefulWidget {
-  const LBGridAligned({super.key, required this.columns, required this.child});
+  const LBGridAligned({
+    super.key,
+    required this.columns,
+    required this.child,
+    this.strength = 1,
+  });
 
   final int columns;
   final Widget child;
+
+  /// How strong the background grid is while this board is on screen
+  /// (Versus uses a quieter grid).
+  final double strength;
 
   @override
   State<LBGridAligned> createState() => _LBGridAlignedState();
@@ -102,7 +117,11 @@ class _LBGridAlignedState extends State<LBGridAligned> {
       return;
     }
     final topLeft = me.localToGlobal(Offset.zero, ancestor: host);
-    final next = LBGridAnchor(topLeft & me.size, widget.columns);
+    final next = LBGridAnchor(
+      topLeft & me.size,
+      widget.columns,
+      strength: widget.strength,
+    );
     if (scope.anchor.value != next) scope.anchor.value = next;
   }
 
@@ -262,10 +281,12 @@ class _GridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
     final a = anchor?.value;
+    final paint = Paint()
+      ..color = a == null
+          ? color
+          : color.withValues(alpha: color.a * a.strength)
+      ..strokeWidth = 1;
     if (a != null && a.cell > 2) {
       // The board's own cell size and lines, carried out to the screen's
       // edges, each running right up to the board's border (it sits one
@@ -280,7 +301,11 @@ class _GridPainter extends CustomPainter {
       for (var x = x0; x <= size.width; x += pitch) {
         if (x >= r.left - eps && x <= r.right + eps) {
           canvas.drawLine(Offset(x, 0), Offset(x, r.top - out), paint);
-          canvas.drawLine(Offset(x, r.bottom + out), Offset(x, size.height), paint);
+          canvas.drawLine(
+            Offset(x, r.bottom + out),
+            Offset(x, size.height),
+            paint,
+          );
         } else {
           canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
         }
@@ -288,7 +313,11 @@ class _GridPainter extends CustomPainter {
       for (var y = y0; y <= size.height; y += pitch) {
         if (y >= r.top - eps && y <= r.bottom + eps) {
           canvas.drawLine(Offset(0, y), Offset(r.left - out, y), paint);
-          canvas.drawLine(Offset(r.right + out, y), Offset(size.width, y), paint);
+          canvas.drawLine(
+            Offset(r.right + out, y),
+            Offset(size.width, y),
+            paint,
+          );
         } else {
           canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
         }

@@ -864,7 +864,15 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    SizedBox(width: ls, height: ls, child: LBGridAligned(columns: cols, child: board)),
+                    SizedBox(
+                      width: ls,
+                      height: ls,
+                      child: LBGridAligned(
+                        columns: cols,
+                        strength: .75,
+                        child: board,
+                      ),
+                    ),
                     SizedBox(
                       width: ls,
                       height: statusH,
@@ -895,17 +903,18 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
             SizedBox(height: topGap),
             SizedBox(
               width: side,
-              child: VersusSplitBar(
-                myScore: myScore,
-                rivalScore: rivalScore,
-              ),
+              child: VersusSplitBar(myScore: myScore, rivalScore: rivalScore),
             ),
             const SizedBox(height: 4),
             // Swipe recognition is scoped to the board rectangle (and the
             // swipe pad below). It used to wrap the whole column, so a drag
             // starting on the versus header could steer. The board is square;
             // size it HERE, so the frame wraps the playfield exactly.
-            SizedBox(width: side, height: side, child: LBGridAligned(columns: cols, child: board)),
+            SizedBox(
+              width: side,
+              height: side,
+              child: LBGridAligned(columns: cols, strength: .75, child: board),
+            ),
             SizedBox(
               width: side,
               height: statusH,
@@ -1123,7 +1132,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
       padding: EdgeInsets.symmetric(vertical: cell * .4),
       child: Row(
         children: [
-          _lenBlock(length, width: cell * 4),
+          _lenBlock(length, width: cell * 3.4),
           const SizedBox(width: 8),
           Expanded(
             child: manyPlayers
@@ -1132,15 +1141,17 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                 ? const SizedBox.shrink()
                 : Text(
                     gapLine,
-                    maxLines: 1,
+                    // Two lines before an ellipsis: the taunts run long in
+                    // some languages, and a cut-off joke is no joke.
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: LBText.body(p, color: lineColor, size: 11.5),
+                    style: LBText.body(p, color: lineColor, size: 11),
                   ),
           ),
           const SizedBox(width: 8),
           if (swipe)
-            SizedBox(width: cell * 4)
+            SizedBox(width: cell * 3.4)
           else
             _swipeIndicator(maxWidth: cell * 5),
         ],
@@ -1184,32 +1195,33 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
   /// A swipe player's half of the zone: a second swipe surface with the
   /// compass, exactly as in single-player.
   Widget _swipePad(double height) => SwipeControlZone(
-        height: height,
-        onDirection: _handleSwipe,
-        cue: _swipeCue,
-      );
+    height: height,
+    onDirection: _handleSwipe,
+    cue: _swipeCue,
+  );
 
   /// `LEN 4` (render 19).
   Widget _lenBlock(int length, {double? width}) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
-    return LBBlock(
-      width: width,
-      height: context.lbCell * 2.4,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      semanticLabel: '${l10n.mpLength} $length',
+    // Plain text like the solo info row: a box here sat in a row of
+    // other boxes under the board.
+    return Semantics(
+      label: '${l10n.mpLength} $length',
       child: ExcludeSemantics(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            l10n.lbHudLen('$length'),
-            maxLines: 1,
-            style: LBText.button(
-              p,
-              color: p.ink.withValues(alpha: .8),
-              size: 13,
-            ).copyWith(letterSpacing: 2.4),
+        child: SizedBox(
+          width: width,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              l10n.lbHudLen('$length'),
+              maxLines: 1,
+              style: LBText.label(
+                p,
+                color: p.inkMuted,
+              ).copyWith(letterSpacing: 1.6),
+            ),
           ),
         ),
       ),

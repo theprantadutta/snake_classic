@@ -1916,7 +1916,7 @@
   "lbGotCodeLine": "Six lettres. La casse ne compte pas. L'amitié, peut-être.",
   "lbCreateRoom": "CRÉER UN SALON",
   "lbCreateRoomLine": "Invite un ami. Ou un faux ami.",
-  "lbHouseSnake": "Personne de courageux en ligne ? Le serpent maison arrive après 30 s. Il ne chambre pas.",
+  "lbHouseSnake": "Personne de courageux en ligne ? Le serpent maison arrive après 15 s. Il ne chambre pas.",
   "lbTournamentsLive": "TOURNOIS · EN COURS",
   "lbTournamentsLine": "Bronze gratuit · entrées Argent & Or",
   "lbRoomTitle": "SALON",
