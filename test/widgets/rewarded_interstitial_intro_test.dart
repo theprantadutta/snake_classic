@@ -104,6 +104,22 @@ void main() {
     expect(answers, [true]);
   });
 
+  // A player left with 1 s to go and came back (often through an App Open
+  // ad): the ad used to start a second later, before they could choose.
+  testWidgets('coming back restarts the countdown from the top',
+      (tester) async {
+    final answers = await open(tester);
+    await tester.pump(const Duration(seconds: 4));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(minutes: 1));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 4));
+    expect(answers, isEmpty, reason: 'the full 5 s again, not the 1 s left');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(answers, [true]);
+  });
+
   testWidgets('a tap that lands with the card is not an answer',
       (tester) async {
     final answers = await open(tester);

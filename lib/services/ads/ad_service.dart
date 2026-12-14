@@ -235,6 +235,21 @@ class AdService {
   // Set by the game screen; we never cover live/paused gameplay with App Open.
   bool _gameInProgress = false;
 
+  // True from the moment the game-over slot decides to run an ad until it
+  // is done: the rewarded intro and the "ad starting" beat are up, the ad
+  // itself is not yet. App Open must not show in that gap. It once did: a
+  // player left during the intro, came back to an App Open ad over it, and
+  // the intro's countdown then ran out and started a second ad by itself.
+  bool _gameOverAdFlowActive = false;
+
+  // True while the game-over CONTINUE sheet is open. The player is about to
+  // choose an ad of their own; an App Open ad on top of it would be two in
+  // a row.
+  bool _continueSheetOpen = false;
+
+  /// The game-over CONTINUE sheet opened or closed (see [_continueSheetOpen]).
+  void setContinueSheetOpen(bool open) => _continueSheetOpen = open;
+
   SharedPreferences? _prefs;
 
   bool get _isMobile =>
@@ -947,6 +962,30 @@ class AdService {
     Future<bool> Function(GameOverAdFormat format)? confirm,
     VoidCallback? onAdShowing,
   }) async {
+    if (_gameOverAdFlowActive) return false;
+    _gameOverAdFlowActive = true;
+    try {
+      return await _runGameOverAdSlot(
+        onReward: onReward,
+        announced: announced,
+        confirm: confirm,
+        onAdShowing: onAdShowing,
+      );
+    } finally {
+      _gameOverAdFlowActive = false;
+    }
+  }
+
+  /// Whether the game-over ad flow is running (intro, beat or ad).
+  @visibleForTesting
+  bool get gameOverAdFlowActive => _gameOverAdFlowActive;
+
+  Future<bool> _runGameOverAdSlot({
+    VoidCallback? onReward,
+    GameOverAdFormat? announced,
+    Future<bool> Function(GameOverAdFormat format)? confirm,
+    VoidCallback? onAdShowing,
+  }) async {
     if (!forcedAdsEnabled) {
       _logGameOverAd(
           adsEnabled ? GameOverAdReason.removeAds : GameOverAdReason.adsOff);
@@ -985,11 +1024,23 @@ class AdService {
     // interstitial that follows is reported as that choice.
     var shortAd = false;
 
+    // Another full-screen ad shown while the intro or beat was up (an App
+    // Open on a return to the app, say) means the player has just sat
+    // through one: this slot is spent, nothing more plays.
+    final fullScreenBefore = _lastFullScreenAdMs;
+    bool adShownMeanwhile() => _lastFullScreenAdMs != fullScreenBefore;
+
     // Preferred path: rewarded interstitial. Resets the same counter and gap
     // as the plain one, so the slot fires at one cadence regardless of which
     // format filled it.
     if (format == GameOverAdFormat.rewarded) {
-      if (confirm != null && !await confirm(format)) {
+      final watch = confirm == null || await confirm(format);
+      if (adShownMeanwhile()) {
+        _logGameOverAd(GameOverAdReason.fullScreenGap);
+        await prefs.setInt(_kGamesSinceInterstitial, 0);
+        return false;
+      }
+      if (!watch) {
         // The player picked SHORT AD on the intro: they turned down the
         // reward, not the break, and the intro said a short ad plays
         // instead. The plain interstitial takes the slot when it is loaded.
@@ -1038,6 +1089,11 @@ class AdService {
         !await confirm(format)) {
       _logGameOverAd(GameOverAdReason.cancelled);
       await prefs.setInt(_kGamesSinceInterstitial, games);
+      return false;
+    }
+    if (adShownMeanwhile()) {
+      _logGameOverAd(GameOverAdReason.fullScreenGap);
+      await prefs.setInt(_kGamesSinceInterstitial, 0);
       return false;
     }
     final ad = _interstitial;
@@ -1459,7 +1515,12 @@ class AdService {
 
     if (!forcedAdsEnabled) return;
     if (!wasBackground || suppressed) return;
-    if (_fullScreenAdShowing || _gameInProgress) return;
+    if (_fullScreenAdShowing ||
+        _gameInProgress ||
+        _gameOverAdFlowActive ||
+        _continueSheetOpen) {
+      return;
+    }
     // Only on a genuine return after a real break — a quick app-switch never
     // pops an ad. Keep the loaded ad for the next real return.
     final now = DateTime.now().millisecondsSinceEpoch;

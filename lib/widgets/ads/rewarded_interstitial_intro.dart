@@ -88,10 +88,15 @@ class _RewardedInterstitialIntroState extends State<_RewardedInterstitialIntro>
   // The countdown only runs while the player can see it. Left running in the
   // background it would run out unseen and start the ad while the app is not
   // in front, which is neither an informed choice nor a showable ad.
+  //
+  // Back in front it starts again from the top: a player returning from
+  // another app (or from an App Open ad) gets the full time to read it and
+  // choose, instead of an ad that starts a second after they come back.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_resolved) return;
     if (state == AppLifecycleState.resumed) {
+      setState(() => _remaining = widget.seconds);
       _startCountdown();
     } else {
       _timer?.cancel();

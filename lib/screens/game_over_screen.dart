@@ -78,6 +78,9 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   final AudioService _audioService = AudioService();
   bool _levelUpShown = false;
   bool _doubledCoins = false; // once-per-run "watch to double coins" guard
+  // One 2x COINS watch at a time: with two ads pooled, a double-tap used
+  // to play both, one after the other.
+  bool _doublingCoins = false;
   int _doubleBonusCoins = 0; // what the 2× ad granted (floored, see AdRewardFloor)
 
   // Spare height goes to the run chart: lay out once with the base 9 rows,
@@ -774,6 +777,18 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
       return null;
     }
     return () async {
+      if (_doublingCoins || _doubledCoins) return;
+      _doublingCoins = true;
+      try {
+        await _watchDoubleCoinsAd(coins);
+      } finally {
+        _doublingCoins = false;
+      }
+    };
+  }
+
+  Future<void> _watchDoubleCoinsAd(int coins) async {
+    {
       final l10n = AppLocalizations.of(context)!;
       final ads = getIt<AdService>();
       final coinsCubit = context.read<CoinsCubit>();
@@ -818,7 +833,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
           ..hideCurrentSnackBar()
           ..showSnackBar(noAd);
       }
-    };
+    }
   }
 }
 
@@ -1208,7 +1223,13 @@ class _GameOverActionsState extends State<_GameOverActions> {
     final cubit = context.read<GameCubit>();
     if (!cubit.canContinueFromGameOver) return;
     cubit.holdGameOverContinue();
-    final resumed = await showGameOverContinueSheet(context, theme: theme);
+    final ads = getIt<AdService>()..setContinueSheetOpen(true);
+    final bool resumed;
+    try {
+      resumed = await showGameOverContinueSheet(context, theme: theme);
+    } finally {
+      ads.setContinueSheetOpen(false);
+    }
     if (!context.mounted) return;
     if (resumed) {
       context.go(AppRoutes.game);
