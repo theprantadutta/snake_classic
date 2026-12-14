@@ -348,6 +348,7 @@
   "storeTrialOneLeft": "Prova 1 giorno · ancora 1 annuncio",
   "storeTrialHalfToast": "Ancora un annuncio ed è tuo per un giorno.",
   "storeTrialUnlockedToast": "{name} è tuo per 24 ore!",
+  "storeTrialAgainIn": "Riprova tra {days} g",
   "storeTrialEndsIn": "Tuo per altre {hours} h · compralo per tenerlo",
   "bpXpBoostActive": "2× XP · {hours}h rimaste",
   "storeFreeSpeedBoostInventory": "🎉 Scatto di Velocità gratis aggiunto al tuo inventario!",

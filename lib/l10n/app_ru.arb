@@ -348,6 +348,7 @@
   "storeTrialOneLeft": "1 день бесплатно · ещё 1 реклама",
   "storeTrialHalfToast": "Ещё одна реклама — и это твоё на день.",
   "storeTrialUnlockedToast": "{name} — твоё на 24 часа!",
+  "storeTrialAgainIn": "Снова через {days} дн.",
   "storeTrialEndsIn": "Твоё ещё {hours} ч · купи, чтобы оставить",
   "bpXpBoostActive": "×2 опыта · осталось {hours}ч",
   "storeFreeSpeedBoostInventory": "🎉 Бесплатное ускорение добавлено в инвентарь!",

@@ -603,6 +603,15 @@
       }
     }
   },
+  "storeTrialAgainIn": "Try again in {days} d",
+  "@storeTrialAgainIn": {
+    "description": "Store button under a cosmetic whose free trial was used in the last 7 days: days until it can be tried again, rounded up",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "storeTrialEndsIn": "Yours for {hours} more h · buy it to keep it",
   "@storeTrialEndsIn": {
     "description": "Store footnote on a cosmetic worn on a temporary unlock; hours left, rounded up",

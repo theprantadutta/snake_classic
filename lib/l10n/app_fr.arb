@@ -348,6 +348,7 @@
   "storeTrialOneLeft": "Essai 1 jour · encore 1 pub",
   "storeTrialHalfToast": "Encore une pub et il est à toi pour une journée.",
   "storeTrialUnlockedToast": "{name} est à toi pendant 24 heures !",
+  "storeTrialAgainIn": "Réessaie dans {days} j",
   "storeTrialEndsIn": "À toi encore {hours} h · achète-le pour le garder",
   "bpXpBoostActive": "XP ×2 · {hours}h restantes",
   "storeFreeSpeedBoostInventory": "🎉 Boost de Vitesse gratuit ajouté à votre inventaire !",

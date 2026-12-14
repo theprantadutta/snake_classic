@@ -257,4 +257,43 @@ void main() {
       expect(DailyBonusItem.fromLabel(null), isNull);
     });
   });
+
+  group('trial history', () {
+    final t0 = DateTime.utc(2026, 12, 14, 12);
+    const key = 'theme:crystal';
+
+    test('an item is blocked for exactly a week after its trial starts', () {
+      final h = CosmeticTrialHistory.empty.record(key, t0);
+      expect(
+        h.canTry(key, t0.add(const Duration(days: 6, hours: 23))),
+        isFalse,
+      );
+      expect(
+        h.nextAllowed(key, t0.add(const Duration(days: 1))),
+        t0.add(const Duration(days: 7)),
+      );
+      expect(h.canTry(key, t0.add(const Duration(days: 7))), isTrue);
+      expect(h.canTry('skin:golden', t0), isTrue);
+    });
+
+    test('a clock wound back never locks an item past a week from now', () {
+      final h = CosmeticTrialHistory.empty.record(key, t0);
+      final earlier = t0.subtract(const Duration(days: 30));
+      expect(h.nextAllowed(key, earlier), earlier.add(const Duration(days: 7)));
+    });
+
+    test('old entries are dropped when a new trial is recorded', () {
+      final h = CosmeticTrialHistory.empty
+          .record(key, t0)
+          .record('skin:golden', t0.add(const Duration(days: 8)));
+      expect(h.startedAt.keys, ['skin:golden']);
+    });
+
+    test('round-trips through storage; junk decodes to empty', () {
+      final h = CosmeticTrialHistory.empty.record(key, t0);
+      expect(CosmeticTrialHistory.decode(h.encode()).startedAt[key], t0);
+      expect(CosmeticTrialHistory.decode('nope').startedAt, isEmpty);
+      expect(CosmeticTrialHistory.decode(null).startedAt, isEmpty);
+    });
+  });
 }

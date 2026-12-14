@@ -279,3 +279,72 @@ class CosmeticTrialProgress {
     }
   }
 }
+
+/// When each item last started an ad trial, so the same item can be tried
+/// once a week (owner, 2026-12-14: "once a week per item, keep it 2 ads").
+/// Without it two ads a day kept a premium item on forever.
+///
+/// Device-local like every temporary grant: SharedPreferences, never synced.
+/// Clearing app data resets it, which is the same trust level as the
+/// trials themselves.
+class CosmeticTrialHistory {
+  const CosmeticTrialHistory([this.startedAt = const {}]);
+
+  static const CosmeticTrialHistory empty = CosmeticTrialHistory();
+
+  /// How long after a trial STARTS the same item can be tried again.
+  static const Duration cooldown = Duration(days: 7);
+
+  /// [TemporaryGrant.keyFor] → when its last trial started.
+  final Map<String, DateTime> startedAt;
+
+  /// When [itemKey] can be tried again, or null if it can be now.
+  ///
+  /// A start in the future (the device clock was moved back) counts as
+  /// "now", so winding the clock back can't lock an item for longer than
+  /// a week.
+  DateTime? nextAllowed(String itemKey, DateTime now) {
+    final started = startedAt[itemKey];
+    if (started == null) return null;
+    final from = started.isAfter(now) ? now : started;
+    final next = from.add(cooldown);
+    return now.isBefore(next) ? next : null;
+  }
+
+  bool canTry(String itemKey, DateTime now) =>
+      nextAllowed(itemKey, now) == null;
+
+  /// History with [itemKey] started at [at]; entries past their cooldown
+  /// are dropped so the stored map stays small.
+  CosmeticTrialHistory record(String itemKey, DateTime at) {
+    final next = <String, DateTime>{
+      for (final e in startedAt.entries)
+        if (e.key != itemKey && !at.isAfter(e.value.add(cooldown)))
+          e.key: e.value,
+      itemKey: at,
+    };
+    return CosmeticTrialHistory(next);
+  }
+
+  String encode() => jsonEncode({
+    for (final e in startedAt.entries) e.key: e.value.toUtc().toIso8601String(),
+  });
+
+  static CosmeticTrialHistory decode(String? raw) {
+    if (raw == null || raw.isEmpty) return empty;
+    try {
+      final m = jsonDecode(raw);
+      if (m is! Map) return empty;
+      final out = <String, DateTime>{};
+      for (final e in m.entries) {
+        final t = e.value is String
+            ? DateTime.tryParse(e.value as String)
+            : null;
+        if (e.key is String && t != null) out[e.key as String] = t;
+      }
+      return CosmeticTrialHistory(out);
+    } catch (_) {
+      return empty;
+    }
+  }
+}

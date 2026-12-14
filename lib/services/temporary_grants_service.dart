@@ -22,12 +22,14 @@ class TemporaryGrantsService {
 
   static const String _ledgerKey = 'temporary_grants_v1';
   static const String _trialProgressKey = 'cosmetic_trial_progress_v1';
+  static const String _trialHistoryKey = 'cosmetic_trial_history_v1';
 
   final AnalyticsFacade? _analytics;
   final DateTime Function() _clock;
 
   TemporaryGrantLedger _ledger = TemporaryGrantLedger.empty;
   CosmeticTrialProgress? _trialProgress;
+  CosmeticTrialHistory _trialHistory = CosmeticTrialHistory.empty;
   Future<void>? _loading;
   Timer? _expiryTimer;
 
@@ -65,6 +67,23 @@ class TemporaryGrantsService {
       _trialProgress = CosmeticTrialProgress.decode(
         prefs.getString(_trialProgressKey),
       );
+      _trialHistory = CosmeticTrialHistory.decode(
+        prefs.getString(_trialHistoryKey),
+      );
+      // Trials started before the weekly rule existed have no history row:
+      // take their start from the grant itself, so a trial running at
+      // update time still counts.
+      var seeded = false;
+      for (final g in _ledger.grants) {
+        if (g.source != TemporaryGrantSource.adTrial) continue;
+        if (_trialHistory.startedAt.containsKey(g.key)) continue;
+        _trialHistory = _trialHistory.record(
+          g.key,
+          g.expiresAt.subtract(TemporaryGrant.duration),
+        );
+        seeded = true;
+      }
+      if (seeded) await prefs.setString(_trialHistoryKey, _trialHistory.encode());
     } catch (e) {
       AppLogger.warning('TemporaryGrants: could not read the ledger: $e');
     }
@@ -75,6 +94,14 @@ class TemporaryGrantsService {
     await (_loading ??= _readFromPrefs());
     _ledger = _ledger.upsert(grant);
     await _persistLedger();
+    if (grant.source == TemporaryGrantSource.adTrial) {
+      // The week starts when the trial does.
+      _trialHistory = _trialHistory.record(
+        grant.key,
+        grant.expiresAt.subtract(TemporaryGrant.duration),
+      );
+      await _persistTrialHistory();
+    }
     _changes.add(_ledger);
     _armTimer();
     AppLogger.info('TemporaryGrants: granted $grant');
@@ -149,15 +176,24 @@ class TemporaryGrantsService {
         _clock(),
       );
 
+  /// When [kind]/[id] can be tried again, or null if it can be now (once a
+  /// week per item, [CosmeticTrialHistory.cooldown]).
+  DateTime? trialNextAllowed(TemporaryGrantKind kind, String id) =>
+      _trialHistory.nextAllowed(TemporaryGrant.keyFor(kind, id), _clock());
+
   /// The ad trial running now, if any. Only one runs at a time.
   TemporaryGrant? get activeAdTrial => _ledger.activeAdTrial(_clock());
 
   /// Count one completed rewarded ad towards a trial of [kind]/[id] and
   /// return how many have been watched today (1 or 2). Progress resets when
   /// it reaches [CosmeticTrialProgress.adsRequired]; the caller then grants.
+  ///
+  /// Returns 0 and counts nothing while the item is on its weekly cooldown
+  /// (the store hides the button then; this is the backstop).
   Future<int> recordTrialAd(TemporaryGrantKind kind, String id) async {
     await (_loading ??= _readFromPrefs());
     final key = TemporaryGrant.keyFor(kind, id);
+    if (!_trialHistory.canTry(key, _clock())) return 0;
     final next = CosmeticTrialProgress.afterAd(_trialProgress, key, _clock());
     final done = next.adsWatched >= CosmeticTrialProgress.adsRequired;
     _trialProgress = done ? null : next;
@@ -174,6 +210,15 @@ class TemporaryGrantsService {
     }
     _changes.add(_ledger);
     return next.adsWatched;
+  }
+
+  Future<void> _persistTrialHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_trialHistoryKey, _trialHistory.encode());
+    } catch (e) {
+      AppLogger.warning('TemporaryGrants: could not save trial history: $e');
+    }
   }
 
   void dispose() {

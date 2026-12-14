@@ -29,7 +29,8 @@ bool cosmeticTrialAvailable() {
 /// "TRY 1 DAY · 2 ADS": a rewarded ad per tap. Progress (0/2, 1/2) is kept
 /// for the day by [TemporaryGrantsService]; the second completed ad unlocks
 /// the item for 24 hours and puts it on. An ad closed early counts for
-/// nothing.
+/// nothing. Each item can be tried once a week; in between the button
+/// reads "TRY AGAIN IN N D" and does nothing.
 class CosmeticTrialButton extends StatefulWidget {
   const CosmeticTrialButton({
     super.key,
@@ -129,6 +130,17 @@ class _CosmeticTrialButtonState extends State<CosmeticTrialButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Once a week per item: tried in the last 7 days, the button says when
+    // it comes back instead of offering ads that would count for nothing.
+    final next = _grants.trialNextAllowed(widget.kind, widget.id);
+    if (next != null) {
+      final hours = next.difference(_grants.now()).inHours + 1;
+      final days = ((hours + 23) ~/ 24).clamp(1, 7);
+      return StoreActionBlock(
+        label: l10n.storeTrialAgainIn(days),
+        kind: LBBlockKind.muted,
+      );
+    }
     final watched = _grants.trialAdsWatched(widget.kind, widget.id);
     return StoreActionBlock(
       label: watched == 0 ? l10n.storeTrialStart : l10n.storeTrialOneLeft,

@@ -1208,6 +1208,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String storeTrialAgainIn(int days) {
+    return 'Tente de novo em $days d';
+  }
+
+  @override
   String storeTrialEndsIn(int hours) {
     return 'Seu por mais $hours h · compre para manter';
   }

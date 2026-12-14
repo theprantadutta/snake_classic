@@ -348,6 +348,7 @@
   "storeTrialOneLeft": "جرّبه يومًا · إعلان واحد آخر",
   "storeTrialHalfToast": "إعلان واحد آخر ويصبح لك ليوم كامل.",
   "storeTrialUnlockedToast": "{name} لك لمدة 24 ساعة!",
+  "storeTrialAgainIn": "جرّبه مجددًا بعد {days} ي",
   "storeTrialEndsIn": "لك لمدة {hours} س أخرى · اشترِه لتحتفظ به",
   "bpXpBoostActive": "خبرة ×2 · بقي {hours} س",
   "storeFreeSpeedBoostInventory": "🎉 أُضيف تعزيز السرعة المجاني إلى مخزونك!",

@@ -1197,6 +1197,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String storeTrialAgainIn(int days) {
+    return 'Снова через $days дн.';
+  }
+
+  @override
   String storeTrialEndsIn(int hours) {
     return 'Твоё ещё $hours ч · купи, чтобы оставить';
   }

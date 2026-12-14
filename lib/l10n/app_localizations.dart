@@ -2158,6 +2158,12 @@ abstract class AppLocalizations {
   /// **'{name} is yours for 24 hours!'**
   String storeTrialUnlockedToast(String name);
 
+  /// Store button under a cosmetic whose free trial was used in the last 7 days: days until it can be tried again, rounded up
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in {days} d'**
+  String storeTrialAgainIn(int days);
+
   /// Store footnote on a cosmetic worn on a temporary unlock; hours left, rounded up
   ///
   /// In en, this message translates to:
