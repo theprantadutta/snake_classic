@@ -31,6 +31,7 @@ import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/services/purchases/pro_plan_pricing.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/account_upgrade_sheet.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
@@ -466,25 +467,11 @@ class _StoreScreenState extends State<StoreScreen>
   /// buys the selected plan through [_purchaseSubscription].
   Widget _buildProPlanPicker() {
     final l10n = AppLocalizations.of(context)!;
-    final localeTag = Localizations.localeOf(context).toLanguageTag();
-    final monthlyPrice = PurchaseService().getStorePriceOrDefault(
-      ProductIds.snakeClassicProMonthly,
-      4.99,
-      localeTag: localeTag,
-    );
-    final yearlyPrice = PurchaseService().getStorePriceOrDefault(
-      ProductIds.snakeClassicProYearly,
-      49.99,
-      localeTag: localeTag,
-    );
-    // Whatever Play / App Store Connect actually offers on each plan for THIS
-    // user — null when there is none, including for someone who has already
-    // used their trial. Never hardcoded; see PurchaseService.getFreeTrialDays.
-    final monthlyTrial = PurchaseService().getFreeTrialDays(
-      ProductIds.snakeClassicProMonthly,
-    );
-    final yearlyTrial = PurchaseService().getFreeTrialDays(
-      ProductIds.snakeClassicProYearly,
+    // Store prices, the trial each plan really offers THIS user (never
+    // hardcoded; none for someone who used theirs), and yearly's monthly
+    // equivalent and saving. See ProPlanPricing.
+    final pricing = ProPlanPricing.load(
+      localeTag: Localizations.localeOf(context).toLanguageTag(),
     );
     // While either plan is mid-verify, GO PRO and plan switching are
     // disabled so the user can't kick off a second purchase before the
@@ -497,36 +484,17 @@ class _StoreScreenState extends State<StoreScreen>
         ? ProductIds.snakeClassicProYearly
         : ProductIds.snakeClassicProMonthly;
     final title = _proYearly ? l10n.storeYearly : l10n.storeMonthly;
-    final trialDays = _proYearly ? yearlyTrial : monthlyTrial;
+    final trialDays = pricing.trialOf(yearly: _proYearly);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StorePlanRow(
-          monthly: StorePlanBlock(
-            label: l10n.lbMonthly,
-            price: monthlyPrice,
-            line: l10n.lbPerMonth,
-            selected: !_proYearly,
-            trialLabel: monthlyTrial != null
-                ? l10n.storeFreeTrialBadge(monthlyTrial)
-                : null,
-            onTap: anyProPending
-                ? null
-                : () => setState(() => _proYearly = false),
-          ),
-          yearly: StorePlanBlock(
-            label: l10n.lbYearly,
-            price: yearlyPrice,
-            line: l10n.lbPerYearBestValue,
-            selected: _proYearly,
-            trialLabel: yearlyTrial != null
-                ? l10n.storeFreeTrialBadge(yearlyTrial)
-                : null,
-            onTap: anyProPending
-                ? null
-                : () => setState(() => _proYearly = true),
-          ),
+        StoreProPlans(
+          pricing: pricing,
+          yearly: _proYearly,
+          onSelect: anyProPending
+              ? null
+              : (yearly) => setState(() => _proYearly = yearly),
         ),
         StoreGoProButton(
           // "Subscribe" is wrong when the first charge is days away — and
@@ -539,6 +507,7 @@ class _StoreScreenState extends State<StoreScreen>
             l10n.storePlanDisplayName(title),
           ),
         ),
+        StorePlanTerms(pricing: pricing, yearly: _proYearly),
       ],
     );
   }

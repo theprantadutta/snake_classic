@@ -5,6 +5,7 @@ import 'package:snake_classic/presentation/bloc/premium/premium_state.dart'
     show PremiumContent;
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/services/purchases/pro_plan_pricing.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
@@ -227,8 +228,12 @@ class StorePlanBlock extends StatelessWidget {
     required this.line,
     required this.selected,
     this.trialLabel,
+    this.saveLabel,
     this.onTap,
   });
+
+  /// "SAVE 16%" on the yearly block, when the saving is known.
+  final String? saveLabel;
 
   final String label;
 
@@ -257,12 +262,41 @@ class StorePlanBlock extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              label.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LBText.label(p, color: fg.withValues(alpha: .75))
-                  .copyWith(fontSize: 10.5),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LBText.label(p, color: fg.withValues(alpha: .75))
+                        .copyWith(fontSize: 10.5),
+                  ),
+                ),
+                if (saveLabel != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected ? fg : LB.gold,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      saveLabel!,
+                      maxLines: 1,
+                      style: LBText.button(
+                        p,
+                        // Selected: dark chip on the lime fill, lime text.
+                        color: selected
+                            ? p.lime
+                            : LBBlock.foregroundOf(LBBlockKind.goldFill, p),
+                        size: 9.5,
+                      ).copyWith(letterSpacing: .4),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 6),
             FittedBox(
@@ -368,6 +402,94 @@ class StoreGoProButton extends StatelessWidget {
       feedback: false,
       onTap: busyLabel != null ? null : onTap,
       child: child,
+    );
+  }
+}
+
+/// MONTHLY / YEARLY blocks from one [ProPlanPricing]: each plan's store
+/// price and trial, and on the yearly block its monthly equivalent and a
+/// SAVE badge. Shared by the Store's Pro tab and the Pro screen.
+class StoreProPlans extends StatelessWidget {
+  const StoreProPlans({
+    super.key,
+    required this.pricing,
+    required this.yearly,
+    required this.onSelect,
+  });
+
+  final ProPlanPricing pricing;
+
+  /// Whether the yearly plan is the selected one.
+  final bool yearly;
+
+  /// Null while a purchase is verifying: the blocks don't take taps.
+  final ValueChanged<bool>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final monthlyTrial = pricing.monthlyTrialDays;
+    final yearlyTrial = pricing.yearlyTrialDays;
+    final perMonth = pricing.yearlyPerMonth;
+    final save = pricing.yearlySavePercent;
+    return StorePlanRow(
+      monthly: StorePlanBlock(
+        label: l10n.lbMonthly,
+        price: pricing.monthlyPrice,
+        line: l10n.lbPerMonth,
+        selected: !yearly,
+        trialLabel: monthlyTrial != null
+            ? l10n.storeFreeTrialBadge(monthlyTrial)
+            : null,
+        onTap: onSelect == null ? null : () => onSelect!(false),
+      ),
+      yearly: StorePlanBlock(
+        label: l10n.lbYearly,
+        price: pricing.yearlyPrice,
+        line: perMonth != null
+            ? l10n.lbPerYearPerMonth(perMonth)
+            : l10n.lbPerYearBestValue,
+        saveLabel: save != null ? l10n.storeSavePercent(save) : null,
+        selected: yearly,
+        trialLabel: yearlyTrial != null
+            ? l10n.storeFreeTrialBadge(yearlyTrial)
+            : null,
+        onTap: onSelect == null ? null : () => onSelect!(true),
+      ),
+    );
+  }
+}
+
+/// One plain line under GO PRO saying what the selected plan costs and
+/// when: with a trial, the price that follows it and that cancelling before
+/// it ends costs nothing; without, the price and that it renews. Both
+/// stores want the post-trial price right where the player commits.
+class StorePlanTerms extends StatelessWidget {
+  const StorePlanTerms({
+    super.key,
+    required this.pricing,
+    required this.yearly,
+  });
+
+  final ProPlanPricing pricing;
+  final bool yearly;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final price = pricing.priceOf(yearly: yearly);
+    final period = yearly ? l10n.storePerYear : l10n.storePerMonth;
+    final trial = pricing.trialOf(yearly: yearly);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        trial != null
+            ? l10n.storePlanTermsTrial(trial, price, period)
+            : l10n.storePlanTermsRenew(price, period),
+        textAlign: TextAlign.center,
+        style: LBText.body(p, color: p.inkMuted, size: 11),
+      ),
     );
   }
 }

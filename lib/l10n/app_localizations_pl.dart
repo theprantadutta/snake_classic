@@ -1513,6 +1513,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pfDeleteAccount => 'Usuń konto';
 
   @override
+  String get pfDangerZone => 'STREFA ZAGROŻENIA';
+
+  @override
+  String get pfDangerZoneNote =>
+      'Trwale usuwa Twoje konto i postępy. Tego nie da się cofnąć.';
+
+  @override
   String get pfAppleUpgradeSuccess => 'Konto pomyślnie połączone z Apple! 🎉';
 
   @override
@@ -2445,44 +2452,44 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pbActiveSub => 'Masz dostęp do wszystkich funkcji premium';
 
   @override
-  String get pbYourPlan => 'Twoj plan';
+  String get pbYourPlan => 'Twój plan';
 
   @override
-  String get pbPlanMonthly => 'Miesieczny';
+  String get pbPlanMonthly => 'Miesięczny';
 
   @override
   String get pbPlanYearly => 'Roczny';
 
   @override
   String pbRenewsOn(Object date) {
-    return 'Odnawia sie $date';
+    return 'Odnawia się $date';
   }
 
   @override
-  String get pbSwitchToYearly => 'Przejdz na roczny';
+  String get pbSwitchToYearly => 'Przejdź na roczny';
 
   @override
-  String get pbSwitchToMonthly => 'Przejdz na miesieczny';
+  String get pbSwitchToMonthly => 'Przejdź na miesięczny';
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'Startuje dzis. Reszta miesiaca zostanie zaliczona, a Ty oszczedzasz 33% rocznie.';
+      'Startuje dziś. Reszta miesiąca zostanie zaliczona, a rok kosztuje mniej niż 12 miesięcy.';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
-      'Startuje po zakonczeniu oplaconego roku. Dzis nic nie zostanie pobrane.';
+      'Startuje po zakończeniu opłaconego roku. Dziś nic nie zostanie pobrane.';
 
   @override
-  String get pbManageSubscription => 'Zarzadzaj subskrypcja';
+  String get pbManageSubscription => 'Zarządzaj subskrypcją';
 
   @override
-  String get pbManageBlurb => 'Anuluj lub zmien platnosc w sklepie';
+  String get pbManageBlurb => 'Anuluj lub zmień płatność w sklepie';
 
   @override
-  String get pbSwitchedToYearly => 'Przelaczono na roczny';
+  String get pbSwitchedToYearly => 'Przełączono na roczny';
 
   @override
-  String get pbSwitchedToMonthly => 'Miesieczny zacznie sie po tym okresie';
+  String get pbSwitchedToMonthly => 'Miesięczny zacznie się po tym okresie';
 
   @override
   String get pbAllUnlocked => 'To wszystko jest Twoje';
@@ -6961,6 +6968,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'rocznie · najlepsza oferta';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'rocznie\n$perMonth/mies.';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return 'OSZCZĘDZASZ $percent%';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return 'Dni za darmo: $days, potem $price$period. Anuluj przed końcem okresu próbnego, a nic nie zapłacisz.';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, odnawia się automatycznie. Anuluj w dowolnej chwili.';
+  }
 
   @override
   String get lbProAlsoIncluded => 'TAKŻE W ZESTAWIE';

@@ -1516,6 +1516,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pfDeleteAccount => 'Excluir conta';
 
   @override
+  String get pfDangerZone => 'ZONA DE PERIGO';
+
+  @override
+  String get pfDangerZoneNote =>
+      'Exclui sua conta e seu progresso para sempre. Não dá para desfazer.';
+
+  @override
   String get pfAppleUpgradeSuccess =>
       'Conta migrada para a Apple com sucesso! 🎉';
 
@@ -2467,11 +2474,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'Comeca hoje. O restante do mes e creditado e voce economiza 33% por ano.';
+      'Começa hoje. O restante do mês é creditado, e um ano custa menos que 12 meses.';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
-      'Comeca quando seu ano pago terminar. Nada e cobrado hoje.';
+      'Começa quando seu ano pago terminar. Nada é cobrado hoje.';
 
   @override
   String get pbManageSubscription => 'Gerenciar assinatura';
@@ -2484,10 +2491,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pbSwitchedToMonthly =>
-      'O mensal comeca quando este periodo terminar';
+      'O mensal começa quando este período terminar';
 
   @override
-  String get pbAllUnlocked => 'Tudo isto e seu';
+  String get pbAllUnlocked => 'Tudo isto é seu';
 
   @override
   String get pbFeatLucky => 'Sortudo — mais comidas especiais';
@@ -6962,6 +6969,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'por ano · melhor oferta';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'por ano\n$perMonth/mês';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return 'ECONOMIZE $percent%';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return '$days dias grátis, depois $price$period. Cancele antes do fim do teste e você não será cobrado.';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, renova automaticamente. Cancele quando quiser.';
+  }
 
   @override
   String get lbProAlsoIncluded => 'TAMBÉM INCLUI';

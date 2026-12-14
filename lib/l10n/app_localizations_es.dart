@@ -1520,6 +1520,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pfDeleteAccount => 'Eliminar cuenta';
 
   @override
+  String get pfDangerZone => 'ZONA DE PELIGRO';
+
+  @override
+  String get pfDangerZoneNote =>
+      'Elimina tu cuenta y tu progreso para siempre. No se puede deshacer.';
+
+  @override
   String get pfAppleUpgradeSuccess =>
       '¡Cuenta actualizada a Apple con éxito! 🎉';
 
@@ -2470,14 +2477,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'Empieza hoy. Se acredita el resto del mes y ahorras un 33% al ano.';
+      'Empieza hoy. Se acredita el resto del mes y un año cuesta menos que 12 meses.';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
-      'Empieza cuando termine tu ano pagado. Hoy no se cobra nada.';
+      'Empieza cuando termine tu año pagado. Hoy no se cobra nada.';
 
   @override
-  String get pbManageSubscription => 'Gestionar suscripcion';
+  String get pbManageSubscription => 'Gestionar suscripción';
 
   @override
   String get pbManageBlurb => 'Cancela o actualiza el pago en la tienda';
@@ -6970,6 +6977,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'al año · mejor precio';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'al año\n$perMonth/mes';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return 'AHORRA $percent%';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return '$days días gratis, luego $price$period. Cancela antes de que termine la prueba y no se te cobrará.';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, se renueva automáticamente. Cancela cuando quieras.';
+  }
 
   @override
   String get lbProAlsoIncluded => 'TAMBIÉN INCLUYE';

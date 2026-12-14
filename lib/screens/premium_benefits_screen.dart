@@ -7,6 +7,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/services/purchases/pro_plan_pricing.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
@@ -183,7 +184,9 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
         : ProductIds.snakeClassicProMonthly;
     final price = PurchaseService().getStorePriceOrDefault(
       targetProductId,
-      toYearly ? 39.99 : 4.99,
+      toYearly
+          ? ProPlanPricing.yearlyFallbackUsd
+          : ProPlanPricing.monthlyFallbackUsd,
       localeTag: Localizations.localeOf(context).toLanguageTag(),
     );
     final period = toYearly ? l10n.storePerYear : l10n.storePerMonth;
@@ -305,45 +308,12 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
   /// MONTHLY / YEARLY blocks. The selected one is what the bottom button
   /// subscribes to.
   Widget _buildPricingCards(GameTheme theme) {
-    final l10n = AppLocalizations.of(context)!;
-    final localeTag = Localizations.localeOf(context).toLanguageTag();
     // Each block shows its own product's store price and the trial the store
-    // reports for that product — the two plans have different trial lengths.
-    final monthlyTrial = PurchaseService().getFreeTrialDays(
-      ProductIds.snakeClassicProMonthly,
-    );
-    final yearlyTrial = PurchaseService().getFreeTrialDays(
-      ProductIds.snakeClassicProYearly,
-    );
-    return StorePlanRow(
-      monthly: StorePlanBlock(
-        label: l10n.lbMonthly,
-        price: PurchaseService().getStorePriceOrDefault(
-          ProductIds.snakeClassicProMonthly,
-          4.99,
-          localeTag: localeTag,
-        ),
-        line: l10n.lbPerMonth,
-        selected: !_isYearly,
-        trialLabel: monthlyTrial != null
-            ? l10n.storeFreeTrialBadge(monthlyTrial)
-            : null,
-        onTap: () => setState(() => _isYearly = false),
-      ),
-      yearly: StorePlanBlock(
-        label: l10n.lbYearly,
-        price: PurchaseService().getStorePriceOrDefault(
-          ProductIds.snakeClassicProYearly,
-          39.99,
-          localeTag: localeTag,
-        ),
-        line: l10n.lbPerYearBestValue,
-        selected: _isYearly,
-        trialLabel: yearlyTrial != null
-            ? l10n.storeFreeTrialBadge(yearlyTrial)
-            : null,
-        onTap: () => setState(() => _isYearly = true),
-      ),
+    // reports for that product: the two plans can have different trials.
+    return StoreProPlans(
+      pricing: _pricing(),
+      yearly: _isYearly,
+      onSelect: (yearly) => setState(() => _isYearly = yearly),
     );
   }
 
@@ -402,12 +372,17 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
             trialLabel: trialDays != null ? l10n.storeStartFreeTrial : null,
             onTap: _subscribe,
           ),
+          StorePlanTerms(pricing: _pricing(), yearly: _isYearly),
           const SizedBox(height: 6),
           SubscriptionLegalFooter(theme: theme),
         ],
       ),
     );
   }
+
+  ProPlanPricing _pricing() => ProPlanPricing.load(
+    localeTag: Localizations.localeOf(context).toLanguageTag(),
+  );
 
   /// A restore reports purchases from another account itself, once.
   Future<void> _restore() async {

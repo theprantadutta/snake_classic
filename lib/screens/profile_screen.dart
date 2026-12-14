@@ -217,8 +217,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         leading: LBPixelIcon(LBIcon.back, cell: 3, color: p.lime),
         onTap: () => _showSignOutDialog(context),
       ),
-      // App Store Guideline 5.1.1(v): deletion must be initiable in-app
-      // wherever accounts can be created.
+
+      // Its own section, well apart from SIGN OUT: the two used to sit
+      // touching, one mis-tap from the dialog that erases everything (owner,
+      // 2026-12-14). App Store Guideline 5.1.1(v): deletion must be
+      // initiable in-app wherever accounts can be created.
+      SizedBox(height: cell * 2),
+      LBSectionLabel(l10n.pfDangerZone, color: LB.bonk),
+      Padding(
+        // Same inset as the section label above it.
+        padding: const EdgeInsetsDirectional.only(
+          start: LB.blockSpace - LB.inset,
+          end: LB.blockSpace - LB.inset,
+          bottom: 8,
+        ),
+        child: Text(
+          l10n.pfDangerZoneNote,
+          style: LBText.body(p, color: p.inkMuted, size: 12),
+        ),
+      ),
       LBRow(
         title: l10n.pfDeleteAccount,
         kind: LBBlockKind.danger,

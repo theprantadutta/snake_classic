@@ -1523,6 +1523,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pfDeleteAccount => 'Supprimer le compte';
 
   @override
+  String get pfDangerZone => 'ZONE DE DANGER';
+
+  @override
+  String get pfDangerZoneNote =>
+      'Supprime définitivement votre compte et votre progression. Action irréversible.';
+
+  @override
   String get pfAppleUpgradeSuccess =>
       'Compte migré vers Apple avec succès ! 🎉';
 
@@ -2470,35 +2477,35 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pbSwitchToYearly => 'Passer a l annuel';
+  String get pbSwitchToYearly => 'Passer à l\'annuel';
 
   @override
   String get pbSwitchToMonthly => 'Passer au mensuel';
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'Effectif aujourd hui. Le reste du mois est credite et vous economisez 33 % par an.';
+      'Effectif aujourd\'hui. Le reste du mois est crédité, et un an coûte moins que 12 mois.';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
-      'Effectif a la fin de votre annee payee. Rien n est debite aujourd hui.';
+      'Effectif à la fin de votre année payée. Rien n\'est débité aujourd\'hui.';
 
   @override
-  String get pbManageSubscription => 'Gerer l abonnement';
+  String get pbManageSubscription => 'Gérer l\'abonnement';
 
   @override
   String get pbManageBlurb =>
       'Annulez ou modifiez le paiement dans la boutique';
 
   @override
-  String get pbSwitchedToYearly => 'Passe a l annuel';
+  String get pbSwitchedToYearly => 'Passé à l\'annuel';
 
   @override
   String get pbSwitchedToMonthly =>
-      'Le mensuel demarrera a la fin de cette periode';
+      'Le mensuel démarrera à la fin de cette période';
 
   @override
-  String get pbAllUnlocked => 'Tout ceci est a vous';
+  String get pbAllUnlocked => 'Tout ceci est à vous';
 
   @override
   String get pbFeatLucky => 'Chanceux — plus de nourritures spéciales';
@@ -6991,6 +6998,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'par an · meilleure offre';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'par an\n$perMonth/mois';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return '−$percent %';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return '$days jours gratuits, puis $price$period. Annulez avant la fin de l\'essai et vous ne serez pas débité.';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, renouvellement automatique. Annulable à tout moment.';
+  }
 
   @override
   String get lbProAlsoIncluded => 'AUSSI INCLUS';

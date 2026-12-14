@@ -1505,6 +1505,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pfDeleteAccount => 'Удалить аккаунт';
 
   @override
+  String get pfDangerZone => 'ОПАСНАЯ ЗОНА';
+
+  @override
+  String get pfDangerZoneNote =>
+      'Навсегда удаляет аккаунт и весь прогресс. Отменить нельзя.';
+
+  @override
   String get pfAppleUpgradeSuccess => 'Аккаунт успешно привязан к Apple! 🎉';
 
   @override
@@ -2457,7 +2464,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'Начнётся сегодня. Остаток месяца засчитается, и вы сэкономите 33% в год.';
+      'Начнётся сегодня. Остаток месяца засчитается, а год обходится дешевле 12 месяцев.';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
@@ -6949,6 +6956,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'в год · выгоднее всего';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'в год\n$perMonth/мес.';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return 'ВЫГОДА $percent%';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return 'Бесплатных дней: $days, затем $price$period. Отмените до конца пробного периода — плата не спишется.';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, продлевается автоматически. Отменить можно в любой момент.';
+  }
 
   @override
   String get lbProAlsoIncluded => 'ТАКЖЕ ВХОДИТ';

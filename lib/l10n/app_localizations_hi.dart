@@ -1508,6 +1508,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pfDeleteAccount => 'खाता हटाएँ';
 
   @override
+  String get pfDangerZone => 'ख़तरे का क्षेत्र';
+
+  @override
+  String get pfDangerZoneNote =>
+      'आपका खाता और प्रगति हमेशा के लिए मिट जाएगी। इसे वापस नहीं लिया जा सकता।';
+
+  @override
   String get pfAppleUpgradeSuccess => 'Apple खाते में सफलतापूर्वक अपग्रेड! 🎉';
 
   @override
@@ -2453,7 +2460,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pbSwitchToYearlyBlurb =>
-      'आज से लागू। बचा हुआ महीना समायोजित होगा और आप साल में 33% बचाते हैं।';
+      'आज से लागू। बचा हुआ महीना समायोजित होगा, और एक साल 12 महीनों से सस्ता पड़ता है।';
 
   @override
   String get pbSwitchToMonthlyBlurb =>
@@ -6900,6 +6907,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lbPerYearBestValue => 'प्रति वर्ष · सबसे किफ़ायती';
+
+  @override
+  String lbPerYearPerMonth(String perMonth) {
+    return 'प्रति वर्ष\n$perMonth/माह';
+  }
+
+  @override
+  String storeSavePercent(int percent) {
+    return '$percent% बचत';
+  }
+
+  @override
+  String storePlanTermsTrial(int days, String price, String period) {
+    return '$days दिन मुफ़्त, फिर $price$period। ट्रायल ख़त्म होने से पहले रद्द करें, कोई शुल्क नहीं लगेगा।';
+  }
+
+  @override
+  String storePlanTermsRenew(String price, String period) {
+    return '$price$period, अपने आप रिन्यू होता है। कभी भी रद्द करें।';
+  }
 
   @override
   String get lbProAlsoIncluded => 'साथ में शामिल';

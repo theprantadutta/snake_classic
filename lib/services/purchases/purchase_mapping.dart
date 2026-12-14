@@ -297,6 +297,35 @@ String? recurringPriceFromOffers(List<SubscriptionOffer>? offers) {
   return null;
 }
 
+/// The recurring price of a product as a number, with its ISO currency code,
+/// or null when the store did not report one.
+///
+/// Same phase rule as [recurringPriceFromOffers]: on Android a subscription's
+/// first phase can be a free trial, so the amount comes from the recurring
+/// (non-zero) phase. Used to work out a yearly plan's monthly equivalent and
+/// its saving against monthly, never to charge anything.
+({double amount, String currency})? recurringAmount(ProductCommon product) {
+  if (product is ProductSubscriptionAndroid) {
+    for (final offer in _basePlanFirst(product.subscriptionOffers)) {
+      final phases = offer.pricingPhasesAndroid?.pricingPhaseList;
+      if (phases == null) continue;
+      PricingPhaseAndroid? recurring;
+      for (final phase in phases) {
+        if (_micros(phase) > 0) recurring = phase;
+      }
+      if (recurring != null && recurring.priceCurrencyCode.isNotEmpty) {
+        return (
+          amount: _micros(recurring) / 1e6,
+          currency: recurring.priceCurrencyCode,
+        );
+      }
+    }
+  }
+  final price = product.price;
+  if (price == null || price <= 0 || product.currency.isEmpty) return null;
+  return (amount: price, currency: product.currency);
+}
+
 /// Length of the free trial a subscription product actually offers, in
 /// days, or null when the store reports none.
 ///

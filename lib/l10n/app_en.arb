@@ -725,6 +725,11 @@
   "pfAccountManagement": "Account Management",
   "pfSignOut": "Sign Out",
   "pfDeleteAccount": "Delete Account",
+  "pfDangerZone": "DANGER ZONE",
+  "@pfDangerZone": {
+    "description": "Profile: section label above Delete Account, kept apart from Sign Out"
+  },
+  "pfDangerZoneNote": "Permanently deletes your account and progress. This can't be undone.",
   "pfAppleUpgradeSuccess": "Successfully upgraded to Apple account! 🎉",
   "pfAppleIdInUse": "That Apple ID already has an account. Sign out, then sign in with Apple instead.",
   "pfUpgradeFailed": "Failed to upgrade account. Please try again.",
@@ -992,7 +997,7 @@
   "pbRenewsOn": "Renews {date}",
   "pbSwitchToYearly": "Switch to yearly",
   "pbSwitchToMonthly": "Switch to monthly",
-  "pbSwitchToYearlyBlurb": "Starts today. The rest of this month is credited, and you save 33% a year.",
+  "pbSwitchToYearlyBlurb": "Starts today. The rest of this month is credited, and a year costs less than 12 months.",
   "pbSwitchToMonthlyBlurb": "Starts when your paid year ends. Nothing is charged today.",
   "pbManageSubscription": "Manage subscription",
   "pbManageBlurb": "Cancel or update payment in the store",
@@ -4425,6 +4430,37 @@
   "lbPerYearBestValue": "per year · best value",
   "@lbPerYearBestValue": {
     "description": "Store / Pro screen: secondary line under the yearly plan price"
+  },
+  "lbPerYearPerMonth": "per year\n{perMonth}/month",
+  "@lbPerYearPerMonth": {
+    "description": "Store / Pro screen: line under the yearly plan price, with the yearly price spread over 12 months (store-formatted, e.g. $4.17)",
+    "placeholders": {
+      "perMonth": {"type": "String"}
+    }
+  },
+  "storeSavePercent": "SAVE {percent}%",
+  "@storeSavePercent": {
+    "description": "Badge on the yearly plan: how much cheaper it is than 12 monthly payments, rounded down",
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "storePlanTermsTrial": "{days} days free, then {price}{period}. Cancel before the trial ends and you won't be charged.",
+  "@storePlanTermsTrial": {
+    "description": "Under the Start free trial button. period is storePerMonth / storePerYear (e.g. /year)",
+    "placeholders": {
+      "days": {"type": "int"},
+      "price": {"type": "String"},
+      "period": {"type": "String"}
+    }
+  },
+  "storePlanTermsRenew": "{price}{period}, renews automatically. Cancel anytime.",
+  "@storePlanTermsRenew": {
+    "description": "Under the GO PRO button. period is storePerMonth / storePerYear (e.g. /year)",
+    "placeholders": {
+      "price": {"type": "String"},
+      "period": {"type": "String"}
+    }
   },
   "lbProAlsoIncluded": "ALSO INCLUDED",
   "@lbProAlsoIncluded": {

@@ -155,28 +155,30 @@ class _StoreBalanceRowState extends State<StoreBalanceRow>
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: LBRollingNumber(
-                          shown,
-                          format: context.formatInt,
-                          style: LBText.value(p, color: LB.gold, size: 24),
+                // Balance and bonus chip scale down together, and only when
+                // they don't fit: the rigid chip overflowed the tablet's
+                // narrow landscape rail by ~20 px.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      LBRollingNumber(
+                        shown,
+                        format: context.formatInt,
+                        style: LBText.value(p, color: LB.gold, size: 24),
+                      ),
+                      if (widget.bonusLabel != null) ...[
+                        const SizedBox(width: 8),
+                        LBChip(
+                          label: widget.bonusLabel!,
+                          kind: LBChipKind.gold,
+                          height: 20,
                         ),
-                      ),
-                    ),
-                    if (widget.bonusLabel != null) ...[
-                      const SizedBox(width: 8),
-                      LBChip(
-                        label: widget.bonusLabel!,
-                        kind: LBChipKind.gold,
-                        height: 20,
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 2),
                 if (widget.stacked)

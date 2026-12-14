@@ -332,6 +332,7 @@ class PurchaseService {
         AppLogger.warning('Products not found: $missing');
       }
 
+      await _checkIntroEligibility(loaded);
       _products = loaded;
       _queryProductError = null;
       _productsController.add(_products);
@@ -1091,7 +1092,48 @@ class PurchaseService {
   int? getFreeTrialDays(String productId) {
     final product = getProduct(productId);
     if (product == null) return null;
+    // iOS lists the intro offer on the product for EVERYONE; whether this
+    // Apple ID can still get it is a separate question per subscription
+    // group (one trial per group, ever). Android needs no check: Play only
+    // returns the offers the player is eligible for.
+    if (product is ProductSubscriptionIOS) {
+      final group = product.subscriptionGroupIdIOS;
+      if (group == null || _introEligibleByGroup[group] != true) return null;
+    }
     return mapping.freeTrialDays(product);
+  }
+
+  /// Apple's answer per subscription group: can this Apple ID still get the
+  /// intro offer (free trial)? Missing = not asked or the check failed, and
+  /// [getFreeTrialDays] then shows no trial: advertising one Apple won't
+  /// grant would charge a returning player on the spot.
+  final Map<String, bool> _introEligibleByGroup = {};
+
+  Future<void> _checkIntroEligibility(List<ProductCommon> products) async {
+    if (!Platform.isIOS) return;
+    final groups = <String>{
+      for (final p in products)
+        if (p is ProductSubscriptionIOS && p.subscriptionGroupIdIOS != null)
+          p.subscriptionGroupIdIOS!,
+    };
+    for (final group in groups) {
+      try {
+        _introEligibleByGroup[group] = await _iap
+            .isEligibleForIntroOfferIOS(group)
+            .timeout(const Duration(seconds: 5));
+      } catch (e) {
+        _introEligibleByGroup.remove(group);
+        AppLogger.warning('Intro offer eligibility check failed: $e');
+      }
+    }
+  }
+
+  /// The recurring price as a number with its currency code, or null when
+  /// the product hasn't been loaded. See [mapping.recurringAmount].
+  ({double amount, String currency})? getStoreAmount(String productId) {
+    final product = getProduct(productId);
+    if (product == null) return null;
+    return mapping.recurringAmount(product);
   }
 
   /// Days in an ISO-8601 period such as "P3D", "P1W", "P1M" — the shape

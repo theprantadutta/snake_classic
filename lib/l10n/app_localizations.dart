@@ -2692,6 +2692,18 @@ abstract class AppLocalizations {
   /// **'Delete Account'**
   String get pfDeleteAccount;
 
+  /// Profile: section label above Delete Account, kept apart from Sign Out
+  ///
+  /// In en, this message translates to:
+  /// **'DANGER ZONE'**
+  String get pfDangerZone;
+
+  /// No description provided for @pfDangerZoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently deletes your account and progress. This can\'t be undone.'**
+  String get pfDangerZoneNote;
+
   /// No description provided for @pfAppleUpgradeSuccess.
   ///
   /// In en, this message translates to:
@@ -4279,7 +4291,7 @@ abstract class AppLocalizations {
   /// No description provided for @pbSwitchToYearlyBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Starts today. The rest of this month is credited, and you save 33% a year.'**
+  /// **'Starts today. The rest of this month is credited, and a year costs less than 12 months.'**
   String get pbSwitchToYearlyBlurb;
 
   /// No description provided for @pbSwitchToMonthlyBlurb.
@@ -12165,6 +12177,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'per year · best value'**
   String get lbPerYearBestValue;
+
+  /// Store / Pro screen: line under the yearly plan price, with the yearly price spread over 12 months (store-formatted, e.g. $4.17)
+  ///
+  /// In en, this message translates to:
+  /// **'per year\n{perMonth}/month'**
+  String lbPerYearPerMonth(String perMonth);
+
+  /// Badge on the yearly plan: how much cheaper it is than 12 monthly payments, rounded down
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE {percent}%'**
+  String storeSavePercent(int percent);
+
+  /// Under the Start free trial button. period is storePerMonth / storePerYear (e.g. /year)
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days free, then {price}{period}. Cancel before the trial ends and you won\'t be charged.'**
+  String storePlanTermsTrial(int days, String price, String period);
+
+  /// Under the GO PRO button. period is storePerMonth / storePerYear (e.g. /year)
+  ///
+  /// In en, this message translates to:
+  /// **'{price}{period}, renews automatically. Cancel anytime.'**
+  String storePlanTermsRenew(String price, String period);
 
   /// Pro screen: section label above the extra Pro perks (spawn boosts, tournament entries)
   ///
