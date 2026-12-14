@@ -490,6 +490,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             text: l10n.settingsDisplayBatteryNote,
             icon: LBIcon.bolt,
           ),
+        // realme / OPPO Auto refresh mode: the phone overrides the switch.
+        // Not while battery saver explains it already.
+        if (display.heldBackBySystem && !display.throttledByBattery)
+          SettingsNote(
+            text: l10n.settingsDisplaySystemCapNote(
+              settingsFormatHz(display.info!.currentRate),
+            ),
+            icon: LBIcon.eye,
+          ),
         // Serious or worse only (see DisplayState.throttledByHeat).
         if (display.throttledByHeat)
           SettingsNote(

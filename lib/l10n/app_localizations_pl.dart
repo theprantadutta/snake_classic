@@ -350,6 +350,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Częstotliwość, z jaką odświeża się teraz Twój ekran.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Telefon utrzymuje Snake Classic na $rate Hz. Aby pozwolić na więcej, ustaw częstotliwość odświeżania ekranu na Wysoką w ustawieniach wyświetlacza telefonu.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'Oszczędzanie baterii jest włączone, więc ekran może pozostać przy standardowej częstotliwości, dopóki go nie wyłączysz.';
 

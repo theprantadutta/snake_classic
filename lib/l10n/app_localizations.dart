@@ -724,6 +724,12 @@ abstract class AppLocalizations {
   /// **'What your screen is refreshing at right now.'**
   String get settingsDisplayCurrentCaption;
 
+  /// Settings note when the 120 Hz switch is on but the phone's own refresh-rate setting keeps the app at a lower rate (e.g. realme/OPPO Auto mode)
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is keeping Snake Classic at {rate} Hz. To allow more, set your phone\'s screen refresh rate to High in its display settings.'**
+  String settingsDisplaySystemCapNote(String rate);
+
   /// No description provided for @settingsDisplayBatteryNote.
   ///
   /// In en, this message translates to:

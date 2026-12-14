@@ -349,6 +349,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'С какой частотой ваш экран обновляется прямо сейчас.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Телефон держит Snake Classic на $rate Гц. Чтобы разрешить больше, выберите высокую частоту обновления экрана в настройках дисплея телефона.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'Включён режим энергосбережения, поэтому экран может оставаться на стандартной частоте, пока вы его не отключите.';
 

@@ -109,6 +109,7 @@
   },
   "settingsDisplayReading": "جارٍ قراءة شاشتك…",
   "settingsDisplayCurrentCaption": "معدل تحديث شاشتك في الوقت الحالي.",
+  "settingsDisplaySystemCapNote": "هاتفك يُبقي Snake Classic على {rate} هرتز. للسماح بمعدل أعلى، اضبط معدل تحديث الشاشة في إعدادات العرض بهاتفك على «عالٍ».",
   "settingsDisplayBatteryNote": "وضع توفير البطارية مفعّل، لذا قد تبقى شاشتك على المعدل القياسي حتى تُوقفه.",
   "settingsDisplayThermalNote": "جهازك دافئ. قد يبقى على معدل أقل لبعض الوقت حتى يبرد، وهذا أمر طبيعي.",
   "settingsDisplaySingleRateNote": "تعمل هذه الشاشة بمعدل تحديث واحد فقط، لذا لا يوجد ما يمكن تفعيله هنا. اللعبة سلسة بالفعل بأقصى ما يتيحه هذا الجهاز.",

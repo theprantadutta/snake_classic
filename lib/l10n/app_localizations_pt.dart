@@ -350,6 +350,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'A taxa em que sua tela está atualizando agora.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Seu telefone está mantendo o Snake Classic em $rate Hz. Para permitir mais, defina a taxa de atualização da tela como Alta nas configurações de tela do telefone.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'A economia de bateria está ativada, então sua tela pode permanecer na taxa padrão até você desativá-la.';
 

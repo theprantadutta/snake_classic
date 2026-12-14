@@ -350,6 +350,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'What your screen is refreshing at right now.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Your phone is keeping Snake Classic at $rate Hz. To allow more, set your phone\'s screen refresh rate to High in its display settings.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'Battery saver is on, so your display may stay at its standard rate until you turn it off.';
 

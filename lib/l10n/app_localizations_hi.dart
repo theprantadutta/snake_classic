@@ -349,6 +349,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी आपकी स्क्रीन जिस दर पर रिफ़्रेश हो रही है।';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'आपका फ़ोन Snake Classic को $rate Hz पर रख रहा है। ज़्यादा के लिए, फ़ोन की डिस्प्ले सेटिंग में स्क्रीन रिफ़्रेश रेट को High पर सेट करें।';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'बैटरी सेवर चालू है, इसलिए बंद करने तक आपकी स्क्रीन अपनी सामान्य दर पर ही रह सकती है।';
 

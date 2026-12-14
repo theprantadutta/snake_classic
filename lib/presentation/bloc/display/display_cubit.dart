@@ -113,6 +113,13 @@ class DisplayCubit extends Cubit<DisplayState> {
     // preferred mode.
     if (!high) await _cap60(true);
     await refreshInfo();
+    // A mode switch can land a beat after the request; read again so the
+    // readout (and the "held back by your phone" note) reflect where the
+    // panel settled, not where it was mid-switch.
+    if (high) {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      if (!isClosed) await refreshInfo();
+    }
   }
 
   static const _displayChannel = MethodChannel('snake_classic/display');

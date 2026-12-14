@@ -343,6 +343,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'معدل تحديث شاشتك في الوقت الحالي.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'هاتفك يُبقي Snake Classic على $rate هرتز. للسماح بمعدل أعلى، اضبط معدل تحديث الشاشة في إعدادات العرض بهاتفك على «عالٍ».';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'وضع توفير البطارية مفعّل، لذا قد تبقى شاشتك على المعدل القياسي حتى تُوقفه.';
 

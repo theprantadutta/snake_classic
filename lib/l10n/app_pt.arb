@@ -109,6 +109,7 @@
   },
   "settingsDisplayReading": "Lendo sua tela…",
   "settingsDisplayCurrentCaption": "A taxa em que sua tela está atualizando agora.",
+  "settingsDisplaySystemCapNote": "Seu telefone está mantendo o Snake Classic em {rate} Hz. Para permitir mais, defina a taxa de atualização da tela como Alta nas configurações de tela do telefone.",
   "settingsDisplayBatteryNote": "A economia de bateria está ativada, então sua tela pode permanecer na taxa padrão até você desativá-la.",
   "settingsDisplayThermalNote": "Seu dispositivo está quente. Ele pode manter uma taxa menor por um tempo para esfriar, o que é normal.",
   "settingsDisplaySingleRateNote": "Esta tela funciona com uma única taxa de atualização, então não há nada a desbloquear aqui. O jogo já está tão suave quanto é possível neste dispositivo.",

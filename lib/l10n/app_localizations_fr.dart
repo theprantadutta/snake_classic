@@ -352,6 +352,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La fréquence à laquelle votre écran se rafraîchit en ce moment.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Votre téléphone maintient Snake Classic à $rate Hz. Pour aller plus haut, réglez la fréquence de rafraîchissement de l\'écran sur Élevée dans les paramètres d\'affichage du téléphone.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'L’économiseur de batterie est activé, votre écran peut donc rester à sa fréquence standard jusqu’à ce que vous le désactiviez.';
 

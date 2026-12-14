@@ -50,6 +50,20 @@ class DisplayState extends Equatable {
     return t == ThermalState.serious || t == ThermalState.critical;
   }
 
+  /// The player asked for the high rate and the panel can do it, but the
+  /// phone keeps the app at its lowest rate anyway. realme / OPPO "Auto"
+  /// refresh mode ignores every app's request and only lifts apps on its own
+  /// list (Android reports mIgnorePreferredRefreshRate), so the switch
+  /// looked like it did nothing. Saying so beats looking broken.
+  bool get heldBackBySystem {
+    final i = info;
+    if (!highRefreshRateEnabled || i == null || !deviceSupportsHighRate) {
+      return false;
+    }
+    if (i.currentRate <= 0 || i.maxRate <= 61) return false;
+    return i.currentRate < i.maxRate - 1 && i.currentRate <= i.minRate + 1;
+  }
+
   /// A real panel reading that offers nothing above its one rate. False
   /// until the panel has been read, so a 120 Hz phone is never told it is
   /// single-rate.

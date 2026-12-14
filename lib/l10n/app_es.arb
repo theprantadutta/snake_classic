@@ -109,6 +109,7 @@
   },
   "settingsDisplayReading": "Leyendo tu pantalla…",
   "settingsDisplayCurrentCaption": "La frecuencia a la que se actualiza tu pantalla ahora mismo.",
+  "settingsDisplaySystemCapNote": "Tu teléfono mantiene Snake Classic a {rate} Hz. Para permitir más, pon la frecuencia de actualización de la pantalla en Alta en los ajustes de pantalla del teléfono.",
   "settingsDisplayBatteryNote": "El ahorro de batería está activado, así que tu pantalla puede mantenerse en su frecuencia estándar hasta que lo desactives.",
   "settingsDisplayThermalNote": "Tu dispositivo está caliente. Puede mantener una frecuencia más baja durante un rato para enfriarse; es normal.",
   "settingsDisplaySingleRateNote": "Esta pantalla funciona a una sola frecuencia de actualización, así que aquí no hay nada que desbloquear. El juego ya es todo lo fluido que puede ser en este dispositivo.",

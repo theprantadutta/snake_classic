@@ -353,6 +353,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'La frecuencia a la que se actualiza tu pantalla ahora mismo.';
 
   @override
+  String settingsDisplaySystemCapNote(String rate) {
+    return 'Tu teléfono mantiene Snake Classic a $rate Hz. Para permitir más, pon la frecuencia de actualización de la pantalla en Alta en los ajustes de pantalla del teléfono.';
+  }
+
+  @override
   String get settingsDisplayBatteryNote =>
       'El ahorro de batería está activado, así que tu pantalla puede mantenerse en su frecuencia estándar hasta que lo desactives.';
 

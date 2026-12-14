@@ -109,6 +109,7 @@
   },
   "settingsDisplayReading": "Lettura del display…",
   "settingsDisplayCurrentCaption": "La frequenza con cui il tuo schermo si aggiorna in questo momento.",
+  "settingsDisplaySystemCapNote": "Il telefono tiene Snake Classic a {rate} Hz. Per andare oltre, imposta la frequenza di aggiornamento dello schermo su Alta nelle impostazioni del display del telefono.",
   "settingsDisplayBatteryNote": "Il risparmio energetico è attivo, quindi il display potrebbe restare alla frequenza standard finché non lo disattivi.",
   "settingsDisplayThermalNote": "Il dispositivo è caldo. Potrebbe mantenere una frequenza più bassa per un po’ per raffreddarsi: è normale.",
   "settingsDisplaySingleRateNote": "Questo schermo funziona a una sola frequenza di aggiornamento, quindi qui non c’è nulla da sbloccare. Il gioco è già fluido quanto può esserlo su questo dispositivo.",
