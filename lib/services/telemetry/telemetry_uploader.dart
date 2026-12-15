@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:snake_classic/data/daos/telemetry_dao.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/telemetry/install_identity.dart';
+import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/utils/logger.dart';
 
 /// Sends dirty telemetry rows to `POST /telemetry/batch`.
@@ -294,6 +296,11 @@ class TelemetryUploader {
       'design': identity.design,
       'locale': _locale(),
       'installed_at': ?_iso(installedAt),
+      // This platform's forced-ads switch (game tuning forced_ads_ios /
+      // forced_ads_android) when the batch is sent. The dashboard's Ads page
+      // splits sessions by it.
+      'forced_ads': TuningService.instance.current
+          .forcedAdsAllowedOn(defaultTargetPlatform),
       'sessions': [for (final s in sessions) sessionJson(s)],
       'feedback': [for (final f in feedback) feedbackJson(f)],
     };

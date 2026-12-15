@@ -532,6 +532,11 @@ Future<void> _initGameTuning() async {
       installId: installId,
       gamesStarted: gamesStarted,
     );
+    // Baseline for the forced-ads switch (cached document), so a fresh
+    // document that flips it is noticed below.
+    if (getIt.isRegistered<AdService>()) {
+      getIt<AdService>().onForcedAdsSettingChanged();
+    }
     unawaited(
       TuningService.instance
           .refresh(
@@ -543,6 +548,11 @@ Future<void> _initGameTuning() async {
             unawaited(getIt<AnalyticsFacade>().setExperimentVariant(
               TuningService.instance.variantLabel,
             ));
+            // forced_ads_ios / forced_ads_android: applies now, not at the
+            // next launch (drops or re-arms banners, interstitials, App Open).
+            if (getIt.isRegistered<AdService>()) {
+              getIt<AdService>().onForcedAdsSettingChanged();
+            }
             // The fresh document can move or switch off a limited theme's
             // window (sleighther_*): a theme that just stopped existing
             // falls back now, not on the next resume.

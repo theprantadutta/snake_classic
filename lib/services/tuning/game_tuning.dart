@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 /// Game tuning values: pacing, adaptive assist, ad cadence and revive price.
 ///
 /// The backend publishes a JSON document (`GET /game-tuning`, edited on the
@@ -32,6 +34,8 @@ class GameTuning {
     this.dietBerryChance = defaultDietBerryChance,
     this.newPowerUpsEnabled = true,
     this.perkDraftEnabled = false,
+    this.forcedAdsIos = true,
+    this.forcedAdsAndroid = true,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -96,6 +100,22 @@ class GameTuning {
   /// installs.
   final bool perkDraftEnabled;
 
+  /// Forced ads (banner, interstitial, the game-over ad, App Open) per
+  /// platform. Off = none of those on that platform; the opt-in rewarded
+  /// ads (2x coins, revive, ...) stay. Default on: exactly the ads every
+  /// build before this one showed. Owner, Dec 2026: iOS earned ~$1 a month
+  /// in ads, so forced ads there cost ratings for nothing.
+  final bool forcedAdsIos;
+  final bool forcedAdsAndroid;
+
+  /// [forcedAdsIos] / [forcedAdsAndroid] for [platform]; true elsewhere
+  /// (nothing else shows ads).
+  bool forcedAdsAllowedOn(TargetPlatform platform) => switch (platform) {
+        TargetPlatform.iOS => forcedAdsIos,
+        TargetPlatform.android => forcedAdsAndroid,
+        _ => true,
+      };
+
   /// Built-in food rates (Dec 2026 food track): about 1 spawn in 40 is a
   /// golden apple and 1 in 20 a diet berry. Unlike the older knobs these are
   /// the rates this build ships with, so the server can only dial them.
@@ -133,6 +153,8 @@ class GameTuning {
     'diet_berry_chance',
     'new_power_ups_enabled',
     'perk_draft_enabled',
+    'forced_ads_ios',
+    'forced_ads_android',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -174,6 +196,9 @@ class GameTuning {
           _bool(values['new_power_ups_enabled'], d.newPowerUpsEnabled),
       perkDraftEnabled:
           _bool(values['perk_draft_enabled'], d.perkDraftEnabled),
+      forcedAdsIos: _bool(values['forced_ads_ios'], d.forcedAdsIos),
+      forcedAdsAndroid:
+          _bool(values['forced_ads_android'], d.forcedAdsAndroid),
     );
   }
 
@@ -230,7 +255,9 @@ class GameTuning {
       other.goldenAppleChance == goldenAppleChance &&
       other.dietBerryChance == dietBerryChance &&
       other.newPowerUpsEnabled == newPowerUpsEnabled &&
-      other.perkDraftEnabled == perkDraftEnabled;
+      other.perkDraftEnabled == perkDraftEnabled &&
+      other.forcedAdsIos == forcedAdsIos &&
+      other.forcedAdsAndroid == forcedAdsAndroid;
 
   @override
   int get hashCode => Object.hash(
@@ -252,6 +279,8 @@ class GameTuning {
         dietBerryChance,
         newPowerUpsEnabled,
         perkDraftEnabled,
+        forcedAdsIos,
+        forcedAdsAndroid,
       );
 }
 

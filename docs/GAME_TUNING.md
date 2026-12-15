@@ -87,9 +87,21 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `diet_berry_chance` | 0.05 | 0–0.15 (0 = off) |
 | `new_power_ups_enabled` | true | bool (Magnet + Rewind can spawn) |
 | `perk_draft_enabled` | false | bool (pick 1 of 3 perks at levels 5/10/15; experiment `perk_draft_v1`) |
+| `forced_ads_ios` | true | bool (false = no banner / interstitial / App Open on iOS; rewarded stays; builds after 9.1.0) |
+| `forced_ads_android` | true | bool (same, Android; CAUTION: most of the ad income) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |
+
+**Forced-ads switches (Dec 2026).** `forced_ads_ios` / `forced_ads_android`
+turn off the ads nobody asked for (banner, interstitial, App Open) on that
+platform; opt-in rewarded ads (2x coins, revive, ...) stay. Defaults are
+true, so nothing changes until the owner flips one. Only app builds after
+9.1.0 read them. Each telemetry batch carries `forced_ads` (the device's
+effective value when sent; null from older builds), stored as
+`telemetry_sessions.forced_ads`; the dashboard's Ads page compares sessions,
+impressions, rewarded completions and revenue by forced_ads on / off /
+unknown. Android ads are most of the income: be careful with the Android one.
 
 **Versus knobs (server-side, Dec 2026).** The app ignores these; the backend
 reads them (`VersusTuning`). `versus_local_bot` is the kill switch for bot

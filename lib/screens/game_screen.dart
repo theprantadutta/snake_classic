@@ -106,6 +106,12 @@ class _GameScreenState extends State<GameScreen>
     // While the game screen is mounted, suppress App Open ads so backgrounding
     // and returning mid-run never drops a full-screen ad over live/paused play.
     getIt<AdService>().setGameActive(true);
+    // The banner row and this screen's insets both follow
+    // shouldReserveBannerSpace: rebuild with the banner when the forced-ads
+    // switch flips, so they never disagree.
+    getIt<AdService>()
+        .forcedAdsSettingListenable
+        .addListener(_onForcedAdsSettingChanged);
 
     // Note: the status bar is hidden app-wide via WindowInsetsController in
     // MainActivity.kt — no per-screen SystemUiMode tweak needed here. The
@@ -256,11 +262,18 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  void _onForcedAdsSettingChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _autopilot?.stop();
     WidgetsBinding.instance.removeObserver(this);
     getIt<AdService>().setGameActive(false);
+    getIt<AdService>()
+        .forcedAdsSettingListenable
+        .removeListener(_onForcedAdsSettingChanged);
     _keyboardFocusNode.dispose();
     _juiceController.dispose();
     _tutorialController?.dispose();

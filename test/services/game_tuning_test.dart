@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/services/tuning/game_tuning.dart';
@@ -83,6 +84,52 @@ void main() {
         GameTuning.fromValues(const {'interstitial_every_n_games': 2.6})
             .interstitialEveryNGames,
         3,
+      );
+    });
+  });
+
+  group('forced ads switch (forced_ads_ios / forced_ads_android)', () {
+    test('both on by default: every platform keeps today\'s ads', () {
+      const t = GameTuning.defaults;
+      expect(t.forcedAdsIos, isTrue);
+      expect(t.forcedAdsAndroid, isTrue);
+      for (final p in TargetPlatform.values) {
+        expect(t.forcedAdsAllowedOn(p), isTrue, reason: '$p');
+      }
+    });
+
+    test('iOS off leaves Android on', () {
+      final t = GameTuning.fromValues(const {'forced_ads_ios': false});
+      expect(t.forcedAdsAllowedOn(TargetPlatform.iOS), isFalse);
+      expect(t.forcedAdsAllowedOn(TargetPlatform.android), isTrue);
+    });
+
+    test('Android off leaves iOS on', () {
+      final t = GameTuning.fromValues(const {'forced_ads_android': false});
+      expect(t.forcedAdsAllowedOn(TargetPlatform.android), isFalse);
+      expect(t.forcedAdsAllowedOn(TargetPlatform.iOS), isTrue);
+    });
+
+    test('anything but a real bool keeps ads on (fail safe for income)', () {
+      for (final bad in <Object?>['false', 0, null, 'off', <int>[]]) {
+        final t = GameTuning.fromValues({
+          'forced_ads_ios': bad,
+          'forced_ads_android': bad,
+        });
+        expect(t.forcedAdsIos, isTrue, reason: '$bad');
+        expect(t.forcedAdsAndroid, isTrue, reason: '$bad');
+      }
+    });
+
+    test('known keys include both switches', () {
+      expect(GameTuning.knownKeys, contains('forced_ads_ios'));
+      expect(GameTuning.knownKeys, contains('forced_ads_android'));
+    });
+
+    test('equality sees the switch', () {
+      expect(
+        GameTuning.fromValues(const {'forced_ads_ios': false}),
+        isNot(GameTuning.defaults),
       );
     });
   });

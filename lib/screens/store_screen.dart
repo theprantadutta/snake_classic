@@ -1814,6 +1814,14 @@ class _StoreScreenState extends State<StoreScreen>
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
     final owned = premiumState.hasRemoveAds;
+    // Nothing to sell when this platform's forced ads are switched off in
+    // game tuning (forced_ads_ios / forced_ads_android): no card, and the
+    // spacing around it collapses. An owner still sees "Ads removed".
+    if (!owned &&
+        getIt.isRegistered<AdService>() &&
+        !getIt<AdService>().forcedAdsAllowedByTuning) {
+      return const SizedBox.shrink();
+    }
     final isPending = _pendingProductIds.contains(ProductIds.removeAds);
     final price = PurchaseService().getStorePriceOrDefault(
       ProductIds.removeAds,

@@ -301,8 +301,53 @@ class AdService {
 
   /// Ads the player did not ask for: banners, interstitials, the game-over
   /// ad (rewarded interstitial) and App Open. Also off after Remove Ads,
-  /// which keeps the opt-in rewarded ads on purpose.
-  bool get forcedAdsEnabled => adsEnabled && !_adFree;
+  /// which keeps the opt-in rewarded ads on purpose, and on a platform whose
+  /// game tuning switch (`forced_ads_ios` / `forced_ads_android`) is off.
+  bool get forcedAdsEnabled =>
+      adsEnabled && !_adFree && forcedAdsAllowedByTuning;
+
+  /// Debug-only: `--dart-define=LB_FORCED_ADS_OFF=true` acts as if this
+  /// platform's forced-ads switch were off, to check every screen without
+  /// touching the live tuning document. Compiled out of release builds.
+  static const bool _debugForcedAdsOff =
+      kDebugMode && bool.fromEnvironment('LB_FORCED_ADS_OFF');
+
+  /// The game tuning switch for this platform (default on). Read from the
+  /// tuning in use; [onForcedAdsSettingChanged] applies a fresh document.
+  bool get forcedAdsAllowedByTuning {
+    if (_debugForcedAdsOff) return false;
+    return TuningService.instance.current
+        .forcedAdsAllowedOn(defaultTargetPlatform);
+  }
+
+  /// Bumped when the forced-ads switch may have flipped (fresh tuning
+  /// document). The banner slot and the game screen listen, so the reserved
+  /// banner row and the screen's insets change together.
+  final ValueNotifier<int> _forcedAdsSettingNotifier = ValueNotifier(0);
+  ValueListenable<int> get forcedAdsSettingListenable =>
+      _forcedAdsSettingNotifier;
+  bool? _lastForcedAllowed;
+
+  /// Call after a fresh tuning document is applied. No-op unless this
+  /// platform's switch actually changed.
+  void onForcedAdsSettingChanged() {
+    final allowed = forcedAdsAllowedByTuning;
+    final previous = _lastForcedAllowed;
+    _lastForcedAllowed = allowed;
+    // GA4 user property `forced_ads` (on / off): splits every report,
+    // rewarded ads and ad revenue included, by the switch.
+    if (previous != allowed) {
+      unawaited(_analytics?.setUserProperty('forced_ads', allowed ? 'on' : 'off'));
+    }
+    if (previous == null || previous == allowed) return;
+    AppLogger.info('[AdService] forced ads switch -> $allowed');
+    _forcedAdsSettingNotifier.value++;
+    if (!allowed) {
+      _dropForcedAds();
+    } else if (adsEnabled) {
+      _rearmAll();
+    }
+  }
 
   // Flipped whenever [adsEnabled] may have changed (SDK became ready, consent
   // changed). Lets widgets created BEFORE init finished (the cold-start home
@@ -321,7 +366,11 @@ class AdService {
   /// ([PremiumState.entitlementsKnown]), or a Pro player's screen would
   /// claim the height and then give it back.
   bool get shouldReserveBannerSpace =>
-      _isMobile && _entitlementsKnown && !_isPro && !_adFree;
+      _isMobile &&
+      _entitlementsKnown &&
+      !_isPro &&
+      !_adFree &&
+      forcedAdsAllowedByTuning;
 
   bool get _entitlementsKnown {
     if (!GetIt.I.isRegistered<PremiumCubit>()) return true;

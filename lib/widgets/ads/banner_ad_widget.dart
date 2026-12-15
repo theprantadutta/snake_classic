@@ -368,6 +368,17 @@ class _SnakeBannerAdState extends State<SnakeBannerAd> {
   Widget build(BuildContext context) {
     // Rebuild when premium status changes so Pro users never reserve space
     // (even on the first frame) and a mid-session upgrade collapses it at once.
+    final ads = _ads;
+    if (ads == null) return const SizedBox.shrink();
+    // Also rebuild when the forced-ads tuning switch flips mid-session, so a
+    // platform switched off collapses its banner row at once.
+    return ValueListenableBuilder<int>(
+      valueListenable: ads.forcedAdsSettingListenable,
+      builder: (context, _, _) => _buildForPremium(context),
+    );
+  }
+
+  Widget _buildForPremium(BuildContext context) {
     return BlocBuilder<PremiumCubit, PremiumState>(
       builder: (context, _) {
         // Waits for the saved Pro / Remove Ads state (see
