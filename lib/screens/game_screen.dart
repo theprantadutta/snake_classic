@@ -24,6 +24,7 @@ import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/widgets/game/controls_hint.dart';
 import 'package:snake_classic/widgets/revive_overlay.dart';
 import 'package:snake_classic/widgets/time_bonus_overlay.dart';
+import 'package:snake_classic/widgets/perk_draft_overlay.dart';
 import 'package:snake_classic/services/walkthrough_service.dart';
 import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/utils/direction.dart';
@@ -741,7 +742,8 @@ class _GameScreenState extends State<GameScreen>
                   prev.showCrashModal != curr.showCrashModal ||
                   previous.tournamentId != current.tournamentId ||
                   previous.offeringRevive != current.offeringRevive ||
-                  previous.offeringTimeBonus != current.offeringTimeBonus;
+                  previous.offeringTimeBonus != current.offeringTimeBonus ||
+                  previous.perkChoices != current.perkChoices;
             },
             builder: (context, gameCubitState) {
               final gameState = gameCubitState.gameState;
@@ -1287,7 +1289,20 @@ class _GameScreenState extends State<GameScreen>
                                                 : const SizedBox.shrink();
                                           },
                                         ),
-                                        if (gameState.status ==
+                                        // Level-up perk draft: the run is
+                                        // paused until a pick, so it takes
+                                        // the pause sheet's place.
+                                        if (gameCubitState
+                                            .perkChoices.isNotEmpty)
+                                          PerkDraftOverlay(
+                                            level: gameState.level,
+                                            choices:
+                                                gameCubitState.perkChoices,
+                                            onPick: (perk) => context
+                                                .read<GameCubit>()
+                                                .choosePerk(perk),
+                                          )
+                                        else if (gameState.status ==
                                                 GameStatus.paused &&
                                             !_tutorialActive &&
                                             !gameCubitState.offeringTimeBonus)

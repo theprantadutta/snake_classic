@@ -148,6 +148,22 @@ extension RetentionEvents on AnalyticsClient {
         'cosmetic_id': cosmeticId,
         'price': price,
       });
+
+  /// Level-up perk draft (experiment `perk_draft_v1`): `shown` when the
+  /// picker opens at [level], `picked` with the chosen [perk] id
+  /// (`shield`, `slow`, `double_points`, `magnet`).
+  Future<void> trackPerkDraft({
+    required String stage,
+    required int level,
+    required int runNumber,
+    String? perk,
+  }) =>
+      trackEvent('perk_draft', {
+        'stage': stage,
+        'level': level,
+        'run_number': runNumber,
+        'perk': ?perk,
+      });
 }
 
 /// ISO-8601 week label (`2026-W48`) for [date] in local time.

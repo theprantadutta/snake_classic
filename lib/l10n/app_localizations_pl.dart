@@ -5886,6 +5886,36 @@ class AppLocalizationsPl extends AppLocalizations {
   String get lbRewindReady => 'COFNIĘCIE GOTOWE';
 
   @override
+  String perkLevelReached(int level) {
+    return 'Poziom $level osiągnięty';
+  }
+
+  @override
+  String get perkPickTitle => 'WYBIERZ JEDNO';
+
+  @override
+  String get perkShield => 'Drugi oddech';
+
+  @override
+  String get perkShieldDesc => 'Następne zderzenie cofnie cię o 2 sekundy';
+
+  @override
+  String get perkSlow => 'Zwolnij';
+
+  @override
+  String get perkSlowDesc => 'Spowolnienie na 20 sekund';
+
+  @override
+  String get perkDouble => 'Podwójne punkty';
+
+  @override
+  String get perkDoubleDesc => 'Punkty ×2 przez 20 sekund';
+
+  @override
+  String get perkMagnetDesc =>
+      'Przyciąga pobliskie jedzenie do pyska przez 20 sekund';
+
+  @override
   String lbPowerEnding(String name, String secs) {
     return '$name · KONIEC ZA $secs';
   }

@@ -31,6 +31,7 @@ class GameTuning {
     this.goldenAppleChance = defaultGoldenAppleChance,
     this.dietBerryChance = defaultDietBerryChance,
     this.newPowerUpsEnabled = true,
+    this.perkDraftEnabled = false,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -90,6 +91,11 @@ class GameTuning {
   /// original four.
   final bool newPowerUpsEnabled;
 
+  /// Level-up perk draft (pick 1 of 3 perks at levels 5, 10 and 15). Off
+  /// by default: experiment `perk_draft_v1` turns it on for half of new
+  /// installs.
+  final bool perkDraftEnabled;
+
   /// Built-in food rates (Dec 2026 food track): about 1 spawn in 40 is a
   /// golden apple and 1 in 20 a diet berry. Unlike the older knobs these are
   /// the rates this build ships with, so the server can only dial them.
@@ -126,6 +132,7 @@ class GameTuning {
     'golden_apple_chance',
     'diet_berry_chance',
     'new_power_ups_enabled',
+    'perk_draft_enabled',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -165,6 +172,8 @@ class GameTuning {
           0, maxDietBerryChance),
       newPowerUpsEnabled:
           _bool(values['new_power_ups_enabled'], d.newPowerUpsEnabled),
+      perkDraftEnabled:
+          _bool(values['perk_draft_enabled'], d.perkDraftEnabled),
     );
   }
 
@@ -220,7 +229,8 @@ class GameTuning {
       other.sleightherEnd == sleightherEnd &&
       other.goldenAppleChance == goldenAppleChance &&
       other.dietBerryChance == dietBerryChance &&
-      other.newPowerUpsEnabled == newPowerUpsEnabled;
+      other.newPowerUpsEnabled == newPowerUpsEnabled &&
+      other.perkDraftEnabled == perkDraftEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -241,6 +251,7 @@ class GameTuning {
         goldenAppleChance,
         dietBerryChance,
         newPowerUpsEnabled,
+        perkDraftEnabled,
       );
 }
 

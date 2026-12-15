@@ -2712,6 +2712,23 @@
   "@lbRewindReady": {
     "description": "HUD: a Rewind is held and will undo the next crash"
   },
+  "perkLevelReached": "Level {level} reached",
+  "@perkLevelReached": {
+    "description": "Perk draft: the level that opened it",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "perkPickTitle": "PICK ONE",
+  "perkShield": "Second wind",
+  "perkShieldDesc": "Your next crash goes back 2 seconds instead",
+  "perkSlow": "Slow down",
+  "perkSlowDesc": "Slow motion for 20 seconds",
+  "perkDouble": "Double points",
+  "perkDoubleDesc": "2× points for 20 seconds",
+  "perkMagnetDesc": "Pulls nearby food into your mouth for 20 seconds",
   "lbPowerEnding": "{name} ENDING · {secs}",
   "@lbPowerEnding": {
     "description": "Power-up about to expire (last 5 s)",

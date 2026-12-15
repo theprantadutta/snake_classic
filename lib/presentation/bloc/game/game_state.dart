@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
+import 'package:snake_classic/game/perks/perk_draft.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/game_state.dart' as model;
 import 'package:snake_classic/models/power_up.dart';
@@ -51,6 +52,10 @@ class GameCubitState extends Equatable {
   /// transitioning to game-over). Drives [TimeBonusOverlay].
   final bool offeringTimeBonus;
 
+  /// Non-empty while the level-up perk draft is on screen: the run is
+  /// paused until the player picks one. Drives [PerkDraftOverlay].
+  final List<Perk> perkChoices;
+
   /// Live status of the tournament score submission for the just-ended
   /// game. [TournamentScoreSubmission.none] outside tournament games.
   final TournamentScoreSubmission tournamentScoreSubmission;
@@ -85,6 +90,7 @@ class GameCubitState extends Equatable {
     this.coinsEarnedThisGame = 0,
     this.offeringRevive = false,
     this.offeringTimeBonus = false,
+    this.perkChoices = const [],
     this.tournamentScoreSubmission = TournamentScoreSubmission.none,
     this.tickDurationMs,
     this.tickEvents = const [],
@@ -106,6 +112,7 @@ class GameCubitState extends Equatable {
     int? coinsEarnedThisGame,
     bool? offeringRevive,
     bool? offeringTimeBonus,
+    List<Perk>? perkChoices,
     TournamentScoreSubmission? tournamentScoreSubmission,
     int? tickDurationMs,
     List<TickEvent>? tickEvents,
@@ -138,6 +145,7 @@ class GameCubitState extends Equatable {
       coinsEarnedThisGame: coinsEarnedThisGame ?? this.coinsEarnedThisGame,
       offeringRevive: offeringRevive ?? this.offeringRevive,
       offeringTimeBonus: offeringTimeBonus ?? this.offeringTimeBonus,
+      perkChoices: perkChoices ?? this.perkChoices,
       tournamentScoreSubmission: clearTournament
           ? TournamentScoreSubmission.none
           : (tournamentScoreSubmission ?? this.tournamentScoreSubmission),
@@ -225,6 +233,7 @@ class GameCubitState extends Equatable {
     coinsEarnedThisGame,
     offeringRevive,
     offeringTimeBonus,
+    perkChoices,
     tournamentScoreSubmission,
     tickDurationMs,
     tickEvents,

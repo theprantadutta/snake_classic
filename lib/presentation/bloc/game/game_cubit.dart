@@ -9,6 +9,7 @@ import 'package:snake_classic/data/database/app_database.dart' show ReplaysCompa
 import 'package:snake_classic/game/engine/late_turn_grace.dart';
 import 'package:snake_classic/game/engine/snake_simulation.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
+import 'package:snake_classic/game/perks/perk_draft.dart';
 import 'package:snake_classic/game/session/game_feedback.dart';
 import 'package:snake_classic/game/session/game_run_summary.dart';
 import 'package:snake_classic/game/session/pause_shift.dart';
@@ -322,6 +323,14 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Revives spent in this run. Bumped by [revive], reset by [startGame].
   int _revivesThisGame = 0;
 
+  /// Level-up perk draft (tuning `perk_draft_enabled`): on for this run,
+  /// the levels that open it, the ones already offered, and a draft
+  /// waiting for the end of the current tick.
+  bool _perkDraftThisRun = false;
+  List<int> _perkDraftLevels = PerkDraft.levels;
+  final Set<int> _perkLevelsDrafted = {};
+  int? _pendingPerkDraftLevel;
+
   /// This run is one of the player's first [FirstRunService.onboardingGameCount]
   /// games. Captured in [startGame] before the games-started counter moves.
   ///
@@ -529,6 +538,8 @@ class GameCubit extends Cubit<GameCubitState> {
     _lastRunSummary = null;
     _revivesThisGame = 0;
     _gameOverContinuesThisGame = 0;
+    _perkLevelsDrafted.clear();
+    _pendingPerkDraftLevel = null;
     _bitesThisGame.clear();
     _runNumber = _statisticsService.statistics.totalGamesPlayed + 1;
     _timeBonusesUsed = 0;
@@ -561,6 +572,12 @@ class GameCubit extends Cubit<GameCubitState> {
     _simulation.debugNewPowerUpsOnly =
         kDebugMode && const bool.fromEnvironment('LB_POWERUP_TEST');
     if (_simulation.debugNewPowerUpsOnly) _simulation.newPowerUps = true;
+    // Perk draft: experiment perk_draft_v1. Same exclusions as the foods.
+    // Debug-only `LB_PERK_TEST=true` turns it on at levels 2, 3 and 4.
+    const perkTest =
+        kDebugMode && bool.fromEnvironment('LB_PERK_TEST');
+    _perkDraftThisRun = perkTest || (newFoods && tuning.perkDraftEnabled);
+    _perkDraftLevels = perkTest ? const [2, 3, 4] : PerkDraft.levels;
     _feedback.resetForNewRun();
 
     // Daily first game XP
@@ -596,6 +613,8 @@ class GameCubit extends Cubit<GameCubitState> {
       clearPreviousGameState: true,
       tournamentScoreSubmission: TournamentScoreSubmission.none,
       coinsEarnedThisGame: 0,
+      // A draft left open by a quit must not follow into the new run.
+      perkChoices: const [],
     );
 
     debugPrint(
@@ -767,6 +786,8 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Resume the game
   void resumeGame() {
     if (state.status != GamePlayStatus.paused) return;
+    // A perk draft is open: only a pick resumes (choosePerk clears it first).
+    if (state.perkChoices.isNotEmpty) return;
 
     unawaited(_audioService.resumeGameplayMusic());
 
@@ -1217,6 +1238,16 @@ class GameCubit extends Cubit<GameCubitState> {
           for (var lvl = event.fromLevel + 1; lvl <= event.toLevel; lvl++) {
             _pendingLevelUpCoinLevels.add(lvl);
           }
+          if (_perkDraftThisRun) {
+            final draft = PerkDraft.levelCrossed(
+              event.fromLevel,
+              event.toLevel,
+              at: _perkDraftLevels,
+            );
+            if (draft != null && _perkLevelsDrafted.add(draft)) {
+              _pendingPerkDraftLevel = draft;
+            }
+          }
         case PowerUpCollectedEvent():
           collectedPowerUpType = event.powerUp.type.name;
           debugPrint('🎁 Collecting power-up: ${event.powerUp.type.name}');
@@ -1279,6 +1310,49 @@ class GameCubit extends Cubit<GameCubitState> {
       eatenFoodType,
       collectedPowerUpType,
     );
+
+    final draftLevel = _pendingPerkDraftLevel;
+    if (draftLevel != null) {
+      _pendingPerkDraftLevel = null;
+      _openPerkDraft(draftLevel);
+    }
+  }
+
+  /// Pause the run and offer three perks (level-up perk draft). The tick
+  /// loop sees the paused status and stops; [choosePerk] resumes it.
+  void _openPerkDraft(int level) {
+    final current = state.gameState;
+    if (current == null || state.status != GamePlayStatus.playing) return;
+    final choices = PerkDraft.choices(current);
+    pauseGame();
+    emit(state.copyWith(perkChoices: choices));
+    unawaited(_analytics.trackPerkDraft(
+      stage: 'shown',
+      level: level,
+      runNumber: _runNumber,
+    ));
+  }
+
+  /// The player picked [perk] in the draft: apply it and play on after
+  /// the usual short "ready" beat.
+  void choosePerk(Perk perk) {
+    if (!state.perkChoices.contains(perk)) return;
+    final current = state.gameState;
+    if (current == null) return;
+    emit(state.copyWith(
+      perkChoices: const [],
+      gameState: PerkDraft.apply(current, perk, now: current.pausedAt),
+    ));
+    unawaited(_analytics.trackPerkDraft(
+      stage: 'picked',
+      level: current.level,
+      perk: perk.id,
+      runNumber: _runNumber,
+    ));
+    _audioService.playSound('power_up', volume: 0.8);
+    _levelUpSlowdownUntil =
+        DateTime.now().add(const Duration(milliseconds: 600));
+    resumeGame();
   }
 
   /// Records one replay frame.
@@ -1978,6 +2052,7 @@ class GameCubit extends Cubit<GameCubitState> {
         status: GamePlayStatus.ready,
         gameState: gameState,
         clearPreviousGameState: true,
+        perkChoices: const [],
         ),
     );
   }
@@ -2000,6 +2075,7 @@ class GameCubit extends Cubit<GameCubitState> {
       state.copyWith(
         status: GamePlayStatus.ready,
         clearPreviousGameState: true,
+        perkChoices: const [],
         ),
     );
   }

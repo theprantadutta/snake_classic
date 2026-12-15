@@ -86,6 +86,7 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `golden_apple_chance` | 0.025 | 0–0.1 (0 = off) |
 | `diet_berry_chance` | 0.05 | 0–0.15 (0 = off) |
 | `new_power_ups_enabled` | true | bool (Magnet + Rewind can spawn) |
+| `perk_draft_enabled` | false | bool (pick 1 of 3 perks at levels 5/10/15; experiment `perk_draft_v1`) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

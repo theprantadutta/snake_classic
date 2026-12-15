@@ -5877,6 +5877,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lbRewindReady => 'ПЕРЕМОТКА ГОТОВА';
 
   @override
+  String perkLevelReached(int level) {
+    return 'Уровень $level пройден';
+  }
+
+  @override
+  String get perkPickTitle => 'ВЫБЕРИ ОДНО';
+
+  @override
+  String get perkShield => 'Второе дыхание';
+
+  @override
+  String get perkShieldDesc =>
+      'Следующее столкновение вернёт тебя на 2 секунды назад';
+
+  @override
+  String get perkSlow => 'Замедление';
+
+  @override
+  String get perkSlowDesc => 'Замедление на 20 секунд';
+
+  @override
+  String get perkDouble => 'Двойные очки';
+
+  @override
+  String get perkDoubleDesc => 'Очки ×2 на 20 секунд';
+
+  @override
+  String get perkMagnetDesc => 'Притягивает ближнюю еду в пасть на 20 секунд';
+
+  @override
   String lbPowerEnding(String name, String secs) {
     return '$name ИСТЕКАЕТ · $secs';
   }

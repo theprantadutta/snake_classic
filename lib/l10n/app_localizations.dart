@@ -10480,6 +10480,60 @@ abstract class AppLocalizations {
   /// **'REWIND READY'**
   String get lbRewindReady;
 
+  /// Perk draft: the level that opened it
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level} reached'**
+  String perkLevelReached(int level);
+
+  /// No description provided for @perkPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PICK ONE'**
+  String get perkPickTitle;
+
+  /// No description provided for @perkShield.
+  ///
+  /// In en, this message translates to:
+  /// **'Second wind'**
+  String get perkShield;
+
+  /// No description provided for @perkShieldDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next crash goes back 2 seconds instead'**
+  String get perkShieldDesc;
+
+  /// No description provided for @perkSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down'**
+  String get perkSlow;
+
+  /// No description provided for @perkSlowDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow motion for 20 seconds'**
+  String get perkSlowDesc;
+
+  /// No description provided for @perkDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double points'**
+  String get perkDouble;
+
+  /// No description provided for @perkDoubleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'2× points for 20 seconds'**
+  String get perkDoubleDesc;
+
+  /// No description provided for @perkMagnetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulls nearby food into your mouth for 20 seconds'**
+  String get perkMagnetDesc;
+
   /// Power-up about to expire (last 5 s)
   ///
   /// In en, this message translates to:

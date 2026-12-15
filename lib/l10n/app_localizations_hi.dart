@@ -5839,6 +5839,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lbRewindReady => 'रिवाइंड तैयार';
 
   @override
+  String perkLevelReached(int level) {
+    return 'लेवल $level पूरा';
+  }
+
+  @override
+  String get perkPickTitle => 'एक चुनें';
+
+  @override
+  String get perkShield => 'दूसरी साँस';
+
+  @override
+  String get perkShieldDesc => 'अगली टक्कर पर आप 2 सेकंड पीछे चले जाएँगे';
+
+  @override
+  String get perkSlow => 'धीमा करें';
+
+  @override
+  String get perkSlowDesc => '20 सेकंड के लिए स्लो-मो';
+
+  @override
+  String get perkDouble => 'दोगुने पॉइंट';
+
+  @override
+  String get perkDoubleDesc => '20 सेकंड के लिए 2× पॉइंट';
+
+  @override
+  String get perkMagnetDesc => '20 सेकंड तक पास का खाना मुँह में खींचता है';
+
+  @override
   String lbPowerEnding(String name, String secs) {
     return '$name ख़त्म होने को · $secs';
   }

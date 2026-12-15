@@ -77,6 +77,18 @@ Plan:
 - Never in tournaments, Versus or daily-challenge scoring unless decided otherwise.
 - Lighter add-ons: a stronger level-up beat on the board. An "Arena" mode where an obstacle block appears every 5 levels (Classic stays pure).
 
+**Built 2026-12-15:**
+- `lib/game/perks/perk_draft.dart` (`Perk`, `PerkDraft`): levels 5/10/15, three different perks in random order. **Second wind** = a held Rewind (the shield; reuses Track 4's rewind, so a crash goes back 2 s instead of ending the run). **Slow down**, **Double points**, **Magnet**: the existing power-up for 20 s (replaces the same one if running). Changed from the plan: "+50% points for the rest of the level" became the existing 2× multiplier for 20 s, so the HUD, combos and anti-cheat need nothing new.
+- Second wind is left out while a Rewind is already held and in PerfectGame. A bite over several thresholds opens one draft (the highest).
+- `GameCubit`: the level-up tick marks the draft, the end of the tick pauses and emits `perkChoices`; `choosePerk` applies it, plays the power-up sound, gives the 600 ms ready beat and resumes. `resumeGame` refuses while a draft is open (pause button, lifecycle resume and the Back dialog's Cancel all go through it). `startGame` / `resetGame` / `backToMenu` clear the choices, so a quit mid-draft can't freeze the next run.
+- `PerkDraftOverlay` replaces the pause sheet while open: no timer, no skip, a pick is the only way on. TapArmGuard so a swipe in flight can't pick.
+- Off in tournaments and the first 3 games (same gate as the new foods). Versus has its own cubit and never sees it. Daily challenges still count runs that had perks.
+- Tuning `perk_draft_enabled` (default **false**). Experiment `perk_draft_v1` (new installs, 50/50, `perk_draft_enabled: true` in one arm) is **not created yet**: only once a build with this is live, and only with the owner's OK. Read it on `game_over` by `exp_variant`: run length, runs per day, D1.
+- Analytics `perk_draft` (`stage` shown / picked, `level`, `perk`, `run_number`). `stage` already maps to the `funnel_stage` dimension; `perk` and `level` need GA4 custom definitions before they show in reports.
+- Strings: `perkLevelReached`, `perkPickTitle`, `perkShield(Desc)`, `perkSlow(Desc)`, `perkDouble(Desc)`, `perkMagnetDesc` in all 9 arbs.
+- Debug-only `--dart-define=LB_PERK_TEST=true`: the draft at levels 2/3/4, whatever the tuning says.
+- Tests: `test/game/perks/perk_draft_test.dart`.
+
 ## Track 4: New power-ups
 
 - **Magnet:** pulls food from 2 cells away for N seconds.
@@ -109,6 +121,6 @@ Each track: build → unit tests → A24 + tablet hand test → report → commi
 |---|---|
 | Dec 15 checklist | done 2026-12-15 (GA4 checks moved to Dec 19) |
 | 1 Achievements | built + unit-tested 2026-12-15; hand-tested on A24 + tablet 2026-12-15 (Close Call, Double Escape, Seasonal Style, Rival Rattled, Worthy Opponent unlock; a Versus loss counts nothing); committed (app 2ab6148, backend c21b1c6 deployed) |
-| 2 Food | golden apple + diet berry built, unit-tested and hand-tested on tablet + A24 2026-12-15 (also in Sleighther) |
-| 3 Perk draft | planned |
-| 4 Power-ups | magnet + rewind built, unit-tested and hand-tested on tablet + A24 2026-12-15 (magnet pulls, tokens render, rewind 19→12 then a normal crash; HUD rebuild fix for REWIND READY) |
+| 2 Food | golden apple + diet berry built, unit-tested and hand-tested on tablet + A24 2026-12-15 (also in Sleighther); committed (app 7266612, backend 662015f) |
+| 3 Perk draft | built, unit-tested and hand-tested on A24 + tablet 2026-12-15 (drafts at test levels 2/3/4, no Second wind while holding one, picks apply, pause can't skip, Back → Cancel keeps it, quit mid-draft → next run clean); experiment `perk_draft_v1` NOT created yet |
+| 4 Power-ups | magnet + rewind built, unit-tested and hand-tested on tablet + A24 2026-12-15 (magnet pulls, tokens render, rewind 19→12 then a normal crash; HUD rebuild fix for REWIND READY); committed (app 0f22ae5, backend 3c7ea40) |
