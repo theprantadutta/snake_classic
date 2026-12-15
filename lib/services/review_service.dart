@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
@@ -34,19 +35,31 @@ class ReviewService {
   /// between local prompts leaves headroom.
   static const Duration _minDaysBetweenPrompts = Duration(days: 60);
 
-  /// New installs need a baseline of play before being prompted: 5 lifetime
-  /// games and a day since first play, on both platforms.
+  /// New installs need a baseline of play before being prompted.
   ///
-  /// Android used 8 games / 3 days until 8.3. With D1 retention ~14% and D7
-  /// ~3.5% almost nobody reached that gate: Play got 0–4 ratings a day and
-  /// the store rating (3.58, Nov 2026) was set by the few unhappy players who
-  /// rate unprompted. iOS had already moved to 5 / 1 day in 7.6.2 for the
-  /// same reason. The ask still only comes right after a new personal best or
-  /// a rare achievement, and the stores cap the sheet (~3 a year).
-  static int get _minLifetimeGames => 5;
+  /// Android: 5 lifetime games and a day since first play. Android used
+  /// 8 games / 3 days until 8.3. With D1 retention ~14% and D7 ~3.5% almost
+  /// nobody reached that gate: Play got 0–4 ratings a day and the store
+  /// rating (3.58, Nov 2026) was set by the few unhappy players who rate
+  /// unprompted.
+  ///
+  /// iOS: 3 games, no wait (9.1.1, Dec 2026). With ~20 installs a week and
+  /// the day-long wait, only ~3 D1 returners a week could ever be asked, and
+  /// the app still had 0 ratings in every storefront after two months.
+  /// App Store search ranks on ratings, so the listing stayed buried. Apple
+  /// caps the sheet at 3 a year and decides itself whether to show it, so
+  /// asking in the first session costs nothing the cap doesn't already
+  /// protect.
+  ///
+  /// Either way the ask only comes right after a new personal best or a rare
+  /// achievement.
+  static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static int get _minLifetimeGames => _isIOS ? 3 : 5;
 
   /// Don't prompt anyone who installed less than this ago.
-  static Duration get _minDaysSinceFirstPlay => const Duration(days: 1);
+  static Duration get _minDaysSinceFirstPlay =>
+      _isIOS ? Duration.zero : const Duration(days: 1);
 
   /// Delay before triggering the OS dialog after the eligibility check
   /// passes. Lets celebration audio + animation finish first so the prompt
