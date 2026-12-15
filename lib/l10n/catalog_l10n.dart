@@ -20,6 +20,8 @@ extension PowerUpTypeL10n on PowerUpType {
         PowerUpType.invincibility => l10n.puInvincibility,
         PowerUpType.scoreMultiplier => l10n.puScoreMultiplier,
         PowerUpType.slowMotion => l10n.puSlowMotion,
+        PowerUpType.magnet => l10n.puMagnet,
+        PowerUpType.rewind => l10n.puRewind,
       };
 
   String localizedDescription(AppLocalizations l10n) => switch (this) {
@@ -27,6 +29,8 @@ extension PowerUpTypeL10n on PowerUpType {
         PowerUpType.invincibility => l10n.puInvincibilityDesc,
         PowerUpType.scoreMultiplier => l10n.puScoreMultiplierDesc,
         PowerUpType.slowMotion => l10n.puSlowMotionDesc,
+        PowerUpType.magnet => l10n.puMagnetDesc,
+        PowerUpType.rewind => l10n.puRewindDesc,
       };
 }
 
@@ -39,6 +43,8 @@ String localizedPowerUpStatName(String raw, AppLocalizations l10n) =>
       'Invincibility' => l10n.puInvincibility,
       'Score Multiplier' => l10n.puScoreMultiplier,
       'Slow Motion' => l10n.puSlowMotion,
+      'Magnet' => l10n.puMagnet,
+      'Rewind' => l10n.puRewind,
       _ => raw,
     };
 

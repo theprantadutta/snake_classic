@@ -199,6 +199,8 @@ class SnakeFlameGame extends FlameGame {
         images.load('effects/impact_star.png'),
         images.load('food/food_golden_apple.png'),
         images.load('food/food_diet_berry.png'),
+        images.load('powerups/powerup_magnet.png'),
+        images.load('powerups/powerup_rewind.png'),
       ]);
       boardSprites = BoardSprites(
         foodApple: loaded[0],
@@ -212,6 +214,8 @@ class SnakeFlameGame extends FlameGame {
         impactStar: loaded[8],
         foodGoldenApple: loaded[9],
         foodDietBerry: loaded[10],
+        powerUpMagnet: loaded[11],
+        powerUpRewind: loaded[12],
       );
     } catch (e) {
       debugPrint('SnakeFlameGame: sprite load failed, using procedural '
@@ -344,6 +348,8 @@ class SnakeFlameGame extends FlameGame {
         PowerUpType.invincibility => ParticleConfig.invincibilityCollection,
         PowerUpType.scoreMultiplier => ParticleConfig.scoreMultiplierCollection,
         PowerUpType.slowMotion => ParticleConfig.slowMotionCollection,
+        PowerUpType.magnet => ParticleConfig.scoreMultiplierCollection,
+        PowerUpType.rewind => ParticleConfig.invincibilityCollection,
       };
 
   @override

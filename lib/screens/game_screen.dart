@@ -463,6 +463,7 @@ class _GameScreenState extends State<GameScreen>
               prev.gameSpeed != curr.gameSpeed ||
               prev.activePowerUps.length != curr.activePowerUps.length ||
               prev.livesRemaining != curr.livesRemaining ||
+              prev.rewindReady != curr.rewindReady ||
               prev.status != curr.status;
         },
         builder: (context, state) => LBGameInfoRow(

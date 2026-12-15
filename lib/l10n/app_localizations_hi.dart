@@ -1267,6 +1267,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get puSlowMotionDesc => 'सटीकता के लिए गेम धीमा करता है (10 सेकंड)।';
 
   @override
+  String get puMagnet => 'चुंबक';
+
+  @override
+  String get puMagnetDesc => 'पास का खाना सीधे मुँह में खींचता है (10 सेकंड)।';
+
+  @override
+  String get puRewind => 'रिवाइंड';
+
+  @override
+  String get puRewindDesc =>
+      'टकराने तक साथ रहता है, फिर आपको 2 सेकंड पीछे ले जाता है। हर रन में एक बार।';
+
+  @override
   String get storePowerUpsInfo =>
       'सिक्कों से खरीदें, फिर खेल से पहले सेटअप स्क्रीन के लोडआउट में एक तैयार करें — यह गेम शुरू होने के 5 सेकंड बाद सक्रिय होगा।';
 
@@ -5816,6 +5829,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String lbPowerScore(String secs) {
     return '2× स्कोर · ${secs}s';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'चुंबक · ${secs}s';
+  }
+
+  @override
+  String get lbRewindReady => 'रिवाइंड तैयार';
 
   @override
   String lbPowerEnding(String name, String secs) {

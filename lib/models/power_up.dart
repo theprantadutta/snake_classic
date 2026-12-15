@@ -7,7 +7,19 @@ enum PowerUpType {
   speedBoost,
   invincibility,
   scoreMultiplier,
-  slowMotion;
+  slowMotion,
+  // Dec 2026. Append-only: stats and replays key power-ups by [name].
+  magnet,
+  rewind;
+
+  /// The four power-ups from before Dec 2026. Variety Pack counts these
+  /// only, and they are all a run gets when the new ones are off.
+  static const classicTypes = {
+    PowerUpType.speedBoost,
+    PowerUpType.invincibility,
+    PowerUpType.scoreMultiplier,
+    PowerUpType.slowMotion,
+  };
 
   String get name {
     switch (this) {
@@ -19,6 +31,10 @@ enum PowerUpType {
         return 'Score Multiplier';
       case PowerUpType.slowMotion:
         return 'Slow Motion';
+      case PowerUpType.magnet:
+        return 'Magnet';
+      case PowerUpType.rewind:
+        return 'Rewind';
     }
   }
 
@@ -32,6 +48,10 @@ enum PowerUpType {
         return 'Double points for 10 seconds';
       case PowerUpType.slowMotion:
         return 'Slows down game for precise control (8 seconds)';
+      case PowerUpType.magnet:
+        return 'Pulls nearby food into your mouth';
+      case PowerUpType.rewind:
+        return 'Crash once and go back 2 seconds';
     }
   }
 
@@ -45,6 +65,10 @@ enum PowerUpType {
         return '💰';
       case PowerUpType.slowMotion:
         return '🐌';
+      case PowerUpType.magnet:
+        return '🧲';
+      case PowerUpType.rewind:
+        return '⏪';
     }
   }
 
@@ -61,6 +85,10 @@ enum PowerUpType {
         return 'assets/images/powerups/powerup_coin.png';
       case PowerUpType.slowMotion:
         return 'assets/images/powerups/powerup_slow.png';
+      case PowerUpType.magnet:
+        return 'assets/images/powerups/powerup_magnet.png';
+      case PowerUpType.rewind:
+        return 'assets/images/powerups/powerup_rewind.png';
     }
   }
 
@@ -74,6 +102,10 @@ enum PowerUpType {
         return Colors.green;
       case PowerUpType.slowMotion:
         return Colors.purple;
+      case PowerUpType.magnet:
+        return Colors.redAccent;
+      case PowerUpType.rewind:
+        return Colors.lightBlueAccent;
     }
   }
 
@@ -93,6 +125,11 @@ enum PowerUpType {
         return const Duration(seconds: 13);
       case PowerUpType.slowMotion:
         return const Duration(seconds: 10);
+      case PowerUpType.magnet:
+        return const Duration(seconds: 10);
+      // Not timed: held until a crash (GameState.rewindReady).
+      case PowerUpType.rewind:
+        return Duration.zero;
     }
   }
 
@@ -106,6 +143,10 @@ enum PowerUpType {
         return 2; // Uncommon
       case PowerUpType.slowMotion:
         return 2; // Uncommon
+      case PowerUpType.magnet:
+        return 2; // Uncommon
+      case PowerUpType.rewind:
+        return 1; // Rare, and at most one per run
     }
   }
 }
@@ -164,8 +205,10 @@ class PowerUp {
     Snake snake, {
     Position? foodPosition,
     Iterable<Position> foodPositions = const [],
+    Set<PowerUpType> types = PowerUpType.classicTypes,
+    Random? random,
   }) {
-    final random = Random();
+    random ??= Random();
 
     final position = generateRandomPosition(
       boardWidth,
@@ -176,14 +219,14 @@ class PowerUp {
     );
 
     // Select power-up type based on rarity
-    final totalRarity = PowerUpType.values.fold(
-      0,
-      (sum, type) => sum + type.rarity,
-    );
+    // Enum order, filtered, so the classic four roll exactly as before.
+    final pool = PowerUpType.values.where(types.contains).toList();
+    if (pool.isEmpty) return null;
+    final totalRarity = pool.fold(0, (sum, type) => sum + type.rarity);
     final randomValue = random.nextInt(totalRarity);
 
     int currentValue = 0;
-    for (final type in PowerUpType.values) {
+    for (final type in pool) {
       currentValue += type.rarity;
       if (randomValue < currentValue) {
         return PowerUp(position: position, type: type);

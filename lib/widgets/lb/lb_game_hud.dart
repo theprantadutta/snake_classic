@@ -622,7 +622,16 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                 left.add(
                   _PowerUpReadout(
                     powerUp: active.last,
-                    showJoke: widget.showJoke && left.isEmpty,
+                    showJoke: widget.showJoke && left.isEmpty && !gs.rewindReady,
+                  ),
+                );
+              }
+              if (gs.rewindReady && callout == null) {
+                left.add(
+                  _Readout(
+                    text: l10n.lbRewindReady,
+                    color: PowerUpType.rewind.color,
+                    icon: LBIcon.restart,
                   ),
                 );
               }
@@ -719,6 +728,19 @@ class _PowerUpReadout extends StatelessWidget {
         l10n.lbPowerScore('$secs'),
         '',
         LBIcon.star,
+      ),
+      PowerUpType.magnet => (
+        l10n.puMagnet,
+        l10n.lbPowerMagnet('$secs'),
+        '',
+        LBIcon.target,
+      ),
+      // Never active (held as GameState.rewindReady); here for the switch.
+      PowerUpType.rewind => (
+        l10n.puRewind,
+        l10n.lbRewindReady,
+        '',
+        LBIcon.restart,
       ),
     };
     // The ending line uses the chip's short name (SPEED, SLOW-MO…): the

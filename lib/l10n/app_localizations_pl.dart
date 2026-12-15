@@ -1267,6 +1267,20 @@ class AppLocalizationsPl extends AppLocalizations {
       'Spowalnia grę dla większej precyzji (10 sekund).';
 
   @override
+  String get puMagnet => 'Magnes';
+
+  @override
+  String get puMagnetDesc =>
+      'Przyciąga pobliskie jedzenie prosto do pyska (10 sekund).';
+
+  @override
+  String get puRewind => 'Cofnięcie';
+
+  @override
+  String get puRewindDesc =>
+      'Czeka do zderzenia, a potem cofa cię o 2 sekundy. Raz na grę.';
+
+  @override
   String get storePowerUpsInfo =>
       'Kup za monety, potem uzbrój jedno w EKWIPUNKU na ekranie Przed grą — aktywuje się 5 s po starcie gry.';
 
@@ -5862,6 +5876,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String lbPowerScore(String secs) {
     return '2× PUNKTY · ${secs}s';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'MAGNES · ${secs}s';
+  }
+
+  @override
+  String get lbRewindReady => 'COFNIĘCIE GOTOWE';
 
   @override
   String lbPowerEnding(String name, String secs) {

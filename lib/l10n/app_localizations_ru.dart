@@ -1258,6 +1258,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get puSlowMotionDesc => 'Замедляет игру для точности (10 секунд).';
 
   @override
+  String get puMagnet => 'Магнит';
+
+  @override
+  String get puMagnetDesc =>
+      'Притягивает ближнюю еду прямо в пасть (10 секунд).';
+
+  @override
+  String get puRewind => 'Перемотка';
+
+  @override
+  String get puRewindDesc =>
+      'Ждёт до столкновения, затем возвращает на 2 секунды назад. Один раз за забег.';
+
+  @override
   String get storePowerUpsInfo =>
       'Купите за монеты, затем зарядите одно в СНАРЯЖЕНИИ на экране настройки перед игрой — оно активируется через 5 с после старта.';
 
@@ -5853,6 +5867,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String lbPowerScore(String secs) {
     return 'ОЧКИ ×2 · $secsс';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'МАГНИТ · $secsс';
+  }
+
+  @override
+  String get lbRewindReady => 'ПЕРЕМОТКА ГОТОВА';
 
   @override
   String lbPowerEnding(String name, String secs) {

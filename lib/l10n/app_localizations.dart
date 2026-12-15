@@ -2260,6 +2260,30 @@ abstract class AppLocalizations {
   /// **'Slows the game for precision (10 seconds).'**
   String get puSlowMotionDesc;
 
+  /// No description provided for @puMagnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Magnet'**
+  String get puMagnet;
+
+  /// No description provided for @puMagnetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulls nearby food into your mouth (10 seconds).'**
+  String get puMagnetDesc;
+
+  /// No description provided for @puRewind.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind'**
+  String get puRewind;
+
+  /// No description provided for @puRewindDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Held until you crash, then takes you back 2 seconds. Once per run.'**
+  String get puRewindDesc;
+
   /// No description provided for @storePowerUpsInfo.
   ///
   /// In en, this message translates to:
@@ -10443,6 +10467,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2× SCORE · {secs}s'**
   String lbPowerScore(String secs);
+
+  /// Power-up chip
+  ///
+  /// In en, this message translates to:
+  /// **'MAGNET · {secs}s'**
+  String lbPowerMagnet(String secs);
+
+  /// HUD: a Rewind is held and will undo the next crash
+  ///
+  /// In en, this message translates to:
+  /// **'REWIND READY'**
+  String get lbRewindReady;
 
   /// Power-up about to expire (last 5 s)
   ///

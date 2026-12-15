@@ -1248,6 +1248,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get puSlowMotionDesc => 'يبطئ اللعبة لدقة أكبر (10 ثوانٍ).';
 
   @override
+  String get puMagnet => 'مغناطيس';
+
+  @override
+  String get puMagnetDesc => 'يجذب الطعام القريب إلى فمك (10 ثوانٍ).';
+
+  @override
+  String get puRewind => 'ترجيع';
+
+  @override
+  String get puRewindDesc =>
+      'يبقى معك حتى تصطدم، ثم يعيدك ثانيتين إلى الوراء. مرة واحدة في كل جولة.';
+
+  @override
   String get storePowerUpsInfo =>
       'اشترِ بالعملات، ثم جهّز واحدًا من «العتاد» في شاشة التجهيز قبل الجولة — يُفعَّل بعد 5 ثوانٍ من بدء اللعب.';
 
@@ -5812,6 +5825,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String lbPowerScore(String secs) {
     return '2× نقاط · $secsث';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'مغناطيس · $secsث';
+  }
+
+  @override
+  String get lbRewindReady => 'الترجيع جاهز';
 
   @override
   String lbPowerEnding(String name, String secs) {

@@ -82,9 +82,16 @@ Plan:
 - **Magnet:** pulls food from 2 cells away for N seconds.
 - **Rewind:** once per run, undoes the last ~2 s (snapshot ring of GameState). Pairs with the late-turn grace.
 
-Open questions:
-- `PowerUpType` is an enum: same index/name storage check as for food.
-- Power-up Madness mode weights.
+**Built 2026-12-15:**
+- `PowerUpType.magnet` and `PowerUpType.rewind`, appended. Stats, analytics and replays key power-ups by the display name (`'Magnet'`, `'Rewind'`); `localizedPowerUpStatName` knows both. The store and armed loadout are unchanged: neither is sold.
+- **Magnet** (10 s, rarity 2): each tick, the nearest food within 2 cells (diagonals count) of the cell the head is about to enter jumps into that cell, so the move eats it. Only onto a free, in-bounds cell, so a fatal move stays fatal. `FoodEatenEvent.pulledFrom` says where it came from.
+- **Rewind** (rarity 1): held, not timed (`GameState.rewindReady`, HUD "REWIND READY"). On a crash, after the late-turn grace is spent, the snake goes back to where it was about 2 s ago (`SnakeSimulation.rewindTarget`, a 16-tick history). Score, combo, food eaten and timers stay; only the snake moves. Food the old snake lies on is moved. A 600 ms ready beat and the revive sound follow. One per run: none spawns once one is held or spent, Survival respawns included.
+- Spawn: `PowerUp.generateRandom(types:)`; `SnakeSimulation.spawnableTypes`. The classic four keep their weights relative to each other. Power-up Madness uses the same pool.
+- Off in tournaments, the first three games and PerfectGame (a rewind there would only replay the crash). Kill switch: tuning `new_power_ups_enabled` (default true).
+- Variety Pack ("each of the 4") counts only the four original power-ups.
+- Sprites: `powerup_magnet.png`, `powerup_rewind.png` from `tools/gen_powerup_sprites.py`.
+- Debug-only `--dart-define=LB_POWERUP_TEST=true` spawns only Magnet and Rewind.
+- Tests: `test/game/engine/new_power_ups_test.dart`.
 
 ## Order
 
@@ -101,7 +108,7 @@ Each track: build → unit tests → A24 + tablet hand test → report → commi
 | Track | Status |
 |---|---|
 | Dec 15 checklist | done 2026-12-15 (GA4 checks moved to Dec 19) |
-| 1 Achievements | built + unit-tested 2026-12-15; hand-tested on A24 + tablet 2026-12-15 (Close Call, Double Escape, Seasonal Style, Rival Rattled, Worthy Opponent unlock; a Versus loss counts nothing); not committed. Backend seed must deploy before the app ships |
+| 1 Achievements | built + unit-tested 2026-12-15; hand-tested on A24 + tablet 2026-12-15 (Close Call, Double Escape, Seasonal Style, Rival Rattled, Worthy Opponent unlock; a Versus loss counts nothing); committed (app 2ab6148, backend c21b1c6 deployed) |
 | 2 Food | golden apple + diet berry built, unit-tested and hand-tested on tablet + A24 2026-12-15 (also in Sleighther) |
 | 3 Perk draft | planned |
-| 4 Power-ups | planned |
+| 4 Power-ups | magnet + rewind built, unit-tested and hand-tested on tablet + A24 2026-12-15 (magnet pulls, tokens render, rewind 19→12 then a normal crash; HUD rebuild fix for REWIND READY) |

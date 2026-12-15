@@ -33,18 +33,70 @@ class SnakeSimulation {
   double goldenAppleChance = 0;
   double dietBerryChance = 0;
 
+  /// Whether Magnet and Rewind can spawn this run. Set once per run (off
+  /// in tournaments, onboarding runs and PerfectGame); false keeps the
+  /// original four power-ups only.
+  bool newPowerUps = false;
+
+  /// Debug hand tests only (`LB_POWERUP_TEST`): spawn Magnet and Rewind
+  /// and nothing else.
+  bool debugNewPowerUpsOnly = false;
+
+  /// A Rewind was collected this run (held or spent). Only one per run.
+  bool rewindTaken = false;
+
+  /// The snake after each of the last [historyLength] ticks, newest last.
+  /// Rewind restores one of these.
+  final List<Snake> _history = [];
+  static const historyLength = 16;
+
+  /// How far back a Rewind goes.
+  static const rewindMs = 2000;
+
+  /// How far the Magnet reaches from the cell the head is about to enter
+  /// (in cells, any direction including diagonals).
+  static const magnetReach = 2;
+
   /// Every cell the snake's head has occupied this life. Only consulted in
   /// modes where `gameMode.enforcesNoRevisit` is true (PerfectGame). Reset on
   /// game start and on each Survival respawn (the rule is per-life).
   final Set<Position> visitedCells = {};
 
   /// Reset the per-run simulation state. Call on game start and on Survival
-  /// respawn. [isPro] is sticky for the run.
-  void reset({required Iterable<Position> snakeBody, bool? isPro}) {
+  /// respawn. [isPro] is sticky for the run. [newRun] false (a Survival
+  /// respawn) keeps the once-per-run Rewind spent.
+  void reset({
+    required Iterable<Position> snakeBody,
+    bool? isPro,
+    bool newRun = true,
+  }) {
     if (isPro != null) this.isPro = isPro;
+    if (newRun) rewindTaken = false;
+    _history.clear();
     visitedCells
       ..clear()
       ..addAll(snakeBody);
+  }
+
+  /// The snake from about [rewindMs] ago at a tick of [tickMs], or the
+  /// oldest one kept if the run is younger than that. Null with no history.
+  Snake? rewindTarget(int tickMs) {
+    if (_history.isEmpty) return null;
+    final ticksBack = (rewindMs / max(tickMs, 1)).round().clamp(
+      1,
+      historyLength - 1,
+    );
+    // The newest entry is where the snake is now.
+    final index = max(0, _history.length - 1 - ticksBack);
+    return _history[index].copy();
+  }
+
+  /// Forget the ticks a Rewind just undid, so a second crash can't reach
+  /// past them.
+  void trimHistoryTo(Snake snake) {
+    _history
+      ..clear()
+      ..add(snake.copy());
   }
 
   /// Advance the game by one logical tick. Returns the next state and the
@@ -101,6 +153,44 @@ class SnakeSimulation {
 
     // Detect collisions before moving.
     final nextHeadPosition = snake.head.move(snake.currentDirection);
+
+    // Magnet: the nearest food within [magnetReach] of the cell the head is
+    // about to enter jumps into it, so this move eats it. Only onto a free
+    // in-bounds cell; a fatal move stays fatal.
+    Position? pulledFrom;
+    if (previousState.hasMagnet &&
+        nextHeadPosition.isWithinBounds(
+          previousState.boardWidth,
+          previousState.boardHeight,
+        ) &&
+        !snake.occupiesPosition(nextHeadPosition) &&
+        currentFood?.position != nextHeadPosition &&
+        !extraFoods.any((f) => f.position == nextHeadPosition)) {
+      int distance(Food f) => max(
+        (f.position.x - nextHeadPosition.x).abs(),
+        (f.position.y - nextHeadPosition.y).abs(),
+      );
+      var bestIndex = -2; // -1 = primary food, >= 0 = an extra
+      var bestDistance = magnetReach + 1;
+      if (currentFood != null && distance(currentFood) < bestDistance) {
+        bestIndex = -1;
+        bestDistance = distance(currentFood);
+      }
+      for (var i = 0; i < extraFoods.length; i++) {
+        if (distance(extraFoods[i]) < bestDistance) {
+          bestIndex = i;
+          bestDistance = distance(extraFoods[i]);
+        }
+      }
+      if (bestIndex == -1) {
+        pulledFrom = currentFood!.position;
+        currentFood = _movedFood(currentFood, nextHeadPosition);
+      } else if (bestIndex >= 0) {
+        pulledFrom = extraFoods[bestIndex].position;
+        extraFoods[bestIndex] =
+            _movedFood(extraFoods[bestIndex], nextHeadPosition);
+      }
+    }
     final willEatPrimaryFood =
         currentFood != null && nextHeadPosition == currentFood.position;
     int eatenExtraIndex = -1;
@@ -238,6 +328,7 @@ class SnakeSimulation {
         newMultiplier: newComboMultiplier,
         comboTierIncreased: comboTierIncreased,
         shrunkBy: shrunkBy,
+        pulledFrom: pulledFrom,
       ));
       if (newLevel > previousLevel) {
         events.add(LeveledUpEvent(fromLevel: previousLevel, toLevel: newLevel));
@@ -286,11 +377,18 @@ class SnakeSimulation {
     var activePowerUps =
         previousState.activePowerUps.where((p) => !p.isExpired).toList();
 
+    var rewindReady = previousState.rewindReady;
     if (willCollectPowerUp) {
-      activePowerUps = [
-        ...activePowerUps,
-        ActivePowerUp(type: currentPowerUp.type),
-      ];
+      if (currentPowerUp.type == PowerUpType.rewind) {
+        // Held, not timed: spent by the host on the next crash.
+        rewindReady = true;
+        rewindTaken = true;
+      } else {
+        activePowerUps = [
+          ...activePowerUps,
+          ActivePowerUp(type: currentPowerUp.type),
+        ];
+      }
       events.add(PowerUpCollectedEvent(currentPowerUp));
       currentPowerUp = null;
       shouldClearPowerUp = true;
@@ -317,9 +415,26 @@ class SnakeSimulation {
       activePowerUps: activePowerUps,
       lastMoveTime: DateTime.now(),
       visitedCells: visitedSnapshot,
+      rewindReady: rewindReady,
     );
 
+    _history.add(snake.copy());
+    if (_history.length > historyLength) _history.removeAt(0);
+
     return TickResult(nextState: nextState, events: events);
+  }
+
+  static Food _movedFood(Food food, Position to) =>
+      Food(position: to, type: food.type, createdAt: food.createdAt);
+
+  /// The power-ups that may spawn right now.
+  Set<PowerUpType> spawnableTypes(model.GameState current) {
+    if (!newPowerUps) return PowerUpType.classicTypes;
+    return {
+      if (!debugNewPowerUpsOnly) ...PowerUpType.classicTypes,
+      PowerUpType.magnet,
+      if (!rewindTaken && !current.rewindReady) PowerUpType.rewind,
+    };
   }
 
   /// Generate the initial food (and MultiFood extras) for a fresh snake. Used
@@ -405,6 +520,7 @@ class SnakeSimulation {
       current.snake,
       foodPosition: current.food?.position,
       foodPositions: current.foods.map((f) => f.position),
+      types: spawnableTypes(current),
     );
   }
 }

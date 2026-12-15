@@ -40,6 +40,9 @@ class FoodEatenEvent extends TickEvent {
   /// snake.
   final int shrunkBy;
 
+  /// Where the Magnet pulled this food from, or null for a plain bite.
+  final Position? pulledFrom;
+
   const FoodEatenEvent({
     required this.food,
     required this.basePoints,
@@ -48,6 +51,7 @@ class FoodEatenEvent extends TickEvent {
     required this.newMultiplier,
     required this.comboTierIncreased,
     this.shrunkBy = 0,
+    this.pulledFrom,
   });
 }
 

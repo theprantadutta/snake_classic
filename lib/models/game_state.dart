@@ -106,6 +106,10 @@ class GameState {
   // emits a Set.of(...) snapshot each tick in enforcesNoRevisit modes.
   final Set<Position> visitedCells;
 
+  /// A collected Rewind is held until the snake would crash: then the run
+  /// goes back about two seconds instead of ending. One per run.
+  final bool rewindReady;
+
   GameState({
     required this.snake,
     this.food,
@@ -136,6 +140,7 @@ class GameState {
     this.gameStartTime,
     this.pausedAt,
     this.visitedCells = const {},
+    this.rewindReady = false,
   });
 
   factory GameState.initial() {
@@ -276,6 +281,9 @@ class GameState {
   bool get hasScoreMultiplier => activePowerUps
       .any((p) => _grantsEffect(p, PowerUpType.scoreMultiplier));
 
+  bool get hasMagnet =>
+      activePowerUps.any((p) => _grantsEffect(p, PowerUpType.magnet));
+
   // Premium-specific power-up effects
   bool get hasGhostMode => activePowerUps.any(
     (p) =>
@@ -364,6 +372,7 @@ class GameState {
     DateTime? gameStartTime,
     DateTime? pausedAt,
     Set<Position>? visitedCells,
+    bool? rewindReady,
     bool clearPausedAt = false,
     bool clearFood = false,
   }) {
@@ -400,6 +409,7 @@ class GameState {
       gameStartTime: gameStartTime ?? this.gameStartTime,
       pausedAt: clearPausedAt ? null : (pausedAt ?? this.pausedAt),
       visitedCells: visitedCells ?? this.visitedCells,
+      rewindReady: rewindReady ?? this.rewindReady,
     );
   }
 

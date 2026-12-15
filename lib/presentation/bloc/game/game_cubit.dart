@@ -550,6 +550,17 @@ class GameCubit extends Cubit<GameCubitState> {
       _simulation.goldenAppleChance = 0.3;
       _simulation.dietBerryChance = 0.3;
     }
+    // Magnet and Rewind (Dec 2026): same exclusions, plus PerfectGame, where
+    // going back over your own trail is fatal, so a rewind would only
+    // replay the crash.
+    _simulation.newPowerUps = newFoods &&
+        tuning.newPowerUpsEnabled &&
+        !gameState.gameMode.enforcesNoRevisit;
+    // Debug-only: `--dart-define=LB_POWERUP_TEST=true` spawns only Magnet
+    // and Rewind, so a hand test meets them in seconds.
+    _simulation.debugNewPowerUpsOnly =
+        kDebugMode && const bool.fromEnvironment('LB_POWERUP_TEST');
+    if (_simulation.debugNewPowerUpsOnly) _simulation.newPowerUps = true;
     _feedback.resetForNewRun();
 
     // Daily first game XP
@@ -570,6 +581,17 @@ class GameCubit extends Cubit<GameCubitState> {
       gameState: gameState.copyWith(
         food: initialFoods.primary,
         foods: initialFoods.extras,
+        // LB_POWERUP_TEST (debug only): start holding both, so a hand test
+        // sees the magnet pull and can crash into a rewind at once.
+        rewindReady: _simulation.debugNewPowerUpsOnly ? true : null,
+        activePowerUps: _simulation.debugNewPowerUpsOnly
+            ? [
+                ActivePowerUp(
+                  type: PowerUpType.magnet,
+                  duration: const Duration(seconds: 60),
+                ),
+              ]
+            : null,
       ),
       clearPreviousGameState: true,
       tournamentScoreSubmission: TournamentScoreSubmission.none,
@@ -1131,6 +1153,7 @@ class GameCubit extends Cubit<GameCubitState> {
         return;
       }
       if (kDebugMode) debugPrint('[LateTurn] hold spent: crash');
+      if (previousState.rewindReady && _rewind(previousState)) return;
       final crash = result.crashEvent!;
       _handleCrash(
         crash.reason,
@@ -1161,6 +1184,10 @@ class GameCubit extends Cubit<GameCubitState> {
     for (final event in result.events) {
       switch (event) {
         case FoodEatenEvent():
+          if (kDebugMode && event.pulledFrom != null) {
+            debugPrint('[Magnet] pulled ${event.pulledFrom} -> '
+                '${newGameState.snake.head}');
+          }
           eatenFoodType = event.food.type.name;
           _foodTypesEatenThisGame.add(event.food.type.name);
           _currentGameFoodTypes[event.food.type.name] =
@@ -1333,7 +1360,7 @@ class GameCubit extends Cubit<GameCubitState> {
     final newSnake = Snake.initial();
     // PerfectGame respawns get a fresh visited-cell map; the rule applies
     // per-life rather than across the whole run.
-    _simulation.reset(snakeBody: newSnake.body);
+    _simulation.reset(snakeBody: newSnake.body, newRun: false);
     // Re-seed food (and MultiFood extras) for the fresh snake.
     final respawnFoods = _simulation.generateInitialFoods(
       current.boardWidth,
@@ -1365,6 +1392,74 @@ class GameCubit extends Cubit<GameCubitState> {
         previousGameState: current,
         ),
     );
+  }
+
+  /// Spend a held Rewind: instead of crashing, the snake goes back to where
+  /// it was about two seconds ago. Score, combo, food eaten and timers stay;
+  /// only the snake moves. Returns false (crash as usual) when there is no
+  /// history to go back to.
+  bool _rewind(model.GameState current) {
+    final target = _simulation.rewindTarget(current.gameSpeed);
+    if (target == null) return false;
+    _simulation.trimHistoryTo(target);
+
+    // Food the old snake now lies on moves somewhere free.
+    final body = target.body.toSet();
+    var food = current.food;
+    if (food != null && body.contains(food.position)) {
+      food = _simulation.generateNonOverlappingFood(
+        current.boardWidth,
+        current.boardHeight,
+        target,
+        existing: current.foods,
+        powerUpPosition: current.powerUp?.position,
+      );
+    }
+    final foods = <Food>[];
+    for (var i = 0; i < current.foods.length; i++) {
+      final f = current.foods[i];
+      foods.add(
+        body.contains(f.position)
+            ? _simulation.generateNonOverlappingFood(
+                current.boardWidth,
+                current.boardHeight,
+                target,
+                existing: [?food, ...foods, ...current.foods.skip(i + 1)],
+                powerUpPosition: current.powerUp?.position,
+              )
+            : f,
+      );
+    }
+
+    final rewound = current.copyWith(
+      snake: target,
+      food: food,
+      foods: foods,
+      rewindReady: false,
+      lastMoveTime: DateTime.now(),
+    );
+    if (kDebugMode) {
+      debugPrint('[Rewind] ${current.snake.head} -> ${target.head}');
+    }
+    _lateTurnGrace.onMoved();
+    // The same short "ready" beat as a revive, so the player can steer.
+    _levelUpSlowdownUntil =
+        DateTime.now().add(const Duration(milliseconds: 600));
+    final nextTickMs = _computeNextTickDurationMs(rewound.gameSpeed);
+    _pendingTickDurationMs = nextTickMs;
+    _audioService.playSound('revive', volume: 0.8);
+    _hapticService.mediumImpact();
+    emit(
+      state.copyWith(
+        gameState: rewound,
+        // No glide: the snake jumps back.
+        previousGameState: rewound,
+        tickDurationMs: nextTickMs,
+        tickEvents: const [],
+      ),
+    );
+    _recordFrame(rewound.snake, rewound.food, rewound.powerUp, rewound, null, null);
+    return true;
   }
 
   void _handleCrash(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:snake_classic/models/food.dart';
+import 'package:snake_classic/models/power_up.dart';
 import 'package:get_it/get_it.dart';
 import 'package:snake_classic/data/database/app_database.dart' as db;
 import 'package:snake_classic/models/achievement.dart';
@@ -1040,8 +1041,13 @@ class AchievementService extends ChangeNotifier {
   }) {
     final newUnlocks = <Achievement>[];
 
+    // Variety Pack is "each of the 4": only the four original power-ups
+    // count, so Magnet and Rewind (Dec 2026) don't make it easier.
+    final classicPowerUpNames =
+        PowerUpType.classicTypes.map((t) => t.name).toSet();
     final distinctPowerUpTypes = powerUpTypeCount.keys
-        .where((k) => (powerUpTypeCount[k] ?? 0) > 0)
+        .where((k) =>
+            classicPowerUpNames.contains(k) && (powerUpTypeCount[k] ?? 0) > 0)
         .length;
     // powerUpTypeCount is keyed by PowerUpType DISPLAY names ('Speed
     // Boost', 'Invincibility', ...) — the old camelCase lookups

@@ -29,6 +29,8 @@ class BoardSprites {
     this.powerUpShield,
     this.powerUpCoin,
     this.powerUpSlow,
+    this.powerUpMagnet,
+    this.powerUpRewind,
     this.foodShadow,
     this.impactStar,
   });
@@ -42,6 +44,8 @@ class BoardSprites {
   final ui.Image? powerUpShield;
   final ui.Image? powerUpCoin;
   final ui.Image? powerUpSlow;
+  final ui.Image? powerUpMagnet;
+  final ui.Image? powerUpRewind;
   final ui.Image? foodShadow;
   final ui.Image? impactStar;
 
@@ -58,6 +62,8 @@ class BoardSprites {
         PowerUpType.invincibility => powerUpShield,
         PowerUpType.scoreMultiplier => powerUpCoin,
         PowerUpType.slowMotion => powerUpSlow,
+        PowerUpType.magnet => powerUpMagnet,
+        PowerUpType.rewind => powerUpRewind,
       };
 }
 
@@ -1565,6 +1571,15 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case PowerUpType.slowMotion:
         _drawSlowMotionPowerUp(canvas, rect, powerUp);
         break;
+      // No hand-drawn fallback for the Dec 2026 pair: a plain disc in the
+      // type colour until the sprites load.
+      case PowerUpType.magnet:
+      case PowerUpType.rewind:
+        canvas.drawCircle(
+          rect.center,
+          rect.width * .38,
+          Paint()..color = powerUp.type.color,
+        );
     }
   }
 

@@ -30,6 +30,7 @@ class GameTuning {
     this.sleightherEnd = defaultSleightherEnd,
     this.goldenAppleChance = defaultGoldenAppleChance,
     this.dietBerryChance = defaultDietBerryChance,
+    this.newPowerUpsEnabled = true,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -85,6 +86,10 @@ class GameTuning {
   /// 0 turns the food off.
   final double dietBerryChance;
 
+  /// Magnet and Rewind power-ups (Dec 2026) can spawn. False keeps the
+  /// original four.
+  final bool newPowerUpsEnabled;
+
   /// Built-in food rates (Dec 2026 food track): about 1 spawn in 40 is a
   /// golden apple and 1 in 20 a diet berry. Unlike the older knobs these are
   /// the rates this build ships with, so the server can only dial them.
@@ -120,6 +125,7 @@ class GameTuning {
     'sleighther_end',
     'golden_apple_chance',
     'diet_berry_chance',
+    'new_power_ups_enabled',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -157,6 +163,8 @@ class GameTuning {
           d.goldenAppleChance, 0, maxGoldenAppleChance),
       dietBerryChance: _double(values['diet_berry_chance'], d.dietBerryChance,
           0, maxDietBerryChance),
+      newPowerUpsEnabled:
+          _bool(values['new_power_ups_enabled'], d.newPowerUpsEnabled),
     );
   }
 
@@ -211,7 +219,8 @@ class GameTuning {
       other.sleightherStart == sleightherStart &&
       other.sleightherEnd == sleightherEnd &&
       other.goldenAppleChance == goldenAppleChance &&
-      other.dietBerryChance == dietBerryChance;
+      other.dietBerryChance == dietBerryChance &&
+      other.newPowerUpsEnabled == newPowerUpsEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -231,6 +240,7 @@ class GameTuning {
         sleightherEnd,
         goldenAppleChance,
         dietBerryChance,
+        newPowerUpsEnabled,
       );
 }
 

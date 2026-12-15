@@ -1274,6 +1274,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Deixa o jogo lento para mais precisão (10 segundos).';
 
   @override
+  String get puMagnet => 'Ímã';
+
+  @override
+  String get puMagnetDesc =>
+      'Puxa a comida próxima para a sua boca (10 segundos).';
+
+  @override
+  String get puRewind => 'Voltar no tempo';
+
+  @override
+  String get puRewindDesc =>
+      'Fica guardado até você bater e então volta 2 segundos. Uma vez por partida.';
+
+  @override
   String get storePowerUpsInfo =>
       'Compre com moedas e depois equipe um em EQUIPAMENTO na tela Preparar antes de jogar — ele ativa 5s após o início.';
 
@@ -5879,6 +5893,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String lbPowerScore(String secs) {
     return '2× PONTOS · ${secs}s';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'ÍMÃ · ${secs}s';
+  }
+
+  @override
+  String get lbRewindReady => 'VOLTAR PRONTO';
 
   @override
   String lbPowerEnding(String name, String secs) {

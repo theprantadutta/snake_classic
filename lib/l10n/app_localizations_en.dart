@@ -1262,6 +1262,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get puSlowMotionDesc => 'Slows the game for precision (10 seconds).';
 
   @override
+  String get puMagnet => 'Magnet';
+
+  @override
+  String get puMagnetDesc => 'Pulls nearby food into your mouth (10 seconds).';
+
+  @override
+  String get puRewind => 'Rewind';
+
+  @override
+  String get puRewindDesc =>
+      'Held until you crash, then takes you back 2 seconds. Once per run.';
+
+  @override
   String get storePowerUpsInfo =>
       'Buy with coins, then arm one in the LOADOUT on the Setup screen before a run — it activates 5s into the game.';
 
@@ -5820,6 +5833,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String lbPowerScore(String secs) {
     return '2× SCORE · ${secs}s';
   }
+
+  @override
+  String lbPowerMagnet(String secs) {
+    return 'MAGNET · ${secs}s';
+  }
+
+  @override
+  String get lbRewindReady => 'REWIND READY';
 
   @override
   String lbPowerEnding(String name, String secs) {

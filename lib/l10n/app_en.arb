@@ -667,6 +667,10 @@
   "puInvincibilityDesc": "Pass through walls and yourself for 8 seconds.",
   "puScoreMultiplierDesc": "Double points for 13 seconds.",
   "puSlowMotionDesc": "Slows the game for precision (10 seconds).",
+  "puMagnet": "Magnet",
+  "puMagnetDesc": "Pulls nearby food into your mouth (10 seconds).",
+  "puRewind": "Rewind",
+  "puRewindDesc": "Held until you crash, then takes you back 2 seconds. Once per run.",
   "storePowerUpsInfo": "Buy with coins, then arm one in the LOADOUT on the Setup screen before a run — it activates 5s into the game.",
   "storePowerUps": "Power-Ups",
   "storePowerUpBundles": "Power-Up Bundles",
@@ -2694,6 +2698,19 @@
         "type": "String"
       }
     }
+  },
+  "lbPowerMagnet": "MAGNET · {secs}s",
+  "@lbPowerMagnet": {
+    "description": "Power-up chip",
+    "placeholders": {
+      "secs": {
+        "type": "String"
+      }
+    }
+  },
+  "lbRewindReady": "REWIND READY",
+  "@lbRewindReady": {
+    "description": "HUD: a Rewind is held and will undo the next crash"
   },
   "lbPowerEnding": "{name} ENDING · {secs}",
   "@lbPowerEnding": {

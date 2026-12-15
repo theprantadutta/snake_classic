@@ -171,11 +171,13 @@ void main() {
     testWidgets('power-ups carry the durations the game uses', (tester) async {
       await pump(tester);
 
-      // PowerUpType durations: 9 / 8 / 13 / 10 s.
+      // PowerUpType durations: 9 / 8 / 13 / 10 s, Magnet 10 s, Rewind
+      // "back 2 seconds" (held, not timed).
       expect(find.textContaining('9 seconds'), findsOneWidget);
       expect(find.textContaining('8 seconds'), findsOneWidget);
       expect(find.textContaining('13 seconds'), findsOneWidget);
-      expect(find.textContaining('10 seconds'), findsOneWidget);
+      expect(find.textContaining('10 seconds'), findsNWidgets(2));
+      expect(find.textContaining('back 2 seconds'), findsOneWidget);
     });
 
     testWidgets('no promise the game does not keep', (tester) async {
