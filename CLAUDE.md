@@ -183,6 +183,13 @@ The macOS session changed shared layout code while shipping iOS 9.0.0 (97). **Be
 
 **Next release (owner, 2026-12-13), not 9.0.0:** on the Level-up dialog ("NICE"), offer a rewarded ad that doubles the level's coin reward: claim the coins, or watch an ad to double them, the same pattern as the daily bonus "CLAIM 2× — WATCH AD" and the game-over "2× COINS · AD". Hidden for Pro / Remove Ads, like the others.
 
+#### macOS session: Sleighther App Store in-app event (written 2026-12-15) — NEW
+The owner approved a free Christmas push on 2026-12-15. The Play promotional content event "Sleighther winter theme 2026" (Dec 17 – Jan 1, all countries) was submitted from Windows the same day.
+- **Your job:** create the matching App Store in-app event in App Store Connect.
+- **Where everything is:** `store_listings/app_store_events/sleighther_2026/README.md`. It has every field with Apple's character limits, plus both images (1920×1080 card, 1080×1920 details).
+- **Submit only with the owner's OK.** The event goes through App Review on its own, separate from any app version.
+- **Paid installs are off until the Dec 27 readout** (owner).
+
 #### macOS session: ship iOS 9.0.0 (97) (written 2026-12-13, end of day) — DONE: submitted 2026-12-13 23:01
 > **Submitted together on 2026-12-13:** iOS 9.0.0 (97) + the Remove Ads IAP (Waiting for Review), with 8 new screenshots per device in 9 locales, app previews (iPhone 6.5" + iPad 13") in all 10 locales, new en keywords and subtitle "Offline Game, Online 1v1 Duel", and the new age-rating answers (Location Sharing: No, Dating: No). The build also fixes the iOS launch notification prompt (`notification_service.dart`: the Darwin request flags were hardcoded to true) and carries the tablet layout changes listed in the Windows note above. iPadOS 26 does not allow programmatic rotation in the simulator: ask the owner to rotate it. The steps below are kept for reference.
 
