@@ -28,6 +28,8 @@ class GameTuning {
     this.sleightherEnabled = true,
     this.sleightherStart = defaultSleightherStart,
     this.sleightherEnd = defaultSleightherEnd,
+    this.goldenAppleChance = defaultGoldenAppleChance,
+    this.dietBerryChance = defaultDietBerryChance,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -74,6 +76,23 @@ class GameTuning {
   /// LAST local day Sleighther is available (inclusive), as yyyymmdd.
   final int sleightherEnd;
 
+  /// Share of food spawns that are a golden apple (rare, 100 points, gone
+  /// after a few seconds). 0 turns the food off.
+  final double goldenAppleChance;
+
+  /// Share of food spawns that are a diet berry (shrinks the snake by 3,
+  /// never below 3). Only rolled once the snake is long enough to shrink.
+  /// 0 turns the food off.
+  final double dietBerryChance;
+
+  /// Built-in food rates (Dec 2026 food track): about 1 spawn in 40 is a
+  /// golden apple and 1 in 20 a diet berry. Unlike the older knobs these are
+  /// the rates this build ships with, so the server can only dial them.
+  static const double defaultGoldenAppleChance = 0.025;
+  static const double defaultDietBerryChance = 0.05;
+  static const double maxGoldenAppleChance = 0.10;
+  static const double maxDietBerryChance = 0.15;
+
   /// Built-in Sleighther window: Dec 15 2026 through Jan 1 2027, local.
   static const int defaultSleightherStart = 20261215;
   static const int defaultSleightherEnd = 20270101;
@@ -99,6 +118,8 @@ class GameTuning {
     'sleighther_enabled',
     'sleighther_start',
     'sleighther_end',
+    'golden_apple_chance',
+    'diet_berry_chance',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -132,6 +153,10 @@ class GameTuning {
           _bool(values['sleighther_enabled'], d.sleightherEnabled),
       sleightherStart: _ymd(values['sleighther_start'], d.sleightherStart),
       sleightherEnd: _ymd(values['sleighther_end'], d.sleightherEnd),
+      goldenAppleChance: _double(values['golden_apple_chance'],
+          d.goldenAppleChance, 0, maxGoldenAppleChance),
+      dietBerryChance: _double(values['diet_berry_chance'], d.dietBerryChance,
+          0, maxDietBerryChance),
     );
   }
 
@@ -184,7 +209,9 @@ class GameTuning {
       other.reviveCoinCost == reviveCoinCost &&
       other.sleightherEnabled == sleightherEnabled &&
       other.sleightherStart == sleightherStart &&
-      other.sleightherEnd == sleightherEnd;
+      other.sleightherEnd == sleightherEnd &&
+      other.goldenAppleChance == goldenAppleChance &&
+      other.dietBerryChance == dietBerryChance;
 
   @override
   int get hashCode => Object.hash(
@@ -202,6 +229,8 @@ class GameTuning {
         sleightherEnabled,
         sleightherStart,
         sleightherEnd,
+        goldenAppleChance,
+        dietBerryChance,
       );
 }
 

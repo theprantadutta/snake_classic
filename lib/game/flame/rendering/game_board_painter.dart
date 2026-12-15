@@ -23,6 +23,8 @@ class BoardSprites {
     this.foodApple,
     this.foodGolden,
     this.foodStar,
+    this.foodGoldenApple,
+    this.foodDietBerry,
     this.powerUpSpeed,
     this.powerUpShield,
     this.powerUpCoin,
@@ -34,6 +36,8 @@ class BoardSprites {
   final ui.Image? foodApple;
   final ui.Image? foodGolden;
   final ui.Image? foodStar;
+  final ui.Image? foodGoldenApple;
+  final ui.Image? foodDietBerry;
   final ui.Image? powerUpSpeed;
   final ui.Image? powerUpShield;
   final ui.Image? powerUpCoin;
@@ -45,6 +49,8 @@ class BoardSprites {
         FoodType.normal => foodApple,
         FoodType.bonus => foodGolden,
         FoodType.special => foodStar,
+        FoodType.goldenApple => foodGoldenApple,
+        FoodType.dietBerry => foodDietBerry,
       };
 
   ui.Image? powerUpImage(PowerUpType type) => switch (type) {
@@ -2116,6 +2122,8 @@ class OptimizedGameBoardPainter extends CustomPainter {
         FoodType.normal => 1.10,
         FoodType.bonus => 1.22,
         FoodType.special => 1.34,
+        FoodType.goldenApple => 1.34,
+        FoodType.dietBerry => 1.10,
       };
       // Gentle per-tier pulse so higher-value food visibly "wants" attention.
       final pulse = switch (food.type) {
@@ -2125,6 +2133,11 @@ class OptimizedGameBoardPainter extends CustomPainter {
           1.0 + 0.05 * math.sin(animationTimeMs / 220.0),
         FoodType.special =>
           1.0 + 0.08 * math.sin(animationTimeMs / 160.0),
+        // The rarest food pulses fastest: it's gone in a few seconds.
+        FoodType.goldenApple =>
+          1.0 + 0.10 * math.sin(animationTimeMs / 110.0),
+        FoodType.dietBerry =>
+          1.0 + 0.03 * math.sin(animationTimeMs / 300.0),
       };
       final spriteRect = Rect.fromCenter(
         center: Offset(centerX, centerY),
@@ -2144,6 +2157,12 @@ class OptimizedGameBoardPainter extends CustomPainter {
         break;
       case FoodType.special:
         _drawSpecialFood(canvas, rect);
+        break;
+      case FoodType.goldenApple:
+        _drawBonusFood(canvas, rect);
+        break;
+      case FoodType.dietBerry:
+        _drawNormalFood(canvas, rect);
         break;
     }
   }
@@ -2197,7 +2216,10 @@ class OptimizedGameBoardPainter extends CustomPainter {
       case FoodType.bonus:
         return cellSize * 0.08; // Slightly bigger
       case FoodType.special:
+      case FoodType.goldenApple:
         return cellSize * 0.04; // Much bigger - almost fills cell
+      case FoodType.dietBerry:
+        return cellSize * 0.12;
     }
   }
 

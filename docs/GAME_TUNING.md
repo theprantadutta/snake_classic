@@ -83,6 +83,8 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `sleighther_enabled` | true | bool |
 | `sleighther_start` | 20261215 | yyyymmdd, 20260101–20991231 |
 | `sleighther_end` | 20270101 | yyyymmdd (last day, inclusive), 20260101–20991231 |
+| `golden_apple_chance` | 0.025 | 0–0.1 (0 = off) |
+| `diet_berry_chance` | 0.05 | 0–0.15 (0 = off) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

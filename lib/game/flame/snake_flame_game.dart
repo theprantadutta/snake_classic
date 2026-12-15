@@ -145,6 +145,8 @@ class SnakeFlameGame extends FlameGame {
         FoodType.normal => LB.apple,
         FoodType.bonus => LB.gold,
         FoodType.special => const Color(0xFFB98CFF),
+        FoodType.goldenApple => LB.gold,
+        FoodType.dietBerry => const Color(0xFF7A6BFF),
       };
 
   /// Grow-ripple progress 0..1 after a bite, or null when no ripple runs.
@@ -195,6 +197,8 @@ class SnakeFlameGame extends FlameGame {
         images.load('powerups/powerup_slow.png'),
         images.load('effects/food_shadow.png'),
         images.load('effects/impact_star.png'),
+        images.load('food/food_golden_apple.png'),
+        images.load('food/food_diet_berry.png'),
       ]);
       boardSprites = BoardSprites(
         foodApple: loaded[0],
@@ -206,6 +210,8 @@ class SnakeFlameGame extends FlameGame {
         powerUpSlow: loaded[6],
         foodShadow: loaded[7],
         impactStar: loaded[8],
+        foodGoldenApple: loaded[9],
+        foodDietBerry: loaded[10],
       );
     } catch (e) {
       debugPrint('SnakeFlameGame: sprite load failed, using procedural '
@@ -329,6 +335,8 @@ class SnakeFlameGame extends FlameGame {
         FoodType.normal => ParticleConfig.appleFoodExplosion,
         FoodType.bonus => ParticleConfig.bonusFoodExplosion,
         FoodType.special => ParticleConfig.specialFoodExplosion,
+        FoodType.goldenApple => ParticleConfig.specialFoodExplosion,
+        FoodType.dietBerry => ParticleConfig.appleFoodExplosion,
       };
 
   ParticleConfig _powerUpConfig(PowerUpType type) => switch (type) {

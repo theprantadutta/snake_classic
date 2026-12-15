@@ -64,6 +64,8 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
       FoodType.normal => const Color(0xFFD84343),
       FoodType.bonus => const Color(0xFFD99A1E),
       FoodType.special => const Color(0xFF8E4FD1),
+      FoodType.goldenApple => const Color(0xFFD99A1E),
+      FoodType.dietBerry => const Color(0xFF5B4FD1),
     };
 
     setState(() {

@@ -537,6 +537,19 @@ class GameCubit extends Cubit<GameCubitState> {
     _isPro = _premiumCubit.state.hasPremium;
     _achievementService.resetLastGameUnlocks();
     _simulation.reset(snakeBody: gameState.snake.body, isPro: _isPro);
+    // Golden apples and diet berries (Dec 2026): rates from tuning, read
+    // once per run. Not in tournaments (ranked against everyone's runs, so
+    // the food stays the classic three) and not in the first three games,
+    // which teach the basics.
+    final newFoods = state.tournamentMode == null && !_onboardingRun;
+    _simulation.goldenAppleChance = newFoods ? tuning.goldenAppleChance : 0;
+    _simulation.dietBerryChance = newFoods ? tuning.dietBerryChance : 0;
+    // Debug-only device testing: `--dart-define=LB_FOOD_TEST=true` makes
+    // both foods common so a hand test meets them in seconds.
+    if (kDebugMode && const bool.fromEnvironment('LB_FOOD_TEST')) {
+      _simulation.goldenAppleChance = 0.3;
+      _simulation.dietBerryChance = 0.3;
+    }
     _feedback.resetForNewRun();
 
     // Daily first game XP

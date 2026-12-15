@@ -5493,6 +5493,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insFoodNote => 'يظهر الطعام عشوائيًا. كلما كان أندر، زادت قيمته.';
 
   @override
+  String get insGoldenApple => 'التفاحة الذهبية';
+
+  @override
+  String get insGoldenAppleDesc => '100 نقطة · تختفي خلال ثوانٍ';
+
+  @override
+  String get insDietBerry => 'توتة الحمية';
+
+  @override
+  String get insDietBerryDesc => '5 نقاط · تُقصّرك 3';
+
+  @override
+  String get rvAteGoldenApple => '✨ تفاحة ذهبية!';
+
+  @override
+  String get rvAteDietBerry => '🫐 توتة الحمية: أقصر بـ3';
+
+  @override
   String get insCombos => 'الكومبو';
 
   @override

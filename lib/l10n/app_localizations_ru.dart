@@ -5535,6 +5535,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Еда появляется случайно. Чем она реже, тем дороже.';
 
   @override
+  String get insGoldenApple => 'Золотое яблоко';
+
+  @override
+  String get insGoldenAppleDesc => '100 очков · исчезает за секунды';
+
+  @override
+  String get insDietBerry => 'Диет-ягода';
+
+  @override
+  String get insDietBerryDesc => '5 очков · укорачивает на 3';
+
+  @override
+  String get rvAteGoldenApple => '✨ Золотое яблоко!';
+
+  @override
+  String get rvAteDietBerry => '🫐 Диет-ягода: на 3 короче';
+
+  @override
   String get insCombos => 'КОМБО';
 
   @override

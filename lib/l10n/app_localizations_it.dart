@@ -5563,6 +5563,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insFoodNote => 'Il cibo compare a caso. Più è raro, più vale.';
 
   @override
+  String get insGoldenApple => 'Mela d\'oro';
+
+  @override
+  String get insGoldenAppleDesc => '100 punti · sparisce in pochi secondi';
+
+  @override
+  String get insDietBerry => 'Bacca light';
+
+  @override
+  String get insDietBerryDesc => '5 punti · ti accorcia di 3';
+
+  @override
+  String get rvAteGoldenApple => '✨ Mela d\'oro!';
+
+  @override
+  String get rvAteDietBerry => '🫐 Bacca light: 3 più corto';
+
+  @override
   String get insCombos => 'COMBO';
 
   @override

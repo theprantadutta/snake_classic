@@ -36,6 +36,10 @@ class FoodEatenEvent extends TickEvent {
   /// True when this bite pushed the combo into a higher multiplier tier.
   final bool comboTierIncreased;
 
+  /// Segments the bite removed (a diet berry); 0 for food that grows the
+  /// snake.
+  final int shrunkBy;
+
   const FoodEatenEvent({
     required this.food,
     required this.basePoints,
@@ -43,6 +47,7 @@ class FoodEatenEvent extends TickEvent {
     required this.newCombo,
     required this.newMultiplier,
     required this.comboTierIncreased,
+    this.shrunkBy = 0,
   });
 }
 

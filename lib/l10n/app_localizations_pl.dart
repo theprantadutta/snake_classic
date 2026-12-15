@@ -5543,6 +5543,24 @@ class AppLocalizationsPl extends AppLocalizations {
       'Jedzenie pojawia się losowo. Im rzadsze, tym więcej warte.';
 
   @override
+  String get insGoldenApple => 'Złote jabłko';
+
+  @override
+  String get insGoldenAppleDesc => '100 punktów · znika po chwili';
+
+  @override
+  String get insDietBerry => 'Lekka jagoda';
+
+  @override
+  String get insDietBerryDesc => '5 punktów · skraca cię o 3';
+
+  @override
+  String get rvAteGoldenApple => '✨ Złote jabłko!';
+
+  @override
+  String get rvAteDietBerry => '🫐 Lekka jagoda: 3 krócej';
+
+  @override
   String get insCombos => 'COMBO';
 
   @override

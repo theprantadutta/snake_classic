@@ -27,6 +27,12 @@ class SnakeSimulation {
   /// food rate and the in-game power-up spawn chance.
   bool isPro = false;
 
+  /// Share of food spawns that are a golden apple / a diet berry. Set once
+  /// per run from game tuning; 0 (the default here) keeps the original
+  /// three foods only, which is what tests and modes without them get.
+  double goldenAppleChance = 0;
+  double dietBerryChance = 0;
+
   /// Every cell the snake's head has occupied this life. Only consulted in
   /// modes where `gameMode.enforcesNoRevisit` is true (PerfectGame). Reset on
   /// game start and on each Survival respawn (the rule is per-life).
@@ -107,6 +113,12 @@ class SnakeSimulation {
       }
     }
     final willEatFood = willEatPrimaryFood || eatenExtraIndex >= 0;
+    // A diet berry is eaten like any food but doesn't grow the snake: the
+    // move drops the tail as usual, then the berry takes more below.
+    final eatingBerry = willEatFood &&
+        (willEatPrimaryFood ? currentFood : extraFoods[eatenExtraIndex])
+                .type ==
+            FoodType.dietBerry;
 
     // Power-up collision: check both current and next head position so we
     // don't miss collection if the snake spawned on / passed through it.
@@ -121,7 +133,7 @@ class SnakeSimulation {
         previousState.hasInvincibility || previousState.hasGhostMode;
 
     snake.move(
-      ateFood: willEatFood,
+      ateFood: willEatFood && !eatingBerry,
       boardWidth: previousState.boardWidth,
       boardHeight: previousState.boardHeight,
       wrapAround: !previousState.gameMode.hasWalls || hasImmunity,
@@ -194,6 +206,18 @@ class SnakeSimulation {
       final comboTierIncreased =
           newComboMultiplier > previousState.comboMultiplier;
 
+      // Diet berry: shed up to [Food.dietBerryShrink] tail segments, never
+      // going below [Food.minSnakeLength]. After the collision checks, so
+      // a berry can't save a move that was already fatal.
+      var shrunkBy = 0;
+      if (eatingBerry) {
+        while (shrunkBy < Food.dietBerryShrink &&
+            snake.body.length > Food.minSnakeLength) {
+          snake.body.removeLast();
+          shrunkBy++;
+        }
+      }
+
       final basePoints = eatenFood.type.points;
       final comboBonus = (basePoints * newComboMultiplier).round();
       final multipliedPoints = comboBonus * previousState.scoreMultiplier;
@@ -213,6 +237,7 @@ class SnakeSimulation {
         newCombo: newCombo,
         newMultiplier: newComboMultiplier,
         comboTierIncreased: comboTierIncreased,
+        shrunkBy: shrunkBy,
       ));
       if (newLevel > previousLevel) {
         events.add(LeveledUpEvent(fromLevel: previousLevel, toLevel: newLevel));
@@ -310,6 +335,8 @@ class SnakeSimulation {
       boardHeight,
       snake,
       isPremium: isPro,
+      goldenAppleChance: goldenAppleChance,
+      dietBerryChance: dietBerryChance,
     );
     final extras = <Food>[];
     if (mode.hasMultipleFood) {
@@ -345,12 +372,21 @@ class SnakeSimulation {
         boardHeight,
         snake,
         isPremium: isPro,
+        goldenAppleChance: goldenAppleChance,
+        dietBerryChance: dietBerryChance,
       );
       if (!taken.contains(candidate.position)) {
         return candidate;
       }
     }
-    return Food.generateRandom(boardWidth, boardHeight, snake, isPremium: isPro);
+    return Food.generateRandom(
+      boardWidth,
+      boardHeight,
+      snake,
+      isPremium: isPro,
+      goldenAppleChance: goldenAppleChance,
+      dietBerryChance: dietBerryChance,
+    );
   }
 
   /// Roll the in-game power-up spawn. Returns a new on-board power-up to place,

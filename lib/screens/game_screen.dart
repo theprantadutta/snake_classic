@@ -619,7 +619,11 @@ class _GameScreenState extends State<GameScreen>
               _juiceController.bonusFoodEaten();
               break;
             case FoodType.special:
+            case FoodType.goldenApple:
               _juiceController.specialFoodEaten();
+              break;
+            case FoodType.dietBerry:
+              _juiceController.foodEaten();
               break;
           }
         case PowerUpCollectedEvent():

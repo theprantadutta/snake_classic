@@ -5499,6 +5499,24 @@ class AppLocalizationsHi extends AppLocalizations {
       'खाना कहीं भी अचानक आता है। जितना दुर्लभ, उतना कीमती।';
 
   @override
+  String get insGoldenApple => 'सुनहरा सेब';
+
+  @override
+  String get insGoldenAppleDesc => '100 अंक · कुछ ही सेकंड में गायब';
+
+  @override
+  String get insDietBerry => 'डाइट बेरी';
+
+  @override
+  String get insDietBerryDesc => '5 अंक · आपको 3 छोटा करती है';
+
+  @override
+  String get rvAteGoldenApple => '✨ सुनहरा सेब!';
+
+  @override
+  String get rvAteDietBerry => '🫐 डाइट बेरी: 3 छोटा';
+
+  @override
   String get insCombos => 'कॉम्बो';
 
   @override

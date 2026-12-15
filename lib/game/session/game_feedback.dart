@@ -49,7 +49,8 @@ class GameFeedback {
           eatSound = switch (event.food.type) {
             FoodType.normal => 'eat',
             FoodType.bonus => 'eat_bonus',
-            FoodType.special => 'eat_special',
+            FoodType.special || FoodType.goldenApple => 'eat_special',
+            FoodType.dietBerry => 'eat',
           };
           // Combo tier crossing — 1.0→1.5 at 5, 1.5→2.0 at 10, 2.0→3.0 at
           // 20. Each crossing earns a medium haptic; the 3.0 tier earns an

@@ -5502,6 +5502,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Food appears at random. The rarer it is, the more it\'s worth.';
 
   @override
+  String get insGoldenApple => 'Golden Apple';
+
+  @override
+  String get insGoldenAppleDesc => '100 points · gone in seconds';
+
+  @override
+  String get insDietBerry => 'Diet Berry';
+
+  @override
+  String get insDietBerryDesc => '5 points · makes you 3 shorter';
+
+  @override
+  String get rvAteGoldenApple => '✨ Golden apple!';
+
+  @override
+  String get rvAteDietBerry => '🫐 Diet berry: 3 shorter';
+
+  @override
   String get insCombos => 'COMBOS';
 
   @override

@@ -5560,6 +5560,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'A comida aparece ao acaso. Quanto mais rara, mais vale.';
 
   @override
+  String get insGoldenApple => 'Maçã dourada';
+
+  @override
+  String get insGoldenAppleDesc => '100 pontos · some em segundos';
+
+  @override
+  String get insDietBerry => 'Fruta leve';
+
+  @override
+  String get insDietBerryDesc => '5 pontos · te encurta em 3';
+
+  @override
+  String get rvAteGoldenApple => '✨ Maçã dourada!';
+
+  @override
+  String get rvAteDietBerry => '🫐 Fruta leve: 3 mais curto';
+
+  @override
   String get insCombos => 'COMBOS';
 
   @override

@@ -9916,6 +9916,42 @@ abstract class AppLocalizations {
   /// **'Food appears at random. The rarer it is, the more it\'s worth.'**
   String get insFoodNote;
 
+  /// No description provided for @insGoldenApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden Apple'**
+  String get insGoldenApple;
+
+  /// No description provided for @insGoldenAppleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'100 points · gone in seconds'**
+  String get insGoldenAppleDesc;
+
+  /// No description provided for @insDietBerry.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet Berry'**
+  String get insDietBerry;
+
+  /// No description provided for @insDietBerryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'5 points · makes you 3 shorter'**
+  String get insDietBerryDesc;
+
+  /// No description provided for @rvAteGoldenApple.
+  ///
+  /// In en, this message translates to:
+  /// **'✨ Golden apple!'**
+  String get rvAteGoldenApple;
+
+  /// No description provided for @rvAteDietBerry.
+  ///
+  /// In en, this message translates to:
+  /// **'🫐 Diet berry: 3 shorter'**
+  String get rvAteDietBerry;
+
   /// No description provided for @insCombos.
   ///
   /// In en, this message translates to:

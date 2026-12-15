@@ -2,10 +2,23 @@ import 'dart:math';
 import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/models/snake.dart';
 
+/// Append-only: stats, replays and analytics key food by [name], but keep
+/// new types at the end anyway so nothing that ever used the index moves.
 enum FoodType {
   normal,
   bonus,
-  special;
+  special,
+
+  /// Rare (about 1 spawn in 40), worth 100, gone after
+  /// [Food.goldenAppleLifetimeMs]. Dec 2026.
+  goldenApple,
+
+  /// Shrinks the snake by [Food.dietBerryShrink] segments (never below
+  /// [Food.minSnakeLength]) instead of growing it. Small points. Dec 2026.
+  dietBerry;
+
+  /// The three original foods. The "Gourmet" achievement means these.
+  static const classicTypes = {normal, bonus, special};
 
   int get points {
     switch (this) {
@@ -15,6 +28,10 @@ enum FoodType {
         return 25;
       case FoodType.special:
         return 50;
+      case FoodType.goldenApple:
+        return 100;
+      case FoodType.dietBerry:
+        return 5;
     }
   }
 
@@ -29,6 +46,10 @@ enum FoodType {
         return 'assets/images/food/food_golden.png';
       case FoodType.special:
         return 'assets/images/food/food_star.png';
+      case FoodType.goldenApple:
+        return 'assets/images/food/food_golden_apple.png';
+      case FoodType.dietBerry:
+        return 'assets/images/food/food_diet_berry.png';
     }
   }
 
@@ -42,6 +63,10 @@ enum FoodType {
         return '✨';
       case FoodType.special:
         return '⭐';
+      case FoodType.goldenApple:
+        return '🍏';
+      case FoodType.dietBerry:
+        return '🫐';
     }
   }
 }
@@ -86,14 +111,44 @@ class Food {
     return Position(0, 0);
   }
 
+  /// How long a golden apple stays on the board.
+  static const int goldenAppleLifetimeMs = 6000;
+
+  /// How long a diet berry stays on the board.
+  static const int dietBerryLifetimeMs = 12000;
+
+  /// Segments a diet berry removes.
+  static const int dietBerryShrink = 3;
+
+  /// A diet berry never takes the snake below this length.
+  static const int minSnakeLength = 3;
+
+  /// A diet berry only spawns when the snake is at least this long, so
+  /// eating one always shrinks it.
+  static const int dietBerryMinLength = minSnakeLength + dietBerryShrink;
+
   static Food generateRandom(
     int boardWidth,
     int boardHeight,
     Snake snake, {
     bool isPremium = false,
+    double goldenAppleChance = 0,
+    double dietBerryChance = 0,
+    Random? random,
   }) {
     final position = generateRandomPosition(boardWidth, boardHeight, snake);
-    final random = Random();
+    random ??= Random();
+
+    // The Dec 2026 foods roll first, on their own die, so the original
+    // special / bonus / normal split below is unchanged when they're off.
+    final roll = random.nextDouble();
+    if (roll < goldenAppleChance) {
+      return Food(position: position, type: FoodType.goldenApple);
+    }
+    if (snake.length >= dietBerryMinLength &&
+        roll < goldenAppleChance + dietBerryChance) {
+      return Food(position: position, type: FoodType.dietBerry);
+    }
 
     FoodType type = FoodType.normal;
     final chance = random.nextDouble();
@@ -116,7 +171,12 @@ class Food {
   bool get isExpired {
     if (type == FoodType.normal) return false;
 
-    final expiration = type == FoodType.special ? 10000 : 15000; // milliseconds
+    final expiration = switch (type) {
+      FoodType.special => 10000,
+      FoodType.goldenApple => goldenAppleLifetimeMs,
+      FoodType.dietBerry => dietBerryLifetimeMs,
+      _ => 15000,
+    }; // milliseconds
     return DateTime.now().difference(createdAt).inMilliseconds > expiration;
   }
 }

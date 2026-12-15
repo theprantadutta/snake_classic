@@ -73,6 +73,10 @@ class InstructionsScreen extends StatelessWidget {
               _FoodRow(l10n.insNormalFood, l10n.insPoints10, context.lb.food),
               _FoodRow(l10n.insBonusFood, l10n.insPoints25, _bonusFood),
               _FoodRow(l10n.insSpecialFood, l10n.insPoints50, LB.gold),
+              // Dec 2026 foods (FoodType.goldenApple / dietBerry).
+              _FoodRow(l10n.insGoldenApple, l10n.insGoldenAppleDesc, LB.gold),
+              _FoodRow(l10n.insDietBerry, l10n.insDietBerryDesc,
+                  const Color(0xFF7A6BFF)),
               const SizedBox(height: 8),
               _Footnote(l10n.insFoodNote),
             ]),

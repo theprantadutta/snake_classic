@@ -517,7 +517,12 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
     switch (type) {
       case 'food_consumed':
         final foodType = event['foodType'];
-        return foodType == null ? l10n.rvAteFoodUnknown : l10n.rvAteFood(foodType);
+        return switch (foodType) {
+          null => l10n.rvAteFoodUnknown,
+          'goldenApple' => l10n.rvAteGoldenApple,
+          'dietBerry' => l10n.rvAteDietBerry,
+          _ => l10n.rvAteFood(foodType),
+        };
       case 'power_up_collected':
         final powerUpType = event['powerUpType'];
         return powerUpType == null

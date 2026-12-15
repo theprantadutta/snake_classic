@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:snake_classic/models/food.dart';
 import 'package:get_it/get_it.dart';
 import 'package:snake_classic/data/database/app_database.dart' as db;
 import 'package:snake_classic/models/achievement.dart';
@@ -901,7 +902,11 @@ class AchievementService extends ChangeNotifier {
             break;
 
           case 'all_food_types':
-            if (foodTypesEaten != null && foodTypesEaten.length >= 3) {
+            // "Eat all 3 types": the three original foods. Golden apples
+            // and diet berries (Dec 2026) must not make it easier.
+            if (foodTypesEaten != null &&
+                FoodType.classicTypes
+                    .every((t) => foodTypesEaten.contains(t.name))) {
               shouldUnlock = true;
               newProgress = 1;
             }
