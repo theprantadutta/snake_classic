@@ -713,6 +713,140 @@ class AchievementService extends ChangeNotifier {
     return newUnlocks;
   }
 
+  /// Ids of the December 2026 rows evaluated by [checkExtraAchievements].
+  static const Set<String> extraAchievementIds = {
+    'versus_first_win', 'versus_wins_10', 'versus_wins_50',
+    'versus_house_5', 'versus_beat_expert', 'versus_human_win',
+    'versus_blowout',
+    'close_call', 'close_call_25', 'close_call_100', 'double_escape',
+    'theme_collector_3', 'theme_collector_6', 'dressed_up', 'seasonal_style',
+    'season_tier_10', 'season_tier_30', 'quest_sweep',
+    'christmas_run', 'new_year_run',
+  };
+
+  /// Replace the in-memory catalog (tests only).
+  @visibleForTesting
+  void debugSetAchievements(List<Achievement> achievements) {
+    _achievements = List<Achievement>.from(achievements);
+    _lastGameUnlocks.clear();
+    _shownGameOverIds.clear();
+  }
+
+  /// Points a Versus win must lead by for `versus_blowout`.
+  static const int versusBlowoutMargin = 50;
+
+  /// The December 2026 achievements: Versus, close calls (late-turn
+  /// saves), collection, Season / weekly quests and holidays.
+  ///
+  /// Two callers, each passing only what it knows (null = not observed,
+  /// the row is left alone):
+  ///   * solo game end ([GameEndPipeline.runPostGame]): close calls,
+  ///     collection, Season tier, weekly quests, holidays;
+  ///   * Versus match end ([GameEndPipeline.recordVersusAchievements]):
+  ///     the Versus rows.
+  ///
+  /// Counters (Versus wins, lifetime saves) live in the rows' own
+  /// `currentProgress`, which syncs with MAX, so no new statistics field
+  /// or backend column is needed. Returns the rows this call unlocked.
+  List<Achievement> checkExtraAchievements({
+    int? lateTurnSavesThisGame,
+    bool? versusWon,
+    String? versusBotSkill,
+    bool? versusAgainstHuman,
+    int? versusWinMargin,
+    int? premiumThemesUnlocked,
+    bool? wearingSkinAndTrail,
+    bool? wearingLimitedTheme,
+    int? seasonTier,
+    bool? weeklyQuestsAllCompleted,
+    DateTime? gameEndTime,
+  }) {
+    final newUnlocks = <Achievement>[];
+    var changed = false;
+
+    void apply(String id, int Function(Achievement a) nextProgress) {
+      final i = _achievements.indexWhere((a) => a.id == id);
+      if (i < 0) return;
+      final a = _achievements[i];
+      if (a.isUnlocked) return;
+      final next = nextProgress(a);
+      if (next >= a.targetValue) {
+        _unlockAchievementLocal(i, a);
+        newUnlocks.add(_achievements[i]);
+        changed = true;
+      } else if (next > a.currentProgress) {
+        _achievements[i] = a.copyWith(currentProgress: next);
+        changed = true;
+      }
+    }
+
+    // Monotonic value (MAX with what is stored).
+    void reach(String id, int value) => apply(id, (_) => value);
+    // Lifetime counter kept in the row's progress.
+    void add(String id, int delta) =>
+        apply(id, (a) => a.currentProgress + delta);
+
+    // ---- Versus ----
+    if (versusWon == true) {
+      for (final id in const ['versus_first_win', 'versus_wins_10',
+          'versus_wins_50']) {
+        add(id, 1);
+      }
+      if (versusAgainstHuman == true) reach('versus_human_win', 1);
+      if (versusAgainstHuman != true && versusBotSkill != null) {
+        add('versus_house_5', 1);
+        if (versusBotSkill == 'expert') reach('versus_beat_expert', 1);
+      }
+      if (versusWinMargin != null && versusWinMargin >= versusBlowoutMargin) {
+        reach('versus_blowout', 1);
+      }
+    }
+
+    // ---- Close calls ----
+    final saves = lateTurnSavesThisGame ?? 0;
+    if (saves > 0) {
+      for (final id in const ['close_call', 'close_call_25', 'close_call_100']) {
+        add(id, saves);
+      }
+      reach('double_escape', saves);
+    }
+
+    // ---- Collection and style ----
+    if (premiumThemesUnlocked != null) {
+      reach('theme_collector_3', premiumThemesUnlocked);
+      reach('theme_collector_6', premiumThemesUnlocked);
+    }
+    if (wearingSkinAndTrail == true) reach('dressed_up', 1);
+    if (wearingLimitedTheme == true) reach('seasonal_style', 1);
+
+    // ---- Season and weekly quests ----
+    if (seasonTier != null) {
+      reach('season_tier_10', seasonTier);
+      reach('season_tier_30', seasonTier);
+    }
+    if (weeklyQuestsAllCompleted == true) reach('quest_sweep', 1);
+
+    // ---- Holidays ----
+    if (gameEndTime != null) {
+      if (gameEndTime.month == 12 && gameEndTime.day == 25) {
+        reach('christmas_run', 1);
+      }
+      if (gameEndTime.month == 1 && gameEndTime.day == 1) {
+        reach('new_year_run', 1);
+      }
+    }
+
+    if (newUnlocks.isNotEmpty) {
+      _recentUnlocks.addAll(newUnlocks);
+      _trimRecentUnlocks();
+    }
+    if (changed) {
+      _saveProgress();
+      notifyListeners();
+    }
+    return newUnlocks;
+  }
+
   /// Per-game achievement checks — peak metrics observable at game-end
   /// but not derivable from the score submission alone. Called from
   /// `GameCubit._trackGameEndLocal` immediately after the game ends so

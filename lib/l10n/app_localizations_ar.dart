@@ -5213,6 +5213,127 @@ class AppLocalizationsAr extends AppLocalizations {
   String get achDescLunchtimeLegend => 'أنهِ لعبة بين الظهر والثانية ظهرًا';
 
   @override
+  String get achTitleVersusFirstWin => 'منافس مرتبك';
+
+  @override
+  String get achDescVersusFirstWin => 'اربح أول مباراة Versus لك';
+
+  @override
+  String get achTitleVersusWins10 => 'مبارز دائم';
+
+  @override
+  String get achDescVersusWins10 => 'اربح 10 مباريات Versus';
+
+  @override
+  String get achTitleVersusWins50 => 'بطل الساحة';
+
+  @override
+  String get achDescVersusWins50 => 'اربح 50 مباراة Versus';
+
+  @override
+  String get achTitleVersusHouse5 => 'ضيف البيت';
+
+  @override
+  String get achDescVersusHouse5 => 'اهزم ثعبان البيت 5 مرات';
+
+  @override
+  String get achTitleVersusBeatExpert => 'قواعد البيت';
+
+  @override
+  String get achDescVersusBeatExpert => 'اهزم ثعبان البيت بكامل قوته';
+
+  @override
+  String get achTitleVersusHumanWin => 'خصم جدير';
+
+  @override
+  String get achDescVersusHumanWin => 'اهزم لاعبًا حقيقيًا في Versus';
+
+  @override
+  String get achTitleVersusBlowout => 'فوز ساحق';
+
+  @override
+  String get achDescVersusBlowout => 'اربح مباراة Versus بفارق 50 نقطة أو أكثر';
+
+  @override
+  String get achTitleCloseCall => 'نجاة بأعجوبة';
+
+  @override
+  String get achDescCloseCall => 'تفادَ اصطدامًا في اللحظة الأخيرة';
+
+  @override
+  String get achTitleCloseCall25 => 'ردود فعل قطة';
+
+  @override
+  String get achDescCloseCall25 => 'تفادَ 25 اصطدامًا في اللحظة الأخيرة';
+
+  @override
+  String get achTitleCloseCall100 => 'سبعة أرواح';
+
+  @override
+  String get achDescCloseCall100 => 'تفادَ 100 اصطدام في اللحظة الأخيرة';
+
+  @override
+  String get achTitleDoubleEscape => 'هروب مزدوج';
+
+  @override
+  String get achDescDoubleEscape =>
+      'تفادَ اصطدامين في اللحظة الأخيرة في لعبة واحدة';
+
+  @override
+  String get achTitleThemeCollector3 => 'مصمم ديكور';
+
+  @override
+  String get achDescThemeCollector3 => 'امتلك 3 سمات مميزة';
+
+  @override
+  String get achTitleThemeCollector6 => 'صاحب معرض';
+
+  @override
+  String get achDescThemeCollector6 => 'امتلك 6 سمات مميزة';
+
+  @override
+  String get achTitleDressedUp => 'بكامل أناقته';
+
+  @override
+  String get achDescDressedUp => 'أنهِ لعبة بمظهر وأثر';
+
+  @override
+  String get achTitleSeasonalStyle => 'أناقة موسمية';
+
+  @override
+  String get achDescSeasonalStyle => 'أنهِ لعبة بسمة محدودة المدة';
+
+  @override
+  String get achTitleSeasonTier10 => 'متسلق الموسم';
+
+  @override
+  String get achDescSeasonTier10 => 'بلغ المستوى 10 في الموسم';
+
+  @override
+  String get achTitleSeasonTier30 => 'قمة الموسم';
+
+  @override
+  String get achDescSeasonTier30 => 'بلغ المستوى 30 في الموسم';
+
+  @override
+  String get achTitleQuestSweep => 'إنجاز كامل';
+
+  @override
+  String get achDescQuestSweep => 'أكمل كل المهام الأسبوعية في أسبوع واحد';
+
+  @override
+  String get achTitleChristmasRun => 'يوم الثلج';
+
+  @override
+  String get achDescChristmasRun => 'أنهِ لعبة في يوم عيد الميلاد';
+
+  @override
+  String get achTitleNewYearRun => 'بداية جديدة';
+
+  @override
+  String get achDescNewYearRun => 'أنهِ لعبة في يوم رأس السنة';
+
+  @override
   String get legalNoticePrefix => 'باللعب، فإنك توافق على ';
 
   @override

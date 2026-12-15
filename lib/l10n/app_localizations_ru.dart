@@ -5248,6 +5248,133 @@ class AppLocalizationsRu extends AppLocalizations {
   String get achDescLunchtimeLegend => 'Завершите игру между полуднем и 14:00';
 
   @override
+  String get achTitleVersusFirstWin => 'Соперник в шоке';
+
+  @override
+  String get achDescVersusFirstWin => 'Выиграйте первый матч Versus';
+
+  @override
+  String get achTitleVersusWins10 => 'Завсегдатай дуэлей';
+
+  @override
+  String get achDescVersusWins10 => 'Выиграйте 10 матчей Versus';
+
+  @override
+  String get achTitleVersusWins50 => 'Чемпион арены';
+
+  @override
+  String get achDescVersusWins50 => 'Выиграйте 50 матчей Versus';
+
+  @override
+  String get achTitleVersusHouse5 => 'Гость дома';
+
+  @override
+  String get achDescVersusHouse5 => 'Победите домашнюю змейку 5 раз';
+
+  @override
+  String get achTitleVersusBeatExpert => 'Правила дома';
+
+  @override
+  String get achDescVersusBeatExpert =>
+      'Победите домашнюю змейку в полную силу';
+
+  @override
+  String get achTitleVersusHumanWin => 'Достойный соперник';
+
+  @override
+  String get achDescVersusHumanWin => 'Победите живого игрока в Versus';
+
+  @override
+  String get achTitleVersusBlowout => 'Разгром';
+
+  @override
+  String get achDescVersusBlowout =>
+      'Выиграйте матч Versus с отрывом от 50 очков';
+
+  @override
+  String get achTitleCloseCall => 'На волосок';
+
+  @override
+  String get achDescCloseCall => 'Уйдите от столкновения в последний момент';
+
+  @override
+  String get achTitleCloseCall25 => 'Кошачья реакция';
+
+  @override
+  String get achDescCloseCall25 =>
+      'Уйдите от 25 столкновений в последний момент';
+
+  @override
+  String get achTitleCloseCall100 => 'Девять жизней';
+
+  @override
+  String get achDescCloseCall100 =>
+      'Уйдите от 100 столкновений в последний момент';
+
+  @override
+  String get achTitleDoubleEscape => 'Двойной побег';
+
+  @override
+  String get achDescDoubleEscape =>
+      'Уйдите от 2 столкновений в последний момент за одну игру';
+
+  @override
+  String get achTitleThemeCollector3 => 'Дизайнер интерьеров';
+
+  @override
+  String get achDescThemeCollector3 => 'Соберите 3 премиум-темы';
+
+  @override
+  String get achTitleThemeCollector6 => 'Владелец галереи';
+
+  @override
+  String get achDescThemeCollector6 => 'Соберите 6 премиум-тем';
+
+  @override
+  String get achTitleDressedUp => 'При параде';
+
+  @override
+  String get achDescDressedUp => 'Завершите игру со скином и следом';
+
+  @override
+  String get achTitleSeasonalStyle => 'Сезонный стиль';
+
+  @override
+  String get achDescSeasonalStyle =>
+      'Завершите игру в теме ограниченного времени';
+
+  @override
+  String get achTitleSeasonTier10 => 'Покоритель сезона';
+
+  @override
+  String get achDescSeasonTier10 => 'Достигните 10-го уровня Сезона';
+
+  @override
+  String get achTitleSeasonTier30 => 'Вершина сезона';
+
+  @override
+  String get achDescSeasonTier30 => 'Достигните 30-го уровня Сезона';
+
+  @override
+  String get achTitleQuestSweep => 'Всё чисто';
+
+  @override
+  String get achDescQuestSweep =>
+      'Выполните все еженедельные задания за неделю';
+
+  @override
+  String get achTitleChristmasRun => 'Снежный день';
+
+  @override
+  String get achDescChristmasRun => 'Завершите игру в Рождество (25 декабря)';
+
+  @override
+  String get achTitleNewYearRun => 'С чистого листа';
+
+  @override
+  String get achDescNewYearRun => 'Завершите игру 1 января';
+
+  @override
   String get legalNoticePrefix => 'Играя, вы принимаете наши ';
 
   @override

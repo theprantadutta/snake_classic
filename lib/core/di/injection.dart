@@ -212,6 +212,7 @@ Future<void> configureDependencies() async {
       analytics: getIt<AnalyticsFacade>(),
       settlementService: getIt<MultiplayerSettlementService>(),
       connectivity: getIt<ConnectivityService>(),
+      endPipeline: getIt<GameEndPipeline>(),
     ),
   );
 

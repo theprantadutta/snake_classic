@@ -675,6 +675,40 @@ class Achievement {
       // AG. Time-of-Day (1 NEW)
       // ============================================================
       const Achievement(id: 'lunchtime_legend', title: 'Lunchtime Legend', description: 'Finish a game between noon and 2 PM', icon: Icons.lunch_dining, type: AchievementType.special, rarity: AchievementRarity.common, targetValue: 1, points: 20, xpReward: 20, coinReward: 10),
+
+      // ============================================================
+      // AH. December 2026 refresh (20 NEW). All evaluated on the device
+      // by AchievementService.checkExtraAchievements; the backend seed
+      // holds them as RequirementType.Count / Special so its score-driven
+      // auto-evaluator never touches them.
+      // ============================================================
+      // Versus (evaluated at match end, MultiplayerCubit)
+      const Achievement(id: 'versus_first_win', title: 'Rival Rattled', description: 'Win your first Versus match', icon: Icons.sports_kabaddi, type: AchievementType.special, rarity: AchievementRarity.common, targetValue: 1, points: 30, xpReward: 30, coinReward: 15),
+      const Achievement(id: 'versus_wins_10', title: 'Duel Regular', description: 'Win 10 Versus matches', icon: Icons.sports_kabaddi, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 10, points: 60, xpReward: 60, coinReward: 30),
+      const Achievement(id: 'versus_wins_50', title: 'Arena Champion', description: 'Win 50 Versus matches', icon: Icons.emoji_events, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 50, points: 150, xpReward: 150, coinReward: 75),
+      const Achievement(id: 'versus_house_5', title: 'House Guest', description: 'Beat the house snake 5 times', icon: Icons.smart_toy, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 5, points: 50, xpReward: 50, coinReward: 25),
+      // Bot tier `expert`, the strongest the house snake plays.
+      const Achievement(id: 'versus_beat_expert', title: 'House Rules', description: 'Beat the house snake at full strength', icon: Icons.smart_toy, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 1, points: 120, xpReward: 120, coinReward: 60),
+      const Achievement(id: 'versus_human_win', title: 'Worthy Opponent', description: 'Beat a real player in Versus', icon: Icons.person, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 1, points: 60, xpReward: 60, coinReward: 30),
+      const Achievement(id: 'versus_blowout', title: 'Blowout', description: 'Win a Versus match by 50 points or more', icon: Icons.local_fire_department, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 1, points: 100, xpReward: 100, coinReward: 50),
+      // Close calls: a late-turn save (the move that would have crashed is
+      // held one beat and the player's turn lands)
+      const Achievement(id: 'close_call', title: 'Close Call', description: 'Turn away from a crash at the last moment', icon: Icons.turn_sharp_right, type: AchievementType.special, rarity: AchievementRarity.common, targetValue: 1, points: 20, xpReward: 20, coinReward: 10),
+      const Achievement(id: 'close_call_25', title: 'Cat Reflexes', description: 'Escape 25 crashes at the last moment', icon: Icons.turn_sharp_right, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 25, points: 60, xpReward: 60, coinReward: 30),
+      const Achievement(id: 'close_call_100', title: 'Nine Lives', description: 'Escape 100 crashes at the last moment', icon: Icons.pets, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 100, points: 150, xpReward: 150, coinReward: 75),
+      const Achievement(id: 'double_escape', title: 'Double Escape', description: 'Escape 2 crashes at the last moment in one game', icon: Icons.u_turn_left, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 2, points: 50, xpReward: 50, coinReward: 25),
+      // Collection and style (evaluated at game end)
+      const Achievement(id: 'theme_collector_3', title: 'Interior Designer', description: 'Own 3 premium themes', icon: Icons.palette, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 3, points: 60, xpReward: 60, coinReward: 30),
+      const Achievement(id: 'theme_collector_6', title: 'Gallery Owner', description: 'Own 6 premium themes', icon: Icons.palette, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 6, points: 120, xpReward: 120, coinReward: 60),
+      const Achievement(id: 'dressed_up', title: 'Dressed Up', description: 'Finish a game wearing a skin and a trail', icon: Icons.checkroom, type: AchievementType.special, rarity: AchievementRarity.common, targetValue: 1, points: 25, xpReward: 25, coinReward: 12),
+      const Achievement(id: 'seasonal_style', title: 'Seasonal Style', description: 'Finish a game in a limited-time theme', icon: Icons.ac_unit, type: AchievementType.special, rarity: AchievementRarity.common, targetValue: 1, points: 25, xpReward: 25, coinReward: 12),
+      // Season and weekly quests (evaluated at game end)
+      const Achievement(id: 'season_tier_10', title: 'Season Climber', description: 'Reach Season tier 10', icon: Icons.trending_up, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 10, points: 60, xpReward: 60, coinReward: 30),
+      const Achievement(id: 'season_tier_30', title: 'Season Summit', description: 'Reach Season tier 30', icon: Icons.landscape, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 30, points: 150, xpReward: 150, coinReward: 75),
+      const Achievement(id: 'quest_sweep', title: 'Clean Sweep', description: 'Complete every weekly quest in one week', icon: Icons.task_alt, type: AchievementType.special, rarity: AchievementRarity.epic, targetValue: 1, points: 100, xpReward: 100, coinReward: 50),
+      // Holidays (local date the game ends)
+      const Achievement(id: 'christmas_run', title: 'Snow Day', description: 'Finish a game on Christmas Day', icon: Icons.park, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 1, points: 50, xpReward: 50, coinReward: 25),
+      const Achievement(id: 'new_year_run', title: 'Fresh Start', description: "Finish a game on New Year's Day", icon: Icons.celebration, type: AchievementType.special, rarity: AchievementRarity.rare, targetValue: 1, points: 50, xpReward: 50, coinReward: 25),
     ];
   }
 }

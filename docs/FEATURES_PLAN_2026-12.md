@@ -28,9 +28,21 @@ Ideas (final list and tiers decided when built):
 - **Season / quests:** Season tier 10 and 30; finish a full weekly quest set.
 - **Seasonal:** play on Christmas Day; play on New Year's Day.
 
-Open questions before building:
-- How the backend stores achievement IDs (AchievementTier and the sync merge). An older app must ignore unknown IDs, and the unlock-monotonic rule must hold.
-- Where Versus results are observable on the client (MultiplayerCubit game-ended) without double counting.
+**Built 2026-12-15 (uncommitted): 20 new rows, catalog 147 → 167** (app and backend seed, same ids, parity checked).
+- Versus: `versus_first_win`, `versus_wins_10`, `versus_wins_50`, `versus_house_5` (beat the house snake 5 times), `versus_beat_expert` (bot tier `expert`, "at full strength"), `versus_human_win`, `versus_blowout` (win by 50+). Bot tier names are not shown in the app, so there is no row per tier.
+- Close calls: `close_call`, `close_call_25`, `close_call_100` (lifetime saves), `double_escape` (2 in one run). A save = a held fatal move followed by a tick that moves (`GameCubit._lateTurnSavesThisGame`).
+- Collection: `theme_collector_3` / `_6` (bought or Season themes; Pro access does not count), `dressed_up` (skin + trail), `seasonal_style` (limited theme). The weekly-shelf purchase row was dropped: purchases are server-charged and not observable at game end.
+- Season / quests: `season_tier_10`, `season_tier_30`, `quest_sweep`.
+- Holidays: `christmas_run`, `new_year_run` (local date at game end).
+
+How it works:
+- One evaluator, `AchievementService.checkExtraAchievements`. It is called from `GameEndPipeline.evaluateLocalUnlocks` (solo, before game over shows) and `GameEndPipeline.recordVersusAchievements` (from `MultiplayerCubit._handleMatchEnd`, once per match id).
+- Counters live in each row's own `currentProgress`, which syncs with MAX. So there is no new statistics field and no backend column.
+- All 20 rows are type `special` in the app and `Count` + `Special` on the backend, so `AchievementAutoEvaluator` never touches them.
+- Old clients ignore the unknown ids.
+- **Deploy the backend seed before the app ships.** Sync skips slugs the server doesn't know, and the outbox won't re-send unchanged rows.
+- Strings are in all 9 arbs.
+- Tests: `test/services/extra_achievements_test.dart`.
 
 ## Track 2: New food
 
@@ -81,8 +93,8 @@ Each track: build → unit tests → A24 + tablet hand test → report → commi
 
 | Track | Status |
 |---|---|
-| Dec 15 checklist | in progress (2026-12-15) |
-| 1 Achievements | planned |
+| Dec 15 checklist | done 2026-12-15 (GA4 checks moved to Dec 19) |
+| 1 Achievements | built + unit-tested 2026-12-15; hand-tested on A24 + tablet 2026-12-15 (Close Call, Double Escape, Seasonal Style, Rival Rattled, Worthy Opponent unlock; a Versus loss counts nothing); not committed. Backend seed must deploy before the app ships |
 | 2 Food | planned |
 | 3 Perk draft | planned |
 | 4 Power-ups | planned |

@@ -22,7 +22,9 @@ import 'package:snake_classic/models/snake.dart';
 import 'package:snake_classic/models/game_replay.dart' show GameRecorder, GameReplay;
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
+import 'package:snake_classic/core/di/injection.dart' show getIt;
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
+import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
@@ -112,6 +114,10 @@ class GameCubit extends Cubit<GameCubitState> {
   int _wallHitsThisGame = 0;
   int _selfHitsThisGame = 0;
   int _powerUpsCollectedThisGame = 0;
+
+  /// Late-turn saves this run: a fatal move was held one beat and the
+  /// next tick moved (the player's turn landed). Achievement input.
+  int _lateTurnSavesThisGame = 0;
 
   /// Steering inputs this run, by outcome. Reported at game over so the
   /// rejected rate per control scheme is a number rather than a review.
@@ -219,6 +225,17 @@ class GameCubit extends Cubit<GameCubitState> {
       selfHits: _selfHitsThisGame,
       consecutiveGamesWithoutWallHits: _consecutiveGamesWithoutWallHits,
       countsForHighScore: gameState.difficulty.postsToLeaderboard,
+      lateTurnSaves: _lateTurnSavesThisGame,
+      // Owned = bought or earned in the Season. Pro's access to every theme
+      // doesn't count as collecting them.
+      premiumThemesUnlocked: PremiumContent.allPremiumThemes
+          .where(_premiumCubit.state.isThemeOwned)
+          .length,
+      wearingSkinAndTrail: _premiumCubit.state.selectedSkinId != 'classic' &&
+          _premiumCubit.state.selectedTrailId != 'none',
+      wearingLimitedTheme: getIt.isRegistered<ThemeCubit>() &&
+          PremiumContent.limitedThemes
+              .contains(getIt<ThemeCubit>().state.currentTheme),
     );
   }
 
@@ -498,6 +515,7 @@ class GameCubit extends Cubit<GameCubitState> {
     _wallHitsThisGame = 0;
     _selfHitsThisGame = 0;
     _powerUpsCollectedThisGame = 0;
+    _lateTurnSavesThisGame = 0;
     _inputsAcceptedThisGame = 0;
     _inputsRejectedThisGame = 0;
     _currentGameFoodTypes.clear();
@@ -1110,6 +1128,9 @@ class GameCubit extends Cubit<GameCubitState> {
       return;
     }
 
+    // A held move followed by a tick that moves = the player's late turn
+    // landed: a save.
+    if (_lateTurnGrace.held) _lateTurnSavesThisGame++;
     _lateTurnGrace.onMoved();
     final newGameState = result.nextState!;
     // The type names are captured from the EVENTS, not re-derived from the

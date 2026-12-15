@@ -9388,6 +9388,246 @@ abstract class AppLocalizations {
   /// **'Finish a game between noon and 2 PM'**
   String get achDescLunchtimeLegend;
 
+  /// No description provided for @achTitleVersusFirstWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Rival Rattled'**
+  String get achTitleVersusFirstWin;
+
+  /// No description provided for @achDescVersusFirstWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Win your first Versus match'**
+  String get achDescVersusFirstWin;
+
+  /// No description provided for @achTitleVersusWins10.
+  ///
+  /// In en, this message translates to:
+  /// **'Duel Regular'**
+  String get achTitleVersusWins10;
+
+  /// No description provided for @achDescVersusWins10.
+  ///
+  /// In en, this message translates to:
+  /// **'Win 10 Versus matches'**
+  String get achDescVersusWins10;
+
+  /// No description provided for @achTitleVersusWins50.
+  ///
+  /// In en, this message translates to:
+  /// **'Arena Champion'**
+  String get achTitleVersusWins50;
+
+  /// No description provided for @achDescVersusWins50.
+  ///
+  /// In en, this message translates to:
+  /// **'Win 50 Versus matches'**
+  String get achDescVersusWins50;
+
+  /// No description provided for @achTitleVersusHouse5.
+  ///
+  /// In en, this message translates to:
+  /// **'House Guest'**
+  String get achTitleVersusHouse5;
+
+  /// No description provided for @achDescVersusHouse5.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the house snake 5 times'**
+  String get achDescVersusHouse5;
+
+  /// No description provided for @achTitleVersusBeatExpert.
+  ///
+  /// In en, this message translates to:
+  /// **'House Rules'**
+  String get achTitleVersusBeatExpert;
+
+  /// No description provided for @achDescVersusBeatExpert.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the house snake at full strength'**
+  String get achDescVersusBeatExpert;
+
+  /// No description provided for @achTitleVersusHumanWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Worthy Opponent'**
+  String get achTitleVersusHumanWin;
+
+  /// No description provided for @achDescVersusHumanWin.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat a real player in Versus'**
+  String get achDescVersusHumanWin;
+
+  /// No description provided for @achTitleVersusBlowout.
+  ///
+  /// In en, this message translates to:
+  /// **'Blowout'**
+  String get achTitleVersusBlowout;
+
+  /// No description provided for @achDescVersusBlowout.
+  ///
+  /// In en, this message translates to:
+  /// **'Win a Versus match by 50 points or more'**
+  String get achDescVersusBlowout;
+
+  /// No description provided for @achTitleCloseCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Call'**
+  String get achTitleCloseCall;
+
+  /// No description provided for @achDescCloseCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn away from a crash at the last moment'**
+  String get achDescCloseCall;
+
+  /// No description provided for @achTitleCloseCall25.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat Reflexes'**
+  String get achTitleCloseCall25;
+
+  /// No description provided for @achDescCloseCall25.
+  ///
+  /// In en, this message translates to:
+  /// **'Escape 25 crashes at the last moment'**
+  String get achDescCloseCall25;
+
+  /// No description provided for @achTitleCloseCall100.
+  ///
+  /// In en, this message translates to:
+  /// **'Nine Lives'**
+  String get achTitleCloseCall100;
+
+  /// No description provided for @achDescCloseCall100.
+  ///
+  /// In en, this message translates to:
+  /// **'Escape 100 crashes at the last moment'**
+  String get achDescCloseCall100;
+
+  /// No description provided for @achTitleDoubleEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Double Escape'**
+  String get achTitleDoubleEscape;
+
+  /// No description provided for @achDescDoubleEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Escape 2 crashes at the last moment in one game'**
+  String get achDescDoubleEscape;
+
+  /// No description provided for @achTitleThemeCollector3.
+  ///
+  /// In en, this message translates to:
+  /// **'Interior Designer'**
+  String get achTitleThemeCollector3;
+
+  /// No description provided for @achDescThemeCollector3.
+  ///
+  /// In en, this message translates to:
+  /// **'Own 3 premium themes'**
+  String get achDescThemeCollector3;
+
+  /// No description provided for @achTitleThemeCollector6.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery Owner'**
+  String get achTitleThemeCollector6;
+
+  /// No description provided for @achDescThemeCollector6.
+  ///
+  /// In en, this message translates to:
+  /// **'Own 6 premium themes'**
+  String get achDescThemeCollector6;
+
+  /// No description provided for @achTitleDressedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Dressed Up'**
+  String get achTitleDressedUp;
+
+  /// No description provided for @achDescDressedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a game wearing a skin and a trail'**
+  String get achDescDressedUp;
+
+  /// No description provided for @achTitleSeasonalStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal Style'**
+  String get achTitleSeasonalStyle;
+
+  /// No description provided for @achDescSeasonalStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a game in a limited-time theme'**
+  String get achDescSeasonalStyle;
+
+  /// No description provided for @achTitleSeasonTier10.
+  ///
+  /// In en, this message translates to:
+  /// **'Season Climber'**
+  String get achTitleSeasonTier10;
+
+  /// No description provided for @achDescSeasonTier10.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach Season tier 10'**
+  String get achDescSeasonTier10;
+
+  /// No description provided for @achTitleSeasonTier30.
+  ///
+  /// In en, this message translates to:
+  /// **'Season Summit'**
+  String get achTitleSeasonTier30;
+
+  /// No description provided for @achDescSeasonTier30.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach Season tier 30'**
+  String get achDescSeasonTier30;
+
+  /// No description provided for @achTitleQuestSweep.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Sweep'**
+  String get achTitleQuestSweep;
+
+  /// No description provided for @achDescQuestSweep.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete every weekly quest in one week'**
+  String get achDescQuestSweep;
+
+  /// No description provided for @achTitleChristmasRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow Day'**
+  String get achTitleChristmasRun;
+
+  /// No description provided for @achDescChristmasRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a game on Christmas Day'**
+  String get achDescChristmasRun;
+
+  /// No description provided for @achTitleNewYearRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Start'**
+  String get achTitleNewYearRun;
+
+  /// No description provided for @achDescNewYearRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a game on New Year\'s Day'**
+  String get achDescNewYearRun;
+
   /// Leading text of the non-blocking first-run legal strip on Home. Followed immediately by the Terms of Use link, so keep any trailing space.
   ///
   /// In en, this message translates to:

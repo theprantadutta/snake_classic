@@ -5217,6 +5217,127 @@ class AppLocalizationsHi extends AppLocalizations {
       'दोपहर 12 से 2 बजे के बीच एक गेम पूरा करें';
 
   @override
+  String get achTitleVersusFirstWin => 'विरोधी हिल गया';
+
+  @override
+  String get achDescVersusFirstWin => 'अपना पहला Versus मैच जीतें';
+
+  @override
+  String get achTitleVersusWins10 => 'पक्का मुकाबलेबाज़';
+
+  @override
+  String get achDescVersusWins10 => '10 Versus मैच जीतें';
+
+  @override
+  String get achTitleVersusWins50 => 'अखाड़े का चैंपियन';
+
+  @override
+  String get achDescVersusWins50 => '50 Versus मैच जीतें';
+
+  @override
+  String get achTitleVersusHouse5 => 'घर का मेहमान';
+
+  @override
+  String get achDescVersusHouse5 => 'घर के साँप को 5 बार हराएँ';
+
+  @override
+  String get achTitleVersusBeatExpert => 'घर के नियम';
+
+  @override
+  String get achDescVersusBeatExpert => 'घर के साँप को उसकी पूरी ताकत पर हराएँ';
+
+  @override
+  String get achTitleVersusHumanWin => 'बराबर का मुकाबला';
+
+  @override
+  String get achDescVersusHumanWin => 'Versus में किसी असली खिलाड़ी को हराएँ';
+
+  @override
+  String get achTitleVersusBlowout => 'करारी हार';
+
+  @override
+  String get achDescVersusBlowout => 'Versus मैच 50 या ज़्यादा अंकों से जीतें';
+
+  @override
+  String get achTitleCloseCall => 'बाल-बाल बचे';
+
+  @override
+  String get achDescCloseCall => 'आखिरी पल में टक्कर से बचें';
+
+  @override
+  String get achTitleCloseCall25 => 'बिल्ली जैसी फुर्ती';
+
+  @override
+  String get achDescCloseCall25 => 'आखिरी पल में 25 टक्करों से बचें';
+
+  @override
+  String get achTitleCloseCall100 => 'नौ जानें';
+
+  @override
+  String get achDescCloseCall100 => 'आखिरी पल में 100 टक्करों से बचें';
+
+  @override
+  String get achTitleDoubleEscape => 'दोहरा बचाव';
+
+  @override
+  String get achDescDoubleEscape => 'एक गेम में आखिरी पल में 2 टक्करों से बचें';
+
+  @override
+  String get achTitleThemeCollector3 => 'इंटीरियर डिज़ाइनर';
+
+  @override
+  String get achDescThemeCollector3 => '3 प्रीमियम थीम के मालिक बनें';
+
+  @override
+  String get achTitleThemeCollector6 => 'गैलरी के मालिक';
+
+  @override
+  String get achDescThemeCollector6 => '6 प्रीमियम थीम के मालिक बनें';
+
+  @override
+  String get achTitleDressedUp => 'सज-धज कर';
+
+  @override
+  String get achDescDressedUp => 'स्किन और ट्रेल लगाकर एक गेम पूरा करें';
+
+  @override
+  String get achTitleSeasonalStyle => 'मौसमी अंदाज़';
+
+  @override
+  String get achDescSeasonalStyle => 'सीमित समय की थीम में एक गेम पूरा करें';
+
+  @override
+  String get achTitleSeasonTier10 => 'सीज़न की चढ़ाई';
+
+  @override
+  String get achDescSeasonTier10 => 'सीज़न टियर 10 तक पहुँचें';
+
+  @override
+  String get achTitleSeasonTier30 => 'सीज़न का शिखर';
+
+  @override
+  String get achDescSeasonTier30 => 'सीज़न टियर 30 तक पहुँचें';
+
+  @override
+  String get achTitleQuestSweep => 'पूरी सफ़ाई';
+
+  @override
+  String get achDescQuestSweep =>
+      'एक हफ़्ते में सभी साप्ताहिक क्वेस्ट पूरी करें';
+
+  @override
+  String get achTitleChristmasRun => 'बर्फ़ का दिन';
+
+  @override
+  String get achDescChristmasRun => 'क्रिसमस के दिन एक गेम पूरा करें';
+
+  @override
+  String get achTitleNewYearRun => 'नई शुरुआत';
+
+  @override
+  String get achDescNewYearRun => 'नए साल के दिन एक गेम पूरा करें';
+
+  @override
   String get legalNoticePrefix => 'खेलकर, आप हमारी ';
 
   @override

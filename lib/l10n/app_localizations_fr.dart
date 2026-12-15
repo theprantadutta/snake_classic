@@ -5295,6 +5295,132 @@ class AppLocalizationsFr extends AppLocalizations {
   String get achDescLunchtimeLegend => 'Terminez une partie entre midi et 14 h';
 
   @override
+  String get achTitleVersusFirstWin => 'Rival secoué';
+
+  @override
+  String get achDescVersusFirstWin => 'Gagnez votre premier match Versus';
+
+  @override
+  String get achTitleVersusWins10 => 'Habitué des duels';
+
+  @override
+  String get achDescVersusWins10 => 'Gagnez 10 matchs Versus';
+
+  @override
+  String get achTitleVersusWins50 => 'Champion de l\'arène';
+
+  @override
+  String get achDescVersusWins50 => 'Gagnez 50 matchs Versus';
+
+  @override
+  String get achTitleVersusHouse5 => 'Invité de la maison';
+
+  @override
+  String get achDescVersusHouse5 => 'Battez 5 fois le serpent de la maison';
+
+  @override
+  String get achTitleVersusBeatExpert => 'Règles de la maison';
+
+  @override
+  String get achDescVersusBeatExpert =>
+      'Battez le serpent de la maison à pleine puissance';
+
+  @override
+  String get achTitleVersusHumanWin => 'Adversaire digne';
+
+  @override
+  String get achDescVersusHumanWin => 'Battez un vrai joueur en Versus';
+
+  @override
+  String get achTitleVersusBlowout => 'Raclée';
+
+  @override
+  String get achDescVersusBlowout =>
+      'Gagnez un match Versus avec 50 points d\'avance ou plus';
+
+  @override
+  String get achTitleCloseCall => 'De justesse';
+
+  @override
+  String get achDescCloseCall => 'Évitez un crash au dernier moment';
+
+  @override
+  String get achTitleCloseCall25 => 'Réflexes de chat';
+
+  @override
+  String get achDescCloseCall25 => 'Évitez 25 crashs au dernier moment';
+
+  @override
+  String get achTitleCloseCall100 => 'Neuf vies';
+
+  @override
+  String get achDescCloseCall100 => 'Évitez 100 crashs au dernier moment';
+
+  @override
+  String get achTitleDoubleEscape => 'Double évasion';
+
+  @override
+  String get achDescDoubleEscape =>
+      'Évitez 2 crashs au dernier moment dans une partie';
+
+  @override
+  String get achTitleThemeCollector3 => 'Décorateur';
+
+  @override
+  String get achDescThemeCollector3 => 'Possédez 3 thèmes premium';
+
+  @override
+  String get achTitleThemeCollector6 => 'Galeriste';
+
+  @override
+  String get achDescThemeCollector6 => 'Possédez 6 thèmes premium';
+
+  @override
+  String get achTitleDressedUp => 'Sur son trente-et-un';
+
+  @override
+  String get achDescDressedUp =>
+      'Terminez une partie avec un skin et une traînée';
+
+  @override
+  String get achTitleSeasonalStyle => 'Style de saison';
+
+  @override
+  String get achDescSeasonalStyle =>
+      'Terminez une partie avec un thème à durée limitée';
+
+  @override
+  String get achTitleSeasonTier10 => 'Grimpeur de saison';
+
+  @override
+  String get achDescSeasonTier10 => 'Atteignez le palier 10 de la Saison';
+
+  @override
+  String get achTitleSeasonTier30 => 'Sommet de saison';
+
+  @override
+  String get achDescSeasonTier30 => 'Atteignez le palier 30 de la Saison';
+
+  @override
+  String get achTitleQuestSweep => 'Carton plein';
+
+  @override
+  String get achDescQuestSweep =>
+      'Terminez toutes les quêtes hebdo en une semaine';
+
+  @override
+  String get achTitleChristmasRun => 'Jour de neige';
+
+  @override
+  String get achDescChristmasRun => 'Terminez une partie le jour de Noël';
+
+  @override
+  String get achTitleNewYearRun => 'Nouveau départ';
+
+  @override
+  String get achDescNewYearRun => 'Terminez une partie le jour de l\'An';
+
+  @override
   String get legalNoticePrefix => 'En jouant, vous acceptez nos ';
 
   @override

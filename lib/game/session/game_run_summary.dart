@@ -29,6 +29,10 @@ class GameRunSummary {
     required this.selfHits,
     required this.consecutiveGamesWithoutWallHits,
     this.countsForHighScore = true,
+    this.lateTurnSaves = 0,
+    this.premiumThemesUnlocked,
+    this.wearingSkinAndTrail,
+    this.wearingLimitedTheme,
   });
 
   final int score;
@@ -88,6 +92,16 @@ class GameRunSummary {
   /// score must not raise GameSettings.highScore, which is the value that
   /// syncs to the backend and renders the global / friends leaderboards.
   final bool countsForHighScore;
+
+  /// Late-turn saves this run: a move that would have crashed was held one
+  /// beat and the player's turn landed (LateTurnGrace). Achievement input.
+  final int lateTurnSaves;
+
+  /// Cosmetic snapshot at game end (null = unknown, e.g. the dev seeder).
+  /// Achievement inputs only.
+  final int? premiumThemesUnlocked;
+  final bool? wearingSkinAndTrail;
+  final bool? wearingLimitedTheme;
 
   int get foodEaten => foodTypes.values.fold(0, (sum, c) => sum + c);
 

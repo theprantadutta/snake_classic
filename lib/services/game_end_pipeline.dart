@@ -106,12 +106,27 @@ class GameEndPipeline {
       foodsEatenThisGame: summary.foodEaten,
       gameEndTime: DateTime.now(),
     );
+    // December 2026 rows: close calls, collection, Season, weekly quests,
+    // holidays. Purchases and claims made since the last game are picked
+    // up here, at the next game end.
+    final quests = _weeklyQuestService.quests;
+    final extraUnlocks = _achievementService.checkExtraAchievements(
+      lateTurnSavesThisGame: summary.lateTurnSaves,
+      premiumThemesUnlocked: summary.premiumThemesUnlocked,
+      wearingSkinAndTrail: summary.wearingSkinAndTrail,
+      wearingLimitedTheme: summary.wearingLimitedTheme,
+      seasonTier: _battlePassCubit.state.currentTier,
+      weeklyQuestsAllCompleted:
+          quests.isNotEmpty && quests.every((q) => q.isCompleted),
+      gameEndTime: DateTime.now(),
+    );
 
     final allLocalUnlocks = [
       ...scoreUnlocks,
       ...survivalUnlocks,
       ...gamesUnlocks,
       ...specialUnlocks,
+      ...extraUnlocks,
     ];
     _bufferUnlockXP(allLocalUnlocks);
     return allLocalUnlocks;
@@ -584,6 +599,28 @@ class GameEndPipeline {
       source: won ? 'multiplayer_win' : 'multiplayer_participation',
     );
     await _battlePassCubit.flushXP();
+  }
+
+  /// Versus achievements for a finished match, from the GameEnded verdict.
+  /// [botSkill] is the house snake's tier (`starter` … `expert`, `rookie`),
+  /// null against a real player. Local bookkeeping only: the rows sync
+  /// through the achievement outbox like every other unlock.
+  Future<List<Achievement>> recordVersusAchievements({
+    required bool won,
+    required String? botSkill,
+    required int winMargin,
+  }) async {
+    final unlocks = _achievementService.checkExtraAchievements(
+      versusWon: won,
+      versusBotSkill: botSkill,
+      versusAgainstHuman: botSkill == null,
+      versusWinMargin: winMargin,
+    );
+    if (unlocks.isNotEmpty) {
+      _bufferUnlockXP(unlocks);
+      await _battlePassCubit.flushXP();
+    }
+    return unlocks;
   }
 
   // ---------------------------------------------------------------------

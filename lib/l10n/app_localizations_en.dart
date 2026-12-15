@@ -5219,6 +5219,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achDescLunchtimeLegend => 'Finish a game between noon and 2 PM';
 
   @override
+  String get achTitleVersusFirstWin => 'Rival Rattled';
+
+  @override
+  String get achDescVersusFirstWin => 'Win your first Versus match';
+
+  @override
+  String get achTitleVersusWins10 => 'Duel Regular';
+
+  @override
+  String get achDescVersusWins10 => 'Win 10 Versus matches';
+
+  @override
+  String get achTitleVersusWins50 => 'Arena Champion';
+
+  @override
+  String get achDescVersusWins50 => 'Win 50 Versus matches';
+
+  @override
+  String get achTitleVersusHouse5 => 'House Guest';
+
+  @override
+  String get achDescVersusHouse5 => 'Beat the house snake 5 times';
+
+  @override
+  String get achTitleVersusBeatExpert => 'House Rules';
+
+  @override
+  String get achDescVersusBeatExpert => 'Beat the house snake at full strength';
+
+  @override
+  String get achTitleVersusHumanWin => 'Worthy Opponent';
+
+  @override
+  String get achDescVersusHumanWin => 'Beat a real player in Versus';
+
+  @override
+  String get achTitleVersusBlowout => 'Blowout';
+
+  @override
+  String get achDescVersusBlowout => 'Win a Versus match by 50 points or more';
+
+  @override
+  String get achTitleCloseCall => 'Close Call';
+
+  @override
+  String get achDescCloseCall => 'Turn away from a crash at the last moment';
+
+  @override
+  String get achTitleCloseCall25 => 'Cat Reflexes';
+
+  @override
+  String get achDescCloseCall25 => 'Escape 25 crashes at the last moment';
+
+  @override
+  String get achTitleCloseCall100 => 'Nine Lives';
+
+  @override
+  String get achDescCloseCall100 => 'Escape 100 crashes at the last moment';
+
+  @override
+  String get achTitleDoubleEscape => 'Double Escape';
+
+  @override
+  String get achDescDoubleEscape =>
+      'Escape 2 crashes at the last moment in one game';
+
+  @override
+  String get achTitleThemeCollector3 => 'Interior Designer';
+
+  @override
+  String get achDescThemeCollector3 => 'Own 3 premium themes';
+
+  @override
+  String get achTitleThemeCollector6 => 'Gallery Owner';
+
+  @override
+  String get achDescThemeCollector6 => 'Own 6 premium themes';
+
+  @override
+  String get achTitleDressedUp => 'Dressed Up';
+
+  @override
+  String get achDescDressedUp => 'Finish a game wearing a skin and a trail';
+
+  @override
+  String get achTitleSeasonalStyle => 'Seasonal Style';
+
+  @override
+  String get achDescSeasonalStyle => 'Finish a game in a limited-time theme';
+
+  @override
+  String get achTitleSeasonTier10 => 'Season Climber';
+
+  @override
+  String get achDescSeasonTier10 => 'Reach Season tier 10';
+
+  @override
+  String get achTitleSeasonTier30 => 'Season Summit';
+
+  @override
+  String get achDescSeasonTier30 => 'Reach Season tier 30';
+
+  @override
+  String get achTitleQuestSweep => 'Clean Sweep';
+
+  @override
+  String get achDescQuestSweep => 'Complete every weekly quest in one week';
+
+  @override
+  String get achTitleChristmasRun => 'Snow Day';
+
+  @override
+  String get achDescChristmasRun => 'Finish a game on Christmas Day';
+
+  @override
+  String get achTitleNewYearRun => 'Fresh Start';
+
+  @override
+  String get achDescNewYearRun => 'Finish a game on New Year\'s Day';
+
+  @override
   String get legalNoticePrefix => 'By playing, you agree to our ';
 
   @override

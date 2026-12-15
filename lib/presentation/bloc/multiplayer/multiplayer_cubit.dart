@@ -10,6 +10,7 @@ import 'package:snake_classic/models/multiplayer_game.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/versus_events.dart';
 import 'package:snake_classic/services/audio_service.dart';
+import 'package:snake_classic/services/game_end_pipeline.dart';
 import 'package:snake_classic/services/multiplayer/multiplayer_settlement.dart';
 import 'package:snake_classic/services/multiplayer/multiplayer_settlement_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
@@ -53,6 +54,14 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
   /// seconds rather than after five failed polls. Optional so the cubit
   /// still constructs in tests and anywhere the service is not wired.
   final ConnectivityService? _connectivity;
+
+  /// Versus achievements at match end. Optional so tests construct the
+  /// cubit without the whole rewards pipeline.
+  final GameEndPipeline? _endPipeline;
+
+  /// The match Versus achievements were last recorded for, so a repeated
+  /// GameEnded for the same match counts a win once.
+  String? _achievementsGameId;
 
   /// Shared end-of-game rewards/stats pipeline (same instance the
   /// single-player GameCubit uses) — keeps reward rules in one place.
@@ -198,6 +207,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
     required this._analytics,
     required this._settlementService,
     this._connectivity,
+    this._endPipeline,
   }) : super(MultiplayerState.initial()) {
     // Start listening to matchmaking stream
     _startMatchmakingListener();
@@ -1726,6 +1736,22 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
     // here is a delay rather than a loss.
     guarded('settlement fetch', () {
       unawaited(_settlementService.syncPending());
+    });
+    guarded('versus achievements', () {
+      final pipeline = _endPipeline;
+      final gameId = _matchGameId;
+      if (pipeline == null || currentUserId == null) return;
+      if (gameId != null && gameId == _achievementsGameId) return;
+      _achievementsGameId = gameId;
+      final me = result.playerByUserId(currentUserId);
+      final bestOther = result.players
+          .where((p) => p.userId != currentUserId)
+          .fold<int?>(null, (m, p) => m == null || p.score > m ? p.score : m);
+      unawaited(pipeline.recordVersusAchievements(
+        won: won,
+        botSkill: _multiplayerService.botSkill,
+        winMargin: (me?.score ?? 0) - (bestOther ?? 0),
+      ));
     });
 
     if (Autopilot.enabled) {
