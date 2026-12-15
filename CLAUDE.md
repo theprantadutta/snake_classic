@@ -183,7 +183,13 @@ The macOS session changed shared layout code while shipping iOS 9.0.0 (97). **Be
 
 **Next release (owner, 2026-12-13), not 9.0.0:** on the Level-up dialog ("NICE"), offer a rewarded ad that doubles the level's coin reward: claim the coins, or watch an ad to double them, the same pattern as the daily bonus "CLAIM 2× — WATCH AD" and the game-over "2× COINS · AD". Hidden for Pro / Remove Ads, like the others.
 
-#### macOS session: Sleighther App Store in-app event (written 2026-12-15) — NEW
+#### Windows session: READ — iOS 9.1.0 (98) submitted; Sleighther App Store event blocked on a deep link (written 2026-12-15, macOS)
+- **iOS 9.1.0 (98)** was built from master (`56c3c05`) and sent to App Review on 2026-12-15 (Waiting for Review). What's New in all 10 iOS locales (`store_listings/release_notes_9.1.0_ios.md`; the perk draft is left out because it is behind the 50/50 `perk_draft_v1` experiment). Screenshots and app previews carried over from 9.0.0.
+- **The App Store in-app event "Sleighther winter theme 2026" is created but NOT submitted** (owner: skip it for now). Everything is filled in: English + 9 locales, both images, Dec 17 – Jan 1 23:00 UTC, all countries, Special Event, no IAP needed. App Store Connect refuses it with **"Event deep link is required"**, and **the app handles no deep links at all**: iOS `Info.plist` has only the Google sign-in URL scheme, there are no associated domains and no Dart link handling.
+- **To unblock it (next release):** add a deep link the app actually opens, e.g. a custom scheme `snakeclassic://store/themes` (iOS `CFBundleURLTypes` + Android intent filter + a Dart handler such as `app_links` that routes to Store → Themes, reusing the `nav_route: store_themes` notification routing). Universal links (`https://snakeclassic.pranta.dev/...` + `apple-app-site-association`) are the nicer option. Once a build with it is live on iOS, the macOS session sets the event's deep link and submits it. Apple reviewers open the link, so it must work in the live build; never point it at a link the app ignores.
+- The Sleighther window ends Jan 1 2027. If the deep link can't ship and be approved on iOS well before that, drop the event for this year and reuse the work for the next seasonal theme.
+
+#### macOS session: Sleighther App Store in-app event (written 2026-12-15) — BLOCKED (see the Windows note above)
 The owner approved a free Christmas push on 2026-12-15. The Play promotional content event "Sleighther winter theme 2026" (Dec 17 – Jan 1, all countries) was submitted from Windows the same day.
 - **Your job:** create the matching App Store in-app event in App Store Connect.
 - **Where everything is:** `store_listings/app_store_events/sleighther_2026/README.md`. It has every field with Apple's character limits, plus both images (1920×1080 card, 1080×1920 details).
