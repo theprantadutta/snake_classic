@@ -192,38 +192,35 @@ class _LBGridBackgroundState extends State<LBGridBackground> {
     // board colour (screens that pass their own colour keep it).
     final sceneTheme = color == null ? ThemeScenes.themeOfPalette(p) : null;
     final scene = sceneTheme == null ? null : ThemeScenes.of(sceneTheme);
-    if (sceneTheme != null && scene != null) {
+    final hasScene = sceneTheme != null && scene != null;
+    // The screen sits under the same parents whatever the theme: a fixed
+    // Stack with the screen keyed in it, below the keyed grid painter
+    // (a GlobalKey, so it moves across the outer box/scene switch). Picking
+    // a theme with menu motion used to swap a bare child for a Stack, which
+    // rebuilt the screen and threw its scroll list back to the top.
+    final grid = CustomPaint(
+      key: _paintKey,
+      painter: _GridPainter(cell: cell, color: p.gridLine, anchor: _anchor),
+      isComplex: true,
+      willChange: false,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          if (hasScene && scene.hasMenuMotion)
+            Positioned.fill(child: SceneMenuMotion(scene: scene)),
+          KeyedSubtree(key: const ValueKey('lb-grid-screen'), child: child),
+        ],
+      ),
+    );
+    if (hasScene) {
       return CustomPaint(
         painter: _ScenePainter(sceneTheme),
         isComplex: true,
         willChange: false,
-        child: CustomPaint(
-          key: _paintKey,
-          painter: _GridPainter(cell: cell, color: p.gridLine, anchor: _anchor),
-          isComplex: true,
-          willChange: false,
-          child: scene.hasMenuMotion
-              ? Stack(
-                  fit: StackFit.passthrough,
-                  children: [
-                    Positioned.fill(child: SceneMenuMotion(scene: scene)),
-                    child,
-                  ],
-                )
-              : child,
-        ),
+        child: grid,
       );
     }
-    return ColoredBox(
-      color: color ?? p.board,
-      child: CustomPaint(
-        key: _paintKey,
-        painter: _GridPainter(cell: cell, color: p.gridLine, anchor: _anchor),
-        isComplex: true,
-        willChange: false,
-        child: child,
-      ),
-    );
+    return ColoredBox(color: color ?? p.board, child: grid);
   }
 }
 
