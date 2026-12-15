@@ -187,3 +187,16 @@ so no faked bar and no App Review risk.
   ask before using them and hand them back with a message (CLAUDE.md).
 - Never name or allude to the big game the Miami Nights theme nods to in any
   store text or caption.
+
+---
+
+## iOS vs Android check (2026-12-15, macOS)
+
+Owner's question: Android has 600+ users a day, why does iOS have almost none?
+
+- **Installs, not retention.** Dashboard `/retention?platform=ios`: 165 iOS installs from Oct 21 to Dec 15 (~20 a week) vs ~1,900 a week on Android. iOS D1 is 17.2% (Android 14.2%); first-session minutes and finish rate match Android.
+- **The App Store page converts normally.** ASC, 30 days to Dec 13: 28.1K impressions, 648 product page views, 262 first-time downloads, 1.14% conversion. Benchmarks (Casual, freemium) put 1.21% between the 25th and 50th percentile (median ~1.23%).
+- **Visibility is the problem.** ~940 impressions a day, ~95% from search. In the US, India and Brazil the app is not in the top ~190 results for "snake" or "snake game"; it ranks only for "snake classic" (#6 US, #17 IN, #13 BR). Top results have 3K–837K ratings.
+- **0 ratings in every storefront** checked (US, IN, BR, MX, GB, TR) after nearly two months live. The prompt (`ReviewService`) waits for 5 games AND a day since first play, so only D1 returners (~3 a week on iOS) can ever reach it, and Apple decides on its own whether to show it.
+- No sign of a broken app: Apple's analytics report 0 crashes, AdMob's iOS app is Ready with 5 active units, all 175 territories are available. ASC counts 262 downloads but only ~85 installs reported to the backend in that month: many downloads are never opened (or open offline-only and never upload).
+- Sentry was not signed in in the browser and the local token can only upload symbols, so Sentry's iOS issues were not re-checked.
