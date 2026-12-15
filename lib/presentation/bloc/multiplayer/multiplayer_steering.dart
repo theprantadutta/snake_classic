@@ -1,5 +1,6 @@
 import 'package:snake_classic/models/input_result.dart';
 import 'package:snake_classic/models/match_snapshot.dart';
+import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/presentation/bloc/multiplayer/multiplayer_state.dart';
 import 'package:snake_classic/utils/direction.dart';
 
@@ -48,6 +49,9 @@ class MultiplayerSteering {
   /// nothing to tell them about an input the match was never in a position to
   /// receive.
   ///
+  /// [moved] is the direction the snake last moved in, read from its body
+  /// ([movedDirection]); null falls back to [committed].
+  ///
   /// Both checks measure against the heading the snake will have once every
   /// pending input has applied, because that is exactly what the server will
   /// validate this input against when it drains its queue. The result is that
@@ -59,6 +63,7 @@ class MultiplayerSteering {
     required Direction requested,
     required Direction? intent,
     required Direction committed,
+    Direction? moved,
   }) {
     if (!canSteerNow) return InputResult.ignored;
 
@@ -69,9 +74,27 @@ class MultiplayerSteering {
     // ahead of a real turn would hold that turn back a whole tick.
     if (requested == heading) return InputResult.rejected;
 
-    // The server drops reversals anyway.
-    if (requested == heading.opposite) return InputResult.rejected;
+    // The server drops reversals anyway. With nothing in flight it judges
+    // them against the way the snake last MOVED ([moved], from its body):
+    // while the late-turn grace holds the snake, [committed] is the fatal
+    // move it never made, and the turn that saves it may be its opposite.
+    final reference = intent ?? moved ?? committed;
+    if (requested == reference.opposite) return InputResult.rejected;
 
     return InputResult.accepted;
+  }
+
+  /// The direction a snake last moved in, from its first two body cells;
+  /// null when that can't be told (a one-cell body). The server's
+  /// MatchRoom.Heading.
+  static Direction? movedDirection(List<Position> body) {
+    if (body.length < 2) return null;
+    final h = body[0];
+    final n = body[1];
+    if (h.x > n.x) return Direction.right;
+    if (h.x < n.x) return Direction.left;
+    if (h.y > n.y) return Direction.down;
+    if (h.y < n.y) return Direction.up;
+    return null;
   }
 }

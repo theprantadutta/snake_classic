@@ -48,7 +48,9 @@ LocalMatchRoom _replay(int seed, List<List<Object>> moves) {
   while (!room.finished) {
     final turn = byTick[room.tick + 1];
     if (turn != null) {
-      expect(LocalMatchRoom.isReversal(me.direction, turn), isFalse);
+      // The server's replay check: no reversal of the way it last MOVED
+      // (after a late-turn hold, direction is the fatal move it never made).
+      expect(LocalMatchRoom.isReversal(LocalMatchRoom.heading(me), turn), isFalse);
       expect(turn, isNot(me.direction));
       me.direction = turn;
     }

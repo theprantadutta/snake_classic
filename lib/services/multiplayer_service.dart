@@ -174,7 +174,11 @@ class MultiplayerService {
 
   /// The protocol this app speaks; the server sends `GameStarted.local`
   /// only to apps that announced it.
-  static const int localMatchProtocol = 1;
+  /// 2 = the rules include the late-turn grace (LocalMatchRoom.lateTurnGrace).
+  /// The server plays each app's newest version it knows, so a server that
+  /// only speaks 1 still starts 1 and this app plays that.
+  static const int localMatchProtocol = 2;
+  static const int _oldestLocalMatchProtocol = 1;
 
   /// A bot match this phone is playing (or has finished and is reporting).
   /// While set, the match does not depend on the hub: server Ticks are
@@ -1082,7 +1086,8 @@ class MultiplayerService {
   /// payload is unusable, which the server never sends.
   bool _startLocalMatch(Map<String, dynamic> local, Object? rawSnapshot) {
     try {
-      if ((local['version'] as num?)?.toInt() != localMatchProtocol) return false;
+      final version = (local['version'] as num?)?.toInt() ?? 0;
+      if (version < _oldestLocalMatchProtocol || version > localMatchProtocol) return false;
       if (rawSnapshot is! Map<String, dynamic>) return false;
       final botUserId = local['bot_user_id']?.toString();
       final initial = MatchSnapshot.fromJson(rawSnapshot);
@@ -1099,6 +1104,7 @@ class MultiplayerService {
             LocalSeat(userId: s.userId, username: s.username, isBot: s.userId == botUserId),
         ],
         botProfile: LocalBotProfile.fromJson(local['bot_profile'] as Map<String, dynamic>),
+        lateTurnGrace: version >= 2,
       );
 
       // The server built the same opening from the same seed; a different

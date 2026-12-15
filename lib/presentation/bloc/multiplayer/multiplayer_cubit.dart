@@ -630,6 +630,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
       requested: direction,
       intent: _predictor.lastPendingDirection,
       committed: me?.direction ?? Direction.right,
+      moved: me == null ? null : MultiplayerSteering.movedDirection(me.body),
     );
     switch (result) {
       case InputResult.ignored:

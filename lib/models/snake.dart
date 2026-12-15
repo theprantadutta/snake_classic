@@ -174,6 +174,18 @@ class Snake {
     return true;
   }
 
+  /// Late-turn grace: the snake is being held because its next move would
+  /// crash, so that move (and anything buffered behind it) is replaced by
+  /// [newDirection] instead of queuing behind it. Refused, changing nothing,
+  /// only for a reversal of the direction it last moved in.
+  bool replaceHeldMove(Direction newDirection) {
+    if (newDirection == _lastCommittedDirection.opposite) return false;
+    currentDirection = newDirection;
+    _hasQueuedDirection = true;
+    _pendingDirection = null;
+    return true;
+  }
+
   bool checkSelfCollision() {
     return body.skip(1).contains(head);
   }

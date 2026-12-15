@@ -353,6 +353,7 @@ class LocalSnakePredictor {
       _pending,
       firstTick: base.tick + 1,
       ticks: lookahead,
+      moved: _movedDirection(me.body),
     );
     final rivals = [
       for (final p in base.players)
@@ -412,10 +413,15 @@ class LocalSnakePredictor {
     List<PendingInput> pending, {
     required int firstTick,
     required int ticks,
+    Direction? moved,
   }) {
     final queue = <Direction>[];
     final out = <Direction>[];
     var next = 0;
+    // Reversals are judged against the way the snake last MOVED (the
+    // server's MatchRoom.Heading): after a late-turn hold, [current] is the
+    // fatal move it never made. Each later tick is assumed to move.
+    var back = (moved ?? current).opposite;
     for (var tick = firstTick; tick < firstTick + ticks; tick++) {
       while (next < pending.length && pending[next].etaTick <= tick) {
         if (queue.length >= serverBufferDepth) queue.removeAt(0);
@@ -424,7 +430,7 @@ class LocalSnakePredictor {
       }
       while (queue.isNotEmpty) {
         final input = queue.removeAt(0);
-        if (input != current.opposite && input != current) {
+        if (input != back && input != current) {
           current = input;
           break;
         }
@@ -432,6 +438,7 @@ class LocalSnakePredictor {
         // A reversal: skipped, keep draining.
       }
       out.add(current);
+      back = current.opposite;
     }
     return out;
   }
@@ -481,6 +488,17 @@ class LocalSnakePredictor {
       if (blocking.contains(head)) return null;
     }
     return next;
+  }
+
+  static Direction? _movedDirection(List<Position> body) {
+    if (body.length < 2) return null;
+    final h = body[0];
+    final n = body[1];
+    if (h.x > n.x) return Direction.right;
+    if (h.x < n.x) return Direction.left;
+    if (h.y > n.y) return Direction.down;
+    if (h.y < n.y) return Direction.up;
+    return null;
   }
 
   static bool _sameBody(List<Position> a, List<Position> b) {

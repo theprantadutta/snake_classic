@@ -190,4 +190,59 @@ void main() {
       expect(InputResult.ignored.hasFeedback, isFalse);
     });
   });
+
+  group('after a late-turn hold', () {
+    // The server held the snake at a fatal UP while it was moving RIGHT:
+    // the snapshot says direction up, the body says it moved right.
+    test('the opposite of the fatal turn is sent', () {
+      expect(
+        MultiplayerSteering.resolve(
+          canSteerNow: true,
+          requested: Direction.down,
+          intent: null,
+          committed: Direction.up,
+          moved: Direction.right,
+        ),
+        InputResult.accepted,
+      );
+    });
+
+    test('a reversal of the way it moved is refused', () {
+      expect(
+        MultiplayerSteering.resolve(
+          canSteerNow: true,
+          requested: Direction.left,
+          intent: null,
+          committed: Direction.up,
+          moved: Direction.right,
+        ),
+        InputResult.rejected,
+      );
+    });
+
+    test('a repeat of the fatal turn is refused', () {
+      expect(
+        MultiplayerSteering.resolve(
+          canSteerNow: true,
+          requested: Direction.up,
+          intent: null,
+          committed: Direction.up,
+          moved: Direction.right,
+        ),
+        InputResult.rejected,
+      );
+    });
+
+    test('movedDirection reads the body', () {
+      expect(
+        MultiplayerSteering.movedDirection(const [Position(5, 0), Position(4, 0)]),
+        Direction.right,
+      );
+      expect(
+        MultiplayerSteering.movedDirection(const [Position(5, 4), Position(5, 5)]),
+        Direction.up,
+      );
+      expect(MultiplayerSteering.movedDirection(const [Position(5, 4)]), isNull);
+    });
+  });
 }

@@ -6,6 +6,7 @@ import 'package:snake_classic/debug/demo_autopilot.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/data/database/app_database.dart' show ReplaysCompanion;
+import 'package:snake_classic/game/engine/late_turn_grace.dart';
 import 'package:snake_classic/game/engine/snake_simulation.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/session/game_feedback.dart';
@@ -824,7 +825,14 @@ class GameCubit extends Cubit<GameCubitState> {
     if (state.status != GamePlayStatus.playing) return InputResult.ignored;
     if (state.gameState == null) return InputResult.ignored;
 
-    final accepted = state.gameState!.snake.changeDirection(newDirection);
+    final snake = state.gameState!.snake;
+    // While held at a fatal move, a press replaces that move rather than
+    // queuing behind it (a queued turn may BE the fatal move).
+    final held = _lateTurnGrace.held;
+    final heldDirection = snake.currentDirection;
+    final accepted = held
+        ? snake.replaceHeldMove(newDirection)
+        : snake.changeDirection(newDirection);
     if (accepted) {
       _inputsAcceptedThisGame++;
       if (_inputsAcceptedThisGame == 1 && _onboardingRun) {
@@ -857,6 +865,17 @@ class GameCubit extends Cubit<GameCubitState> {
           emit(state.copyWith(clearAcceptedInput: true));
         }
       });
+      // A turn while the snake is held at a fatal move: play the move now
+      // rather than at the end of the hold, so the save feels instant. A
+      // press of the same (fatal) direction changes nothing and must not
+      // cut the hold short.
+      if (held && snake.currentDirection != heldDirection) {
+        if (kDebugMode) {
+          debugPrint('[LateTurn] save: ${newDirection.name} plays now');
+        }
+        _gameTimer?.cancel();
+        _runTick();
+      }
     } else {
       _inputsRejectedThisGame++;
       // Denied: surface a double-buzz haptic + timestamp the rejection so
@@ -881,8 +900,18 @@ class GameCubit extends Cubit<GameCubitState> {
 
   void _startGameLoop() {
     _gameTimer?.cancel();
+    _lateTurnGrace.reset();
     _scheduleNextGameTick();
   }
+
+  /// A move that would crash is held once, for about a tick, so a late
+  /// turn can still save the run. See [LateTurnGrace].
+  final LateTurnGrace _lateTurnGrace = LateTurnGrace();
+
+  /// Debug-only device testing: `--dart-define=LB_LATE_TURN_HOLD_MS=1500`
+  /// stretches the hold so an injected `adb shell input` turn (hundreds of
+  /// ms to start) can land inside it. Ignored outside debug builds.
+  static const int _debugHoldMs = int.fromEnvironment('LB_LATE_TURN_HOLD_MS');
 
   /// Tick duration computed by _updateGame for the tick it just emitted, so
   /// the armed timer and the state's [tickDurationMs] snapshot are the exact
@@ -920,7 +949,13 @@ class GameCubit extends Cubit<GameCubitState> {
       );
     }
 
-    _gameTimer = Timer(Duration(milliseconds: speed), () {
+    _gameTimer = Timer(Duration(milliseconds: speed), _runTick);
+  }
+
+  /// One scheduled tick, then the next one is armed. Also run directly
+  /// when a turn arrives during the late-turn grace.
+  void _runTick() {
+    {
       try {
         // DEMO ONLY (demo/autopilot branch): steer before each tick.
         final gs = state.gameState;
@@ -945,7 +980,7 @@ class GameCubit extends Cubit<GameCubitState> {
         // Game is paused - don't schedule. resumeGame() will restart the loop.
       }
       // For crashed/gameOver/ready - don't schedule, game has ended
-    });
+    }
   }
 
   void _startPowerUpTimer() {
@@ -1050,6 +1085,21 @@ class GameCubit extends Cubit<GameCubitState> {
     final result = _simulation.step(previousState);
 
     if (result.crashed) {
+      // Late-turn grace: hold the snake where it is for about a tick. The
+      // step worked on a copy, so the board is untouched.
+      if (_lateTurnGrace.onFatalMove()) {
+        _pendingTickDurationMs = kDebugMode && _debugHoldMs > 0
+            ? _debugHoldMs
+            : LateTurnGrace.holdMs(
+                _computeNextTickDurationMs(previousState.gameSpeed),
+              );
+        if (kDebugMode) {
+          debugPrint('[LateTurn] hold ${_pendingTickDurationMs}ms at '
+              '${previousState.snake.head} heading ${previousState.snake.currentDirection.name}');
+        }
+        return;
+      }
+      if (kDebugMode) debugPrint('[LateTurn] hold spent: crash');
       final crash = result.crashEvent!;
       _handleCrash(
         crash.reason,
@@ -1060,6 +1110,7 @@ class GameCubit extends Cubit<GameCubitState> {
       return;
     }
 
+    _lateTurnGrace.onMoved();
     final newGameState = result.nextState!;
     // The type names are captured from the EVENTS, not re-derived from the
     // post-tick state, because by then the information is gone: the simulation

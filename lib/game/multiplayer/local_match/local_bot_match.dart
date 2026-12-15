@@ -131,7 +131,8 @@ class LocalBotMatch {
     final before = me.direction;
     while (_inputs.isNotEmpty) {
       final input = _inputs.removeFirst();
-      if (!LocalMatchRoom.isReversal(me.direction, input) && input != me.direction) {
+      if (!LocalMatchRoom.isReversal(LocalMatchRoom.heading(me), input) &&
+          input != me.direction) {
         me.direction = input;
         break;
       }
@@ -149,9 +150,11 @@ class LocalBotMatch {
     onEnded(this);
   }
 
-  /// The SubmitLocalMatch payload (snake_case, protocol version 1).
+  /// The SubmitLocalMatch payload (snake_case). Its version is the
+  /// protocol the match was played with: 2 with the late-turn grace, 1
+  /// without (what an older server started).
   Map<String, Object?> submission() => {
-        'version': 1,
+        'version': room.lateTurnGrace ? 2 : 1,
         'moves': _moves,
         'claimed': {
           'ticks': room.tick,

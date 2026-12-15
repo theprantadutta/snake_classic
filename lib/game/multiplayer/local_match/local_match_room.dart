@@ -87,6 +87,10 @@ class LocalPlayer {
   int foodsEaten = 0;
   int? diedAtTick;
   String? deathReason;
+
+  /// Held at a fatal move last tick (late-turn grace); can't be held again
+  /// on the very next one. The server's PlayerState.Held.
+  bool held = false;
 }
 
 enum LocalEndReason { lastAlive, mutualCrash, timeout }
@@ -105,6 +109,7 @@ class LocalMatchRoom {
     required this.boardSize,
     required List<LocalSeat> seats,
     required this.botProfile,
+    this.lateTurnGrace = true,
   }) : _rng = MatchRandom(seed) {
     if (seats.length != 2) {
       throw ArgumentError('LocalMatchRoom is 1v1 only');
@@ -140,6 +145,15 @@ class LocalMatchRoom {
   final int boardSize;
   final LocalBotProfile botProfile;
   final MatchRandom _rng;
+
+  /// Late-turn grace, the server's MatchRoom.LateTurnGrace: a human snake
+  /// whose next move would hit a wall, its own body or the other snake's
+  /// body is held in place for ONE tick instead of dying, so a turn that
+  /// lands a beat late still saves it. The head is drawn gliding into its
+  /// cell over the whole tick, so it is SEEN reaching the wall just as the
+  /// fatal tick fires. Protocol 2 and later; a protocol-1 match (an older
+  /// server) plays without it, exactly as that server replays it.
+  final bool lateTurnGrace;
 
   late final List<LocalPlayer> players;
   late Cell food;
@@ -183,12 +197,33 @@ class LocalMatchRoom {
       newHeads[p.playerIndex] = _step(p.body[0], p.direction);
     }
 
-    final eaten = List<bool>.filled(players.length, false);
+    // Late-turn grace, decided from the positions before anyone moves and
+    // repeated until nothing changes (a held snake's tail stays put).
+    final held = List<bool>.filled(players.length, false);
+    if (lateTurnGrace) {
+      bool changed;
+      do {
+        changed = false;
+        for (final p in alive) {
+          if (held[p.playerIndex] || p.isBot || p.held) continue;
+          if (!_wouldHitSomething(newHeads[p.playerIndex], alive, newHeads, held)) continue;
+          held[p.playerIndex] = true;
+          newHeads[p.playerIndex] = p.body[0];
+          changed = true;
+        }
+      } while (changed);
+    }
     for (final p in alive) {
+      p.held = held[p.playerIndex];
+    }
+    final moving = alive.where((p) => !held[p.playerIndex]).toList();
+
+    final eaten = List<bool>.filled(players.length, false);
+    for (final p in moving) {
       eaten[p.playerIndex] = newHeads[p.playerIndex] == food;
     }
 
-    for (final p in alive) {
+    for (final p in moving) {
       p.body.insert(0, newHeads[p.playerIndex]);
       if (!eaten[p.playerIndex]) {
         p.body.removeLast();
@@ -197,7 +232,7 @@ class LocalMatchRoom {
 
     Cell prevHead(LocalPlayer pl) => pl.body.length > 1 ? pl.body[1] : pl.body[0];
 
-    for (final p in alive) {
+    for (final p in moving) {
       final head = p.body[0];
       if (head.$1 < 0 || head.$1 >= boardSize || head.$2 < 0 || head.$2 >= boardSize) {
         _kill(p, 'wall');
@@ -210,10 +245,11 @@ class LocalMatchRoom {
       for (final other in alive) {
         if (identical(other, p)) continue;
         final headOn = other.body[0] == head ||
-            (newHeads[p.playerIndex] == prevHead(other) &&
+            (!held[other.playerIndex] &&
+                newHeads[p.playerIndex] == prevHead(other) &&
                 newHeads[other.playerIndex] == prevHead(p));
         if (headOn || _bodyContains(other.body, head, skip: 1)) {
-          _kill(p, headOn ? 'head_on' : 'opponent');
+          _kill(p, headOn && !held[other.playerIndex] ? 'head_on' : 'opponent');
           break;
         }
       }
@@ -228,6 +264,29 @@ class LocalMatchRoom {
     }
 
     return _resolveEnd();
+  }
+
+  /// Whether a head moving to [next] would hit a wall or a body, judged
+  /// before anyone moves: a tail that moves away this tick is free, one that
+  /// stays (its snake eats) is not. The server's WouldHitSomething.
+  bool _wouldHitSomething(
+    Cell next,
+    List<LocalPlayer> alive,
+    List<Cell> newHeads,
+    List<bool> held,
+  ) {
+    if (next.$1 < 0 || next.$1 >= boardSize || next.$2 < 0 || next.$2 >= boardSize) {
+      return true;
+    }
+    for (final s in alive) {
+      // A held snake doesn't move, so its tail stays too.
+      final tailStays = held[s.playerIndex] || newHeads[s.playerIndex] == food;
+      final cells = tailStays ? s.body.length : s.body.length - 1;
+      for (var i = 0; i < cells; i++) {
+        if (s.body[i] == next) return true;
+      }
+    }
+    return false;
   }
 
   /// The human leaves: their snake dies now and the match resolves.
@@ -460,4 +519,19 @@ class LocalMatchRoom {
       };
 
   static bool isReversal(String from, String to) => _opposite(from) == to;
+
+  /// The direction [p] last moved in, read from its body: the server's
+  /// MatchRoom.Heading. Equal to its direction except while the late-turn
+  /// grace holds it (then direction is the move it was held at), so input
+  /// reversals are judged against this.
+  static String heading(LocalPlayer p) {
+    if (p.body.length < 2) return p.direction;
+    final h = p.body[0];
+    final n = p.body[1];
+    if (h.$1 > n.$1) return 'right';
+    if (h.$1 < n.$1) return 'left';
+    if (h.$2 > n.$2) return 'down';
+    if (h.$2 < n.$2) return 'up';
+    return p.direction;
+  }
 }

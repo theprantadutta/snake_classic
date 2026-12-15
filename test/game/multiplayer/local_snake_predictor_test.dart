@@ -611,4 +611,26 @@ void main() {
 
     expect(run(), run());
   });
+
+  test('after a late-turn hold, the opposite of the fatal turn is planned', () {
+    // Committed UP (held at the wall), body moving RIGHT: a DOWN input is
+    // a real turn for the server, not a reversal.
+    final plan = LocalSnakePredictor.planDirections(
+      Direction.up,
+      [PendingInput(Direction.down, 1)],
+      firstTick: 1,
+      ticks: 2,
+      moved: Direction.right,
+    );
+    expect(plan, [Direction.down, Direction.down]);
+
+    final reversal = LocalSnakePredictor.planDirections(
+      Direction.up,
+      [PendingInput(Direction.left, 1)],
+      firstTick: 1,
+      ticks: 1,
+      moved: Direction.right,
+    );
+    expect(reversal, [Direction.up]);
+  });
 }
