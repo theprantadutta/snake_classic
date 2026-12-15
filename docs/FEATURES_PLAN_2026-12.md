@@ -84,7 +84,7 @@ Plan:
 - `PerkDraftOverlay` replaces the pause sheet while open: no timer, no skip, a pick is the only way on. TapArmGuard so a swipe in flight can't pick.
 - Off in tournaments and the first 3 games (same gate as the new foods). Versus has its own cubit and never sees it. Daily challenges still count runs that had perks.
 - Tuning `perk_draft_enabled` (default **false**). Experiment `perk_draft_v1` (new installs, 50/50, `perk_draft_enabled: true` in one arm) is **not created yet**: only once a build with this is live, and only with the owner's OK. Read it on `game_over` by `exp_variant`: run length, runs per day, D1.
-- Analytics `perk_draft` (`stage` shown / picked, `level`, `perk`, `run_number`). `stage` already maps to the `funnel_stage` dimension; `perk` and `level` need GA4 custom definitions before they show in reports.
+- Analytics `perk_draft` (`stage` shown / picked, `level`, `perk`, `run_number`). `stage` already maps to the `funnel_stage` dimension. GA4 custom dimensions registered 2026-12-15 (event scope, property snake-classic-2a376): `perk_pick` ← `perk`, `perk_draft_level` ← `level`.
 - Strings: `perkLevelReached`, `perkPickTitle`, `perkShield(Desc)`, `perkSlow(Desc)`, `perkDouble(Desc)`, `perkMagnetDesc` in all 9 arbs.
 - Debug-only `--dart-define=LB_PERK_TEST=true`: the draft at levels 2/3/4, whatever the tuning says.
 - Tests: `test/game/perks/perk_draft_test.dart`.
