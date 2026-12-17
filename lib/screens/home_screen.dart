@@ -868,6 +868,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       hintRowL += shift;
     }
 
+    // Tap targets (design-laws review, 2026-12-17): 48 dp minimum without
+    // moving anything drawn. 4 dp on a phone (2-cell controls are 40 dp),
+    // 0 where cells are already big enough.
+    final hitPad = math.max(0.0, (48 - cell * 2) / 2);
+    // How far the coins / gift pill reach up into the empty rows between
+    // the header (grown by hitPad) and YOUR BEST, up to a 48 dp target.
+    final modeHitUp = math.max(6.0, 48 - cell - 6);
+    final coinHitUp =
+        ((bestLabelRowL - (headerRow + 2)) * cell - hitPad).clamp(0.0, 48 - cell);
+
     final settings = context.watch<GameSettingsCubit>().state;
     final modes = GameMode.values;
     final modeIndex = modes.indexOf(settings.gameMode);
@@ -966,47 +976,74 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Stack(
         children: [
           // Header: mark + name + greeting, menu block on the right.
+          // The avatar and the gear are 2 cells (40 dp on a phone) but tap
+          // as 48 dp squares (design-laws review, 2026-12-17): their rects
+          // grow by [hitPad] around the same visuals.
           Positioned.fromRect(
-            rect: r(hc0, headerRow, hCols - 2, 2),
+            rect: Rect.fromLTRB(
+              r(hc0, headerRow, hCols - 2, 2).left - hitPad,
+              r(hc0, headerRow, hCols - 2, 2).top - hitPad,
+              r(hc0, headerRow, hCols - 2, 2).right,
+              r(hc0, headerRow, hCols - 2, 2).bottom + hitPad,
+            ),
             child: _HomeHeader(
               player: context.watch<AuthCubit>().state.publicLabel,
               photoUrl: context.watch<AuthCubit>().state.photoURL,
               onAvatar: () => _enter(context, 'profile'),
+              hitPad: hitPad,
             ),
           ),
           Positioned.fromRect(
-            rect: r(hc0 + hCols - 2, headerRow, 2, 2),
+            rect: r(hc0 + hCols - 2, headerRow, 2, 2).inflate(hitPad),
             child: LBIconBlock(
               key: HomeWalkthrough.helpKey,
               // Settings, and everything without a Home tile (since 8.4.1;
               // the owner rejected the old menu sheet, 2026-12-07).
               icon: LBIcon.gear,
               semanticLabel: l10n.lbSettingsTitle,
+              size: cell * 2,
+              minHitSize: cell * 2 + hitPad * 2,
               onTap: () => context.push(AppRoutes.settings),
             ),
           ),
 
-          // Best score in snake cells, coins on the right.
+          // Best score in snake cells, coins on the right. The row is one
+          // grid row tall, but the coins and the gift pill tap from the
+          // empty row above it too ([coinHitUp]); not below, where the
+          // best-score button sits on top of it.
           Positioned.fromRect(
-            rect: r(lc0, bestLabelRowL, lCols, 1),
+            rect: Rect.fromLTRB(
+              r(lc0, bestLabelRowL, lCols, 1).left,
+              r(lc0, bestLabelRowL, lCols, 1).top - coinHitUp,
+              r(lc0, bestLabelRowL, lCols, 1).right,
+              r(lc0, bestLabelRowL, lCols, 1).bottom,
+            ),
             // One grid row tall, with the score's dot-matrix digits right
             // under it: past 1.2x the coin readout would spill onto them.
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: Text(
-                      l10n.lbYourBest,
-                      style: LBText.label(
-                        p,
-                        color: LB.gold.withValues(alpha: .8),
-                      ).copyWith(fontSize: 10.5 * _tabletType(context)),
+                    child: SizedBox(
+                      height: cell,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          l10n.lbYourBest,
+                          style: LBText.label(
+                            p,
+                            color: LB.gold.withValues(alpha: .8),
+                          ).copyWith(fontSize: 10.5 * _tabletType(context)),
+                        ),
+                      ),
                     ),
                   ),
                   BlocBuilder<CoinsCubit, CoinsState>(
                     builder: (context, coins) => Row(
                       mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // Today's login bonus, one tap away. Only once Drift
                         // has loaded: before that "never claimed" is a guess.
@@ -1014,6 +1051,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             coins.canCollectDailyBonus) ...[
                           _DailyBonusPill(
                             day: coins.nextClaimDay,
+                            hitUp: coinHitUp,
+                            rowHeight: cell,
                             onTap: () => _openDailyBonus(surface: 'home'),
                           ),
                           const SizedBox(width: 10),
@@ -1036,6 +1075,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               key: HomeWalkthrough.coinsKey,
                               value: coins.total,
                               affordable: affordable,
+                              hitUp: coinHitUp,
+                              rowHeight: cell,
                               onTap: () => context.push(
                                 affordable
                                     ? '${AppRoutes.store}?tab=1'
@@ -1129,8 +1170,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           Positioned.fromRect(
-            rect: r(lc0, modeRowL, lCols, 1).inflate(6),
+            // 48 dp to tap (design-laws review, 2026-12-17): it reaches up
+            // over the mode dots (not tappable), never down into the tiles.
+            rect: Rect.fromLTRB(
+              r(lc0, modeRowL, lCols, 1).left - 6,
+              r(lc0, modeRowL, lCols, 1).top - modeHitUp,
+              r(lc0, modeRowL, lCols, 1).right + 6,
+              r(lc0, modeRowL, lCols, 1).bottom + 6,
+            ),
             child: _ModeCycler(
+              topPad: modeHitUp - 6,
               label: l10n.lbModeRow(
                 '${modeIndex + 1}',
                 '${modes.length}',
@@ -1494,6 +1543,7 @@ class _HomeHeader extends StatelessWidget {
     required this.player,
     required this.photoUrl,
     required this.onAvatar,
+    this.hitPad = 0,
   });
 
   /// Who is playing — the signed-in name, or the guest label.
@@ -1502,6 +1552,10 @@ class _HomeHeader extends StatelessWidget {
   /// Account photo (Google sign-in), if any.
   final String? photoUrl;
   final VoidCallback onAvatar;
+
+  /// The header's rect is this much bigger on the left, top and bottom so
+  /// the avatar taps as a 48 dp square; the avatar and text don't move.
+  final double hitPad;
 
   @override
   Widget build(BuildContext context) {
@@ -1513,11 +1567,12 @@ class _HomeHeader extends StatelessWidget {
         _HomeAvatar(
           key: HomeWalkthrough.profileKey,
           size: s,
+          hitPad: hitPad,
           initial: player.trim().isEmpty ? '?' : player.trim()[0].toUpperCase(),
           photoUrl: photoUrl,
           onTap: onAvatar,
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12 - hitPad),
         Expanded(
           // Two rows of grid, so the type is fixed rather than scaled.
           child: MediaQuery.withClampedTextScaling(
@@ -1561,6 +1616,8 @@ class _CoinReadout extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.affordable = false,
+    this.hitUp = 0,
+    required this.rowHeight,
   });
 
   final int value;
@@ -1568,6 +1625,12 @@ class _CoinReadout extends StatelessWidget {
 
   /// A coin-shop item is affordable now: a small gold dot after the number.
   final bool affordable;
+
+  /// Extra tap area above the readout (the empty row over YOUR BEST).
+  final double hitUp;
+
+  /// The grid row the readout is drawn in.
+  final double rowHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -1586,6 +1649,20 @@ class _CoinReadout extends StatelessWidget {
           onTap();
         },
         child: Padding(
+          padding: EdgeInsets.only(top: hitUp),
+          child: SizedBox(
+            height: rowHeight,
+            child: Center(
+              child: _coinContent(context, p, k),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _coinContent(BuildContext context, LBPalette p, double k) {
+    return Padding(
           padding: EdgeInsets.symmetric(vertical: k > 1 ? 0 : 2),
           // Rewards anywhere in the app fly their coins here (LBCoinFly):
           // the number rolls up as they land and the coin pops.
@@ -1615,19 +1692,26 @@ class _CoinReadout extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 
 /// Gold "gift · D3" pill beside the coins while today's login bonus is
 /// unclaimed. Opens the same daily bonus popup as the prompt queue.
 class _DailyBonusPill extends StatelessWidget {
-  const _DailyBonusPill({required this.day, required this.onTap});
+  const _DailyBonusPill({
+    required this.day,
+    required this.onTap,
+    this.hitUp = 0,
+    required this.rowHeight,
+  });
 
   final int day;
   final VoidCallback onTap;
+
+  /// Extra tap area above the pill, like [_CoinReadout.hitUp].
+  final double hitUp;
+  final double rowHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -1643,11 +1727,19 @@ class _DailyBonusPill extends StatelessWidget {
           LBFeedback.tap();
           onTap();
         },
-        child: LBChip(
-          icon: LBIcon.gift,
-          kind: LBChipKind.gold,
-          height: 20,
-          label: l10n.dbDayChip(day),
+        child: Padding(
+          padding: EdgeInsets.only(top: hitUp),
+          child: SizedBox(
+            height: rowHeight,
+            child: Center(
+              child: LBChip(
+                icon: LBIcon.gift,
+                kind: LBChipKind.gold,
+                height: 20,
+                label: l10n.dbDayChip(day),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -1661,10 +1753,15 @@ class _ModeCycler extends StatelessWidget {
     required this.onPrev,
     required this.onNext,
     required this.onOpen,
+    this.topPad = 0,
   });
 
   final String label;
   final VoidCallback onPrev, onNext, onOpen;
+
+  /// Tap area above the row (over the mode dots). Every part of the row
+  /// taps from there too; the text stays on its grid row.
+  final double topPad;
 
   @override
   Widget build(BuildContext context) {
@@ -1684,10 +1781,13 @@ class _ModeCycler extends StatelessWidget {
               LBFeedback.tap();
               onTap();
             },
-            child: SizedBox(
-              width: 44,
-              child: Center(
-                child: Text(glyph, style: style.copyWith(fontSize: 14 * k)),
+            child: Padding(
+              padding: EdgeInsets.only(top: topPad),
+              child: SizedBox(
+                width: 48,
+                child: Center(
+                  child: Text(glyph, style: style.copyWith(fontSize: 14 * k)),
+                ),
               ),
             ),
           ),
@@ -1709,11 +1809,17 @@ class _ModeCycler extends StatelessWidget {
                 LBFeedback.tap();
                 onOpen();
               },
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
+              child: Padding(
+                padding: EdgeInsets.only(top: topPad),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1860,9 +1966,13 @@ class _HomeAvatar extends StatelessWidget {
     required this.initial,
     required this.photoUrl,
     required this.onTap,
+    this.hitPad = 0,
   });
 
   final double size;
+
+  /// Tap area around the drawn avatar on every side (48 dp target).
+  final double hitPad;
 
   /// The player's first letter, drawn in cells like Profile's hero.
   final String initial;
@@ -1890,7 +2000,9 @@ class _HomeAvatar extends StatelessWidget {
               LBFeedback.tap();
               onTap();
             },
-            child: SizedBox.square(
+            child: Padding(
+              padding: EdgeInsets.all(hitPad),
+              child: SizedBox.square(
               dimension: size,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -1953,6 +2065,7 @@ class _HomeAvatar extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         );

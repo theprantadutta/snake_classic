@@ -1604,6 +1604,9 @@ class _StoreScreenState extends State<StoreScreen>
   /// `type:id` of the coin purchase in flight, for its spinner.
   String? _coinBuyingKey;
 
+  /// The power-up bundle whose coin purchase is on its way to the server.
+  String? _bundleBuyingId;
+
   /// Confirm, buy on the server, then own, equip, chime and toast.
   Future<void> _buyCosmeticWithCoins(
     CoinCosmeticOffer offer,
@@ -2921,6 +2924,7 @@ class _StoreScreenState extends State<StoreScreen>
                     ? LBBlockKind.goldFill
                     : LBBlockKind.muted,
                 feedback: false,
+                busy: _bundleBuyingId == bundle.id,
                 onTap: isOwned
                     ? null
                     : () => _purchaseCoinBundle(bundle, canAfford),
@@ -2952,7 +2956,16 @@ class _StoreScreenState extends State<StoreScreen>
     // PowerUpInventory. We rely on the server response — no local coin spend.
     final coinsCubit = context.read<CoinsCubit>();
     final powerUpCubit = context.read<PowerUpCubit>();
-    final newBalance = await powerUpCubit.purchaseBundleWithCoins(bundle.id);
+    // A network round trip: show it, and never charge twice for a double
+    // tap (design-laws review, 2026-12-17).
+    if (_bundleBuyingId != null) return;
+    setState(() => _bundleBuyingId = bundle.id);
+    final int? newBalance;
+    try {
+      newBalance = await powerUpCubit.purchaseBundleWithCoins(bundle.id);
+    } finally {
+      if (mounted) setState(() => _bundleBuyingId = null);
+    }
     if (!mounted) return;
     if (newBalance == null) {
       scaffoldMessenger.showSnackBar(

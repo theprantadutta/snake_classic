@@ -635,8 +635,11 @@ class _TextLink extends StatelessWidget {
         LBFeedback.tap();
         onTap();
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      // 48 dp tall (design-laws review, 2026-12-17; was ~37 x 40 dp).
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
         child: Text(
           label.toUpperCase(),
           style: LBText.label(context.lb, color: color ?? context.lb.inkMuted)

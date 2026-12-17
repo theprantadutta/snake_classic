@@ -220,6 +220,7 @@ class _ThemePreviewState extends State<ThemePreview> {
         LBIconBlock(
           icon: LBIcon.x,
           semanticLabel: l10n.commonClose,
+          minHitSize: 48,
           onTap: () => Navigator.of(context).pop(),
         ),
       ],
@@ -238,7 +239,7 @@ class _ThemePreviewState extends State<ThemePreview> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _page = index),
             child: SizedBox(
-              height: 40,
+              height: 48,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

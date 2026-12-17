@@ -151,9 +151,13 @@ class _ReminderAskRowState extends State<ReminderAskRow> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _dismiss,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: LBPixelIcon(LBIcon.x, cell: 2.6, color: p.inkDim),
+                // 48 dp: a miss here lands on the row, which turns
+                // reminders ON (design-laws review, 2026-12-17).
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                    child: LBPixelIcon(LBIcon.x, cell: 2.6, color: p.inkDim),
+                  ),
                 ),
               ),
             ),

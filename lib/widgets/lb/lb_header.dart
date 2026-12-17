@@ -32,23 +32,36 @@ class LBHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.lb;
     final cell = context.lbCell;
+    // The back block is 2 cells (40 dp on a phone) but taps as 48 dp
+    // (design-laws review, 2026-12-17). The row takes the extra height from
+    // the top padding, so the header's total height and everything under it
+    // stay put; the back block and title sit [pad] higher. Tablets' cells
+    // are already big enough (pad 0, unchanged).
+    final pad = ((48 - cell * 2) / 2).clamp(0.0, cell * .25);
+    final rowH = cell * 2 + pad * 2;
     return Padding(
-      padding: EdgeInsets.fromLTRB(context.lbGutter, cell * .5, context.lbGutter, 0),
+      padding: EdgeInsets.fromLTRB(context.lbGutter, cell * .5 - pad * 2, context.lbGutter, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: cell * 2,
+            height: rowH,
             child: Row(
               children: [
                 if (showBack) ...[
-                  LBIconBlock(
-                    icon: LBIcon.back,
-                    semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
-                    isBack: true,
-                    onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                  // Pulled left by [pad] so the drawn block keeps its place
+                  // on the gutter; the hit box overhangs into it.
+                  Transform.translate(
+                    offset: Offset(-pad, 0),
+                    child: LBIconBlock(
+                      icon: LBIcon.back,
+                      semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+                      isBack: true,
+                      minHitSize: rowH,
+                      onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                    ),
                   ),
-                  SizedBox(width: cell * .5),
+                  SizedBox(width: cell * .5 - pad * 2),
                 ],
                 Expanded(
                   child: Align(

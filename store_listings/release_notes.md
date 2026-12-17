@@ -5,12 +5,12 @@
      number to it only guarantees the name goes stale at the next bump.
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
-Paste-ready "What's new" for Play Console. Written for **Android 9.2.1+100**
-(2026-12-17; owner: ship as 9.2.1, not 9.2.0). 9.1.0+98 is the previous
+Paste-ready "What's new" for Play Console. Written for **Android 9.3.0+100** (DRAFT: the 9.3.0 UX round is in progress; rewrite the notes when it lands)
+(2026-12-17; owner: 9.2.1 first, then 9.3.0 with a UX round). 9.1.0+98 is the previous
 Android release (live on Play since 2026-12-16). The 9.0.0 notes are archived
 in `release_notes_9.0.0.md`.
 
-What 9.2.1 changes over 9.1.0 for **Android players**: nothing visible.
+What 9.3.0 changes over 9.1.0 for **Android players**: nothing visible.
 
 - The server-controlled forced-ads switch (`forced_ads_android`, default ON,
   so Android behaves exactly like 9.1.0). Not advertised in the notes.
@@ -23,7 +23,7 @@ What 9.2.1 changes over 9.1.0 for **Android players**: nothing visible.
 So the notes are short on purpose. Never mention ads, any other game, or
 anything iOS-only here. Every Play block fits the 500-character limit.
 
-**Status:** pubspec bumped to `9.2.1+100` (Android needs >= 100: iOS 9.2.0 (99)
+**Status:** pubspec bumped to `9.3.0+100` (Android needs >= 100: iOS 9.2.0 (99)
 is in App Review). The AAB is NOT built: the
 Android device test (CLAUDE.md, "forced-ads switch per platform", step 2) must
 pass first.
