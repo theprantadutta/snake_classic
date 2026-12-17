@@ -319,7 +319,7 @@ abstract final class SleightherProps {
   /// wire, [count] bulbs of radius [r] cycling [bulbs], each with a socket,
   /// a glass body, a hot core and a wide glow. [light] dims the glow.
   static void paintLightString(Canvas canvas, Offset a, Offset b,
-      {required double sag, required int count, required double r, double light = 1, int colorOffset = 0}) {
+      {required double sag, required int count, required double r, double light = 1, int colorOffset = 0, double vivid = 1}) {
     Offset at(double t) => Offset.lerp(a, b, t)! + Offset(0, sag * 4 * t * (1 - t));
     final mid = at(.5);
     final ctrl = mid * 2 - (a + b) / 2;
@@ -339,7 +339,9 @@ abstract final class SleightherProps {
       final swing = (i.isEven ? 1 : -1) * .22;
       final dir = Offset(math.sin(swing), math.cos(swing));
       final p = p0 + dir * r * 1.15;
-      final c = bulbs[(i + colorOffset) % bulbs.length];
+      // [vivid] < 1 sinks the bulb toward the night sky: background
+      // lights on the board must never read like food (owner, 2026-12-17).
+      final c = Color.lerp(const Color(0xFF0B1530), bulbs[(i + colorOffset) % bulbs.length], vivid)!;
       final glowR = r * 5;
       canvas.drawCircle(
         p,

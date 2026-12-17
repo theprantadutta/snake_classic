@@ -461,8 +461,7 @@ class CrystalThemeScene extends ThemeScene {
           Color(0xFFE2FAFF),
           GameConstants.crystalSnake,
           Color(0xFFA9B4FF),
-        ],
-        edge: Colors.white,
+        ],
         shine: .3,
         tailFade: .28,
       );

@@ -600,8 +600,7 @@ class CyberpunkThemeScene extends ThemeScene {
 
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-        bodyGradient: [_red, _magenta, _purple],
-        edge: Color(0xFFFF9EC4),
+        bodyGradient: [_red, _magenta, _purple],
         shine: .22,
         tailFade: .28,
       );

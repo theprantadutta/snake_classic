@@ -114,14 +114,6 @@ void _board(Canvas c, ThemeScene scene, LBPalette p) {
     final (x, y) = cells[i];
     final r = Rect.fromLTWH(x * 20.0 + 1, y * 20.0 + 1, 18, 18);
     c.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(3)), body);
-    if (style.edge != null) {
-      c.drawRRect(
-          RRect.fromRectAndRadius(r.deflate(.7), const Radius.circular(3)),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..color = style.edge!.withValues(alpha: .75 - .45 * t));
-    }
     if (style.shine > 0) {
       c.drawRRect(
           RRect.fromRectAndRadius(

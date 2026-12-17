@@ -27,7 +27,6 @@ class SnakeStyle {
     this.stripes,
     this.stripeLength = 1,
     this.head,
-    this.edge,
     this.shine = 0,
     this.tailFade = .4,
   });
@@ -45,9 +44,6 @@ class SnakeStyle {
 
   /// Head colour. Null = the palette's head.
   final Color? head;
-
-  /// Thin outline on each segment. Null = none.
-  final Color? edge;
 
   /// Top highlight strength 0..1 (0 = none).
   final double shine;

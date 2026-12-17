@@ -178,8 +178,9 @@ class SleightherThemeScene extends ThemeScene {
           Offset(base.dx + half, y0 + ph * .05),
           sag: ph * .03,
           count: 3 + turn,
-          r: s * (menu ? .0085 : .0075),
-          light: light,
+          r: s * (menu ? .0085 : .006),
+          light: menu ? light : .25,
+          vivid: menu ? 1 : .45,
           colorOffset: k + turn,
         );
       }
@@ -208,27 +209,11 @@ class SleightherThemeScene extends ThemeScene {
           colorOffset: k * 2,
         );
       }
-    } else {
-      SleightherProps.paintLightString(
-        canvas,
-        Offset(-s * .02, s * .01),
-        Offset(w * .5, s * .015),
-        sag: s * .045,
-        count: 8,
-        r: s * .013,
-        light: light,
-      );
-      SleightherProps.paintLightString(
-        canvas,
-        Offset(w * .5, s * .015),
-        Offset(w + s * .02, s * .01),
-        sag: s * .045,
-        count: 8,
-        r: s * .013,
-        light: light,
-        colorOffset: 3,
-      );
     }
+    // Board: no strands across the playfield any more. Their bright red,
+    // green and gold bulbs hung over the top rows where food spawns, and
+    // the owner couldn't tell food from lights (2026-12-17). The board
+    // keeps only the dim lights on the edge pines.
 
     // A snowman on the snow: bottom left of the board. None on menus: Home
     // draws its own beside PLAY, and the one this used to paint at the
@@ -575,16 +560,17 @@ class SleightherThemeScene extends ThemeScene {
   );
 
   /// Candy-cane body: red and white bands, one segment each from the neck
-  /// (two-segment bands left a short snake all red), a dark wine edge so
-  /// the white bands hold against the snow, little tail fade so the snake
-  /// stays crisp on the night board. A bright red head.
+  /// (two-segment bands left a short snake all red). The light bands are
+  /// a warm pink, not white, so they hold against the blue-white snow
+  /// without an outline (outlines removed on every theme, 2026-12-17).
+  /// Little tail fade so the snake stays crisp on the night board. A
+  /// bright red head.
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
     bodyGradient: [Color(0xFFF0283C), Color(0xFFC81B2E)],
-    stripes: [Color(0xFFF0283C), Color(0xFFFFFFFF)],
+    stripes: [Color(0xFFF0283C), Color(0xFFFFD9DE)],
     stripeLength: 1,
     head: Color(0xFFFF3D4F),
-    edge: Color(0xFF5A0B16),
     shine: .18,
     tailFade: .12,
   );

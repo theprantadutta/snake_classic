@@ -478,8 +478,7 @@ class SpaceThemeScene extends ThemeScene {
 
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-        bodyGradient: [GameConstants.spaceSnake, Color(0xFF8E63FF), GameConstants.spaceAccent],
-        edge: Color(0xFFF0E2FF),
+        bodyGradient: [GameConstants.spaceSnake, Color(0xFF8E63FF), GameConstants.spaceAccent],
         shine: .24,
         tailFade: .3,
       );

@@ -99,16 +99,8 @@ void _snake(Canvas c, Size size, ThemeScene scene, LBPalette p, int cells) {
     final col = style.bodyAt(t, p.lime).withValues(alpha: 1 - style.tailFade * t);
     c.drawRRect(RRect.fromRectAndRadius(rects[i], radius), Paint()..color = col);
   }
-  final edge = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = cell * .07;
   for (var i = n - 1; i >= 1; i--) {
-    final t = i / (n - 1);
     final r = rects[i];
-    if (style.edge != null) {
-      edge.color = style.edge!.withValues(alpha: .75 - .45 * t);
-      c.drawRRect(RRect.fromRectAndRadius(r.deflate(cell * .035), radius), edge);
-    }
     if (style.shine > 0) {
       c.drawRRect(
           RRect.fromRectAndRadius(

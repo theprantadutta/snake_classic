@@ -542,8 +542,7 @@ class DesertThemeScene extends ThemeScene {
           GameConstants.desertSnake,
           Color(0xFFDD9440),
           Color(0xFFBF7234),
-        ],
-        edge: Color(0xFFFFEBB8),
+        ],
         shine: .22,
         tailFade: .26,
       );

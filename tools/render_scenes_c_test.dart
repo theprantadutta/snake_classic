@@ -117,19 +117,9 @@ void _boardMocks(Canvas c, Size size, ThemeScene scene, LBPalette p) {
         p.board);
     c.drawRRect(RRect.fromRectAndRadius(rects[i], Radius.circular(cell * .15)), body);
   }
-  final edge = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = cell * .07;
   final shine = Paint()..color = Colors.white.withValues(alpha: style.shine);
   for (var i = nn - 1; i >= 1; i--) {
-    final t = i / (nn - 1);
     final r = rects[i];
-    if (style.edge != null) {
-      edge.color = style.edge!.withValues(alpha: .75 - .45 * t);
-      c.drawRRect(
-          RRect.fromRectAndRadius(r.deflate(cell * .035), Radius.circular(cell * .15)),
-          edge);
-    }
     if (style.shine > 0) {
       c.drawRRect(
           RRect.fromRectAndRadius(

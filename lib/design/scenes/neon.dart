@@ -640,8 +640,7 @@ class NeonThemeScene extends ThemeScene {
 
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
-    bodyGradient: [_cyan, Color(0xFF2E9BFF), _violet],
-    edge: Color(0xFFCFFFFF),
+    bodyGradient: [_cyan, Color(0xFF2E9BFF), _violet],
     shine: .28,
     tailFade: .3,
   );

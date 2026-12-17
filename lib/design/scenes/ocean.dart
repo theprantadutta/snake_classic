@@ -738,8 +738,7 @@ class OceanThemeScene extends ThemeScene {
           GameConstants.oceanSnake,
           Color(0xFF1EB5AE),
           Color(0xFF1784A6),
-        ],
-        edge: Color(0xFFB6FFF4),
+        ],
         shine: .2,
         tailFade: .3,
       );

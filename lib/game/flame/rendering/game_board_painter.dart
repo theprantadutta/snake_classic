@@ -546,22 +546,13 @@ class OptimizedGameBoardPainter extends CustomPainter {
       canvas.drawRRect(_elbowRRect(rect, i, bodyRadius, cell), _snakeBodyPaint);
     }
 
-    // Scene themes: an edge and a soft top highlight per segment. Strokes
-    // only, no blur, so it stays cheap.
-    if (style != null && (style.edge != null || style.shine > 0)) {
-      final edge = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * .07;
+    // Scene themes: a soft top highlight per segment. No outline: a light
+    // ring round every segment looked busy on every painted theme (owner,
+    // 2026-12-17); Classic never had one.
+    if (style != null && style.shine > 0) {
       final shine = Paint()..color = Colors.white.withValues(alpha: style.shine);
       for (var i = n - 1; i >= 1; i--) {
-        final t = n <= 1 ? 0.0 : i / (n - 1);
         final r = rects[i];
-        if (style.edge != null) {
-          edge.color = style.edge!.withValues(alpha: .75 - .45 * t);
-          canvas.drawRRect(
-              RRect.fromRectAndRadius(r.deflate(cell * .035), bodyRadius), edge);
-        }
-        if (style.shine <= 0) continue;
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(r.left + r.width * .18, r.top + r.height * .14,

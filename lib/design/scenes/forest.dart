@@ -521,8 +521,7 @@ class ForestThemeScene extends ThemeScene {
           GameConstants.forestSnake,
           Color(0xFF25B865),
           Color(0xFF178F57),
-        ],
-        edge: Color(0xFFD4FFB0),
+        ],
         shine: .2,
         tailFade: .28,
       );

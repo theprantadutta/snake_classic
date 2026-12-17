@@ -382,8 +382,7 @@ class RetroThemeScene extends ThemeScene {
           Color(0xFFFF8A1F),
           GameConstants.retroSnake,
           Color(0xFFFF3D5A),
-        ],
-        edge: Color(0xFFFFD23F),
+        ],
         shine: .18,
         tailFade: .22,
       );
