@@ -87,7 +87,7 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `diet_berry_chance` | 0.05 | 0–0.15 (0 = off) |
 | `new_power_ups_enabled` | true | bool (Magnet + Rewind can spawn) |
 | `perk_draft_enabled` | false | bool (pick 1 of 3 perks at levels 5/10/15; experiment `perk_draft_v1`) |
-| `forced_ads_ios` | true | bool (false = no banner / interstitial / App Open on iOS; rewarded stays; builds after 9.1.0) |
+| `forced_ads_ios` | false (true in 9.2.0 (99)) | bool (false = no banner / interstitial / App Open on iOS; rewarded stays; builds after 9.1.0). **Set false on the dashboard 2026-12-17 (tuning v6).** |
 | `forced_ads_android` | true | bool (same, Android; CAUTION: most of the ad income) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
@@ -95,9 +95,12 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 
 **Forced-ads switches (Dec 2026).** `forced_ads_ios` / `forced_ads_android`
 turn off the ads nobody asked for (banner, interstitial, App Open) on that
-platform; opt-in rewarded ads (2x coins, revive, ...) stay. Defaults are
-true, so nothing changes until the owner flips one. Only app builds after
-9.1.0 read them. Each telemetry batch carries `forced_ads` (the device's
+platform; opt-in rewarded ads (2x coins, revive, ...) stay. Android
+defaults to true. iOS defaulted to true in 9.2.0 (99) and defaults to false
+in every build after it, so a brand-new iOS install has no forced ads even
+in the seconds before its first fetch (the dashboard can still turn them
+on). The owner set `forced_ads_ios: false` on 2026-12-17 (tuning v6). Only
+app builds after 9.1.0 read them. Each telemetry batch carries `forced_ads` (the device's
 effective value when sent; null from older builds), stored as
 `telemetry_sessions.forced_ads`; the dashboard's Ads page compares sessions,
 impressions, rewarded completions and revenue by forced_ads on / off /
@@ -149,6 +152,40 @@ effective start. Examples:
   base values. Use this for anything judged by D1.
 - `enabled: false` pauses an experiment (nobody gets variant values; stored
   enrolments are kept for when it is re-enabled).
+- **`platform: "android"` / `"ios"`** (optional): only installs on that
+  platform are enrolled; the others are skipped entirely (no variant, nothing
+  stored, no `exp_variant` label). Read by app builds after 9.2.0 (99);
+  9.2.0 and older ignore it and enrol both platforms. The backend refuses
+  any other value.
+
+### Planned: Android forced-ads test (`forced_ads_android_v1`) — NOT STARTED
+
+Owner, 2026-12-17: does dropping forced ads on Android win back enough
+retention and rewarded-ad income to pay for the banners and interstitials?
+Ready to paste into `experiments` (10% of new Android installs get no forced
+ads; rewarded ads stay for everyone):
+
+```json
+{ "key": "forced_ads_android_v1", "audience": "new", "platform": "android", "enabled": true,
+  "variants": [
+    { "name": "control", "weight": 90, "values": {} },
+    { "name": "ads_off", "weight": 10, "values": { "forced_ads_android": false } } ] }
+```
+
+- **Start only when** the first Android build with the `platform` field
+  (the release after 9.2.0 (99)) is 100% rolled out on Play, and only with
+  the owner's OK (Android ad income). Before that, an older Android build
+  would enrol and store `ads_off` but ignore the switch until it updates.
+- **Watch the cost:** the `ads_off` arm earns no banner / interstitial /
+  App Open money. At 10% that's at most ~10% of new-install forced-ad
+  income while it runs, nothing from existing players.
+- **Readout (~4 weeks; 10% may need longer for D7):** per arm, from install
+  cohorts on that build or later: D1 / D7 retention (dashboard Retention,
+  GA4 `exp_variant`), games per user, rewarded ads completed per user and
+  total ad revenue per install (GA4 `ad_revenue` / `ad_impression` split by
+  `exp_variant`; the user property `forced_ads` = off marks the arm too).
+  Off wins only if retention gain × lifetime value beats the lost forced-ad
+  revenue per install. The 5 experiment slots are shared: at most 5 at once.
 
 ## Adaptive assist
 

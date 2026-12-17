@@ -34,7 +34,7 @@ class GameTuning {
     this.dietBerryChance = defaultDietBerryChance,
     this.newPowerUpsEnabled = true,
     this.perkDraftEnabled = false,
-    this.forcedAdsIos = true,
+    this.forcedAdsIos = false,
     this.forcedAdsAndroid = true,
   });
 
@@ -102,9 +102,14 @@ class GameTuning {
 
   /// Forced ads (banner, interstitial, the game-over ad, App Open) per
   /// platform. Off = none of those on that platform; the opt-in rewarded
-  /// ads (2x coins, revive, ...) stay. Default on: exactly the ads every
-  /// build before this one showed. Owner, Dec 2026: iOS earned ~$1 a month
-  /// in ads, so forced ads there cost ratings for nothing.
+  /// ads (2x coins, revive, ...) stay. Owner, Dec 2026: iOS earned ~$1 a
+  /// month in ads, so forced ads there cost ratings for nothing.
+  ///
+  /// iOS defaults OFF (from the release after 9.2.0): a brand-new install has
+  /// no cached document, and with an "on" default its first seconds (the
+  /// first impression the switch exists to protect) could load a banner
+  /// before the fetch said off. The dashboard can still turn it on. Android
+  /// defaults on: exactly the ads every earlier build showed.
   final bool forcedAdsIos;
   final bool forcedAdsAndroid;
 
@@ -291,10 +296,26 @@ class TuningExperiment {
     required this.variants,
     this.newPlayersOnly = false,
     this.enabled = true,
+    this.platform,
   });
 
   final String key;
   final List<TuningVariant> variants;
+
+  /// `platform: "android"` / `"ios"`: only installs on that platform are
+  /// enrolled; the others are left out entirely (no variant, nothing stored),
+  /// so an Android-only test never labels iPhones. Null = every platform.
+  /// Builds up to 9.2.0 (99) ignore it and enrol everyone.
+  final String? platform;
+
+  /// Whether an install on [target] takes part.
+  bool appliesTo(TargetPlatform target) => switch (platform) {
+        null => true,
+        'android' => target == TargetPlatform.android,
+        'ios' => target == TargetPlatform.iOS,
+        // Unknown value: nobody, rather than everybody.
+        _ => false,
+      };
 
   /// `audience: "new"` — only installs that had not started a game when
   /// they first saw this experiment are enrolled. Everyone else keeps the
@@ -408,6 +429,7 @@ class TuningDocument {
       variants: variants,
       newPlayersOnly: raw['audience'] == 'new',
       enabled: raw['enabled'] != false,
+      platform: raw['platform'] is String ? raw['platform'] as String : null,
     );
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/services/tuning/game_tuning.dart';
 import 'package:snake_classic/utils/logger.dart';
@@ -112,6 +113,9 @@ class TuningService {
 
     for (final experiment in _doc.experiments) {
       if (!experiment.enabled) continue;
+      // Platform-scoped experiment on another platform: not enrolled and
+      // nothing stored, so it never touches this install.
+      if (!experiment.appliesTo(defaultTargetPlatform)) continue;
       final variant = _variantFor(experiment, installId, gamesStarted);
       if (variant == null) continue;
       variants[experiment.key] = variant.name;

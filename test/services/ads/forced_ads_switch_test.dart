@@ -35,14 +35,34 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('default tuning reserves the banner row on iOS and Android', () async {
+  test('default tuning: banner row on Android, none on iOS', () async {
     await useTuning(const {});
-    for (final p in [TargetPlatform.iOS, TargetPlatform.android]) {
-      debugDefaultTargetPlatformOverride = p;
-      final ads = AdService();
-      expect(ads.forcedAdsAllowedByTuning, isTrue, reason: '$p');
-      expect(ads.shouldReserveBannerSpace, isTrue, reason: '$p');
-    }
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final android = AdService();
+    expect(android.forcedAdsAllowedByTuning, isTrue);
+    expect(android.shouldReserveBannerSpace, isTrue);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final ios = AdService();
+    expect(ios.forcedAdsAllowedByTuning, isFalse);
+    expect(ios.shouldReserveBannerSpace, isFalse);
+  });
+
+  test('a brand-new iOS install (no cached document) starts ad-free',
+      () async {
+    final s = TuningService.createForTest();
+    await s.initialize(installId: 'i', gamesStarted: 0);
+    TuningService.instance = s;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(AdService().forcedAdsAllowedByTuning, isFalse);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(AdService().forcedAdsAllowedByTuning, isTrue);
+  });
+
+  test('the dashboard can still turn iOS forced ads on', () async {
+    await useTuning(const {'forced_ads_ios': true});
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(AdService().forcedAdsAllowedByTuning, isTrue);
   });
 
   test('forced_ads_ios off: no banner row on iOS, Android unchanged',
@@ -63,7 +83,7 @@ void main() {
 
   test('the change signal fires only when the switch really flips', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    await useTuning(const {});
+    await useTuning(const {'forced_ads_ios': true});
     final ads = AdService();
     var bumps = 0;
     ads.forcedAdsSettingListenable.addListener(() => bumps++);

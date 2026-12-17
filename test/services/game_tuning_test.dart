@@ -89,11 +89,12 @@ void main() {
   });
 
   group('forced ads switch (forced_ads_ios / forced_ads_android)', () {
-    test('both on by default: every platform keeps today\'s ads', () {
+    test('defaults: Android keeps today\'s ads, iOS starts without them', () {
       const t = GameTuning.defaults;
-      expect(t.forcedAdsIos, isTrue);
+      expect(t.forcedAdsIos, isFalse);
       expect(t.forcedAdsAndroid, isTrue);
-      for (final p in TargetPlatform.values) {
+      expect(t.forcedAdsAllowedOn(TargetPlatform.iOS), isFalse);
+      for (final p in TargetPlatform.values.where((p) => p != TargetPlatform.iOS)) {
         expect(t.forcedAdsAllowedOn(p), isTrue, reason: '$p');
       }
     });
@@ -104,20 +105,22 @@ void main() {
       expect(t.forcedAdsAllowedOn(TargetPlatform.android), isTrue);
     });
 
-    test('Android off leaves iOS on', () {
-      final t = GameTuning.fromValues(const {'forced_ads_android': false});
+    test('Android off leaves iOS as it was', () {
+      final t = GameTuning.fromValues(
+          const {'forced_ads_android': false, 'forced_ads_ios': true});
       expect(t.forcedAdsAllowedOn(TargetPlatform.android), isFalse);
       expect(t.forcedAdsAllowedOn(TargetPlatform.iOS), isTrue);
     });
 
-    test('anything but a real bool keeps ads on (fail safe for income)', () {
+    test('anything but a real bool keeps the platform default', () {
       for (final bad in <Object?>['false', 0, null, 'off', <int>[]]) {
         final t = GameTuning.fromValues({
           'forced_ads_ios': bad,
           'forced_ads_android': bad,
         });
-        expect(t.forcedAdsIos, isTrue, reason: '$bad');
+        // Android: ads stay on (fail safe for income).
         expect(t.forcedAdsAndroid, isTrue, reason: '$bad');
+        expect(t.forcedAdsIos, isFalse, reason: '$bad');
       }
     });
 
@@ -128,7 +131,7 @@ void main() {
 
     test('equality sees the switch', () {
       expect(
-        GameTuning.fromValues(const {'forced_ads_ios': false}),
+        GameTuning.fromValues(const {'forced_ads_android': false}),
         isNot(GameTuning.defaults),
       );
     });
@@ -356,6 +359,75 @@ void main() {
       );
       expect(s.current.assistEnabled, isFalse);
       expect(s.variants, isEmpty);
+    });
+
+    group('platform-scoped experiment', () {
+      // The Android forced-ads test: 'ads_off' gets every new install.
+      Map<String, Object?> androidAdsTest() => {
+            'key': 'forced_ads_android_v1',
+            'audience': 'new',
+            'platform': 'android',
+            'variants': [
+              {'name': 'control', 'weight': 0, 'values': {}},
+              {
+                'name': 'ads_off',
+                'weight': 1,
+                'values': {'forced_ads_android': false},
+              },
+            ],
+          };
+
+      tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      test('enrols installs on its platform', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final s = TuningService.createForTest();
+        await s.initialize(installId: 'p', gamesStarted: 0);
+        await s.refresh(
+          fetch: () async => body(experiments: [androidAdsTest()]),
+          installId: 'p',
+          gamesStarted: 0,
+        );
+        expect(s.variants, {'forced_ads_android_v1': 'ads_off'});
+        expect(s.current.forcedAdsAndroid, isFalse);
+      });
+
+      test('leaves other platforms out and stores nothing', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        final prefs = await SharedPreferences.getInstance();
+        final s = TuningService.createForTest();
+        await s.initialize(installId: 'p', gamesStarted: 0, prefs: prefs);
+        await s.refresh(
+          fetch: () async => body(experiments: [androidAdsTest()]),
+          installId: 'p',
+          gamesStarted: 0,
+        );
+        expect(s.variants, isEmpty);
+        expect(s.variantLabel, isEmpty);
+        expect(prefs.getString('tuning_exp_forced_ads_android_v1'), isNull);
+      });
+
+      test('an unknown platform value enrols nobody', () {
+        const e = TuningExperiment(
+          key: 'k',
+          platform: 'windows_phone',
+          variants: [
+            TuningVariant(name: 'a', weight: 1),
+            TuningVariant(name: 'b', weight: 1),
+          ],
+        );
+        for (final p in TargetPlatform.values) {
+          expect(e.appliesTo(p), isFalse, reason: '$p');
+        }
+      });
+
+      test('no platform = every platform', () {
+        final doc = TuningDocument.parse(body(experiments: [assistExperiment()]));
+        final e = doc.experiments.single;
+        expect(e.platform, isNull);
+        expect(e.appliesTo(TargetPlatform.iOS), isTrue);
+        expect(e.appliesTo(TargetPlatform.android), isTrue);
+      });
     });
 
     test('variant values override the base values', () async {
