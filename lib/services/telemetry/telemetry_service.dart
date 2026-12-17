@@ -15,6 +15,8 @@ import 'package:snake_classic/utils/logger.dart';
 ///   * start → close the previous process's open session, flush.
 ///   * `paused` → end the session (it may continue if the app returns within
 ///     30 minutes), flush, stop the periodic flush.
+///   * `inactive` → flush the open session as it stands (throttled), because
+///     a swipe-away from Recents kills the process before `paused` comes.
 ///   * `resumed` → continue or begin a session, restart the periodic flush.
 ///   * connectivity back → flush.
 class TelemetryService {
@@ -66,11 +68,29 @@ class TelemetryService {
         tracker.backgrounded();
         uploader.stopPeriodic();
         unawaited(uploader.flush());
+      // `inactive` does not end the session, but it is the last state
+      // Android reports when a player opens Recents and swipes the app away:
+      // the process is killed before `paused` arrives, so without this the
+      // session never left the phone unless the app was opened again.
+      // Measured Dec 2026: ~20% of new installs only ever uploaded their
+      // launch-time row (0 s, 0 runs), while GA4 showed 92% of installs
+      // starting a game. Upload what the session holds now, at most once per
+      // [inactiveFlushGap] (a notification shade can bounce this state).
       case AppLifecycleState.inactive:
+        if (!tracker.isForeground) return;
+        final now = DateTime.now();
+        final last = _lastInactiveFlush;
+        if (last != null && now.difference(last) < inactiveFlushGap) return;
+        _lastInactiveFlush = now;
+        unawaited(uploader.flush());
       case AppLifecycleState.hidden:
         break;
     }
   }
+
+  /// Minimum time between two uploads triggered by `inactive`.
+  static const Duration inactiveFlushGap = Duration(seconds: 30);
+  DateTime? _lastInactiveFlush;
 
   void _onConnectivityChanged() {
     final hasLink = _connectivity?.hasInternetAccess ?? true;
