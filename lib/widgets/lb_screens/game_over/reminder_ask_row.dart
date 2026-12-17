@@ -20,10 +20,14 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 ///
 /// Shown until the player accepts, or dismisses it twice.
 class ReminderAskRow extends StatefulWidget {
-  const ReminderAskRow({super.key, required this.score});
+  const ReminderAskRow({super.key, required this.score, this.onDecided});
 
   /// The best score the reminder will point at.
   final int score;
+
+  /// Called once, when the row has decided: true = it is asking. Game over
+  /// shows NEXT UP only when it isn't, one panel at a time (2026-12-17).
+  final ValueChanged<bool>? onDecided;
 
   /// Shared with the Home soft-ask (NotificationPermissionSoftAsk), so a
   /// player asked here isn't asked again by that dialog.
@@ -63,6 +67,7 @@ class _ReminderAskRowState extends State<ReminderAskRow> {
     }
     if (!mounted) return;
     setState(() => _state = show ? _AskState.asking : _AskState.hidden);
+    widget.onDecided?.call(show);
     if (show) {
       unawaited(
         _analytics?.trackNotificationPermission(

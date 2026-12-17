@@ -64,7 +64,9 @@ class _PauseOverlayState extends State<PauseOverlay> {
     if (_count != null) return;
     setState(() => _count = 3);
     _tick();
-    _timer = Timer.periodic(const Duration(milliseconds: 650), (t) {
+    // 450 ms a beat (was 650; owner, 2026-12-17): ~1.4 s from tap to play,
+    // still time to get a thumb back on the controls.
+    _timer = Timer.periodic(const Duration(milliseconds: 450), (t) {
       if (!mounted) return;
       final next = (_count ?? 1) - 1;
       if (next <= 0) {

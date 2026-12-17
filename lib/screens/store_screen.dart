@@ -881,7 +881,10 @@ class _StoreScreenState extends State<StoreScreen>
       );
     }
 
-    return Padding(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: owned,
+      child: Padding(
       padding: EdgeInsets.zero, // blocks keep LB.blockSpace
       child: LBBlock(
         kind: affordable ? LBBlockKind.gold : LBBlockKind.outline,
@@ -933,6 +936,7 @@ class _StoreScreenState extends State<StoreScreen>
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -1450,7 +1454,10 @@ class _StoreScreenState extends State<StoreScreen>
           )
         : null;
 
-    return StoreFeaturedCard(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: isOwned,
+      child: StoreFeaturedCard(
       preview: StoreCellSnake(
         colors: _themeSnakeColors(pal, target),
         cell: storePreviewCell(context, 9.5),
@@ -1472,6 +1479,7 @@ class _StoreScreenState extends State<StoreScreen>
           : !isOwned && productId != null && !premiumState.hasPremium
           ? l10n.lbOrFreeWithPro
           : null),
+    ),
     );
   }
 
@@ -1852,7 +1860,10 @@ class _StoreScreenState extends State<StoreScreen>
             : LBText.value(p, color: LB.gold, size: 16),
       );
     }
-    return LBBlock(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: owned,
+      child: LBBlock(
       kind: LBBlockKind.outline,
       feedback: false,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1887,6 +1898,7 @@ class _StoreScreenState extends State<StoreScreen>
           status,
         ],
       ),
+    ),
     );
   }
 
@@ -1921,7 +1933,10 @@ class _StoreScreenState extends State<StoreScreen>
             : LBText.value(p, color: LB.gold, size: 16),
       );
     }
-    return LBBlock(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: bundleOwned,
+      child: LBBlock(
       kind: LBBlockKind.gold,
       feedback: false,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1956,6 +1971,7 @@ class _StoreScreenState extends State<StoreScreen>
           status,
         ],
       ),
+    ),
     );
   }
 
@@ -2280,7 +2296,10 @@ class _StoreScreenState extends State<StoreScreen>
       );
     }
 
-    return StoreFeaturedCard(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: premiumState.isSkinOwned(skin.id),
+      child: StoreFeaturedCard(
       preview: StoreCellSnake(
         colors: _skinSnakeColors(skin, p),
         cell: storePreviewCell(context, 11.5),
@@ -2300,6 +2319,7 @@ class _StoreScreenState extends State<StoreScreen>
           : !isUnlocked && !premiumState.hasPremium
           ? l10n.lbOrFreeWithPro
           : null,
+    ),
     );
   }
 
@@ -2491,7 +2511,10 @@ class _StoreScreenState extends State<StoreScreen>
       );
     }
 
-    return StoreFeaturedCard(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: premiumState.isTrailOwned(trail.id),
+      child: StoreFeaturedCard(
       preview: StoreCellSnake(
         colors: _trailSnakeColors(trail, p),
         cell: storePreviewCell(context, 11.5),
@@ -2511,6 +2534,7 @@ class _StoreScreenState extends State<StoreScreen>
           : !isUnlocked && !premiumState.hasPremium
           ? l10n.lbOrFreeWithPro
           : null,
+    ),
     );
   }
 
@@ -2846,7 +2870,10 @@ class _StoreScreenState extends State<StoreScreen>
     final p = context.lb;
     final isOwned = premiumState.isBundleOwned(bundle.id);
     final canAfford = coinsState.balance.total >= bundle.bundlePrice;
-    return LBBlock(
+    // Bought: the card pulses once (owner, 2026-12-17).
+    return LBClaimPop(
+      claimed: isOwned,
+      child: LBBlock(
       kind: isOwned ? LBBlockKind.outline : LBBlockKind.gold,
       selected: isOwned,
       padding: const EdgeInsets.fromLTRB(16, 14, 10, 10),
@@ -2933,6 +2960,7 @@ class _StoreScreenState extends State<StoreScreen>
           ),
         ],
       ),
+    ),
     );
   }
 

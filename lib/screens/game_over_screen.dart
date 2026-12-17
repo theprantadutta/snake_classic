@@ -68,6 +68,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   /// and logged a phantom `next_goal_shown`.
   late final int _runNumber;
 
+  /// The reminder row's decision on a new best: null until it decides,
+  /// true while it asks. NEXT UP shows only on false (one panel at a time).
+  bool? _reminderAsking;
+
   /// Past the player's first three games, read once like [_runNumber]: the
   /// coin-shop goal row and the 25-coin floor on the 2× ad stay out of the
   /// early game (A/B tests run there).
@@ -659,7 +663,14 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             animation: reveal.action(
                               _GameOverActions.trophyRow,
                             ),
-                            child: ReminderAskRow(score: displayHighScore),
+                            child: ReminderAskRow(
+                              score: displayHighScore,
+                              onDecided: (asking) {
+                                if (mounted) {
+                                  setState(() => _reminderAsking = asking);
+                                }
+                              },
+                            ),
                           ),
                         ],
                         // NEXT UP: today's dailies, Season XP, tomorrow's
@@ -667,7 +678,11 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // very first game-over stays about the run (C1).
                         // Half a cell: the text row above already keeps
                         // its own tap-target space under the words.
-                        if (_runNumber >= 2) ...[
+                        // One panel at a time: on a new best NEXT UP waits
+                        // until the reminder row has decided, and stays
+                        // away for this game over if it asks.
+                        if (_runNumber >= 2 &&
+                            (!isHighScore || _reminderAsking == false)) ...[
                           SizedBox(height: cell * .5),
                           BeatIn(
                             animation: reveal.action(

@@ -71,6 +71,11 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// The tiles' staggered entrance plays on the first Home of a session
+  /// only; back from a game, Home is just there (owner, 2026-12-17).
+  static bool _tilesEnteredThisSession = false;
+  final bool _animateTiles = !_tilesEnteredThisSession;
+
   bool _dailyBonusChecked = false;
   bool _walkthroughChecked = false;
 
@@ -83,6 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _tilesEnteredThisSession = true;
 
     // First-launch prompts (walkthrough, daily bonus, notification
     // soft-ask/primer) used to fire on independent timers and could
@@ -1199,16 +1205,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           for (var i = 0; i < tiles.length; i++)
             Positioned.fromRect(
               rect: tileRect(i),
-              // Enters once (fade + rise, staggered); rebuilds don't replay it.
-              child: LBStaggerIn(
-                index: i,
-                child: _tile(
-                  context,
-                  tiles[i],
-                  tall: tileHL > 3,
-                  grown: tileHL > 4,
-                ),
-              ),
+              // Enters once per session (fade + rise, staggered); rebuilds
+              // and later visits don't replay it.
+              child: _animateTiles
+                  ? LBStaggerIn(
+                      index: i,
+                      child: _tile(
+                        context,
+                        tiles[i],
+                        tall: tileHL > 3,
+                        grown: tileHL > 4,
+                      ),
+                    )
+                  : _tile(
+                      context,
+                      tiles[i],
+                      tall: tileHL > 3,
+                      grown: tileHL > 4,
+                    ),
             ),
 
           if (showHintL)
