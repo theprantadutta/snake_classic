@@ -16,7 +16,9 @@ extension RetentionEvents on AnalyticsClient {
     required String controlScheme,
   }) =>
       trackEvent('first_input', {
-        'run_number': runNumber,
+        // GA4 custom dimensions only fill from strings here; an int
+        // run_number reads "(not set)" (2026-12-17).
+        'run_number': '$runNumber',
         'seconds_since_run_start':
             double.parse(secondsSinceRunStart.toStringAsFixed(1)),
         'control_scheme': controlScheme,
@@ -30,7 +32,7 @@ extension RetentionEvents on AnalyticsClient {
   }) =>
       trackEvent('revive_offer', {
         'outcome': outcome,
-        'run_number': runNumber,
+        'run_number': '$runNumber',
       });
 
   /// The game-over "next goals" panel was shown. [goals] lists what it
@@ -161,7 +163,7 @@ extension RetentionEvents on AnalyticsClient {
       trackEvent('perk_draft', {
         'stage': stage,
         'level': level,
-        'run_number': runNumber,
+        'run_number': '$runNumber',
         'perk': ?perk,
       });
 }

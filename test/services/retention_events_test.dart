@@ -46,7 +46,8 @@ void main() {
       );
       expect(r.events.single.$1, 'first_input');
       expect(r.events.single.$2, {
-        'run_number': 1,
+        // A string: GA4 custom dimensions read an int as "(not set)".
+        'run_number': '1',
         'seconds_since_run_start': 2.5,
         'control_scheme': 'swipe',
       });

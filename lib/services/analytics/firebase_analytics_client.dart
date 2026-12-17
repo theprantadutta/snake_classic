@@ -146,9 +146,12 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
         // Lifetime run number (1 = first ever), the mode, and whether this
         // was one of the first three (onboarding) games: the first-session
         // funnel and per-mode counts (retention plan 2026-11, section 5).
-        if (runNumber > 0) 'run_number': runNumber,
+        // run_number and onboarding are GA4 custom DIMENSIONS, which this
+        // property only fills from string values: sent as ints they read
+        // "(not set)" on every event (found 2026-12-17). Keep them strings.
+        if (runNumber > 0) 'run_number': '$runNumber',
         if (gameMode.isNotEmpty) 'game_mode': gameMode,
-        'onboarding': onboarding ? 1 : 0,
+        'onboarding': onboarding ? '1' : '0',
         // Pace and tuning of the run (adaptive assist A/B): difficulty,
         // start_speed_ms, assist_level, tuning_version, exp_variant.
         ...tuning,
@@ -170,7 +173,7 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
         'reason': reason,
         'score': score,
         'duration_seconds': durationSeconds,
-        'run_number': runNumber,
+        'run_number': '$runNumber', // GA4 dimension: string (see game_over)
         'game_mode': gameMode,
       },
     );
@@ -187,7 +190,7 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
       parameters: {
         'score': score,
         'duration_seconds': durationSeconds,
-        'run_number': runNumber,
+        'run_number': '$runNumber', // GA4 dimension: string (see game_over)
       },
     );
   }
@@ -210,7 +213,8 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
       name: 'push_opened',
       parameters: {
         'push_type': type,
-        'cold_start': coldStart ? 1 : 0,
+        // GA4 dimension push_cold_start: string, or it reads "(not set)".
+        'cold_start': coldStart ? '1' : '0',
         'age_minutes': ageMinutes,
       },
     );
