@@ -141,5 +141,8 @@ Snake Classic 9.3: daha akıcı, dokunması daha kolay.
 
 ## App Store Connect (iOS)
 
-Nothing to do here: iOS 9.2.0 (99) was submitted to App Review on 2026-12-15
-by the macOS session with its own What's New.
+iOS 9.2.0 (99) was submitted to App Review on 2026-12-15 by the macOS session
+with its own What's New. **Next iOS version: 9.3.0 (101)**, built from master
+after 9.2.0 is live. Its What's New = the Play blocks above, per locale
+(es-MX uses es-419). Full checklist: CLAUDE.md, "macOS session: READ FIRST —
+ship iOS 9.3.0". Drop the "Christmas board" bullet if it ships after Jan 1 2027.
