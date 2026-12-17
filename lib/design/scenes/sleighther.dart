@@ -559,17 +559,20 @@ class SleightherThemeScene extends ThemeScene {
     stops: [0, .55, 1],
   );
 
-  /// Candy-cane body: red and white bands, one segment each from the neck
-  /// (two-segment bands left a short snake all red). The light bands are
-  /// a warm pink, not white, so they hold against the blue-white snow
-  /// without an outline (outlines removed on every theme, 2026-12-17).
-  /// Little tail fade so the snake stays crisp on the night board. A
-  /// bright red head.
+  /// Candy-cane body: red and rose bands, three segments each from the
+  /// neck. Not one each: the bands glide with the snake, so every spot it
+  /// passes swapped red/near-white on every move, a full-contrast strobe
+  /// 4-6 times a second on a long fast snake (owner, 2026-12-17: "it
+  /// flashes a lot"). Three-segment bands change a spot a third as often,
+  /// and rose instead of near-white halves the jump. A fresh snake (two
+  /// body segments) is all red; the first rose band shows from length 5.
+  /// No outline (removed on every theme, 2026-12-17). Little tail fade so
+  /// the snake stays crisp on the night board. A bright red head.
   @override
   SnakeStyle get snakeStyle => const SnakeStyle(
     bodyGradient: [Color(0xFFF0283C), Color(0xFFC81B2E)],
-    stripes: [Color(0xFFF0283C), Color(0xFFFFD9DE)],
-    stripeLength: 1,
+    stripes: [Color(0xFFF0283C), Color(0xFFF7B4BE)],
+    stripeLength: 3,
     head: Color(0xFFFF3D4F),
     shine: .18,
     tailFade: .12,

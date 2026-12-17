@@ -1457,7 +1457,8 @@ class AdService {
 
   // ==================== App Open ====================
 
-  /// The game screen calls this so App Open never covers a live/paused game.
+  /// The game screen calls this so App Open never covers a live/paused game,
+  /// and so the spare banner is not requested mid-run (see [_loadWarmBanner]).
   void setGameActive(bool active) {
     _gameInProgress = active;
     if (!active) unawaited(_retryConsentUpdate());
@@ -1763,6 +1764,15 @@ class AdService {
 
   void _loadWarmBanner() {
     if (!forcedAdsEnabled || !_hasInternet) return;
+    // Never mid-run. Building a BannerAd spins up its WebView on the main
+    // thread, which Flutter shares on Android: on the A24 the request the
+    // game screen's take used to fire cost ~20 dropped frames as the snake
+    // set off (owner, 2026-12-17: "the snake gets slightly stuck"). The
+    // spare is refilled after the run instead: the next banner to fill
+    // (game over's own, or Home's) re-arms it through [noteBannerResult].
+    // Not refilling on release on purpose: that placement is about to send
+    // its own request, and a spare beside it doubled every miss.
+    if (_gameInProgress) return;
     final size = _bannerSize;
     if (size == null || _warmBanner != null || _warmBannerLoading) return;
     if (bannerRetryIn > Duration.zero) return; // shared backoff
