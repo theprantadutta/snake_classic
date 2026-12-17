@@ -248,6 +248,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
     ];
   }
 
+  /// Placeholder rows while the board loads, then the board fades in over
+  /// them (skeleton-to-content, 2026-12-17).
   Widget _buildBoard(
     AppLocalizations l10n,
     CombinedLeaderboardState state,
@@ -255,15 +257,27 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen>
     required bool weekly,
   }) {
     final isLoading = weekly ? state.isLoadingWeekly : state.isLoadingGlobal;
+    return LBSkeletonSwitch(
+      loading: isLoading,
+      skeleton: LBSkeletonList(
+        label: weekly ? l10n.lbLoadingWeekly : l10n.lbLoadingGlobal,
+        leadHeight: context.lbCell * 9.5,
+      ),
+      child: isLoading
+          ? const SizedBox.shrink()
+          : _buildBoardContent(l10n, state, online, weekly: weekly),
+    );
+  }
+
+  Widget _buildBoardContent(
+    AppLocalizations l10n,
+    CombinedLeaderboardState state,
+    bool online, {
+    required bool weekly,
+  }) {
     final error = weekly ? state.weeklyError : state.globalError;
     final players = weekly ? state.weeklyEntries : state.globalEntries;
     final reload = weekly ? _loadWeeklyLeaderboard : _loadGlobalLeaderboard;
-
-    if (isLoading) {
-      return LBLoadingState(
-        label: weekly ? l10n.lbLoadingWeekly : l10n.lbLoadingGlobal,
-      );
-    }
 
     if (error != null) {
       return LBEmptyState(

@@ -1901,9 +1901,9 @@
   "lbProName": "Snake Classic Pro",
   "lbProPerkNoAds": "بلا إعلانات. ولا واحد. أبدًا.",
   "lbProPerkRevive": "إحياء مجاني في كل جولة",
-  "lbProPerkThemes": "كل السمات المميزة ({count})",
-  "lbProPerkCosmetics": "كل المظاهر ({skins}) + كل الآثار ({trails})",
-  "lbProPerkCoins": "2× عملات من كل جولة",
+  "lbProPerkThemes": "العب في كل العوالم المرسومة ({count})",
+  "lbProPerkCosmetics": "البس أيًا من المظاهر ({skins}) والآثار ({trails})",
+  "lbProPerkCoins": "حقّق أهداف متجر العملات بضعف السرعة",
   "lbMonthly": "شهري",
   "lbYearly": "سنوي",
   "lbPerMonth": "شهريًا",
@@ -2168,5 +2168,7 @@
   "tuTitle": "تم فتح سمة جديدة",
   "tuBody": "سمة {theme} لك خلال الـ24 ساعة القادمة. جرّبها الآن، أو اخترها لاحقًا من الإعدادات أو المتجر.",
   "tuTry": "جرّبها",
-  "tuLater": "لاحقًا"
+  "tuLater": "لاحقًا",
+  "storeProOneTime": "تفضّل الدفع مرة واحدة؟ إزالة الإعلانات شراء لمرة واحدة.",
+  "storeProRating": "{rating} ★ على Google Play"
 }

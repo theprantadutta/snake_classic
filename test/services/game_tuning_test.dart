@@ -137,6 +137,38 @@ void main() {
     });
   });
 
+  group('Pro tab rating (pro_rating_android)', () {
+    test('hidden by default and below 4.3', () {
+      expect(GameTuning.defaults.proRatingAndroid, 0);
+      expect(GameTuning.defaults.proRatingShownOn(TargetPlatform.android), isNull);
+      expect(
+        GameTuning.fromValues(const {'pro_rating_android': 4.2})
+            .proRatingShownOn(TargetPlatform.android),
+        isNull,
+      );
+    });
+
+    test('shown from 4.3, Android only', () {
+      final t = GameTuning.fromValues(const {'pro_rating_android': 4.3});
+      expect(t.proRatingShownOn(TargetPlatform.android), 4.3);
+      expect(t.proRatingShownOn(TargetPlatform.iOS), isNull);
+    });
+
+    test('clamped to 5 and junk falls back to hidden', () {
+      expect(
+        GameTuning.fromValues(const {'pro_rating_android': 9})
+            .proRatingAndroid,
+        5,
+      );
+      expect(
+        GameTuning.fromValues(const {'pro_rating_android': '4.8'})
+            .proRatingShownOn(TargetPlatform.android),
+        isNull,
+      );
+      expect(GameTuning.knownKeys, contains('pro_rating_android'));
+    });
+  });
+
   group('TuningDocument.parse', () {
     test('drops malformed parts instead of throwing', () {
       final doc = TuningDocument.parse({

@@ -31,9 +31,11 @@ class _Harness {
   final beats = <GameOverBeat>[];
   int againPresses = 0;
 
-  Widget sheet({Object runKey = 1, bool isNewBest = true}) => GameOverBeatSheet(
+  Widget sheet({Object runKey = 1, bool isNewBest = true, bool short = false}) =>
+      GameOverBeatSheet(
     runKey: runKey,
     isNewBest: isNewBest,
+    short: short,
     onBeat: beats.add,
     builder: (context, r) {
       reveal = r;
@@ -107,6 +109,25 @@ void main() {
 
     await tester.tap(find.byKey(const Key('again')));
     expect(h.againPresses, 1);
+  });
+
+  testWidgets('the short reveal lands everything in about 1.2 s', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(_app(h.sheet(short: true)));
+    expect(h.reveal!.actionsLive, isFalse);
+
+    // Score landed and the rows live well before the full sheet's 1250 ms
+    // count-up even ends.
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(_scoreText(tester), '1840');
+    expect(h.reveal!.actionsLive, isTrue);
+    expect(h.beats, [GameOverBeat.scoreLanded, GameOverBeat.newBest]);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(h.reveal!.clock.value, 1);
+    expect(_againOpacity(tester), 1);
   });
 
   testWidgets('a tap before the end skips to it without pressing AGAIN', (

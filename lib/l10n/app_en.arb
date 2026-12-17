@@ -3666,7 +3666,7 @@
   "@lbProPerkRevive": {
     "description": "Pro perk"
   },
-  "lbProPerkThemes": "All {count} premium themes",
+  "lbProPerkThemes": "Play in all {count} painted worlds",
   "@lbProPerkThemes": {
     "description": "Pro perk",
     "placeholders": {
@@ -3675,7 +3675,7 @@
       }
     }
   },
-  "lbProPerkCosmetics": "All {skins} skins + all {trails} trails",
+  "lbProPerkCosmetics": "Wear any of {skins} skins and {trails} trails",
   "@lbProPerkCosmetics": {
     "description": "Pro perk",
     "placeholders": {
@@ -3687,7 +3687,7 @@
       }
     }
   },
-  "lbProPerkCoins": "2× coins from every run",
+  "lbProPerkCoins": "Reach coin-shop goals twice as fast",
   "@lbProPerkCoins": {
     "description": "Pro perk"
   },
@@ -4789,5 +4789,9 @@
   "tuLater": "Later",
   "@tuLater": {
     "description": "Button: keep the current theme; the lent one stays available for 24 hours"
-  }
+  },
+  "storeProOneTime": "Rather pay once? Remove Ads is a one-time purchase.",
+  "@storeProOneTime": {"description": "Pro tab FAQ line under the plans when the Remove Ads one-time purchase is on sale."},
+  "storeProRating": "{rating} ★ on Google Play",
+  "@storeProRating": {"description": "Pro tab social proof: the app's Google Play rating, e.g. \"4.6 ★ on Google Play\". Shown only when the rating is 4.3 or more.", "placeholders": {"rating": {"type": "String", "example": "4.6"}}}
 }

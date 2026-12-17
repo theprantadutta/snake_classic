@@ -103,8 +103,14 @@ class GameOverBeatSheet extends StatefulWidget {
     required this.runKey,
     required this.builder,
     this.isNewBest = false,
+    this.short = false,
     this.onBeat,
   });
+
+  /// The quick reveal (~1.2 s instead of ~3.1 s): same pieces, same order,
+  /// same end state. Game over uses it after the player's first three games
+  /// ever; the full sheet is for learning the screen (owner, 2026-12-17).
+  final bool short;
 
   /// Identifies the run on screen; a run already revealed is not replayed.
   final Object runKey;
@@ -129,25 +135,43 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
     with SingleTickerProviderStateMixin {
   // ── Beat sheet ─────────────────────────────────────────────────────────
   // Milliseconds from the moment game over appears. Durations and curves
-  // are LBMotion tokens only.
-  static const int _headlineAt = 0; //        × YOU KISSED THE WALL… drops in
-  static const int _ribbonAt = 90; //         tournament ribbon, if any
-  static const int _scoreLabelAt = 250; //    SCORE
-  static const int _scoreCountAt = 350; //    digits count 0 → score …
-  static const Duration _scoreCountFor =
-      LBMotion.lingering; // … landing at 1250
-  static const int _bestAt = 1300; //         BEST fades in / NEW BEST pops
-  static const int _chartLabelAt = 1450; //   YOUR RUN, UNCOILED
-  static const int _chartAt = 1500; //        chart draws in left → right …
-  static const Duration _chartFor = LBMotion.lingering; // … until 2400
-  static const int _captionAt = 1950; //      chart caption
-  static const int _coinsAt = 2200; //        +N¢ block pops, number ticks
-  static const int _actionsAt = 2500; //      AGAIN / CONTINUE / rows rise in
+  // are LBMotion tokens only. [_full] for the first three games ever,
+  // [_short] after.
+  static const _full = _Beats(
+    headlineAt: 0, //         × YOU KISSED THE WALL… drops in
+    ribbonAt: 90, //          tournament ribbon, if any
+    scoreLabelAt: 250, //     SCORE
+    scoreCountAt: 350, //     digits count 0 → score …
+    scoreCountFor: LBMotion.lingering, // … landing at 1250
+    bestAt: 1300, //          BEST fades in / NEW BEST pops
+    chartLabelAt: 1450, //    YOUR RUN, UNCOILED
+    chartAt: 1500, //         chart draws in left → right …
+    chartFor: LBMotion.lingering, // … until 2400
+    captionAt: 1950, //       chart caption
+    coinsAt: 2200, //         +N¢ block pops, number ticks
+    actionsAt: 2500, //       AGAIN / CONTINUE / rows rise in
+    actionsLiveAt: 2650, //   taps reach the rows from here
+  );
+  static const _short = _Beats(
+    headlineAt: 0,
+    ribbonAt: 40,
+    scoreLabelAt: 80,
+    scoreCountAt: 120,
+    scoreCountFor: LBMotion.base, // lands at 400
+    bestAt: 380,
+    chartLabelAt: 300,
+    chartAt: 320,
+    chartFor: LBMotion.slow, // until 920
+    captionAt: 500,
+    coinsAt: 520,
+    actionsAt: 600,
+    actionsLiveAt: 680,
+  );
   static const int _actionRows = 6; //        rows staggered by LBMotion.stagger
-  static const int _actionsLiveAt = 2650; //  taps reach the rows from here
 
-  static final int _totalMs =
-      _actionsAt +
+  late final _Beats _b = widget.short ? _short : _full;
+  late final int _totalMs =
+      _b.actionsAt +
       LBMotion.stagger.inMilliseconds * (_actionRows - 1) +
       LBMotion.gentle.inMilliseconds;
   // ───────────────────────────────────────────────────────────────────────
@@ -174,24 +198,24 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
   GameOverReveal _buildReveal() => GameOverReveal._(
     clock: _c,
     actionsLive: false,
-    headline: _at(_headlineAt, LBMotion.gentle, LBMotion.dropIn),
-    ribbon: _at(_ribbonAt, LBMotion.gentle, LBMotion.easeOutSoft),
-    scoreLabel: _at(_scoreLabelAt, LBMotion.quick, LBMotion.easeOutSoft),
-    scoreCount: _at(_scoreCountAt, _scoreCountFor, LBMotion.easeOutSoft),
+    headline: _at(_b.headlineAt, LBMotion.gentle, LBMotion.dropIn),
+    ribbon: _at(_b.ribbonAt, LBMotion.gentle, LBMotion.easeOutSoft),
+    scoreLabel: _at(_b.scoreLabelAt, LBMotion.quick, LBMotion.easeOutSoft),
+    scoreCount: _at(_b.scoreCountAt, _b.scoreCountFor, LBMotion.easeOutSoft),
     best: _at(
-      _bestAt,
+      _b.bestAt,
       widget.isNewBest ? LBMotion.slow : LBMotion.base,
       widget.isNewBest ? LBMotion.springPop : LBMotion.easeOutSoft,
     ),
-    chartLabel: _at(_chartLabelAt, LBMotion.base, LBMotion.easeOutSoft),
-    chart: _at(_chartAt, _chartFor, LBMotion.standard),
-    chartCaption: _at(_captionAt, LBMotion.base, LBMotion.easeOutSoft),
-    coins: _at(_coinsAt, LBMotion.slow, LBMotion.springPop),
-    coinsCount: _at(_coinsAt, LBMotion.slow, LBMotion.easeOutSoft),
+    chartLabel: _at(_b.chartLabelAt, LBMotion.base, LBMotion.easeOutSoft),
+    chart: _at(_b.chartAt, _b.chartFor, LBMotion.standard),
+    chartCaption: _at(_b.captionAt, LBMotion.base, LBMotion.easeOutSoft),
+    coins: _at(_b.coinsAt, LBMotion.slow, LBMotion.springPop),
+    coinsCount: _at(_b.coinsAt, LBMotion.slow, LBMotion.easeOutSoft),
     actionSlices: [
       for (var i = 0; i < _actionRows; i++)
         _at(
-          _actionsAt + LBMotion.stagger.inMilliseconds * i,
+          _b.actionsAt + LBMotion.stagger.inMilliseconds * i,
           LBMotion.gentle,
           LBMotion.easeOutSoft,
         ),
@@ -222,15 +246,15 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
 
   void _onTick() {
     final ms = _elapsedMs;
-    if (!_scoreFired && ms >= _scoreCountAt + _scoreCountFor.inMilliseconds) {
+    if (!_scoreFired && ms >= _b.scoreCountAt + _b.scoreCountFor.inMilliseconds) {
       _scoreFired = true;
       widget.onBeat?.call(GameOverBeat.scoreLanded);
     }
-    if (!_bestFired && widget.isNewBest && ms >= _bestAt) {
+    if (!_bestFired && widget.isNewBest && ms >= _b.bestAt) {
       _bestFired = true;
       widget.onBeat?.call(GameOverBeat.newBest);
     }
-    if (!_actionsLive && ms >= _actionsLiveAt) {
+    if (!_actionsLive && ms >= _b.actionsLiveAt) {
       setState(() => _actionsLive = true);
     }
   }
@@ -279,6 +303,31 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
       child: widget.builder(context, reveal),
     );
   }
+}
+
+/// One beat table for [GameOverBeatSheet], times in ms.
+class _Beats {
+  const _Beats({
+    required this.headlineAt,
+    required this.ribbonAt,
+    required this.scoreLabelAt,
+    required this.scoreCountAt,
+    required this.scoreCountFor,
+    required this.bestAt,
+    required this.chartLabelAt,
+    required this.chartAt,
+    required this.chartFor,
+    required this.captionAt,
+    required this.coinsAt,
+    required this.actionsAt,
+    required this.actionsLiveAt,
+  });
+
+  final int headlineAt, ribbonAt, scoreLabelAt, scoreCountAt;
+  final Duration scoreCountFor;
+  final int bestAt, chartLabelAt, chartAt;
+  final Duration chartFor;
+  final int captionAt, coinsAt, actionsAt, actionsLiveAt;
 }
 
 /// Fades [child] in while it travels [rise] dp into place (positive: from

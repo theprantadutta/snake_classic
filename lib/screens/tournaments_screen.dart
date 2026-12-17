@@ -65,8 +65,16 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
             builder: (context, _) => _buildStalenessRow(tournamentsState),
           ),
           Expanded(
-            child: tournamentsState.isLoading
-                ? LBLoadingState(label: l10n.tnLoading)
+            // Placeholder cards, then the lists fade in over them.
+            child: LBSkeletonSwitch(
+              loading: tournamentsState.isLoading,
+              skeleton: LBSkeletonList(
+                label: l10n.tnLoading,
+                rows: 4,
+                rowHeight: context.lbCell * 6,
+              ),
+              child: tournamentsState.isLoading
+                ? const SizedBox.shrink()
                 : TabBarView(
                     controller: _tabController,
                     children: [
@@ -81,6 +89,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen>
                           : _buildUserStats(tournamentsState.userStats),
                     ],
                   ),
+            ),
           ),
         ],
       ),

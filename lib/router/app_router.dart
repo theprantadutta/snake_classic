@@ -43,7 +43,14 @@ import 'package:snake_classic/screens/tournaments_screen.dart';
 /// 2% scale-up and rise, [LBMotion.base], easeOutSoft in and [LBMotion.exit]
 /// on the way out. The screen's own entrance choreography (LBStaggerIn) does
 /// the rest. Reduce motion: a plain [LBMotion.reducedFade] fade.
-CustomTransitionPage<void> _zoomPage(BuildContext context, GoRouterState state, Widget child) {
+/// [origin]: the screen grows out of that point (the control that opened
+/// it) instead of rising from the centre: a little more scale, no slide.
+CustomTransitionPage<void> _zoomPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child, {
+  Alignment? origin,
+}) {
   if (LBMotion.reduced(context)) return _reducedPage(state, child);
   return CustomTransitionPage(
     key: state.pageKey,
@@ -61,9 +68,13 @@ CustomTransitionPage<void> _zoomPage(BuildContext context, GoRouterState state, 
         reverseCurve: LBMotion.exit.flipped,
       );
       return SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, .02), end: Offset.zero).animate(move),
+        position: Tween<Offset>(
+          begin: origin == null ? const Offset(0, .02) : Offset.zero,
+          end: Offset.zero,
+        ).animate(move),
         child: ScaleTransition(
-          scale: Tween<double>(begin: .98, end: 1).animate(move),
+          alignment: origin ?? Alignment.center,
+          scale: Tween<double>(begin: origin == null ? .98 : .94, end: 1).animate(move),
           // The page fades over a few frames at the start of the zoom (and the
           // end of the zoom out) instead of the whole transition. While its
           // opacity is below 1 the whole page — glows and all — is rendered
@@ -255,7 +266,15 @@ GoRouter createAppRouter({List<NavigatorObserver>? observers}) => GoRouter(
       path: AppRoutes.settings,
       name: 'settings',
       pageBuilder: (context, state) =>
-          _zoomPage(context, state, const SettingsScreen()),
+          // Grows out of the Home gear, top right (origin-aware, 2026-12-17).
+          _zoomPage(
+            context,
+            state,
+            const SettingsScreen(),
+            origin: Directionality.of(context) == TextDirection.rtl
+                ? const Alignment(-.9, -.9)
+                : const Alignment(.9, -.9),
+          ),
     ),
     GoRoute(
       path: AppRoutes.statistics,

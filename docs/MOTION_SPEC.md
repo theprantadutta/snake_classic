@@ -36,7 +36,7 @@ toggles), `springPop` (rewards, badges, pickups), `dropIn`, `exit`, `travel` (fl
 | Screen open | rows/tiles fade+rise 8 dp, `gentle`/easeOutSoft, `stagger` each, max ~8 staggered | fade only |
 | Progress bar | cells light in order, `cellStagger`; newly filled cell pops `slow`/springPop | instant |
 | Reward / coins | coins fly to the counter (`slow`/travel), counter rolls, gold spark | counter only |
-| Game over | beat sheet (see game_over_screen) — tap skips to the end state | everything at once |
+| Game over | beat sheet (`game_over_beat_sheet.dart`): the full ~3.1 s reveal in the first three games ever, a ~1.2 s `short` one after (same pieces and end state); tap skips to the end state | everything at once |
 | In game: eat | food pop + gold spark, head flash | none |
 | In game: grow | ripple along the body | none |
 | In game: combo | badge pops `gentle`/springPop, grows per step, fades after idle | fade |

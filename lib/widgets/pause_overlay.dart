@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -49,14 +50,44 @@ class PauseOverlay extends StatefulWidget {
   State<PauseOverlay> createState() => _PauseOverlayState();
 }
 
-class _PauseOverlayState extends State<PauseOverlay> {
+class _PauseOverlayState extends State<PauseOverlay>
+    with SingleTickerProviderStateMixin {
   /// 3, 2, 1 while the resume countdown runs; null otherwise.
   int? _count;
   Timer? _timer;
 
+  /// Entrance: the sheet grows out of the pause button's corner (origin-
+  /// aware, 2026-12-17). Scale + a fade over its first 40%; the blur behind
+  /// it is there at once (opacity over a BackdropFilter is the costly case
+  /// on the A24).
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: LBMotion.base,
+  );
+  late final Animation<double> _grow = CurvedAnimation(
+    parent: _enter,
+    curve: LBMotion.easeOutSoft,
+  );
+  late final Animation<double> _fadeIn = CurvedAnimation(
+    parent: _enter,
+    curve: const Interval(0, .4, curve: Curves.easeOut),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_enter.status != AnimationStatus.dismissed) return;
+    if (LBMotion.reduced(context)) {
+      _enter.value = 1;
+    } else {
+      _enter.forward();
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    _enter.dispose();
     super.dispose();
   }
 
@@ -291,7 +322,19 @@ class _PauseOverlayState extends State<PauseOverlay> {
         filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
         child: ColoredBox(
           color: p.board.withValues(alpha: .62),
-          child: SafeArea(child: content),
+          child: SafeArea(
+            child: FadeTransition(
+              opacity: _fadeIn,
+              child: ScaleTransition(
+                // The pause button sits top right, over the board.
+                alignment: Directionality.of(context) == TextDirection.rtl
+                    ? const Alignment(-.85, -.8)
+                    : const Alignment(.85, -.8),
+                scale: Tween<double>(begin: .94, end: 1).animate(_grow),
+                child: content,
+              ),
+            ),
+          ),
         ),
       ),
     );

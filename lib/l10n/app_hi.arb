@@ -1901,9 +1901,9 @@
   "lbProName": "Snake Classic Pro",
   "lbProPerkNoAds": "कोई विज्ञापन नहीं। एक भी नहीं। कभी नहीं।",
   "lbProPerkRevive": "हर रन में एक मुफ़्त रिवाइव",
-  "lbProPerkThemes": "सभी {count} प्रीमियम थीम",
-  "lbProPerkCosmetics": "सभी {skins} स्किन + सभी {trails} ट्रेल",
-  "lbProPerkCoins": "हर रन से 2× सिक्के",
+  "lbProPerkThemes": "सभी {count} पेंटेड दुनिया में खेलें",
+  "lbProPerkCosmetics": "{skins} स्किन और {trails} ट्रेल में से कोई भी पहनें",
+  "lbProPerkCoins": "कॉइन शॉप के लक्ष्य दोगुनी तेज़ी से पाएँ",
   "lbMonthly": "मासिक",
   "lbYearly": "वार्षिक",
   "lbPerMonth": "प्रति माह",
@@ -2168,5 +2168,7 @@
   "tuTitle": "नई थीम अनलॉक हुई",
   "tuBody": "{theme} अगले 24 घंटे तक आपकी है। अभी आज़माएँ, या बाद में सेटिंग्स या स्टोर से चुनें।",
   "tuTry": "आज़माएँ",
-  "tuLater": "बाद में"
+  "tuLater": "बाद में",
+  "storeProOneTime": "एक बार भुगतान करना चाहते हैं? विज्ञापन हटाएँ एक बार की खरीद है।",
+  "storeProRating": "Google Play पर {rating} ★"
 }

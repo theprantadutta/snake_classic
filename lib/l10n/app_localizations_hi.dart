@@ -6489,16 +6489,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lbProPerkThemes(String count) {
-    return 'सभी $count प्रीमियम थीम';
+    return 'सभी $count पेंटेड दुनिया में खेलें';
   }
 
   @override
   String lbProPerkCosmetics(String skins, String trails) {
-    return 'सभी $skins स्किन + सभी $trails ट्रेल';
+    return '$skins स्किन और $trails ट्रेल में से कोई भी पहनें';
   }
 
   @override
-  String get lbProPerkCoins => 'हर रन से 2× सिक्के';
+  String get lbProPerkCoins => 'कॉइन शॉप के लक्ष्य दोगुनी तेज़ी से पाएँ';
 
   @override
   String get lbMonthly => 'मासिक';
@@ -7407,4 +7407,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tuLater => 'बाद में';
+
+  @override
+  String get storeProOneTime =>
+      'एक बार भुगतान करना चाहते हैं? विज्ञापन हटाएँ एक बार की खरीद है।';
+
+  @override
+  String storeProRating(String rating) {
+    return 'Google Play पर $rating ★';
+  }
 }

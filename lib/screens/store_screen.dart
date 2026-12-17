@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/catalog_l10n.dart';
@@ -412,6 +415,16 @@ class _StoreScreenState extends State<StoreScreen>
     _reconcilePendingPurchases(premiumState);
     final perks = lbProPerks(l10n);
     final restore = StoreFooter(onRestore: _restore);
+    // Social proof: the Play rating the owner keeps on the dashboard, only
+    // from 4.3 (paywall review, 2026-12-17). Never on iOS.
+    final ratingValue = TuningService.instance.current
+        .proRatingShownOn(defaultTargetPlatform);
+    final rating = ratingValue == null
+        ? null
+        : l10n.storeProRating(
+            NumberFormat('0.0', Localizations.localeOf(context).toLanguageTag())
+                .format(ratingValue),
+          );
 
     // Paid Pro user — status, then the one action they might actually want
     // here: moving between billing periods. The plan blocks stay hidden (they
@@ -438,10 +451,13 @@ class _StoreScreenState extends State<StoreScreen>
       return _proFill([
         _buildProActiveBanner(theme, premiumState),
         const SizedBox(height: 4),
-        Expanded(child: StoreProCard(perks: perks, expand: true)),
+        Expanded(
+          child: StoreProCard(perks: perks, expand: true, rating: rating),
+        ),
         const SizedBox(height: 14),
         LBSectionLabel(l10n.storeSubscribeBeforePromoEnds),
         _buildProPlanPicker(),
+        _buildProFaq(premiumState),
         const SizedBox(height: 10),
         _buildRemoveAdsCard(premiumState),
         const SizedBox(height: 12),
@@ -454,14 +470,37 @@ class _StoreScreenState extends State<StoreScreen>
     // blocks are the ask. Remove Ads sits under them as the one-time,
     // no-subscription alternative players asked for in reviews.
     return _proFill([
-      Expanded(child: StoreProCard(perks: perks, expand: true)),
+      Expanded(
+        child: StoreProCard(perks: perks, expand: true, rating: rating),
+      ),
       _buildProPlanPicker(),
+      _buildProFaq(premiumState),
       const SizedBox(height: 10),
       _buildRemoveAdsCard(premiumState),
       const SizedBox(height: 12),
       restore,
       SubscriptionLegalFooter(theme: theme),
     ]);
+  }
+
+  /// "Rather pay once?" under GO PRO while Remove Ads is on sale: the
+  /// no-subscription answer, right above its card. (Cancelling is already
+  /// covered three times on this tab: plan terms, footer, legal.)
+  Widget _buildProFaq(PremiumState premiumState) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final removeAdsOnSale = !premiumState.hasRemoveAds &&
+        (!getIt.isRegistered<AdService>() ||
+            getIt<AdService>().forcedAdsAllowedByTuning);
+    if (!removeAdsOnSale) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+      child: Text(
+        l10n.storeProOneTime,
+        textAlign: TextAlign.center,
+        style: LBText.body(p, color: p.inkMuted, size: 11),
+      ),
+    );
   }
 
   /// MONTHLY / YEARLY blocks (yearly selected by default) and GO PRO, which

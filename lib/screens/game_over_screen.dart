@@ -421,6 +421,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
               bites.length,
             ),
             isNewBest: isHighScore,
+            // Full reveal in the first three games ever, quick after.
+            short: _pastOnboarding,
             onBeat: _onBeat,
             builder: (context, reveal) => LayoutBuilder(
               builder: (context, viewport) {

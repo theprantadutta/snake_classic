@@ -89,6 +89,7 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `perk_draft_enabled` | false | bool (pick 1 of 3 perks at levels 5/10/15; experiment `perk_draft_v1`) |
 | `forced_ads_ios` | false (true in 9.2.0 (99)) | bool (false = no banner / interstitial / App Open on iOS; rewarded stays; builds after 9.1.0). **Set false on the dashboard 2026-12-17 (tuning v6).** |
 | `forced_ads_android` | true | bool (same, Android; CAUTION: most of the ad income) |
+| `pro_rating_android` | 0 | 0–5 (the Play rating, typed in by the owner from Play Console → Ratings; the Pro tab shows "X ★ on Google Play" only at 4.3 or more, Android only; 0 = hidden. Builds after 9.2.0) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

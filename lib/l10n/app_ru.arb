@@ -1901,9 +1901,9 @@
   "lbProName": "SNAKE CLASSIC PRO",
   "lbProPerkNoAds": "Без рекламы. Вообще. Никогда.",
   "lbProPerkRevive": "Бесплатное воскрешение в каждом забеге",
-  "lbProPerkThemes": "Все премиум-темы ({count})",
-  "lbProPerkCosmetics": "Все скины ({skins}) + все следы ({trails})",
-  "lbProPerkCoins": "Монеты ×2 за каждый забег",
+  "lbProPerkThemes": "Играйте во всех нарисованных мирах ({count})",
+  "lbProPerkCosmetics": "Носите любой из скинов ({skins}) и следов ({trails})",
+  "lbProPerkCoins": "Цели в магазине монет — вдвое быстрее",
   "lbMonthly": "МЕСЯЦ",
   "lbYearly": "ГОД",
   "lbPerMonth": "в месяц",
@@ -2168,5 +2168,7 @@
   "tuTitle": "Новая тема открыта",
   "tuBody": "Тема {theme} твоя на ближайшие 24 часа. Попробуй её сейчас или выбери позже в настройках или в магазине.",
   "tuTry": "Попробовать",
-  "tuLater": "Позже"
+  "tuLater": "Позже",
+  "storeProOneTime": "Хотите заплатить один раз? «Убрать рекламу» — разовая покупка.",
+  "storeProRating": "{rating} ★ в Google Play"
 }

@@ -11476,19 +11476,19 @@ abstract class AppLocalizations {
   /// Pro perk
   ///
   /// In en, this message translates to:
-  /// **'All {count} premium themes'**
+  /// **'Play in all {count} painted worlds'**
   String lbProPerkThemes(String count);
 
   /// Pro perk
   ///
   /// In en, this message translates to:
-  /// **'All {skins} skins + all {trails} trails'**
+  /// **'Wear any of {skins} skins and {trails} trails'**
   String lbProPerkCosmetics(String skins, String trails);
 
   /// Pro perk
   ///
   /// In en, this message translates to:
-  /// **'2× coins from every run'**
+  /// **'Reach coin-shop goals twice as fast'**
   String get lbProPerkCoins;
 
   /// Subscription period
@@ -13080,6 +13080,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get tuLater;
+
+  /// Pro tab FAQ line under the plans when the Remove Ads one-time purchase is on sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Rather pay once? Remove Ads is a one-time purchase.'**
+  String get storeProOneTime;
+
+  /// Pro tab social proof: the app's Google Play rating, e.g. "4.6 ★ on Google Play". Shown only when the rating is 4.3 or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} ★ on Google Play'**
+  String storeProRating(String rating);
 }
 
 class _AppLocalizationsDelegate

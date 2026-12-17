@@ -157,9 +157,14 @@ class StoreProCard extends StatelessWidget {
     required this.perks,
     this.extra,
     this.expand = false,
+    this.rating,
   });
 
   final List<String> perks;
+
+  /// "4.6 ★ on Google Play" under the name: only when the owner has set a
+  /// rating of 4.3+ in game tuning (`GameTuning.proRatingShownOn`).
+  final String? rating;
 
   /// Appended under the perks (premium screen's ALSO INCLUDED rows).
   final Widget? extra;
@@ -196,6 +201,16 @@ class StoreProCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: LBText.label(p).copyWith(fontSize: 10.5),
                     ),
+                    if (rating != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        rating!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LBText.label(p, color: LB.gold)
+                            .copyWith(fontSize: 10.5),
+                      ),
+                    ],
                   ],
                 ),
               ),

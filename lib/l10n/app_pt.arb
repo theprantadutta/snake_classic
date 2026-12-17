@@ -1901,9 +1901,9 @@
   "lbProName": "SNAKE CLASSIC PRO",
   "lbProPerkNoAds": "Sem anúncios. Nenhum. Nunca.",
   "lbProPerkRevive": "Um reviver grátis em toda partida",
-  "lbProPerkThemes": "Todos os {count} temas premium",
-  "lbProPerkCosmetics": "Todas as {skins} skins + todos os {trails} rastros",
-  "lbProPerkCoins": "2× moedas em toda partida",
+  "lbProPerkThemes": "Jogue em todos os {count} mundos pintados",
+  "lbProPerkCosmetics": "Use qualquer uma das {skins} skins e dos {trails} rastros",
+  "lbProPerkCoins": "Alcance as metas da loja de moedas duas vezes mais rápido",
   "lbMonthly": "MENSAL",
   "lbYearly": "ANUAL",
   "lbPerMonth": "por mês",
@@ -2168,5 +2168,7 @@
   "tuTitle": "Novo tema desbloqueado",
   "tuBody": "{theme} é seu pelas próximas 24 horas. Experimente agora ou escolha depois em Configurações ou na Loja.",
   "tuTry": "Experimentar",
-  "tuLater": "Depois"
+  "tuLater": "Depois",
+  "storeProOneTime": "Prefere pagar uma vez? Remover anúncios é uma compra única.",
+  "storeProRating": "{rating} ★ no Google Play"
 }

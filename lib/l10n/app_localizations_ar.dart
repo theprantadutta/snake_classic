@@ -6514,16 +6514,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbProPerkThemes(String count) {
-    return 'كل السمات المميزة ($count)';
+    return 'العب في كل العوالم المرسومة ($count)';
   }
 
   @override
   String lbProPerkCosmetics(String skins, String trails) {
-    return 'كل المظاهر ($skins) + كل الآثار ($trails)';
+    return 'البس أيًا من المظاهر ($skins) والآثار ($trails)';
   }
 
   @override
-  String get lbProPerkCoins => '2× عملات من كل جولة';
+  String get lbProPerkCoins => 'حقّق أهداف متجر العملات بضعف السرعة';
 
   @override
   String get lbMonthly => 'شهري';
@@ -7431,4 +7431,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tuLater => 'لاحقًا';
+
+  @override
+  String get storeProOneTime =>
+      'تفضّل الدفع مرة واحدة؟ إزالة الإعلانات شراء لمرة واحدة.';
+
+  @override
+  String storeProRating(String rating) {
+    return '$rating ★ على Google Play';
+  }
 }

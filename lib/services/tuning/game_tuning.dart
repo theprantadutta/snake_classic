@@ -36,6 +36,7 @@ class GameTuning {
     this.perkDraftEnabled = false,
     this.forcedAdsIos = false,
     this.forcedAdsAndroid = true,
+    this.proRatingAndroid = 0,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -113,6 +114,21 @@ class GameTuning {
   final bool forcedAdsIos;
   final bool forcedAdsAndroid;
 
+  /// The Google Play rating the Pro tab may quote, typed in by the owner on
+  /// the dashboard (Play has no API for the aggregate). 0 = unset. The app
+  /// shows it only at or above [proRatingMinShown], on Android only.
+  final double proRatingAndroid;
+
+  /// Below this the rating is not worth quoting (owner, 2026-12-17).
+  static const double proRatingMinShown = 4.3;
+
+  /// The rating to show on the Pro tab for [platform], or null.
+  double? proRatingShownOn(TargetPlatform platform) =>
+      platform == TargetPlatform.android &&
+              proRatingAndroid >= proRatingMinShown
+          ? proRatingAndroid
+          : null;
+
   /// [forcedAdsIos] / [forcedAdsAndroid] for [platform]; true elsewhere
   /// (nothing else shows ads).
   bool forcedAdsAllowedOn(TargetPlatform platform) => switch (platform) {
@@ -160,6 +176,7 @@ class GameTuning {
     'perk_draft_enabled',
     'forced_ads_ios',
     'forced_ads_android',
+    'pro_rating_android',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -204,6 +221,8 @@ class GameTuning {
       forcedAdsIos: _bool(values['forced_ads_ios'], d.forcedAdsIos),
       forcedAdsAndroid:
           _bool(values['forced_ads_android'], d.forcedAdsAndroid),
+      proRatingAndroid:
+          _double(values['pro_rating_android'], d.proRatingAndroid, 0, 5),
     );
   }
 
@@ -262,10 +281,11 @@ class GameTuning {
       other.newPowerUpsEnabled == newPowerUpsEnabled &&
       other.perkDraftEnabled == perkDraftEnabled &&
       other.forcedAdsIos == forcedAdsIos &&
-      other.forcedAdsAndroid == forcedAdsAndroid;
+      other.forcedAdsAndroid == forcedAdsAndroid &&
+      other.proRatingAndroid == proRatingAndroid;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
         assistEnabled,
         assistMaxLevel,
         assistWindowRuns,
@@ -286,7 +306,8 @@ class GameTuning {
         perkDraftEnabled,
         forcedAdsIos,
         forcedAdsAndroid,
-      );
+        proRatingAndroid,
+      ]);
 }
 
 /// One experiment from the tuning document.

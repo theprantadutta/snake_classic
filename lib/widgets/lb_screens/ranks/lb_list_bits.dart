@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 
 /// Small Living Board pieces shared by the list screens (Ranks, Season,
@@ -109,6 +110,153 @@ class _LBLoadingStateState extends State<LBLoadingState>
       ),
     );
   }
+}
+
+/// Placeholder blocks shaped like the list that is loading (Ranks,
+/// Tournaments), breathing softly until the content cross-fades in over
+/// them ([LBSkeletonSwitch]). Calm on purpose: a slow opacity breath, no
+/// shimmer sweep; still under reduce motion. [label] is read out by screen
+/// readers, like [LBLoadingState]'s.
+class LBSkeletonList extends StatefulWidget {
+  const LBSkeletonList({
+    super.key,
+    required this.label,
+    this.rows = 8,
+    this.rowHeight = 56,
+    this.leadHeight,
+  });
+
+  final String label;
+  final int rows;
+  final double rowHeight;
+
+  /// A taller first block (the Ranks podium); null = none.
+  final double? leadHeight;
+
+  @override
+  State<LBSkeletonList> createState() => _LBSkeletonListState();
+}
+
+class _LBSkeletonListState extends State<LBSkeletonList>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (LBMotion.reduced(context)) {
+      _c.value = .5;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _block(BuildContext context, double height, {bool lines = true}) {
+    final p = context.lb;
+    final bar = p.cellOff;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LB.blockSpace * 2),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(LB.blockRadius),
+          border: Border.all(color: p.lime.withValues(alpha: .12)),
+        ),
+        child: lines
+            ? Row(
+                children: [
+                  Container(width: 22, height: 10, color: bar),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FractionallySizedBox(
+                          widthFactor: .55,
+                          child: Container(height: 10, color: bar),
+                        ),
+                        const SizedBox(height: 8),
+                        FractionallySizedBox(
+                          widthFactor: .3,
+                          child: Container(height: 8, color: bar),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(width: 44, height: 12, color: bar),
+                ],
+              )
+            : null,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.lbGutter;
+    return Semantics(
+      label: widget.label,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: FadeTransition(
+        opacity: Tween<double>(begin: .45, end: 1).animate(
+          CurvedAnimation(parent: _c, curve: Curves.easeInOut),
+        ),
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(g, 4, g, 0),
+          children: [
+            if (widget.leadHeight != null)
+              _block(context, widget.leadHeight!, lines: false),
+            for (var i = 0; i < widget.rows; i++)
+              _block(context, widget.rowHeight),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton-to-content handoff: the content fades in over the skeleton
+/// (both on screen for [LBMotion.base]), so the list never pops. Keyed on
+/// [loading]; reduce motion swaps at once.
+class LBSkeletonSwitch extends StatelessWidget {
+  const LBSkeletonSwitch({
+    super.key,
+    required this.loading,
+    required this.skeleton,
+    required this.child,
+  });
+
+  final bool loading;
+  final Widget skeleton;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: LBMotion.reduced(context) ? Duration.zero : LBMotion.base,
+    switchInCurve: LBMotion.easeOutSoft,
+    switchOutCurve: Curves.easeIn,
+    layoutBuilder: (current, previous) => Stack(
+      fit: StackFit.expand,
+      children: [...previous, ?current],
+    ),
+    child: KeyedSubtree(
+      key: ValueKey(loading),
+      child: loading ? skeleton : child,
+    ),
+  );
 }
 
 /// Icon, plain title, a secondary line and an optional action block.

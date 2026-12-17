@@ -6563,16 +6563,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lbProPerkThemes(String count) {
-    return 'Tutti i $count temi premium';
+    return 'Gioca in tutti i $count mondi dipinti';
   }
 
   @override
   String lbProPerkCosmetics(String skins, String trails) {
-    return 'Tutte le $skins skin + tutte le $trails scie';
+    return 'Indossa una qualsiasi delle $skins skin e delle $trails scie';
   }
 
   @override
-  String get lbProPerkCoins => '2× monete da ogni partita';
+  String get lbProPerkCoins =>
+      'Raggiungi gli obiettivi del negozio il doppio più in fretta';
 
   @override
   String get lbMonthly => 'MENSILE';
@@ -7486,4 +7487,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tuLater => 'Più tardi';
+
+  @override
+  String get storeProOneTime =>
+      'Preferisci pagare una volta? Rimuovi pubblicità è un acquisto unico.';
+
+  @override
+  String storeProRating(String rating) {
+    return '$rating ★ su Google Play';
+  }
 }
