@@ -31,7 +31,7 @@ Never mention ads, any other game, or anything iOS-only here. Every Play block
 fits the 500-character limit.
 
 **Status:** pubspec `9.3.0+100`. Device-checked on the A24 + Tab A9+ on
-2026-12-17. The AAB is NOT built: owner says when.
+2026-12-17. AAB built 2026-12-17 (`release_android.sh --force`, symbols uploaded) and SENT to Play production review 2026-12-17, full rollout, these notes in all 11 languages.
 
 ---
 
