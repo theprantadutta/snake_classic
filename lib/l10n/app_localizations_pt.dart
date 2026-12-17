@@ -7467,4 +7467,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get crChipHowToPlay => 'Como jogar';
+
+  @override
+  String get tuTitle => 'Novo tema desbloqueado';
+
+  @override
+  String tuBody(String theme) {
+    return '$theme é seu pelas próximas 24 horas. Experimente agora ou escolha depois em Configurações ou na Loja.';
+  }
+
+  @override
+  String get tuTry => 'Experimentar';
+
+  @override
+  String get tuLater => 'Depois';
 }

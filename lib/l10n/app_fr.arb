@@ -2164,5 +2164,9 @@
   "abFeedbackSub": "Idées, bugs, tout ce que tu veux",
   "abThanks": "Merci",
   "abThanksBody": "À tous ceux qui jouent, notent et m'écrivent : merci. C'est grâce à vous que le serpent continue de grandir.",
-  "crChipHowToPlay": "Comment jouer"
+  "crChipHowToPlay": "Comment jouer",
+  "tuTitle": "Nouveau thème débloqué",
+  "tuBody": "{theme} est à toi pendant les prochaines 24 heures. Essaie-le maintenant, ou choisis-le plus tard dans les Réglages ou la Boutique.",
+  "tuTry": "Essayer",
+  "tuLater": "Plus tard"
 }

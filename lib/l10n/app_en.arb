@@ -4768,5 +4768,26 @@
       }
     }
   },
-  "crChipHowToPlay": "How to play"
+  "crChipHowToPlay": "How to play",
+  "tuTitle": "New theme unlocked",
+  "@tuTitle": {
+    "description": "Title of the dialog after the day-7 daily bonus lends a premium theme for 24 hours"
+  },
+  "tuBody": "{theme} is yours for the next 24 hours. Try it now, or pick it later in Settings or the Store.",
+  "@tuBody": {
+    "description": "Day-7 bonus theme offer. {theme} is the localized theme name",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "tuTry": "Try it",
+  "@tuTry": {
+    "description": "Button: put the lent theme on now"
+  },
+  "tuLater": "Later",
+  "@tuLater": {
+    "description": "Button: keep the current theme; the lent one stays available for 24 hours"
+  }
 }

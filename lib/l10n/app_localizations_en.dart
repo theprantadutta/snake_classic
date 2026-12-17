@@ -7398,4 +7398,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crChipHowToPlay => 'How to play';
+
+  @override
+  String get tuTitle => 'New theme unlocked';
+
+  @override
+  String tuBody(String theme) {
+    return '$theme is yours for the next 24 hours. Try it now, or pick it later in Settings or the Store.';
+  }
+
+  @override
+  String get tuTry => 'Try it';
+
+  @override
+  String get tuLater => 'Later';
 }

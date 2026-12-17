@@ -7393,4 +7393,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get crChipHowToPlay => 'कैसे खेलें';
+
+  @override
+  String get tuTitle => 'नई थीम अनलॉक हुई';
+
+  @override
+  String tuBody(String theme) {
+    return '$theme अगले 24 घंटे तक आपकी है। अभी आज़माएँ, या बाद में सेटिंग्स या स्टोर से चुनें।';
+  }
+
+  @override
+  String get tuTry => 'आज़माएँ';
+
+  @override
+  String get tuLater => 'बाद में';
 }

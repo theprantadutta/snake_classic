@@ -42,6 +42,8 @@ import 'package:snake_classic/services/ads/ad_reward_floor.dart';
 import 'package:snake_classic/models/coin_shop.dart';
 import 'package:snake_classic/l10n/coin_shop_l10n.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
+import 'package:snake_classic/models/temporary_grant.dart';
+import 'package:snake_classic/widgets/dialogs/theme_unlocked_dialog.dart';
 import 'package:snake_classic/widgets/app_update_dialog.dart';
 import 'package:snake_classic/widgets/game_mode_picker_sheet.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
@@ -523,9 +525,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               }
             : null,
       );
+      await _offerDailyBonusTheme();
     } catch (e) {
       AppLogger.error('Error checking daily bonus', e);
     }
+  }
+
+  /// Day 7 lent a premium theme: ask before putting it on (owner,
+  /// 2026-12-17). Once per grant, after the bonus popup has closed.
+  Future<void> _offerDailyBonusTheme() async {
+    if (!mounted) return;
+    final premium = context.read<PremiumCubit>();
+    final theme = premium.takeDailyBonusThemeOffer();
+    if (theme == null) return;
+    final analytics = getIt<AnalyticsFacade>();
+    final tryIt = await showThemeUnlockedDialog(context, theme);
+    final tried = tryIt == true;
+    unawaited(
+      analytics.trackCosmeticTrial(
+        stage: tried ? 'bonus_tried' : 'bonus_later',
+        cosmeticType: 'theme',
+        cosmeticId: TemporaryGrant.themeGrantId(theme),
+      ),
+    );
+    if (tried) await premium.tryDailyBonusTheme(theme);
   }
 
   /// Global rank from the Drift leaderboard cache (offline-first; refreshed

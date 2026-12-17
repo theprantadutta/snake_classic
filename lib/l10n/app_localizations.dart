@@ -13056,6 +13056,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How to play'**
   String get crChipHowToPlay;
+
+  /// Title of the dialog after the day-7 daily bonus lends a premium theme for 24 hours
+  ///
+  /// In en, this message translates to:
+  /// **'New theme unlocked'**
+  String get tuTitle;
+
+  /// Day-7 bonus theme offer. {theme} is the localized theme name
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} is yours for the next 24 hours. Try it now, or pick it later in Settings or the Store.'**
+  String tuBody(String theme);
+
+  /// Button: put the lent theme on now
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get tuTry;
+
+  /// Button: keep the current theme; the lent one stays available for 24 hours
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tuLater;
 }
 
 class _AppLocalizationsDelegate

@@ -7453,4 +7453,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crChipHowToPlay => 'Как играть';
+
+  @override
+  String get tuTitle => 'Новая тема открыта';
+
+  @override
+  String tuBody(String theme) {
+    return 'Тема $theme твоя на ближайшие 24 часа. Попробуй её сейчас или выбери позже в настройках или в магазине.';
+  }
+
+  @override
+  String get tuTry => 'Попробовать';
+
+  @override
+  String get tuLater => 'Позже';
 }

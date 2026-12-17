@@ -1263,8 +1263,13 @@ class PremiumCubit extends Cubit<PremiumState> {
     return candidates[(day ~/ 7) % candidates.length];
   }
 
-  /// Day 7 of the daily bonus: a premium theme for 24 hours, applied at
-  /// once. Returns the theme, or null when there was nothing to lend.
+  /// Day 7 of the daily bonus: a premium theme for 24 hours. Returns the
+  /// theme, or null when there was nothing to lend.
+  ///
+  /// The theme is unlocked, NOT equipped (owner, 2026-12-17: switching the
+  /// player's look without asking is wrong). Home asks "try it now?" once
+  /// the bonus popup closes ([takeDailyBonusThemeOffer]); the player can
+  /// also pick it from the theme pickers for the whole 24 hours.
   Future<GameTheme?> grantDailyBonusTheme() async {
     final grants = _temporaryGrants;
     if (grants == null || !getIt.isRegistered<ThemeCubit>()) return null;
@@ -1280,8 +1285,29 @@ class PremiumCubit extends Cubit<PremiumState> {
       previousId: TemporaryGrant.themeGrantId(themeCubit.state.currentTheme),
     ));
     _projectGrants(grants.ledger);
-    await themeCubit.setTheme(theme, pushToBackend: false);
+    _pendingBonusThemeOffer = theme;
     return theme;
+  }
+
+  GameTheme? _pendingBonusThemeOffer;
+
+  /// The theme day 7 just lent, once: Home shows the "try it now?" offer
+  /// for it and nothing else does. Null when there is nothing to offer, or
+  /// the loan is no longer usable (expired, or the theme was bought).
+  GameTheme? takeDailyBonusThemeOffer() {
+    final theme = _pendingBonusThemeOffer;
+    _pendingBonusThemeOffer = null;
+    if (theme == null || !state.hasTemporaryTheme(theme)) return null;
+    return theme;
+  }
+
+  /// The player accepted the day-7 offer: put the lent theme on. Local
+  /// only, like every temporary grant; when the loan expires the theme
+  /// worn before the grant comes back.
+  Future<void> tryDailyBonusTheme(GameTheme theme) async {
+    if (!getIt.isRegistered<ThemeCubit>()) return;
+    if (!state.isThemeUnlocked(theme)) return;
+    await getIt<ThemeCubit>().setTheme(theme, pushToBackend: false);
   }
 
   /// The second rewarded ad of a "try it for a day" was watched: unlock

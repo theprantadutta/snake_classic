@@ -2164,5 +2164,9 @@
   "abFeedbackSub": "Ideas, errores, lo que sea",
   "abThanks": "Gracias",
   "abThanksBody": "A todos los que juegan, valoran y escriben: gracias. Ustedes son la razón por la que la serpiente sigue creciendo.",
-  "crChipHowToPlay": "Cómo jugar"
+  "crChipHowToPlay": "Cómo jugar",
+  "tuTitle": "Nuevo tema desbloqueado",
+  "tuBody": "{theme} es tuyo durante las próximas 24 horas. Pruébalo ahora o elígelo luego en Ajustes o en la Tienda.",
+  "tuTry": "Probar",
+  "tuLater": "Luego"
 }

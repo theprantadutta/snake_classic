@@ -7417,4 +7417,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crChipHowToPlay => 'طريقة اللعب';
+
+  @override
+  String get tuTitle => 'تم فتح سمة جديدة';
+
+  @override
+  String tuBody(String theme) {
+    return 'سمة $theme لك خلال الـ24 ساعة القادمة. جرّبها الآن، أو اخترها لاحقًا من الإعدادات أو المتجر.';
+  }
+
+  @override
+  String get tuTry => 'جرّبها';
+
+  @override
+  String get tuLater => 'لاحقًا';
 }

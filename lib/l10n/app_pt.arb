@@ -2164,5 +2164,9 @@
   "abFeedbackSub": "Ideias, bugs, qualquer coisa",
   "abThanks": "Obrigado",
   "abThanksBody": "A todo mundo que joga, avalia e escreve: obrigado. Vocês são o motivo de a cobrinha continuar crescendo.",
-  "crChipHowToPlay": "Como jogar"
+  "crChipHowToPlay": "Como jogar",
+  "tuTitle": "Novo tema desbloqueado",
+  "tuBody": "{theme} é seu pelas próximas 24 horas. Experimente agora ou escolha depois em Configurações ou na Loja.",
+  "tuTry": "Experimentar",
+  "tuLater": "Depois"
 }

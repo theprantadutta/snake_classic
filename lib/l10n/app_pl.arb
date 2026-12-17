@@ -2164,5 +2164,9 @@
   "abFeedbackSub": "Pomysły, błędy, cokolwiek",
   "abThanks": "Dziękuję",
   "abThanksBody": "Wszystkim, którzy grają, oceniają i piszą: dziękuję. To dzięki wam wąż wciąż rośnie.",
-  "crChipHowToPlay": "Jak grać"
+  "crChipHowToPlay": "Jak grać",
+  "tuTitle": "Nowy motyw odblokowany",
+  "tuBody": "{theme} jest Twój przez najbliższe 24 godziny. Wypróbuj go teraz albo wybierz później w Ustawieniach lub w Sklepie.",
+  "tuTry": "Wypróbuj",
+  "tuLater": "Później"
 }

@@ -8,7 +8,7 @@ import 'package:snake_classic/utils/logger.dart';
 
 /// Grants the item a daily login bonus day advertises, on top of its coins:
 /// day 3 a Speed Boost, day 5 2x Season XP for 24 h, day 7 a premium theme
-/// for 24 h. Called by CoinsCubit.collectDailyBonus after the claim landed,
+/// for 24 h (unlocked, not equipped: Home asks "try it now?"). Called by CoinsCubit.collectDailyBonus after the claim landed,
 /// so every claim surface (popup, a Home tile) grants exactly once.
 class DailyBonusItemGranter {
   DailyBonusItemGranter({
