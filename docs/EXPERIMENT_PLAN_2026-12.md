@@ -51,7 +51,7 @@ players or more.
 Experiments with different keys get independent splits (the hash includes
 the key), so two can run at once without halving each other's traffic.
 
-## Test 1 — `assist_v1` (RUNNING since 2026-11-28 10:49 UTC)
+## Test 1 — `assist_v1` (ENDED 2026-12-19, flat; ran from 2026-11-28 10:49 UTC)
 
 Adaptive assist for players who keep dying early (control vs assist, 50/50).
 
@@ -68,6 +68,21 @@ Day-7 check (2026-12-05, not a readout):
   decides.
 
 **Readout: ~2026-12-19** (2,400 installs per group with D1 known). One read.
+
+### Result (read once, 2026-12-19): FLAT, does not ship
+
+Android installs first seen since the start on 8.3.1 or later:
+
+| | Installs | D1 (known) | Finished a run | 60-second share | Runs on day 0 |
+|---|---|---|---|---|---|
+| control | 2,747 | 16.07% (2,557) | 69.1% | 35.9% | 2.42 |
+| assist | 2,731 | 16.22% (2,546) | 71.2% | 39.1% | 2.38 |
+
+- D1 +0.15 pts, 95% CI -1.9 to +2.2, z = 0.14.
+- Assist did its job (60-second share z = 2.48), but longer first runs did not
+  bring more players back. No guardrail failed.
+- Decision rule: inconclusive does not ship, so assist was turned off
+  (tuning version 7, 2026-12-19 09:29 UTC).
 
 ## Test 2 — `onboarding_pace_v1` (RUNNING since 2026-12-05 04:05 UTC)
 
@@ -108,6 +123,9 @@ assist's gentler speed-up still applies. Check the 2×2 at readout.
   during the test, and the app doesn't log ad revenue per player, so the
   cost can only be estimated from impression counts. Earlier data showed
   no D1 harm from day-0 interstitials.
+- **2026-12-19 (owner):** assist was flat, but the interstitial test was
+  skipped: only ~30 interstitials show a day across ~550 players, too few to
+  move D1. `forced_ads_android_v1` started instead (see `GAME_TUNING.md`).
 
 ## How to read a test
 

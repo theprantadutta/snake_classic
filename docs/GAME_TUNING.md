@@ -159,11 +159,15 @@ effective start. Examples:
   9.2.0 and older ignore it and enrol both platforms. The backend refuses
   any other value.
 
-### Planned: Android forced-ads test (`forced_ads_android_v1`) — NOT STARTED
+### Android forced-ads test (`forced_ads_android_v1`) — RUNNING since 2026-12-19 09:29 UTC
+
+Tuning document version 7, owner approved. Cohort: Android installs first seen
+on/after the start, first app version 9.3.0 or later. Readout 2027-01-16
+(~700 installs in `ads_off`, enough for a D1 change of about 4 points).
 
 Owner, 2026-12-17: does dropping forced ads on Android win back enough
 retention and rewarded-ad income to pay for the banners and interstitials?
-Ready to paste into `experiments` (10% of new Android installs get no forced
+The experiment (10% of new Android installs get no forced
 ads; rewarded ads stay for everyone):
 
 ```json
