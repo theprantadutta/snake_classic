@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1077,7 +1078,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   isPro: premium.hasPremium,
                                 ) &&
                                 premium.canAffordCoinItem(coins.total);
-                            return _CoinReadout(
+                            return HomeCoinReadout(
                               key: HomeWalkthrough.coinsKey,
                               value: coins.total,
                               affordable: affordable,
@@ -1624,8 +1625,9 @@ class _HomeHeader extends StatelessWidget {
   }
 }
 
-class _CoinReadout extends StatelessWidget {
-  const _CoinReadout({
+@visibleForTesting
+class HomeCoinReadout extends StatelessWidget {
+  const HomeCoinReadout({
     super.key,
     required this.value,
     required this.onTap,
@@ -1666,7 +1668,13 @@ class _CoinReadout extends StatelessWidget {
           padding: EdgeInsets.only(top: hitUp),
           child: SizedBox(
             height: rowHeight,
-            child: Center(
+            // The number's line box is taller than the row (its digits are
+            // not). Squeezed into it, the digits sit low and, with larger
+            // system text, lose their bottom half: let it overflow, centred.
+            child: OverflowBox(
+              minHeight: 0,
+              maxHeight: double.infinity,
+              fit: OverflowBoxFit.deferToChild,
               child: _coinContent(context, p, k),
             ),
           ),
@@ -1723,7 +1731,7 @@ class _DailyBonusPill extends StatelessWidget {
   final int day;
   final VoidCallback onTap;
 
-  /// Extra tap area above the pill, like [_CoinReadout.hitUp].
+  /// Extra tap area above the pill, like [HomeCoinReadout.hitUp].
   final double hitUp;
   final double rowHeight;
 

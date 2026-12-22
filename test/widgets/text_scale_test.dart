@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:refresh_rate/refresh_rate.dart';
@@ -232,6 +233,34 @@ void main() {
         await _pumpAt(tester, size, const _GameOverAndHud());
       });
     });
+  }
+
+  // A real report (2026-12-22): larger system text cut the coin count in half.
+  // A clipped Text throws nothing, so compare its box with what it needs.
+  for (final (name, size) in [('phone 360x780', _phone), ('tablet 800x1340', _tablet)]) {
+    for (final scale in [1.0, 1.2]) {
+      testWidgets('Home coin count is never clipped, $name at ${scale}x', (tester) async {
+        await useScreen(tester, size);
+        await tester.pumpWidget(_app(
+          scale: scale,
+          Align(
+            alignment: Alignment.topRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [HomeCoinReadout(value: 1037, onTap: () {}, affordable: true, rowHeight: 20)],
+            ),
+          ),
+        ));
+        final box = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.byType(LBRollingNumber), matching: find.byType(RichText)),
+        );
+        expect(box.size.height, greaterThanOrEqualTo(box.getMinIntrinsicHeight(double.infinity)));
+        // Centred on its row, which keeps its height.
+        expect(tester.getSize(find.byType(HomeCoinReadout)).height, 20);
+        expect(tester.getCenter(find.byType(LBRollingNumber)).dy, moreOrLessEquals(10, epsilon: .5));
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   group('theme strip', () {
