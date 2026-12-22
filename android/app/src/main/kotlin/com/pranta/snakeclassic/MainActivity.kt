@@ -220,6 +220,11 @@ class MainActivity : FlutterFragmentActivity() {
                     // true = the splash has already started leaving (the
                     // timeout beat Dart): no exit message will follow.
                     result.success(splashExitStarted)
+                } else if (call.method == "firstScreenLeft") {
+                    // The logo the mark was going to land on is gone.
+                    splashLanding = null
+                    splashLogoGone = true
+                    result.success(null)
                 } else if (call.method == "isWarmStart") {
                     result.success(warmStart)
                 } else {
@@ -308,6 +313,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var splashChannel: MethodChannel? = null
     /** LoadingScreen logo board (left, top, width, height), logical px in FlutterView coordinates. */
     private var splashLanding: FloatArray? = null
+
+    // Dart left the LoadingScreen, so the mark has nothing to land on: it
+    // fades out in place, or at once where it is if it was already flying.
+    private var splashLogoGone = false
     private var splashExitStarted = false
     private var splashExitAnimator: ValueAnimator? = null
     private var splashDartReady = false
@@ -388,6 +397,7 @@ class MainActivity : FlutterFragmentActivity() {
         // LoadingScreen logo starts.
         val flight = PathInterpolatorCompat.create(0.05f, 0.7f, 0.1f, 1f)
         val view = provider.view
+        var goneAt = -1f
         // One animator drives every property, so the flight, both fades and
         // the removal share one clock.
         splashExitAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -415,10 +425,13 @@ class MainActivity : FlutterFragmentActivity() {
                     iconAlpha = 1f - standard.getInterpolation(segment(t, 0f, 0.6f))
                     view.alpha = 1f - standard.getInterpolation(t)
                 }
+                if (landing != null && splashLogoGone && goneAt < 0f) goneAt = t
+                val alpha = if (goneAt < 0f) iconAlpha
+                    else minOf(iconAlpha, 1f - segment(t, goneAt, goneAt + 0.25f))
                 icon?.scaleX = scale
                 icon?.scaleY = scale
-                icon?.alpha = iconAlpha
-                nested.forEach { it.alpha = iconAlpha }
+                icon?.alpha = alpha
+                nested.forEach { it.alpha = alpha }
             }
             addListener(object : AnimatorListenerAdapter() {
                 private var done = false

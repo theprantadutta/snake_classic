@@ -141,6 +141,15 @@ abstract final class NativeSplash {
     }
   }
 
+  /// The first screen is being replaced. If the splash mark has not landed on
+  /// its logo yet, it fades out instead of hovering over the next screen.
+  static void firstScreenLeft() {
+    if (!handoverPending) return;
+    unawaited(
+      _channel.invokeMethod<void>('firstScreenLeft').catchError((Object _) {}),
+    );
+  }
+
   static Future<void> _onNativeCall(MethodCall call) async {
     switch (call.method) {
       case 'exit':

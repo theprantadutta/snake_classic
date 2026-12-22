@@ -12,6 +12,7 @@ import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
+import 'package:snake_classic/services/native_splash.dart';
 import 'package:snake_classic/services/achievement_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/widgets/ads/banner_ad_widget.dart';
@@ -78,6 +79,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
     _navigated = true;
     _watchdogTimer?.cancel();
     LaunchTrace.mark('loading screen left for $route');
+    NativeSplash.firstScreenLeft();
     AppLogger.lifecycle('Leaving loading screen → $route ($reason)');
     context.go(route);
   }
