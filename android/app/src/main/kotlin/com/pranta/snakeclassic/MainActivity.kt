@@ -122,6 +122,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super.onCreate(): it swaps LaunchTheme for NormalTheme.
+        activityCreatedInProcess = true
         val splashScreen = installSplashScreen()
         enableEdgeToEdge()
         installBackToBackground()
@@ -219,6 +220,8 @@ class MainActivity : FlutterFragmentActivity() {
                     // true = the splash has already started leaving (the
                     // timeout beat Dart): no exit message will follow.
                     result.success(splashExitStarted)
+                } else if (call.method == "isWarmStart") {
+                    result.success(warmStart)
                 } else {
                     result.notImplemented()
                 }
@@ -294,6 +297,13 @@ class MainActivity : FlutterFragmentActivity() {
     // this animation runs on the main thread, which Flutter's UI thread
     // shares, and that work used to stall it for 150-260 ms at a time.
     // ---------------------------------------------------------------------
+    // The process was already alive when this activity was created (Android's
+    // "warm start"): an earlier activity ran in it, or something else, such
+    // as a push, started it a while ago.
+    private val warmStart: Boolean =
+        activityCreatedInProcess ||
+            SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() > 10_000
+
     private var splashEngine: FlutterEngine? = null
     private var splashChannel: MethodChannel? = null
     /** LoadingScreen logo board (left, top, width, height), logical px in FlutterView coordinates. */
@@ -565,6 +575,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private companion object {
+        private var activityCreatedInProcess = false
+
         // FlutterFragment.ARG_FLUTTER_INITIALIZATION_ARGS (protected in Java).
         const val INITIALIZATION_ARGS = "initialization_args"
         // FlutterShellArgs.ARG_DISABLE_IMPELLER.

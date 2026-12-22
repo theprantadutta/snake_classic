@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/data/database/app_database.dart';
+import 'package:snake_classic/launch/launch_look.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_state.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/api_service.dart';
@@ -35,7 +36,17 @@ class ThemeCubit extends Cubit<ThemeState> {
   StreamSubscription<GameSetting?>? _settingsSubscription;
 
   ThemeCubit(this._storageService, this._analytics)
-      : super(ThemeState.initial());
+      // The theme this device last wore, so the first frames after the launch
+      // cover don't flash Classic while Drift loads.
+      : super(ThemeState.initial().copyWith(currentTheme: LaunchLook.theme));
+
+  @override
+  void onChange(Change<ThemeState> change) {
+    super.onChange(change);
+    if (change.nextState.status == ThemeStatus.ready) {
+      unawaited(LaunchLook.rememberTheme(change.nextState.currentTheme));
+    }
+  }
 
   /// Initialize the theme cubit by loading saved preferences
   Future<void> initialize() async {

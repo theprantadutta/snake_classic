@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snake_classic/launch/launch_look.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
@@ -49,7 +50,19 @@ class GameSettingsCubit extends Cubit<GameSettingsState> {
   /// while it's still the default 0.
   Completer<void>? _initCompleter;
 
-  GameSettingsCubit(this._storageService) : super(GameSettingsState.initial());
+  // Starts in the language this device last used, so the first frames after
+  // the launch cover don't switch language while Drift loads.
+  GameSettingsCubit(this._storageService)
+      : super(GameSettingsState.initial()
+            .copyWith(localeCode: LaunchLook.localeCode));
+
+  @override
+  void onChange(Change<GameSettingsState> change) {
+    super.onChange(change);
+    if (change.nextState.status == GameSettingsStatus.ready) {
+      unawaited(LaunchLook.rememberLocale(change.nextState.localeCode));
+    }
+  }
 
   /// Initialize settings from storage
   Future<void> initialize() async {

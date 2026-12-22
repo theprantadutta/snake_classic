@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/launch/launch_loading_view.dart';
+import 'package:snake_classic/launch/launch_root.dart';
+import 'package:snake_classic/launch/launch_trace.dart';
 import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/router/routes.dart';
@@ -18,7 +19,6 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/data_sync_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
-import 'package:snake_classic/services/native_splash.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/unified_user_service.dart';
 import 'package:snake_classic/services/app_data_cache.dart';
@@ -34,20 +34,15 @@ class LoadingScreen extends StatefulWidget {
   State<LoadingScreen> createState() => _LoadingScreenState();
 }
 
-class _LoadingScreenState extends State<LoadingScreen>
-    with TickerProviderStateMixin {
-
+class _LoadingScreenState extends State<LoadingScreen> {
   _InitStep _step = _InitStep.initializing;
   double _progress = 0.0;
   bool _hasError = false;
   String _errorMessage = '';
   bool _showRetryButton = false;
 
-  /// One tip per launch (COPY.md: "rotate one per launch").
-  final int _tipIndex = Random().nextInt(8);
-
   /// App version for the footer; filled in once PackageInfo resolves.
-  String? _version;
+  String? _version = LaunchLoadingView.knownVersion;
 
   /// Backstop for a stalled init.
   ///
@@ -82,43 +77,22 @@ class _LoadingScreenState extends State<LoadingScreen>
     if (_navigated || !mounted) return;
     _navigated = true;
     _watchdogTimer?.cancel();
+    LaunchTrace.mark('loading screen left for $route');
     AppLogger.lifecycle('Leaving loading screen → $route ($reason)');
     context.go(route);
   }
-
-  // Resolved at render time so the tips follow the ambient locale.
-  List<String> _tips(AppLocalizations l10n) => [
-        l10n.lbTip1,
-        l10n.lbTip2,
-        l10n.lbTip3,
-        l10n.lbTip4,
-        l10n.lbTip5,
-        l10n.lbTip6,
-        l10n.lbTip7,
-        l10n.lbTip8,
-      ];
-
-  /// The logo, measured after the first frame so the native splash can land
-  /// its mark exactly on it.
-  final GlobalKey _markKey = GlobalKey();
-
-  /// Logo + title opacity. Hidden while the native splash still covers the
-  /// screen (Android), then faded in as the splash mark lands on the logo,
-  /// so the two marks never show side by side.
-  late final AnimationController _brand = AnimationController(
-    vsync: this,
-    value: NativeSplash.handoverPending ? 0 : 1,
-  );
-  late final ProxyAnimation _brandOpacity = ProxyAnimation(_brand);
 
   @override
   void initState() {
     super.initState();
 
-    // Hand over from the native launch splash once this screen's first frame
-    // has drawn (NativeSplash waits for the end of that frame).
-    unawaited(NativeSplash.ready(landingBoard: _logoBoard));
-    if (_brand.value < 1) unawaited(NativeSplash.exit.then(_revealBrand));
+    // The native splash hand-over and the logo's fade-in live in
+    // LaunchLoadingView, which the launch cover (main.dart) already showed
+    // before the bootstrap. This screen has drawn once this fires, so the
+    // cover on top of it can go.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => LaunchController.firstScreenDrawn(),
+    );
 
     // The first Home banner reserves its exact height from frame one.
     // Skipped for Pro / Remove Ads inside the banner itself (it reserves
@@ -158,54 +132,16 @@ class _LoadingScreenState extends State<LoadingScreen>
     });
   }
 
-  /// The 7x7 board of the logo in global logical pixels (the mark's frame is
-  /// 12% padding on each side, see LBCellSMark).
-  Rect? _logoBoard() {
-    final box = _markKey.currentContext?.findRenderObject();
-    if (box is! RenderBox || !box.hasSize || !box.attached) return null;
-    final rect = Rect.fromPoints(
-      box.localToGlobal(Offset.zero),
-      box.localToGlobal(box.size.bottomRight(Offset.zero)),
-    );
-    return rect.deflate(rect.width * .12);
-  }
-
-  void _revealBrand(NativeSplashExit? exit) {
-    if (!mounted || _brand.value >= 1) return;
-    if (exit == null || LBMotion.reduced(context)) {
-      _brand.animateTo(1, duration: LBMotion.of(context, LBMotion.quick));
-      return;
-    }
-    // Follow the native exit's clock: fade in over its logo window.
-    final (from, to) = exit.logoFadeIn;
-    final total = exit.delay + exit.duration;
-    final totalMs = total.inMilliseconds;
-    if (totalMs <= 0) {
-      _brand.value = 1;
-      return;
-    }
-    final start = (exit.delay + exit.duration * from).inMilliseconds / totalMs;
-    final end = (exit.delay + exit.duration * to).inMilliseconds / totalMs;
-    _brandOpacity.parent = CurvedAnimation(
-      parent: _brand,
-      curve: Interval(start, end, curve: LBMotion.standard),
-    );
-    _brand
-      ..duration = total
-      ..forward(from: 0);
-  }
-
   @override
   void dispose() {
     _watchdogTimer?.cancel();
-    _brand.dispose();
     super.dispose();
   }
 
   Future<void> _initializeApp() async {
     try {
       // Step 1: Initialize Core Services
-      await _updateProgress(0.1, _InitStep.core);
+      _updateProgress(0.1, _InitStep.core);
       await _initializeCoreServices();
 
       // Start waiting for the first rewarded ad NOW so the wait overlaps
@@ -214,18 +150,18 @@ class _LoadingScreenState extends State<LoadingScreen>
       final rewardedWarmup = _beginRewardedAdWarmup();
 
       // Step 2: Initialize User System
-      await _updateProgress(0.25, _InitStep.profile);
+      _updateProgress(0.25, _InitStep.profile);
       await _initializeUserSystem();
 
       // Step 3: Preferences checkpoint. Theme/trail/settings now hydrate
       // from Drift inside their cubits (ThemeCubit/GameSettingsCubit are
       // initialized via MultiBlocProvider in main.dart) — nothing to load
       // here anymore.
-      await _updateProgress(0.4, _InitStep.prefs);
+      _updateProgress(0.4, _InitStep.prefs);
 
       // Step 4a: Bootstrap DataSyncService — fast local op, needed before
       // preload because preload paths call into the sync service.
-      await _updateProgress(0.50, _InitStep.cloud);
+      _updateProgress(0.50, _InitStep.cloud);
       await _initializeDataSyncService();
 
       // Step 4b + 5: Drain the outgoing sync queue AND fetch fresh data
@@ -233,7 +169,7 @@ class _LoadingScreenState extends State<LoadingScreen>
       // preload, adding its full duration to the loading screen even
       // though the two operations don't depend on each other (drain is
       // POST-to-server, preload is GET-from-server).
-      await _updateProgress(0.60, _InitStep.gameData);
+      _updateProgress(0.60, _InitStep.gameData);
       await Future.wait([
         _preloadAllDataConcurrently(),
         _drainSyncQueue(),
@@ -244,15 +180,15 @@ class _LoadingScreenState extends State<LoadingScreen>
       // last ~1 s hold before Home, and Home's Free button never needed it:
       // showRewardedOrWait waits for a fill on demand. The load itself was
       // started in main() and keeps going in the background.
-      await _updateProgress(0.80, _InitStep.ads);
+      _updateProgress(0.80, _InitStep.ads);
       unawaited(rewardedWarmup);
 
       // Step 7: Initialize Audio System
-      await _updateProgress(0.90, _InitStep.audio);
+      _updateProgress(0.90, _InitStep.audio);
       await _initializeAudio();
 
       // Step 8: Check for first-time user
-      await _updateProgress(0.98, _InitStep.setup);
+      _updateProgress(0.98, _InitStep.setup);
 
       if (mounted) {
         final authCubit = context.read<AuthCubit>();
@@ -284,10 +220,7 @@ class _LoadingScreenState extends State<LoadingScreen>
         final isFirstTime = authCubit.state.isFirstTimeUser;
 
         if (isFirstTime) {
-          await _updateProgress(1.0, _InitStep.welcome);
-          await Future.delayed(
-            const Duration(milliseconds: 50),
-          ); // Reduced from 100ms
+          _updateProgress(1.0, _InitStep.welcome);
 
           // PLAY FIRST. A brand-new install goes straight to Home — no legal
           // reader, no auth wall, no username picker. GA4 showed ~23% of
@@ -340,10 +273,7 @@ class _LoadingScreenState extends State<LoadingScreen>
       }
 
       // Step 9: Complete (for returning users)
-      await _updateProgress(1.0, _InitStep.ready);
-      await Future.delayed(
-        const Duration(milliseconds: 50),
-      ); // Reduced from 100ms
+      _updateProgress(1.0, _InitStep.ready);
 
       // Navigation to Home Screen with smooth transition (returning users)
       _leaveLoadingScreen(AppRoutes.home, reason: 'init complete');
@@ -573,16 +503,15 @@ class _LoadingScreenState extends State<LoadingScreen>
     }
   }
 
-  Future<void> _updateProgress(double progress, _InitStep step) async {
+  /// Never waits: the steps' own awaits let frames through. A fixed pause per
+  /// step (16 ms, nine times, plus 50 ms at the end) only delayed Home.
+  void _updateProgress(double progress, _InitStep step) {
     if (!mounted) return;
 
     setState(() {
       _progress = progress;
       _step = step;
     });
-
-    // Minimal delay for UI update (reduced from 50ms)
-    await Future.delayed(const Duration(milliseconds: 16)); // ~1 frame
   }
 
   void _handleError(String error) {
@@ -651,118 +580,15 @@ class _LoadingScreenState extends State<LoadingScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (!_hasError) {
+      return LaunchLoadingView(
+        progress: _progress,
+        stepLabel: _stepTitle(AppLocalizations.of(context)!),
+        version: _version,
+      );
+    }
     return Scaffold(
-      body: LBGridBackground(
-        child: SafeArea(
-          child: _hasError ? _buildErrorView(context) : _buildLoadingView(context),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoadingView(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final p = context.lb;
-    final s = context.uiScale;
-    final pct = (_progress.clamp(0.0, 1.0) * 100).round();
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Same never-scroll, never-overflow guarantee as before: on a very
-        // short screen the whole column scales down instead.
-        return FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: constraints.maxWidth,
-            height: constraints.maxHeight < 560 ? 560 : constraints.maxHeight,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.lbGutter),
-              child: Column(
-                children: [
-                  const Spacer(flex: 5),
-                  FadeTransition(
-                    opacity: _brandOpacity,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        LBCellSMark(key: _markKey, size: 146 * s),
-                        SizedBox(height: 40 * s),
-                        LBCellText('SNAKE', cell: 9 * s, glow: true, semanticsLabel: 'Snake Classic'),
-                        SizedBox(height: 14 * s),
-                        ExcludeSemantics(
-                          child: Text(
-                            'CLASSIC',
-                            // Full-strength head colour plus a soft dark
-                            // halo: it has to read on every theme's
-                            // backdrop, including Miami Nights' sunset.
-                            style: LBText.label(p, color: p.head).copyWith(
-                              fontSize: 13,
-                              letterSpacing: 13,
-                              shadows: const [
-                                Shadow(color: Color(0xCC000000), blurRadius: 8),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(flex: 4),
-                  SizedBox(
-                    width: 144 * s,
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(end: _progress),
-                      duration: const Duration(milliseconds: 200),
-                      builder: (context, v, _) => LBCellsBar(
-                        count: 12,
-                        value: v,
-                        semanticsLabel: _stepTitle(l10n),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 16 * s),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      l10n.lbSplashStatus(context.formatInt(pct)),
-                      style: LBText.label(p, color: p.inkDim).copyWith(fontSize: 10),
-                    ),
-                  ),
-                  SizedBox(height: 40 * s),
-                  LBBlock(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                    child: Row(
-                      children: [
-                        const LBPixelIcon(LBIcon.flame, cell: 3.4, color: LB.gold, accent: LB.bonk),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '${l10n.lbTipLabel} · ',
-                                  style: TextStyle(color: p.head, fontWeight: FontWeight.w800),
-                                ),
-                                TextSpan(text: _tips(l10n)[_tipIndex]),
-                              ],
-                            ),
-                            style: LBText.body(p, color: p.ink, size: 11.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(flex: 3),
-                  Text(
-                    l10n.lbSplashFooter(_version ?? ''),
-                    style: LBText.label(p, color: p.inkDim.withValues(alpha: .3)).copyWith(fontSize: 8.5),
-                  ),
-                  SizedBox(height: 20 * s),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      body: LBGridBackground(child: SafeArea(child: _buildErrorView(context))),
     );
   }
 

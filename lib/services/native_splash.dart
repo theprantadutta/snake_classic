@@ -68,6 +68,20 @@ abstract final class NativeSplash {
       defaultTargetPlatform == TargetPlatform.android &&
       !_gone.isCompleted;
 
+  static NativeSplashExit? _exitTiming;
+  static final Stopwatch _sinceExit = Stopwatch();
+
+  /// Whether [exit] has completed.
+  static bool get exitStarted => _exit.isCompleted;
+
+  /// What [exit] completed with; null before that, or when there was nothing
+  /// to follow.
+  static NativeSplashExit? get exitTiming => _exitTiming;
+
+  /// Time since the exit started, so a screen mounted halfway through it can
+  /// join at the right point.
+  static Duration get sinceExit => _sinceExit.elapsed;
+
   /// Completes when the exit starts, with its timing, or with null when no
   /// exit is coming that the first screen could follow (the splash is
   /// already gone, or there is no native splash).
@@ -75,6 +89,20 @@ abstract final class NativeSplash {
 
   /// Completes once the native splash is off screen (or can't be waited for).
   static Future<void> get gone => _gone.future;
+
+  /// Whether Android kept the process alive and only the activity is new (a
+  /// "warm start"). False on a cold start, on iOS, and when nobody answers.
+  static Future<bool> isWarmStart() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _channel
+              .invokeMethod<bool>('isWarmStart')
+              .timeout(const Duration(milliseconds: 300)) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// [landingBoard], read after the frame has drawn, gives the 7x7 board of
   /// the first screen's logo in global logical pixels; the splash mark flies
@@ -118,7 +146,8 @@ abstract final class NativeSplash {
       case 'exit':
         final args = (call.arguments as Map?) ?? const {};
         if (!_exit.isCompleted) {
-          _exit.complete(NativeSplashExit(
+          _sinceExit.start();
+          _exit.complete(_exitTiming = NativeSplashExit(
             delay: Duration(milliseconds: (args['delayMs'] as num?)?.toInt() ?? 0),
             duration: Duration(milliseconds: (args['durationMs'] as num?)?.toInt() ?? 0),
             landing: args['landing'] == true,

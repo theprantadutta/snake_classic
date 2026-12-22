@@ -30,6 +30,10 @@ import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
+import 'package:snake_classic/launch/launch_loading_view.dart';
+import 'package:snake_classic/launch/launch_look.dart';
+import 'package:snake_classic/launch/launch_root.dart';
+import 'package:snake_classic/launch/launch_trace.dart';
 import 'package:snake_classic/router/app_router.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/analytics_route_observer.dart';
@@ -49,6 +53,7 @@ import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/game/assist/adaptive_assist.dart';
 import 'package:snake_classic/services/telemetry/telemetry_service.dart';
 import 'package:snake_classic/services/unified_user_service.dart';
+import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/utils/logger.dart';
 import 'package:snake_classic/utils/responsive.dart';
 import 'package:snake_classic/utils/typography.dart';
@@ -96,6 +101,12 @@ Future<void>? _bootstrapRun;
 /// fresh one there.
 Future<void>? _firebaseInit;
 
+/// [LaunchLook.load], started in [main]; awaited just before the first frame.
+Future<void>? _launchLook;
+
+/// [NativeSplash.isWarmStart], asked in [main].
+Future<bool>? _warmStart;
+
 Future<void> _startFirebaseInit() {
   final init = Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -105,6 +116,85 @@ Future<void> _startFirebaseInit() {
   // await in _bootstrap still receives the error and reports it.
   init.ignore();
   return init;
+}
+
+/// `.env` feeds ApiService and friends; it must be loaded before they run.
+Future<void> _loadEnvironment() async {
+  // Load environment variables
+  AppLogger.info('Loading environment variables...');
+  await dotenv.load(fileName: '.env');
+  AppLogger.success('Environment variables loaded');
+}
+
+Future<void> _awaitFirebase() async {
+  // Initialize Firebase. Guarded on Firebase.apps because _bootstrap can run
+  // a SECOND time from the recovery screen's Try again — a repeat
+  // initializeApp throws [core/duplicate-app], which would make the retry
+  // button permanently useless for anyone whose first attempt got this far.
+  AppLogger.firebase('Initializing Firebase...');
+  if (Firebase.apps.isEmpty) {
+    // Usually already under way since main(); see _startFirebaseInit.
+    final early = _firebaseInit;
+    _firebaseInit = null;
+    await (early ?? _startFirebaseInit());
+    AppLogger.success('Firebase initialized successfully');
+  } else {
+    AppLogger.info('Firebase already initialized — reusing existing app');
+  }
+}
+
+/// The DI container and the database. Registrations are lazy and only the
+/// database is opened here, so this needs neither Firebase nor `.env`.
+Future<void> _ensureDependencies() async {
+  // Initialize dependency injection. Also guarded for the retry path —
+  // get_it throws on re-registering an existing singleton.
+  if (!_dependenciesReady) {
+    AppLogger.info('Configuring dependencies...');
+    try {
+      await configureDependencies();
+    } catch (_) {
+      // A half-finished registration would make the retry's
+      // configureDependencies throw "already registered" before it got
+      // as far as the step that actually failed. Start it from empty.
+      await _resetDependencies();
+      rethrow;
+    }
+    _dependenciesReady = true;
+    AppLogger.success('Dependencies configured');
+  } else {
+    AppLogger.info('Dependencies already configured — skipping');
+  }
+}
+
+/// System bars and orientation, set before the first frame so the launch
+/// cover is laid out exactly like the app that replaces it.
+void _applySystemUi() {
+  // Edge-to-edge mode for Android 15+ compliance. Content draws under the
+  // (translucent) status + nav bars; SafeArea widgets on each screen handle
+  // the inset padding. SystemUiMode.manual previously used here routed
+  // through Flutter's deprecated setStatusBarColor / setNavigationBarColor
+  // path which triggers Play Console's "deprecated APIs for edge-to-edge"
+  // warning — see flutter/flutter#183372. The active game screen still
+  // goes full-immersive via immersiveSticky (handled in GameScreen).
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    // Icon brightness only. Any bar COLOUR here (even transparent) makes
+    // the engine call Window.setStatusBarColor / setNavigationBarColor /
+    // setNavigationBarDividerColor, all deprecated on Android 15 and the
+    // source of Play's "deprecated APIs for edge-to-edge" warning. The
+    // bars are already transparent: MainActivity's enableEdgeToEdge().
+    const SystemUiOverlayStyle(
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+
+  // Set preferred orientations
+  AppLogger.ui('Setting device orientation...');
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 }
 
 Future<void> _bootstrapOnce() {
@@ -117,6 +207,7 @@ Future<void> _bootstrapOnce() {
 void main() async {
   // The native launch splash holds itself until NativeSplash.ready() (called
   // by the first screen) or its own 5 s timeout; nothing to preserve here.
+  LaunchTrace.start();
   WidgetsFlutterBinding.ensureInitialized();
   registerThemeScenes();
 
@@ -126,6 +217,10 @@ void main() async {
   // Sentry's init instead of following it. _bootstrap awaits this future, so
   // a failure is still thrown — and reported — there.
   _firebaseInit = _startFirebaseInit();
+
+  // The theme and language for the first frame, read alongside.
+  _launchLook = LaunchLook.load();
+  _warmStart = NativeSplash.isWarmStart();
 
   // BEFORE SentryFlutter.init, not after.
   //
@@ -170,9 +265,29 @@ Future<void> _startApp() async {
   //
   // Hence: the bootstrap is bounded by a timeout, every failure is caught,
   // and the app starts regardless of which of those happened.
+  //
+  // On a WARM start (process alive, new activity) the launch cover, the
+  // loading screen's own picture, goes up first and the bootstrap runs behind
+  // it. The first frame used to wait for all of it: over 1 s on low-end
+  // phones (Sentry, 9.3.0), and Android counts a warm start as slow past 2 s.
+  //
+  // A cold start still bootstraps behind the native splash. The cover showed
+  // its first frame 0.5 s sooner there too, but Home came ~0.1 s later, and
+  // Home is what the player is waiting for (A24, 2026-12-22).
+  _applySystemUi();
+  await _launchLook?.timeout(const Duration(milliseconds: 500), onTimeout: () {});
+  final warm = await (_warmStart ?? Future.value(false));
+  final launch = LaunchController();
+  final root = SentryWidget(
+    child: LaunchRoot(controller: launch, cover: const _LaunchCover()),
+  );
+  if (warm) runApp(root);
+  LaunchTrace.mark(warm ? 'warm: cover mounted' : 'cold: bootstrap starts');
+
   try {
     await _bootstrapOnce().timeout(_bootstrapBudget);
     _initSucceeded = true;
+    LaunchTrace.mark('bootstrap done');
     AppLogger.success('Snake Classic ready to launch!');
   } on TimeoutException catch (error, stackTrace) {
     // Only if the router exists. A timeout during dependency injection —
@@ -204,79 +319,56 @@ Future<void> _startApp() async {
   }
 
   if (_initSucceeded) {
-    runApp(
-      SentryWidget(
-        child: const riverpod.ProviderScope(child: SnakeClassicApp()),
-      ),
+    // Not held until the splash mark has landed: that made the exit no
+    // smoother than before and brought Home 0.4 s later (A24, 2026-12-22).
+    launch.show(
+      const riverpod.ProviderScope(child: SnakeClassicApp()),
+      keepCover: warm,
     );
+    if (!warm) runApp(root);
   } else {
     // Wrapped too. This screen is shown to a player whose app just failed to
     // start, which is the single state we most want a screenshot and a
     // replay of.
-    runApp(SentryWidget(child: const _StartupFailureApp()));
+    launch.show(const _StartupFailureApp(), keepCover: false);
+    if (!warm) runApp(root);
     // Drop the native splash once the recovery screen has drawn, or the
-    // player waits out the native timeout looking at the launch mark.
+    // player waits out the native timeout looking at the launch mark. The
+    // cover may have sent this already; only the first call counts.
     unawaited(NativeSplash.ready());
   }
 }
 
-/// Everything that must happen before the app can render.
+/// Everything that must happen before the app can run. On a warm
+/// start the launch cover is already on screen while it does.
 ///
 /// Extracted from main() so the whole sequence can carry one timeout. The
 /// locale date symbols now load in here too: they used to run OUTSIDE main()'s
 /// try/catch, so a failure there killed startup before any handler could see
 /// it — the frozen-splash case exactly.
 Future<void> _bootstrap() async {
-  // Date symbols for every supported locale, so DateFormat/NumberFormat in
-  // lib/utils/formatting.dart work regardless of the user's language.
-  await Future.wait(
-    SupportedLocales.locales.map(
-      (l) => initializeDateFormatting(l.languageCode),
-    ),
-  );
-
   AppLogger.lifecycle('Snake Classic starting up...');
 
   {
-    // Edge-to-edge mode for Android 15+ compliance. Content draws under the
-    // (translucent) status + nav bars; SafeArea widgets on each screen handle
-    // the inset padding. SystemUiMode.manual previously used here routed
-    // through Flutter's deprecated setStatusBarColor / setNavigationBarColor
-    // path which triggers Play Console's "deprecated APIs for edge-to-edge"
-    // warning — see flutter/flutter#183372. The active game screen still
-    // goes full-immersive via immersiveSticky (handled in GameScreen).
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setSystemUIOverlayStyle(
-      // Icon brightness only. Any bar COLOUR here (even transparent) makes
-      // the engine call Window.setStatusBarColor / setNavigationBarColor /
-      // setNavigationBarDividerColor, all deprecated on Android 15 and the
-      // source of Play's "deprecated APIs for edge-to-edge" warning. The
-      // bars are already transparent: MainActivity's enableEdgeToEdge().
-      const SystemUiOverlayStyle(
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-    );
-
-    // Load environment variables
-    AppLogger.info('Loading environment variables...');
-    await dotenv.load(fileName: '.env');
-    AppLogger.success('Environment variables loaded');
-
-    // Initialize Firebase. Guarded on Firebase.apps because _bootstrap can run
-    // a SECOND time from the recovery screen's Try again — a repeat
-    // initializeApp throws [core/duplicate-app], which would make the retry
-    // button permanently useless for anyone whose first attempt got this far.
-    AppLogger.firebase('Initializing Firebase...');
-    if (Firebase.apps.isEmpty) {
-      // Usually already under way since main(); see _startFirebaseInit.
-      final early = _firebaseInit;
-      _firebaseInit = null;
-      await (early ?? _startFirebaseInit());
-      AppLogger.success('Firebase initialized successfully');
-    } else {
-      AppLogger.info('Firebase already initialized — reusing existing app');
-    }
+    // Steps that don't need each other run together. Everything after this
+    // block is ordered on purpose.
+    //
+    // Not eagerError: a failure is thrown only once every step has settled,
+    // so the recovery screen's Try again never races a step left running.
+    await Future.wait([
+      // Date symbols for every supported locale, so DateFormat/NumberFormat
+      // in lib/utils/formatting.dart work regardless of the user's language.
+      for (final l in SupportedLocales.locales)
+        initializeDateFormatting(l.languageCode),
+      _loadEnvironment(),
+      _awaitFirebase(),
+      // Install id + build facts. Before any service and before any
+      // request: every API call carries them as headers, and the telemetry
+      // tracker stamps them on its rows. Never throws.
+      InstallIdentity.load(),
+      _ensureDependencies(),
+    ]);
+    LaunchTrace.mark('env, firebase, identity, database');
 
     // No crash-reporter toggle here any more.
     //
@@ -288,13 +380,6 @@ Future<void> _bootstrap() async {
     // build reports and the production dashboard stays clean by filtering.
     // It is also already running by this point, several steps earlier than
     // this line.
-
-    // Set preferred orientations
-    AppLogger.ui('Setting device orientation...');
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
 
     // Register the bundled fonts' OFL licenses so they appear in
     // showLicensePage / AboutDialog. The .txt files shipped as assets
@@ -308,30 +393,6 @@ Future<void> _bootstrap() async {
         yield LicenseEntryWithLineBreaks([pkg], text);
       }
     });
-
-    // Install id + build facts. Before DI and before any request: every API
-    // call carries them as headers, and the telemetry tracker stamps them on
-    // its rows. One prefs read and one package-info call; never throws.
-    await InstallIdentity.load();
-
-    // Initialize dependency injection. Also guarded for the retry path —
-    // get_it throws on re-registering an existing singleton.
-    if (!_dependenciesReady) {
-      AppLogger.info('Configuring dependencies...');
-      try {
-        await configureDependencies();
-      } catch (_) {
-        // A half-finished registration would make the retry's
-        // configureDependencies throw "already registered" before it got
-        // as far as the step that actually failed. Start it from empty.
-        await _resetDependencies();
-        rethrow;
-      }
-      _dependenciesReady = true;
-      AppLogger.success('Dependencies configured');
-    } else {
-      AppLogger.info('Dependencies already configured — skipping');
-    }
 
     // One-time SharedPrefs→Drift settings import (theme/trail/notification
     // opt-ins). Must run after the DB is up but before anything reads
@@ -363,7 +424,9 @@ Future<void> _bootstrap() async {
     // Game tuning: the cached server document (or built-in defaults) is
     // ready before the first game; the fresh copy is fetched in the
     // background and applies from the next run. Never blocks startup.
+    LaunchTrace.mark('prefs import, first-run state');
     await _initGameTuning();
+    LaunchTrace.mark('game tuning');
 
     // Initialize router with analytics observer. `appRouter` is `late final`,
     // so this must run exactly once: SnakeClassicApp throws
@@ -391,6 +454,7 @@ Future<void> _bootstrap() async {
     // event only so the ordering is obvious — events that beat it are kept
     // in memory and written when it starts. Never throws.
     await getIt<TelemetryService>().start();
+    LaunchTrace.mark('telemetry');
 
     // Track app open (fire-and-forget)
     unawaited(getIt<AnalyticsFacade>().trackAppOpened());
@@ -732,6 +796,140 @@ class _StartupFailureAppState extends State<_StartupFailureApp> {
   }
 }
 
+/// The locale MaterialApp will settle on, computed before it exists.
+///
+/// An explicit pick from settings wins; otherwise this runs the same
+/// device-language matching MaterialApp uses, so the theme's typography is
+/// built for the language the user is actually about to see.
+Locale _resolvedLocale(String? localeCode) =>
+    SupportedLocales.fromCode(localeCode) ??
+    basicLocaleListResolution(
+      WidgetsBinding.instance.platformDispatcher.locales,
+      SupportedLocales.locales,
+    );
+
+/// The app-wide ThemeData for [theme]. Shared by the launch cover and the
+/// app so the hand-over between them is invisible.
+ThemeData _appTheme(GameTheme theme, Locale locale) => ThemeData(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: LBPalette.of(theme).board,
+    // Living Board palette for the active theme; read it with context.lb.
+    extensions: [LBPalette.of(theme)],
+    visualDensity: VisualDensity.adaptivePlatformDensity,
+    useMaterial3: false,
+    // No ink ripples anywhere in the game.
+    //
+    // The expanding grey circle is an Android convention for
+    // documents and settings, not for games — nothing in an
+    // arcade splashes when you press it, and on a themed dark
+    // surface it reads as a rendering artefact rather than as
+    // feedback. Set here rather than on individual widgets so a
+    // new button cannot reintroduce it by default.
+    //
+    // Buttons, tabs and icon buttons each resolve their own
+    // overlay independently of splashFactory, so every one of
+    // them has to be told as well.
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
+    hoverColor: Colors.transparent,
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ButtonStyle(
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+    ),
+    tabBarTheme: TabBarThemeData(
+      splashFactory: NoSplash.splashFactory,
+      overlayColor: WidgetStateProperty.all(Colors.transparent),
+    ),
+    textTheme: GameTypography.createTextTheme(
+      color: theme.accentColor,
+      // Devanagari and Arabic can't take the display letter
+      // spacing the Latin styles use — see letterSpacingFor.
+      // This builds the theme ABOVE MaterialApp, so there is no
+      // Localizations to read yet; mirror the same resolution
+      // MaterialApp is about to do so the theme and the widget
+      // tree agree on the language.
+      locale: locale,
+    ),
+  );
+
+/// Root text scaling. The app's typography uses fixed fontSize
+/// values with no scaling of its own, so we adjust the effective
+/// text scale here in one place:
+///  - Tablets get a modest base bump so text grows with the
+///    larger UI (phones use 1.0 → unchanged).
+///  - The OS accessibility factor is respected up to 1.6x. Below
+///    that the layouts reflow (rows wrap, decorative labels scale
+///    down, the fixed-height gameplay HUD caps its own text); above
+///    it the grid-locked screens run out of room, so the largest
+///    system settings read as 1.6x.
+class _AppTextScale extends StatelessWidget {
+  const _AppTextScale({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final baseScale = context.responsive<double>(
+      phone: 1.0,
+      tablet: 1.12,
+      largeTablet: 1.18,
+    );
+    final osScale = mediaQuery.textScaler.scale(1.0).clamp(0.9, 1.6);
+    return MediaQuery(
+      data: mediaQuery.copyWith(
+        textScaler: TextScaler.linear(baseScale * osScale),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// The first frame of every launch: the loading screen's picture, drawn
+/// before the bootstrap. Depends on nothing but [LaunchLook].
+class _LaunchCover extends StatelessWidget {
+  const _LaunchCover();
+
+  @override
+  Widget build(BuildContext context) {
+    final localeCode = LaunchLook.localeCode;
+    return MaterialApp(
+      title: 'Snake Classic',
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: SupportedLocales.locales,
+      locale: SupportedLocales.fromCode(localeCode),
+      theme: _appTheme(LaunchLook.theme, _resolvedLocale(localeCode)),
+      // No home: a cover needs no Navigator, and one would answer BACK.
+      builder: (context, _) => const _AppTextScale(child: LaunchLoadingView()),
+    );
+  }
+}
+
 class SnakeClassicApp extends StatefulWidget {
   const SnakeClassicApp({super.key});
 
@@ -942,18 +1140,6 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
     );
   }
 
-  /// The locale MaterialApp will settle on, computed before it exists.
-  ///
-  /// An explicit pick from settings wins; otherwise this runs the same
-  /// device-language matching MaterialApp uses, so the theme's typography is
-  /// built for the language the user is actually about to see.
-  static Locale _resolvedLocale(String? localeCode) =>
-      SupportedLocales.fromCode(localeCode) ??
-      basicLocaleListResolution(
-        WidgetsBinding.instance.platformDispatcher.locales,
-        SupportedLocales.locales,
-      );
-
   Widget _buildApp(
     BuildContext context,
     ThemeState themeState,
@@ -979,28 +1165,8 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
       ],
       supportedLocales: SupportedLocales.locales,
       locale: SupportedLocales.fromCode(settingsState.localeCode),
-      // Root text scaling. The app's typography uses fixed fontSize
-      // values with no scaling of its own, so we adjust the effective
-      // text scale here in one place:
-      //  - Tablets get a modest base bump so text grows with the
-      //    larger UI (phones use 1.0 → unchanged).
-      //  - The OS accessibility factor is respected up to 1.6x. Below
-      //    that the layouts reflow (rows wrap, decorative labels scale
-      //    down, the fixed-height gameplay HUD caps its own text); above
-      //    it the grid-locked screens run out of room, so the largest
-      //    system settings read as 1.6x.
       builder: (context, child) {
-        final mediaQuery = MediaQuery.of(context);
-        final baseScale = context.responsive<double>(
-          phone: 1.0,
-          tablet: 1.12,
-          largeTablet: 1.18,
-        );
-        final osScale = mediaQuery.textScaler.scale(1.0).clamp(0.9, 1.6);
-        return MediaQuery(
-          data: mediaQuery.copyWith(
-            textScaler: TextScaler.linear(baseScale * osScale),
-          ),
+        return _AppTextScale(
           // Gives widgets from packages still built on the deprecated
           // package:flutter/material.dart (dialogs, pickers, debug screens)
           // the old Theme and MaterialLocalizations they look up. It is a
@@ -1012,67 +1178,9 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
           ),
         );
       },
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: LBPalette.of(themeState.currentTheme).board,
-        // Living Board palette for the active theme; read it with context.lb.
-        extensions: [LBPalette.of(themeState.currentTheme)],
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-        useMaterial3: false,
-        // No ink ripples anywhere in the game.
-        //
-        // The expanding grey circle is an Android convention for
-        // documents and settings, not for games — nothing in an
-        // arcade splashes when you press it, and on a themed dark
-        // surface it reads as a rendering artefact rather than as
-        // feedback. Set here rather than on individual widgets so a
-        // new button cannot reintroduce it by default.
-        //
-        // Buttons, tabs and icon buttons each resolve their own
-        // overlay independently of splashFactory, so every one of
-        // them has to be told as well.
-        splashFactory: NoSplash.splashFactory,
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        textButtonTheme: TextButtonThemeData(
-          style: ButtonStyle(
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ButtonStyle(
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: ButtonStyle(
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-          ),
-        ),
-        iconButtonTheme: IconButtonThemeData(
-          style: ButtonStyle(
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-          ),
-        ),
-        tabBarTheme: TabBarThemeData(
-          splashFactory: NoSplash.splashFactory,
-          overlayColor: WidgetStateProperty.all(Colors.transparent),
-        ),
-        textTheme: GameTypography.createTextTheme(
-          color: themeState.currentTheme.accentColor,
-          // Devanagari and Arabic can't take the display letter
-          // spacing the Latin styles use — see letterSpacingFor.
-          // This builds the theme ABOVE MaterialApp, so there is no
-          // Localizations to read yet; mirror the same resolution
-          // MaterialApp is about to do so the theme and the widget
-          // tree agree on the language.
-          locale: _resolvedLocale(settingsState.localeCode),
-        ),
+      theme: _appTheme(
+        themeState.currentTheme,
+        _resolvedLocale(settingsState.localeCode),
       ),
       // The first-sign-in cloud-restore overlay is mounted on the
       // three screens the restore can possibly be active on
