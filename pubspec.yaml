@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: 'none'
 
-version: 9.3.0+101
+version: 9.4.0+102
 
 environment:
   # Tracks the Dart SDK this project is developed/built with (Flutter
