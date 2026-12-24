@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
@@ -6,6 +7,7 @@ import 'package:snake_classic/presentation/bloc/premium/premium_state.dart'
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/services/purchases/pro_plan_pricing.dart';
+import 'package:snake_classic/services/purchases/pro_sale.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
@@ -247,7 +249,8 @@ class StorePlanBlock extends StatelessWidget {
     this.onTap,
   });
 
-  /// "SAVE 16%" on the yearly block, when the saving is known.
+  /// "SAVE 16%" on the yearly block, when the saving is known; "40% OFF" on
+  /// both blocks during a sale.
   final String? saveLabel;
 
   final String label;
@@ -423,7 +426,10 @@ class StoreGoProButton extends StatelessWidget {
 
 /// MONTHLY / YEARLY blocks from one [ProPlanPricing]: each plan's store
 /// price and trial, and on the yearly block its monthly equivalent and a
-/// SAVE badge. Shared by the Store's Pro tab and the Pro screen.
+/// SAVE badge. A plan on sale carries "40% OFF" instead, and a gold strip
+/// above says how much and until when; the SAVE badge is left out while
+/// either plan is on sale (two different percents would confuse). Shared by
+/// the Store's Pro tab and the Pro screen.
 class StoreProPlans extends StatelessWidget {
   const StoreProPlans({
     super.key,
@@ -447,11 +453,17 @@ class StoreProPlans extends StatelessWidget {
     final yearlyTrial = pricing.yearlyTrialDays;
     final perMonth = pricing.yearlyPerMonth;
     final save = pricing.yearlySavePercent;
-    return StorePlanRow(
+    final monthlySale = pricing.monthlySale;
+    final yearlySale = pricing.yearlySale;
+    final onSale = monthlySale != null || yearlySale != null;
+    final plans = StorePlanRow(
       monthly: StorePlanBlock(
         label: l10n.lbMonthly,
         price: pricing.monthlyPrice,
         line: l10n.lbPerMonth,
+        saveLabel: monthlySale != null
+            ? l10n.storeSaleChip(monthlySale.percent)
+            : null,
         selected: !yearly,
         trialLabel: monthlyTrial != null
             ? l10n.storeFreeTrialBadge(monthlyTrial)
@@ -464,12 +476,72 @@ class StoreProPlans extends StatelessWidget {
         line: perMonth != null
             ? l10n.lbPerYearPerMonth(perMonth)
             : l10n.lbPerYearBestValue,
-        saveLabel: save != null ? l10n.storeSavePercent(save) : null,
+        saveLabel: yearlySale != null
+            ? l10n.storeSaleChip(yearlySale.percent)
+            : save != null && !onSale
+            ? l10n.storeSavePercent(save)
+            : null,
         selected: yearly,
         trialLabel: yearlyTrial != null
             ? l10n.storeFreeTrialBadge(yearlyTrial)
             : null,
         onTap: onSelect == null ? null : () => onSelect!(true),
+      ),
+    );
+    if (!onSale) return plans;
+    // One strip when both plans share the sale; otherwise each names its plan.
+    final both = monthlySale == yearlySale;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (monthlySale != null && !both)
+          StoreSaleStrip(sale: monthlySale, plan: l10n.lbMonthly),
+        if (yearlySale != null)
+          StoreSaleStrip(sale: yearlySale, plan: both ? null : l10n.lbYearly),
+        plans,
+      ],
+    );
+  }
+}
+
+/// Gold strip over the plan blocks while a Pro plan is on sale: how much off, the
+/// end in the player's own date and time, and what happens on renewal.
+class StoreSaleStrip extends StatelessWidget {
+  const StoreSaleStrip({super.key, required this.sale, this.plan});
+
+  final ProSale sale;
+
+  /// The plan the sale covers ("YEARLY"), or null when it covers both.
+  final String? plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final ends = DateFormat.MMMd(locale).add_jm().format(sale.endsAt.toLocal());
+    return LBBlock(
+      // Outlined, not filled: a gold fill is the buy button's look, and this
+      // isn't tappable.
+      kind: LBBlockKind.gold,
+      padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            plan == null
+                ? l10n.storeSaleTitle(sale.percent)
+                : '$plan: ${l10n.storeSaleChip(sale.percent)}',
+            style: LBText.button(p, color: LB.gold, size: 15),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.storeSaleEnds(ends),
+            style: LBText.body(p, color: p.ink, size: 11.5),
+          ),
+        ],
       ),
     );
   }

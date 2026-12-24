@@ -7129,6 +7129,26 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String storeSaleTitle(int percent) {
+    return 'PRO सेल: $percent% की छूट';
+  }
+
+  @override
+  String storeSaleEnds(String date) {
+    return '$date तक। प्लान सेल वाली कीमत पर ही रिन्यू होगा।';
+  }
+
+  @override
+  String storeSaleChip(int percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String lbHomeStoreSale(int percent) {
+    return 'Pro पर $percent% छूट';
+  }
+
+  @override
   String storeSavePercent(int percent) {
     return '$percent% बचत';
   }

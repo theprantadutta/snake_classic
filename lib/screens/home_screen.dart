@@ -18,6 +18,7 @@ import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
+import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/data/daos/leaderboard_dao.dart';
 import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
@@ -1406,14 +1407,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onTap: go,
         );
       case 'store':
-        return _HomeTile(
-          tall: tall,
-          grown: grown,
+        final paid = context.select<PremiumCubit, bool>(
+          (c) => c.state.hasPaidSubscription,
+        );
+        // The store's plans arrive after Home is up, so the tile listens for
+        // them. A Pro sale turns it gold; it opens on the Pro tab anyway.
+        return StreamBuilder<void>(
           key: HomeWalkthrough.storeKey,
-          icon: LBIcon.coin,
-          title: l10n.lbHomeStore,
-          subtitle: l10n.lbHomeStoreSub,
-          onTap: go,
+          stream: PurchaseService().catalogChanges,
+          builder: (_, _) {
+            final store = PurchaseService();
+            final monthly = paid ? null : store.proSale(yearly: false);
+            final yearly = paid ? null : store.proSale(yearly: true);
+            final onSale = monthly != null || yearly != null;
+            // A sale on one plan names it: "Pro is 40% off" is only for both.
+            final saleText = !onSale
+                ? null
+                : monthly == yearly
+                ? l10n.lbHomeStoreSale(monthly!.percent)
+                : yearly != null
+                ? '${l10n.lbYearly}: ${l10n.storeSaleChip(yearly.percent)}'
+                : '${l10n.lbMonthly}: ${l10n.storeSaleChip(monthly!.percent)}';
+            return _HomeTile(
+              tall: tall,
+              grown: grown,
+              icon: LBIcon.coin,
+              title: l10n.lbHomeStore,
+              subtitle: saleText ?? l10n.lbHomeStoreSub,
+              kind: onSale ? LBBlockKind.gold : LBBlockKind.outline,
+              onTap: go,
+            );
+          },
         );
       default:
         // Power-ups: the free (rewarded) one for players who see ads, the

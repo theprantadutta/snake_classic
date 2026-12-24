@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter_inapp_purchase/flutter_inapp_purchase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
@@ -14,6 +14,7 @@ import 'ads/ad_service.dart';
 import 'analytics/analytics_facade.dart';
 import 'api_service.dart';
 import 'connectivity_service.dart';
+import 'purchases/pro_sale.dart';
 import 'purchases/product_ids.dart';
 import 'purchases/purchase_mapping.dart' as mapping;
 import 'purchases/purchase_mapping.dart' show OwnedSubscription, VerifyOutcome;
@@ -178,12 +179,26 @@ class PurchaseService {
     if (!_catalogController.isClosed) _catalogController.add(null);
   }
 
-  /// Fetch the store catalog again when it's missing: billing never
-  /// connected, or the product query failed (offline cold start). Cheap and
-  /// silent when prices are already loaded; never throws.
+  /// Prices older than this are fetched again. An app can stay in memory for
+  /// days; without this it would miss a sale starting, or keep showing the
+  /// sale price after it ended.
+  static const Duration catalogMaxAge = Duration(hours: 6);
+  DateTime? _catalogLoadedAt;
+
+  bool get _catalogFresh {
+    final at = _catalogLoadedAt;
+    if (at == null || _products.isEmpty) return false;
+    final age = DateTime.now().difference(at);
+    return !age.isNegative && age < catalogMaxAge;
+  }
+
+  /// Fetch the store catalog again when it's missing (billing never
+  /// connected, or an offline cold start) or older than [catalogMaxAge].
+  /// Cheap and silent when prices are fresh; never throws, and a failed
+  /// fetch keeps the prices already loaded.
   Future<void> refreshCatalog() async {
     if (!_isInitialized || _refreshingCatalog) return;
-    if (_isAvailable && _products.isNotEmpty) return;
+    if (_isAvailable && _catalogFresh) return;
     _refreshingCatalog = true;
     _emitCatalog();
     try {
@@ -313,6 +328,8 @@ class PurchaseService {
     try {
       AppLogger.info('Loading products...');
 
+      final country = _loadStoreCountry();
+
       // One-time products and subscriptions are separate store queries.
       final oneTime = await _iap.fetchProducts<Product>(
         skus: ProductIds.oneTimeProductIds,
@@ -332,8 +349,13 @@ class PurchaseService {
         AppLogger.warning('Products not found: $missing');
       }
 
+      // An empty answer never replaces prices that are already loaded.
+      if (loaded.isEmpty && _products.isNotEmpty) return;
+
       await _checkIntroEligibility(loaded);
+      await country;
       _products = loaded;
+      _catalogLoadedAt = DateTime.now();
       _queryProductError = null;
       _productsController.add(_products);
 
@@ -1125,6 +1147,43 @@ class PurchaseService {
         _introEligibleByGroup.remove(group);
         AppLogger.warning('Intro offer eligibility check failed: $e');
       }
+    }
+  }
+
+  /// The sale running right now on a Pro plan, from the store's own tag on
+  /// it, or null. Debug builds can fake one on both plans with
+  /// `--dart-define=LB_FAKE_PRO_SALE=<tag,tag>` (e.g. `sale-40-2701031500`);
+  /// prices stay the store's.
+  ProSale? proSale({required bool yearly}) {
+    const fake = String.fromEnvironment('LB_FAKE_PRO_SALE');
+    if (kDebugMode && fake.isNotEmpty) {
+      return ProSale.fromTags(fake.split(','), country: _storeCountry);
+    }
+    return ProSale.runningOn(
+      getProduct(
+        yearly
+            ? ProductIds.snakeClassicProYearly
+            : ProductIds.snakeClassicProMonthly,
+      ),
+      country: _storeCountry,
+    );
+  }
+
+  /// The player's Google Play country ("IN"), which decides the price they
+  /// get and so which sale is theirs. Null until the store has told us.
+  String? _storeCountry;
+
+  /// Before the products, so a sale is never shown for the wrong country. A
+  /// failure keeps the last known one. Android only: only sales use it.
+  Future<void> _loadStoreCountry() async {
+    if (!Platform.isAndroid) return;
+    try {
+      _storeCountry = await _iap.getStorefront().timeout(
+        const Duration(seconds: 3),
+      );
+      AppLogger.info('Play country: $_storeCountry');
+    } catch (e) {
+      AppLogger.warning('Play country lookup failed: $e');
     }
   }
 

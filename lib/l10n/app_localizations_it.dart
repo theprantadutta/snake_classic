@@ -7206,6 +7206,26 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String storeSaleTitle(int percent) {
+    return 'OFFERTA PRO: SCONTO $percent%';
+  }
+
+  @override
+  String storeSaleEnds(String date) {
+    return 'Termina: $date. Il piano si rinnova al prezzo scontato.';
+  }
+
+  @override
+  String storeSaleChip(int percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String lbHomeStoreSale(int percent) {
+    return 'Pro scontato del $percent%';
+  }
+
+  @override
   String storeSavePercent(int percent) {
     return 'RISPARMI $percent%';
   }

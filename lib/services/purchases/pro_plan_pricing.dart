@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/services/purchases/pro_sale.dart';
 
 /// What the Pro plan blocks show: each plan's price, its trial, and for the
 /// yearly plan its monthly equivalent and its saving against paying monthly.
@@ -15,6 +16,8 @@ class ProPlanPricing {
     this.yearlyTrialDays,
     this.yearlyPerMonth,
     this.yearlySavePercent,
+    this.monthlySale,
+    this.yearlySale,
   });
 
   /// The real base prices (STORE_SETUP.md), shown with "≈" only while the
@@ -37,6 +40,10 @@ class ProPlanPricing {
   /// Whole percent saved by paying yearly, rounded DOWN so the badge never
   /// overstates it; null below [minSavePercent] or when unknown.
   final int? yearlySavePercent;
+
+  /// The running sale each price above already includes, or null.
+  final ProSale? monthlySale;
+  final ProSale? yearlySale;
 
   String priceOf({required bool yearly}) => yearly ? yearlyPrice : monthlyPrice;
   int? trialOf({required bool yearly}) =>
@@ -62,6 +69,8 @@ class ProPlanPricing {
         ProductIds.snakeClassicProMonthly,
       ),
       yearlyTrialDays: store.getFreeTrialDays(ProductIds.snakeClassicProYearly),
+      monthlySale: store.proSale(yearly: false),
+      yearlySale: store.proSale(yearly: true),
       localeTag: localeTag,
     );
   }
@@ -78,6 +87,8 @@ class ProPlanPricing {
     ({double amount, String currency})? yearlyAmount,
     int? monthlyTrialDays,
     int? yearlyTrialDays,
+    ProSale? monthlySale,
+    ProSale? yearlySale,
     String? localeTag,
   }) {
     double? monthly;
@@ -128,6 +139,8 @@ class ProPlanPricing {
       yearlyTrialDays: yearlyTrialDays,
       yearlyPerMonth: perMonth,
       yearlySavePercent: save,
+      monthlySale: monthlySale,
+      yearlySale: yearlySale,
     );
   }
 

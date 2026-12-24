@@ -12589,6 +12589,30 @@ abstract class AppLocalizations {
   /// **'per year\n{perMonth}/month'**
   String lbPerYearPerMonth(String perMonth);
 
+  /// Strip over the Pro plans while a sale runs
+  ///
+  /// In en, this message translates to:
+  /// **'PRO SALE: {percent}% OFF'**
+  String storeSaleTitle(int percent);
+
+  /// Under storeSaleTitle: when the sale ends (date is e.g. 'Jan 3, 9:00 PM', local time) and that renewals keep the sale price
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}. Your plan renews at the sale price.'**
+  String storeSaleEnds(String date);
+
+  /// Small badge on each Pro plan during a sale; keep it very short
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% OFF'**
+  String storeSaleChip(int percent);
+
+  /// Subtitle of Home's Store tile during a Pro sale; about 22 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Pro is {percent}% off'**
+  String lbHomeStoreSale(int percent);
+
   /// Badge on the yearly plan: how much cheaper it is than 12 monthly payments, rounded down
   ///
   /// In en, this message translates to:

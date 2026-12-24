@@ -7155,6 +7155,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String storeSaleTitle(int percent) {
+    return 'تخفيض Pro: خصم $percent%';
+  }
+
+  @override
+  String storeSaleEnds(String date) {
+    return 'ينتهي $date. يتجدد اشتراكك بسعر التخفيض.';
+  }
+
+  @override
+  String storeSaleChip(int percent) {
+    return 'خصم $percent%';
+  }
+
+  @override
+  String lbHomeStoreSale(int percent) {
+    return 'خصم $percent% على Pro';
+  }
+
+  @override
   String storeSavePercent(int percent) {
     return 'وفّر $percent%';
   }

@@ -7198,6 +7198,26 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String storeSaleTitle(int percent) {
+    return 'PROMOÇÃO PRO: $percent% DE DESCONTO';
+  }
+
+  @override
+  String storeSaleEnds(String date) {
+    return 'Termina: $date. O plano renova pelo preço promocional.';
+  }
+
+  @override
+  String storeSaleChip(int percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String lbHomeStoreSale(int percent) {
+    return 'Pro com $percent% de desconto';
+  }
+
+  @override
   String storeSavePercent(int percent) {
     return 'ECONOMIZE $percent%';
   }

@@ -4556,6 +4556,14 @@
       "perMonth": {"type": "String"}
     }
   },
+  "storeSaleTitle": "PRO SALE: {percent}% OFF",
+  "@storeSaleTitle": {"description": "Strip over the Pro plans while a sale runs", "placeholders": {"percent": {"type": "int"}}},
+  "storeSaleEnds": "Ends {date}. Your plan renews at the sale price.",
+  "@storeSaleEnds": {"description": "Under storeSaleTitle: when the sale ends (date is e.g. 'Jan 3, 9:00 PM', local time) and that renewals keep the sale price", "placeholders": {"date": {"type": "String"}}},
+  "storeSaleChip": "{percent}% OFF",
+  "@storeSaleChip": {"description": "Small badge on each Pro plan during a sale; keep it very short", "placeholders": {"percent": {"type": "int"}}},
+  "lbHomeStoreSale": "Pro is {percent}% off",
+  "@lbHomeStoreSale": {"description": "Subtitle of Home's Store tile during a Pro sale; about 22 characters", "placeholders": {"percent": {"type": "int"}}},
   "storeSavePercent": "SAVE {percent}%",
   "@storeSavePercent": {
     "description": "Badge on the yearly plan: how much cheaper it is than 12 monthly payments, rounded down",

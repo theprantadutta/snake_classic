@@ -449,6 +449,14 @@ Nothing below could be checked on Windows. Do every step, in order, and record r
 7. **Ship:** `./tools/release_ios.sh` (uploads Sentry symbols), upload that same IPA with Transporter.
 8. **After a week:** AdMob → Reports → Mediation, filter iOS: Unity and Liftoff should show requests and some wins. Zero requests means a mapping or adapter problem; recheck step 5.
 
+### Pro sales (Android, Dec 2026) (LOAD-BEARING)
+**`docs/PRO_SALES.md` is the runbook: steps, tag format, normal and sale prices, the 2027 calendar and results. Read it before starting or ending a sale.**
+- A sale is run from Play Console alone, no release or backend change: a lower base plan price plus a tag on the base plan (`sale-40-2701031500` = everyone, `in-40-...` = India only, `mx-0-...` = not Mexico).
+- `ProSale` (`lib/services/purchases/pro_sale.dart`) reads the tags; the player's country is Play's own (`getStorefront`). The app then shows a gold strip and "40% OFF" badges on the Pro tab and Pro screen, and a gold Store tile on Home, until the end time in the tag.
+- Prices older than 6 hours are fetched again on resume and when the Store opens (`catalogMaxAge`).
+- **Owner's rule:** if the New Year sale (Dec 28, 2026 to Jan 3, 2027) brings no new subscribers, no more sales.
+- Check it without a sale: debug build with `--dart-define=LB_FAKE_PRO_SALE=sale-40-2701031500` (commas between several tags; prices stay the store's).
+
 ### Remove Ads (one-time purchase, Dec 2026) (LOAD-BEARING)
 Owner approved 2026-12-11 after a 3★ review asked for a one-time way to drop ads instead of a subscription.
 - **Price and value:** $2.99 base. Even the most loyal players (10+ active days a month) earned only ~$0.12 a month in ads, so one purchase covers about two years of their ad revenue.
