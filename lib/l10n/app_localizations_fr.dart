@@ -7383,6 +7383,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mahjong solitaire : associe les tuiles, vide le plateau';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Tri d\'oiseaux tout doux : chaque volée enrichit la chanson';
+
+  @override
   String get updatePlayOfferBody =>
       'Une nouvelle version de Snake Classic est prête. La mise à jour prend environ une minute et le jeu redémarre tout seul à la fin.';
 

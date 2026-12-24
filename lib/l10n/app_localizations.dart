@@ -12841,6 +12841,12 @@ abstract class AppLocalizations {
   /// **'Mahjong solitaire: match tiles, clear the board'**
   String get moreGamesJadewell;
 
+  /// No description provided for @moreGamesFeatherwell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy bird sort puzzle: every flock adds to the song'**
+  String get moreGamesFeatherwell;
+
   /// No description provided for @updatePlayOfferBody.
   ///
   /// In en, this message translates to:

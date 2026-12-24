@@ -7283,6 +7283,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mahjong solitaire: match tiles, clear the board';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Cozy bird sort puzzle: every flock adds to the song';
+
+  @override
   String get updatePlayOfferBody =>
       'A new version of Snake Classic is ready. Updating takes about a minute, and the game restarts by itself when it\'s done.';
 

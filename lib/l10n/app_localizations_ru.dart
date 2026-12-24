@@ -7338,6 +7338,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreGamesJadewell => 'Маджонг-пасьянс: собирай пары, очищай поле';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Уютная сортировка птиц: каждая стайка дополняет песню';
+
+  @override
   String get updatePlayOfferBody =>
       'Готова новая версия Snake Classic. Обновление займёт около минуты, а игра сама перезапустится по завершении.';
 

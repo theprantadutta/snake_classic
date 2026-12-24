@@ -61,6 +61,7 @@ class MoreGamesList extends StatelessWidget {
           MoreGameCard(
             game: game,
             url: game.urlFor(p, isWeb: isWeb)!,
+            iconAsset: game.iconFor(p),
             description: moreGameDescription(l10n, game.id),
           ),
         ],
@@ -77,6 +78,7 @@ String? moreGameDescription(AppLocalizations l10n, String id) => switch (id) {
   'screw_out' => l10n.moreGamesScrewOut,
   'gridwell' => l10n.moreGamesGridwell,
   'jadewell' => l10n.moreGamesJadewell,
+  'featherwell' => l10n.moreGamesFeatherwell,
   _ => null,
 };
 
@@ -85,11 +87,13 @@ class MoreGameCard extends StatefulWidget {
     super.key,
     required this.game,
     required this.url,
+    required this.iconAsset,
     required this.description,
   });
 
   final PromotedGame game;
   final String url;
+  final String iconAsset;
   final String? description;
 
   @override
@@ -140,7 +144,7 @@ class _MoreGameCardState extends State<MoreGameCard> {
           ClipRRect(
             borderRadius: BorderRadius.circular(icon * .22),
             child: Image.asset(
-              widget.game.iconAsset,
+              widget.iconAsset,
               width: icon,
               height: icon,
               filterQuality: FilterQuality.medium,

@@ -23,10 +23,8 @@ class MoreGamesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final games = CrossPromo.forPlatform(
-      platform ?? defaultTargetPlatform,
-      isWeb: isWeb,
-    );
+    final p = platform ?? defaultTargetPlatform;
+    final games = CrossPromo.forPlatform(p, isWeb: isWeb);
     if (games.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     return SettingsSection(
@@ -38,7 +36,7 @@ class MoreGamesSection extends StatelessWidget {
           leading: ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: Image.asset(
-              games.first.iconAsset,
+              games.first.iconFor(p),
               width: 28,
               height: 28,
               filterQuality: FilterQuality.medium,

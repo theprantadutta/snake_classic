@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,16 +31,36 @@ void main() {
         'screw_out',
         'gridwell',
         'jadewell',
+        'featherwell',
       ]);
     });
 
-    test('a game shows only where it is live', () {
-      List<String> ids(TargetPlatform p) =>
-          [for (final g in CrossPromo.forPlatform(p, isWeb: false)) g.id];
-      expect(ids(TargetPlatform.android), isNot(contains('jadewell')));
-      expect(ids(TargetPlatform.iOS), isNot(contains('screw_out')));
-      expect(ids(TargetPlatform.android), hasLength(5));
-      expect(ids(TargetPlatform.iOS), hasLength(5));
+    test('a game shows only where it has a store link', () {
+      const playOnly = PromotedGame(
+        id: 'x',
+        name: 'X',
+        iconAsset: 'x.png',
+        androidUrl: 'https://play.google.com/store/apps/details?id=x',
+      );
+      expect(playOnly.urlFor(TargetPlatform.android, isWeb: false), isNotNull);
+      expect(playOnly.urlFor(TargetPlatform.iOS, isWeb: false), isNull);
+      // All seven are live on both stores (checked 2026-12-24).
+      for (final p in [TargetPlatform.android, TargetPlatform.iOS]) {
+        expect(CrossPromo.forPlatform(p, isWeb: false), hasLength(7));
+      }
+    });
+
+    testWidgets('every icon is bundled, and each store shows its own',
+        (tester) async {
+      for (final g in CrossPromo.games) {
+        for (final p in [TargetPlatform.android, TargetPlatform.iOS]) {
+          final data = await rootBundle.load(g.iconFor(p));
+          expect(data.lengthInBytes, greaterThan(0), reason: g.id);
+        }
+      }
+      final cosmo = CrossPromo.games.first;
+      expect(cosmo.iconFor(TargetPlatform.android), cosmo.iconAsset);
+      expect(cosmo.iconFor(TargetPlatform.iOS), cosmo.iosIconAsset);
     });
 
     test('each platform links to its own store, with attribution', () {
@@ -91,7 +112,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('MORE GAMES'), findsOneWidget);
       expect(
-        find.text('Cosmo Strike, Sunstone, Pourfect, Screw Out, Gridwell'),
+        find.text('Cosmo Strike, Sunstone, Pourfect, Screw Out, Gridwell, '
+            'Jadewell, Featherwell'),
         findsOneWidget,
       );
     });
@@ -104,10 +126,7 @@ void main() {
       expect(find.text('MORE GAMES'), findsNothing);
     });
 
-    for (final (platform, missing) in [
-      (TargetPlatform.android, 'JADEWELL'),
-      (TargetPlatform.iOS, 'SCREW OUT'),
-    ]) {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
       testWidgets('screen on ${platform.name}: a card per live game, each '
           'logged as shown', (tester) async {
         tester.view.physicalSize = const Size(1080, 3200);
@@ -118,16 +137,18 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.byType(MoreGameCard), findsNWidgets(5));
+        expect(find.byType(MoreGameCard), findsNWidgets(7));
         expect(find.text('COSMO STRIKE'), findsOneWidget);
         expect(find.text('Arcade space shooter with boss battles'),
             findsOneWidget);
-        expect(find.text(missing), findsNothing);
+        for (final name in ['JADEWELL', 'SCREW OUT', 'FEATHERWELL']) {
+          expect(find.text(name), findsOneWidget);
+        }
         final shown = [
           for (final e in facade.events)
             if (e.$2['stage'] == 'shown') e.$2['game'],
         ];
-        expect(shown, hasLength(5));
+        expect(shown, hasLength(7));
       });
     }
   });

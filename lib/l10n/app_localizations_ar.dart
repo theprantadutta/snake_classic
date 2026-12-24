@@ -7303,6 +7303,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreGamesJadewell => 'ماهجونغ سوليتير: طابق البلاطات ونظّف اللوحة';
 
   @override
+  String get moreGamesFeatherwell =>
+      'لغز هادئ لترتيب الطيور: كل سرب يضيف لحنًا للأغنية';
+
+  @override
   String get updatePlayOfferBody =>
       'إصدار جديد من Snake Classic جاهز. يستغرق التحديث نحو دقيقة، وتُعاد اللعبة تلقائيًا عند انتهائه.';
 

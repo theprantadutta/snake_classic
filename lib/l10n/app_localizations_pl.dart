@@ -7350,6 +7350,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Mahjong pasjans: łącz kafelki, oczyść planszę';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Przytulne sortowanie ptaków: każde stadko wzbogaca piosenkę';
+
+  @override
   String get updatePlayOfferBody =>
       'Nowa wersja Snake Classic jest gotowa. Aktualizacja trwa około minuty, a gra sama uruchomi się ponownie po jej zakończeniu.';
 

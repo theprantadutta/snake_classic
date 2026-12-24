@@ -7278,6 +7278,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'माहजोंग सॉलिटेयर: टाइल मिलाओ, बोर्ड साफ़ करो';
 
   @override
+  String get moreGamesFeatherwell =>
+      'सुकून भरा बर्ड सॉर्ट पज़ल: हर झुंड गाने में नया साज़ जोड़े';
+
+  @override
   String get updatePlayOfferBody =>
       'Snake Classic का नया वर्ज़न तैयार है। अपडेट में लगभग एक मिनट लगता है, और पूरा होने पर गेम अपने आप फिर से शुरू हो जाता है।';
 

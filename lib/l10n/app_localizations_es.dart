@@ -7362,6 +7362,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mahjong solitario: une fichas y despeja el tablero';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Ordena pájaros con calma: cada bandada suma a la canción';
+
+  @override
   String get updatePlayOfferBody =>
       'Hay una nueva versión de Snake Classic. Actualizar tarda alrededor de un minuto y el juego se reinicia solo al terminar.';
 

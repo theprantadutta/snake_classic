@@ -7358,6 +7358,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mahjong solitario: abbina le tessere, svuota il tavolo';
 
   @override
+  String get moreGamesFeatherwell =>
+      'Ordina gli uccelli in relax: ogni stormo arricchisce la canzone';
+
+  @override
   String get updatePlayOfferBody =>
       'È pronta una nuova versione di Snake Classic. L\'aggiornamento richiede circa un minuto e il gioco si riavvia da solo al termine.';
 

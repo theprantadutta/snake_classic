@@ -18,6 +18,7 @@ class PromotedGame {
     required this.id,
     required this.name,
     required this.iconAsset,
+    this.iosIconAsset,
     this.androidUrl,
     this.iosUrl,
   });
@@ -28,6 +29,13 @@ class PromotedGame {
   /// The store listing's name. Not translated.
   final String name;
   final String iconAsset;
+
+  /// The App Store icon, only when it differs from the Google Play one.
+  final String? iosIconAsset;
+
+  /// The icon of [platform]'s store listing.
+  String iconFor(TargetPlatform platform) =>
+      platform == TargetPlatform.iOS ? iosIconAsset ?? iconAsset : iconAsset;
 
   /// Google Play listing, with a referrer so installs are attributable in
   /// Play Console (Acquisition → by referrer / utm_source).
@@ -52,14 +60,15 @@ class PromotedGame {
 abstract final class CrossPromo {
   /// The owner's other GAMES (not the productivity apps), in display order:
   /// action first, then puzzles. Owner, 2026-11-23. A game shows only on
-  /// the store where it is live: Screw Out is Play-only and Jadewell
-  /// App Store-only for now; add the missing link when it launches there.
+  /// the store where it is live; all seven were live on both stores on
+  /// 2026-12-24.
   /// Cosmo Strike spec: cosmo-strike repo, marketing/cross-promo/MORE_GAMES_SPEC.md.
   static const List<PromotedGame> games = [
     PromotedGame(
       id: 'cosmo_strike',
       name: 'Cosmo Strike',
       iconAsset: 'assets/images/cross_promo/cosmo_strike.png',
+      iosIconAsset: 'assets/images/cross_promo/cosmo_strike_ios.png',
       androidUrl: '$_play=com.pranta.cosmostrike$_playRef',
       iosUrl: '$_appStore/id6824382793$_appStoreRef',
     ),
@@ -81,7 +90,9 @@ abstract final class CrossPromo {
       id: 'screw_out',
       name: 'Screw Out',
       iconAsset: 'assets/images/cross_promo/screw_out.png',
+      iosIconAsset: 'assets/images/cross_promo/screw_out_ios.png',
       androidUrl: '$_play=com.pranta.screwout$_playRef',
+      iosUrl: '$_appStore/id6825659147$_appStoreRef',
     ),
     PromotedGame(
       id: 'gridwell',
@@ -94,7 +105,15 @@ abstract final class CrossPromo {
       id: 'jadewell',
       name: 'Jadewell',
       iconAsset: 'assets/images/cross_promo/jadewell.png',
+      androidUrl: '$_play=com.pranta.jadewell$_playRef',
       iosUrl: '$_appStore/id6837629101$_appStoreRef',
+    ),
+    PromotedGame(
+      id: 'featherwell',
+      name: 'Featherwell',
+      iconAsset: 'assets/images/cross_promo/featherwell.png',
+      androidUrl: '$_play=com.pranta.featherwell$_playRef',
+      iosUrl: '$_appStore/id6844372274$_appStoreRef',
     ),
   ];
 
