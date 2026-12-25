@@ -5,23 +5,25 @@
      number to it only guarantees the name goes stale at the next bump.
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
-Paste-ready "What's new" for Play Console. Written for **Android 9.4.0+102**
-(2026-12-24). 9.3.0 is live on both stores (Android 100, iOS 101); its notes
-are in `release_notes_9.3.0.md`.
+Paste-ready "What's new" for Play Console. Written for **Android 9.5.0+103**
+(2026-12-25). 9.4.0+102 is live on Play; its notes are in
+`release_notes_9.4.0.md`. iOS is on 9.3.0 (101).
 
-What 9.4.0 changes over 9.3.0 for **Android players**:
+What 9.5.0 changes over 9.4.0 for **Android players** (details in
+`docs/FEATURES_PLAN_2026-12.md`, "Gameplay round"):
 
-- Faster reopening; the loading screen is drawn before the bootstrap.
-- Home coin count no longer clipped with larger system text.
-- The splash logo fades out when Home is ready first.
-- Not advertised: Pro sale label (docs/PRO_SALES.md; it must be live before
-  Dec 28), More Games now lists 7 games.
+- Every pickup shows what it did (diet berry shrinks the snake segment by
+  segment, and so on), with a one-line hint the first 3 times.
+- First power-up after about 12 seconds; every level-up drops one.
+- Speed Boost pays double points.
+- Softer walls in a new player's first 5 games.
+- Not advertised: mode suggestion on game over after some Classic runs.
 
 Never mention ads, prices, any other game, or anything iOS-only here. Every
 Play block fits the 500-character limit.
 
-**Status:** pubspec `9.4.0+102`. Sale label checked on the A24 + Tab A9+ on
-2026-12-24.
+**Status:** pubspec `9.5.0+103`. Gameplay round checked by hand on the A24 +
+Tab A9+ on 2026-12-25.
 
 ---
 
@@ -29,85 +31,97 @@ Play block fits the 500-character limit.
 
 ```
 <en-US>
-Snake Classic 9.4: quicker to open.
+Snake Classic 9.5: power-ups you can understand.
 
-• The game comes back faster when you reopen it.
-• Your coins always show in full, even with large text.
-• A smoother opening screen.
+• Every pickup now shows what it did. Eat a blue berry and watch your snake shrink.
+• Your first power-up comes sooner, and each new level brings another.
+• Speed Boost now pays double points.
+• Walls are more forgiving in your first games.
 </en-US>
 <ar>
-Snake Classic 9.4: يفتح أسرع.
+Snake Classic 9.5: قوى خاصة سهلة الفهم.
 
-• تعود اللعبة أسرع عندما تفتحها من جديد.
-• عدد عملاتك يظهر كاملاً دائمًا، حتى مع النص الكبير.
-• شاشة افتتاح أكثر سلاسة.
+• كل عنصر تلتقطه يوضح الآن ما فعله. كُل التوتة الزرقاء وشاهد ثعبانك يقصر.
+• أول قوة خاصة تظهر أسرع، وكل مستوى جديد يجلب واحدة أخرى.
+• تعزيز السرعة يمنحك الآن نقاطًا مضاعفة.
+• الجدران أكثر تسامحًا في ألعابك الأولى.
 </ar>
 <es-419>
-Snake Classic 9.4: abre más rápido.
+Snake Classic 9.5: potenciadores fáciles de entender.
 
-• El juego vuelve más rápido cuando lo abres de nuevo.
-• Tus monedas siempre se ven completas, incluso con texto grande.
-• Una pantalla de inicio más fluida.
+• Cada objeto ahora muestra lo que hizo. Come una baya azul y mira cómo se acorta tu serpiente.
+• El primer potenciador llega antes, y cada nivel nuevo trae otro.
+• El impulso de velocidad ahora da el doble de puntos.
+• Las paredes perdonan más en tus primeras partidas.
 </es-419>
 <es-ES>
-Snake Classic 9.4: abre más rápido.
+Snake Classic 9.5: potenciadores fáciles de entender.
 
-• El juego vuelve más rápido cuando lo abres de nuevo.
-• Tus monedas siempre se ven completas, incluso con texto grande.
-• Una pantalla de inicio más fluida.
+• Cada objeto ahora muestra lo que ha hecho. Come una baya azul y mira cómo se acorta tu serpiente.
+• El primer potenciador llega antes, y cada nivel nuevo trae otro.
+• El impulso de velocidad ahora da el doble de puntos.
+• Las paredes perdonan más en tus primeras partidas.
 </es-ES>
 <fr-FR>
-Snake Classic 9.4 : une ouverture plus rapide.
+Snake Classic 9.5 : des bonus faciles à comprendre.
 
-• Le jeu revient plus vite quand vous le rouvrez.
-• Vos pièces s’affichent toujours en entier, même avec un grand texte.
-• Un écran d’ouverture plus fluide.
+• Chaque objet montre maintenant son effet. Mangez une baie bleue et regardez votre serpent raccourcir.
+• Le premier bonus arrive plus tôt, et chaque nouveau niveau en apporte un autre.
+• Le boost de vitesse rapporte maintenant le double de points.
+• Les murs pardonnent plus lors de vos premières parties.
 </fr-FR>
 <hi-IN>
-Snake Classic 9.4: अब जल्दी खुलता है।
+Snake Classic 9.5: पावर-अप अब समझना आसान।
 
-• गेम दोबारा खोलने पर जल्दी वापस आता है।
-• बड़े टेक्स्ट में भी आपके सिक्के पूरे दिखते हैं।
-• शुरुआती स्क्रीन अब ज़्यादा स्मूद।
+• हर चीज़ अब दिखाती है कि उसने क्या किया। नीली बेरी खाएँ और अपने साँप को छोटा होते देखें।
+• पहला पावर-अप जल्दी मिलता है, और हर नए लेवल पर एक और।
+• स्पीड बूस्ट अब दोगुने पॉइंट देता है।
+• शुरुआती गेम में दीवारें अब थोड़ी आसान हैं।
 </hi-IN>
 <it-IT>
-Snake Classic 9.4: si apre più in fretta.
+Snake Classic 9.5: potenziamenti facili da capire.
 
-• Il gioco torna più in fretta quando lo riapri.
-• Le tue monete si vedono sempre per intero, anche con il testo grande.
-• Una schermata iniziale più fluida.
+• Ogni oggetto ora mostra cosa ha fatto. Mangia una bacca blu e guarda il serpente accorciarsi.
+• Il primo potenziamento arriva prima, e ogni nuovo livello ne porta un altro.
+• Lo scatto di velocità ora vale il doppio dei punti.
+• I muri perdonano di più nelle prime partite.
 </it-IT>
 <pl-PL>
-Snake Classic 9.4: szybciej się otwiera.
+Snake Classic 9.5: ulepszenia, które łatwo zrozumieć.
 
-• Gra wraca szybciej, gdy otwierasz ją ponownie.
-• Liczba monet jest zawsze widoczna w całości, nawet przy dużym tekście.
-• Płynniejszy ekran startowy.
+• Każda zdobycz pokazuje teraz, co zrobiła. Zjedz niebieską jagodę i patrz, jak wąż się skraca.
+• Pierwsze ulepszenie pojawia się szybciej, a każdy nowy poziom daje kolejne.
+• Przyspieszenie daje teraz podwójne punkty.
+• Ściany wybaczają więcej w pierwszych grach.
 </pl-PL>
 <pt-BR>
-Snake Classic 9.4: abre mais rápido.
+Snake Classic 9.5: poderes fáceis de entender.
 
-• O jogo volta mais rápido quando você o reabre.
-• Suas moedas aparecem sempre por inteiro, mesmo com texto grande.
-• Uma tela de abertura mais fluida.
+• Cada item agora mostra o que fez. Coma uma frutinha azul e veja sua cobra encolher.
+• O primeiro poder chega mais cedo, e cada novo nível traz outro.
+• O impulso de velocidade agora vale o dobro de pontos.
+• As paredes perdoam mais nas suas primeiras partidas.
 </pt-BR>
 <ru-RU>
-Snake Classic 9.4: открывается быстрее.
+Snake Classic 9.5: понятные бонусы.
 
-• Игра быстрее возвращается, когда вы открываете её снова.
-• Число монет всегда видно целиком, даже с крупным текстом.
-• Более плавный стартовый экран.
+• Каждый предмет теперь показывает, что он сделал. Съешьте синюю ягоду и смотрите, как змейка укорачивается.
+• Первый бонус появляется раньше, а каждый новый уровень приносит ещё один.
+• Ускорение теперь даёт двойные очки.
+• Стены прощают больше в первых играх.
 </ru-RU>
 <tr-TR>
-Snake Classic 9.4: daha hızlı açılıyor.
+Snake Classic 9.5: anlaşılması kolay güçler.
 
-• Oyunu yeniden açtığında daha hızlı geri geliyor.
-• Büyük yazıda bile altınların tam görünüyor.
-• Daha akıcı bir açılış ekranı.
+• Aldığın her şey artık ne yaptığını gösteriyor. Mavi meyveyi ye ve yılanının kısalmasını izle.
+• İlk güç daha erken geliyor ve her yeni seviye bir tane daha getiriyor.
+• Hız takviyesi artık iki kat puan veriyor.
+• İlk oyunlarında duvarlar daha bağışlayıcı.
 </tr-TR>
 ```
 
 ## App Store Connect (iOS)
 
 9.3.0 (101) is live. The next iOS build needs the startup check on a real
-iPhone first (CLAUDE.md, macOS notes). The sale label never shows on iOS.
+iPhone first (CLAUDE.md, macOS notes). It will also carry the gameplay round
+above, so these blocks can be reused there; the sale label never shows on iOS.
