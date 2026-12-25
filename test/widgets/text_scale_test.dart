@@ -228,14 +228,24 @@ Widget _allReadouts(Locale locale) => Scaffold(
             if (type != PowerUpType.rewind)
               for (final seconds in [8, 3])
                 for (final rewind in [false, true])
-                  LBGameInfoRow(
-                    gameState: playingState(length: 128).copyWith(
-                      rewindReady: rewind,
-                      activePowerUps: [
-                        ActivePowerUp(type: type, duration: Duration(seconds: seconds)),
-                      ],
+                  // Phone strip, then the narrow tablet-landscape column.
+                  for (final stacked in [false, true])
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SizedBox(
+                        width: stacked ? 230 : null,
+                        child: LBGameInfoRow(
+                          stacked: stacked,
+                          horizontalPadding: stacked ? 0 : null,
+                          gameState: playingState(length: 128).copyWith(
+                            rewindReady: rewind,
+                            activePowerUps: [
+                              ActivePowerUp(type: type, duration: Duration(seconds: seconds)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
         ],
       ),
     ),
@@ -245,7 +255,7 @@ Widget _allReadouts(Locale locale) => Scaffold(
 void main() {
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('power-up readouts fit in $locale at 1.6x', (tester) async {
-      await _pumpAt(tester, const Size(360, 1600), _allReadouts(locale));
+      await _pumpAt(tester, const Size(360, 3200), _allReadouts(locale));
       expect(tester.takeException(), isNull);
     });
   }
