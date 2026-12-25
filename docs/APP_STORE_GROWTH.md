@@ -9,6 +9,26 @@ App: **Snake Classic: Retro Arcade**, Apple ID **6779621362**, bundle
 
 ---
 
+## 0. Check of 2026-12-25 (read this first)
+
+- **The Analytics Overview tiles cover about 90 days**, even with `dateSpec=d30`
+  in the URL. The "30 days" figures of 2026-11-24 and 2026-12-15 below (279 and
+  262 downloads) are really ~90 days. Use Analytics → Metrics and check the
+  date range shown on the page.
+- **True 30 days (Nov 24 – Dec 23):** 84 first-time downloads (81 in the 30 days
+  before), 8,321 impressions (11,182), 213 product page views. 64 of the 84 came
+  from App Store search. Top: Mexico 12, Brazil 9, US 8. Still 0 ratings.
+- **Product page test:** original 1.14% (761 unique impressions), Treatment A
+  1.46% (716), confidence 0%. No winner; keep it running.
+- **Search positions (iTunes search API, Dec 25; approximate):** "snake classic"
+  US #6, BR #12, MX #12; "classic snake" US #24; "la viborita" MX #30; "jogo da
+  cobrinha" BR #70; "snake" / "snake game" not in the top ~190 in US and BR.
+- **Keywords:** pt-BR and es-MX get new lists with 9.5.0 (`cobrinha`,
+  `viborita`), see `store_listings/ios_metadata.md`. Check the positions again
+  about 3 weeks after 9.5.0 is live.
+- **Apple Ads:** Apple's list of countries where advertisers may live does not
+  include Bangladesh (ads.apple.com/app-store/countries-and-regions, read Dec 25).
+
 ## 1. Where iOS stands (2026-11-24)
 
 - **iOS 8.1.0 (build 87) is live** (Ready for Distribution, approved

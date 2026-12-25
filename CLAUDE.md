@@ -197,6 +197,11 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 
 **What's New for App Store Connect:** the 9.5.0 Play blocks in `store_listings/release_notes.md` per locale (en-US, ar, es-MX ← es-419, fr-FR, hi, it, pl, pt-BR, ru, tr); nothing in them is Android-only. You can add the "coins always show in full" bullet from `store_listings/release_notes_9.4.0.md`. Don't claim "comes back faster when you reopen it": that part is Android only.
 
+**New keywords for this version (owner OK, 2026-12-25):** keywords can only change with a new version, so set these in ASC version 9.5.0 before submitting. First compare each with what is live in ASC: if the live list differs from the "Before" line in `store_listings/ios_metadata.md`, or the app name / subtitle already has the added words, tell the owner instead of overwriting.
+- pt-BR: `cobrinha,antigo,serpente,retro,classico,offline,multijogador,torneio,1v1,pixel,casual,rapido,anos90`
+- es-MX: `viborita,culebrita,culebra,clasico,retro,offline,sin,internet,torneo,1v1,pixel,casual,gratis,antiguo`
+- Leave the iPhone screenshots alone: the product page test "Painted themes vs classic green" is still running (no result yet on 2026-12-25; its 90 days end about Feb 22, 2027).
+
 **When done:** mark this section and the startup section done, commit, push. No co-author lines and no Claude/model names in commits.
 
 #### macOS session: READ FIRST — check the new startup on an iPhone (written 2026-12-22, Windows) — TO DO BEFORE THE NEXT IPA

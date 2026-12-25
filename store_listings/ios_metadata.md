@@ -126,9 +126,11 @@ io,serpent,offline,1v1,duel,tournament,leaderboard,neon,pixel,casual,reflex,skil
 | Subtitle | `Minhoca Arcade Online Grátis` | 28/30 |
 
 ```
-serpente,verme,retro,classico,offline,multijogador,torneio,1v1,pixel,neon,casual,rapido,anos90,comer
+cobrinha,antigo,serpente,retro,classico,offline,multijogador,torneio,1v1,pixel,casual,rapido,anos90
 ```
-100/100
+99/100. Changed 2026-12-25 for iOS 9.5.0: added `cobrinha` (the everyday name; we were #70 for
+"jogo da cobrinha") and `antigo`, dropped `verme`, `neon`, `comer`.
+Before: `serpente,verme,retro,classico,offline,multijogador,torneio,1v1,pixel,neon,casual,rapido,anos90,comer`
 
 ## es-MX — Spanish (Mexico)  ★ #4 users
 Also indexed for the US storefront, but spend it on real Spanish — see `ios_aso.md`.
@@ -140,9 +142,11 @@ Also indexed for the US storefront, but spend it on real Spanish — see `ios_as
 | Subtitle | `Serpiente Arcade Multijugador` | 29/30 |
 
 ```
-culebra,gusano,clasico,retro,offline,sin,internet,torneo,1v1,pixel,neon,casual,gratis,anos90,comer
+viborita,culebrita,culebra,clasico,retro,offline,sin,internet,torneo,1v1,pixel,casual,gratis,antiguo
 ```
-98/100
+100/100. Changed 2026-12-25 for iOS 9.5.0: added `viborita` (we were #30 for "la viborita"),
+`culebrita`, `antiguo`, dropped `gusano`, `neon`, `anos90`, `comer`.
+Before: `culebra,gusano,clasico,retro,offline,sin,internet,torneo,1v1,pixel,neon,casual,gratis,anos90,comer`
 
 ## pl — Polish  ★ best engagement (18m 22s), 10% of revenue
 
