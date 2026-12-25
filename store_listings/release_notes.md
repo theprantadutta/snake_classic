@@ -5,8 +5,9 @@
      number to it only guarantees the name goes stale at the next bump.
      A release that actually shipped is archived as release_notes_<v>.md. -->
 
-Paste-ready "What's new" for Play Console. Written for **Android 9.5.0+103**
-(2026-12-25). 9.4.0+102 is live on Play; its notes are in
+Paste-ready "What's new" for Play Console. Written for **Android 9.5.1+105**
+(2026-12-25). 9.5.0+103 was sent for Play review earlier the same day; 9.5.1 is
+the same release plus one fix, so the 9.5 text below is reused. 9.4.0+102 was live before it; its notes are in
 `release_notes_9.4.0.md`. iOS is on 9.3.0 (101).
 
 What 9.5.0 changes over 9.4.0 for **Android players** (details in
@@ -18,11 +19,13 @@ What 9.5.0 changes over 9.4.0 for **Android players** (details in
 - Speed Boost pays double points.
 - Softer walls in a new player's first 5 games.
 - Not advertised: mode suggestion on game over after some Classic runs.
+- 9.5.1: power-up labels in the game strip shrink to fit in long languages with
+  large text (made on macOS).
 
 Never mention ads, prices, any other game, or anything iOS-only here. Every
 Play block fits the 500-character limit.
 
-**Status:** pubspec `9.5.0+103`. Gameplay round checked by hand on the A24 +
+**Status:** pubspec `9.5.1+105` (104 is the iOS build). Gameplay round checked by hand on the A24 +
 Tab A9+ on 2026-12-25.
 
 ---
