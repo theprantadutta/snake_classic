@@ -122,6 +122,6 @@ Snake Classic 9.5: anlaşılması kolay güçler.
 
 ## App Store Connect (iOS)
 
-9.3.0 (101) is live. The next iOS build needs the startup check on a real
-iPhone first (CLAUDE.md, macOS notes). It will also carry the gameplay round
-above, so these blocks can be reused there; the sale label never shows on iOS.
+9.3.0 (101) is live. The next iOS build is 9.5.0: steps, checks and which of
+these blocks to use are in CLAUDE.md, "macOS session: READ FIRST — ship iOS
+9.5.0". The sale label never shows on iOS.

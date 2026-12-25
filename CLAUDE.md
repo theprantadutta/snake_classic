@@ -174,6 +174,31 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
+#### macOS session: READ FIRST — ship iOS 9.5.0 (written 2026-12-25, Windows) — TO DO, when the owner asks for it
+**State on 2026-12-25:** Android **9.5.0+103** (commit `dc54251`) was submitted for Play production review (full rollout); Android 9.4.0+102 is live. iOS is live on **9.3.0 (101)**, so the next IPA carries everything from Android 9.4.0 and 9.5.0. **Ask the owner before building, before the upload and before submitting for review.**
+
+**Build**
+1. `git pull`, `dart run build_runner build --delete-conflicting-outputs`, `flutter clean`, then `flutter pub get --enforce-lockfile` (Flutter 3.50.3, as on Windows).
+2. Build number 103 is Android's. Use the next free one: check pubspec on master first, then bump only the build number (`9.5.0+103` → `9.5.0+104`), commit and push. Android then continues from the number after that.
+3. `./tools/release_ios.sh` (IPA + Sentry symbols), after the checks below.
+
+**What is new for iOS since 9.3.0 (shared Dart)**
+- Gameplay round (`docs/FEATURES_PLAN_2026-12.md`, "Gameplay round"): pickups show what they did, one-line hints under the board (3 times each), first power-up at ~12 s, a power-up at each level-up, Speed Boost pays 2x, softer walls in the first 5 games, a mode suggestion on game over. New sound `assets/audio/lb/sfx/eat_berry.wav`.
+- Startup rework: see the next section, its iPhone check is still open.
+- Home coin count no longer clipped with larger text. More Games lists 7 games, all live on the App Store on 2026-12-24 (Screw Out has its own iOS icon).
+- Pro sale label: Android only, nothing should show on iOS.
+
+**Simulator checks (iPhone SE, a big iPhone, iPad portrait + landscape), Classic theme**
+1. The startup checks in the next section.
+2. Pickups: debug build with `--dart-define=LB_POWERUP_CYCLE=true` brings every power-up in turn. The hint line must be readable in full on the SE and in iPad landscape (there the length / speed readouts sit on their own line), also in a long language such as French or Polish.
+3. Diet berry: the lost segments turn blue and shrink away one by one, and the berry sound plays.
+4. Game over after the 5th or 6th Classic run: the mode suggestion takes the NEXT UP card's place and nothing is pushed off screen.
+5. Store → Pro shows no sale strip or "40% OFF" badge.
+
+**What's New for App Store Connect:** the 9.5.0 Play blocks in `store_listings/release_notes.md` per locale (en-US, ar, es-MX ← es-419, fr-FR, hi, it, pl, pt-BR, ru, tr); nothing in them is Android-only. You can add the "coins always show in full" bullet from `store_listings/release_notes_9.4.0.md`. Don't claim "comes back faster when you reopen it": that part is Android only.
+
+**When done:** mark this section and the startup section done, commit, push. No co-author lines and no Claude/model names in commits.
+
 #### macOS session: READ FIRST — check the new startup on an iPhone (written 2026-12-22, Windows) — TO DO BEFORE THE NEXT IPA
 Startup was reworked on 2026-12-22 (`lib/launch/`, `main.dart`, `loading_screen.dart`, `native_splash.dart`; see "Regenerating Icons and Splash"). It was tested on Android only (Galaxy A24, Tab A9+). **The iPhone version still needs a quick look before release** (owner: keep this note for iPhone and any future macOS version).
 - What changes on iOS: the database opens alongside Firebase and `.env`, and the loading screen has no fixed pauses, so Home can be ready before the splash animation ends. The early launch cover and `firstScreenLeft` are Android-only (`NativeSplash.isWarmStart` is always false on iOS).
