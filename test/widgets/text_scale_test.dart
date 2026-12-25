@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:refresh_rate/refresh_rate.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/app_localizations_en.dart';
+import 'package:snake_classic/models/power_up.dart';
 import 'package:snake_classic/presentation/bloc/display/display_state.dart';
 import 'package:snake_classic/screens/game_over_screen.dart';
 import 'package:snake_classic/screens/home_screen.dart';
@@ -214,7 +215,41 @@ class _GameOverAndHud extends StatelessWidget {
   }
 }
 
+/// The strip under the board in every language: each running power-up, normal
+/// and ending, on its own and with a rewind banked.
+Widget _allReadouts(Locale locale) => Scaffold(
+  body: Builder(
+    builder: (context) => Localizations.override(
+      context: context,
+      locale: locale,
+      child: ListView(
+        children: [
+          for (final type in PowerUpType.values)
+            if (type != PowerUpType.rewind)
+              for (final seconds in [8, 3])
+                for (final rewind in [false, true])
+                  LBGameInfoRow(
+                    gameState: playingState(length: 128).copyWith(
+                      rewindReady: rewind,
+                      activePowerUps: [
+                        ActivePowerUp(type: type, duration: Duration(seconds: seconds)),
+                      ],
+                    ),
+                  ),
+        ],
+      ),
+    ),
+  ),
+);
+
 void main() {
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('power-up readouts fit in $locale at 1.6x', (tester) async {
+      await _pumpAt(tester, const Size(360, 1600), _allReadouts(locale));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   final multiRate = DisplayState(loaded: true, info: _info());
   final singleRate = DisplayState(loaded: true, info: _info(rates: const [60]));
 

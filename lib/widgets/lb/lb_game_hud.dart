@@ -627,6 +627,7 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                 left.add(
                   _PowerUpReadout(
                     powerUp: active.last,
+                    oneLine: gs.rewindReady || left.isNotEmpty,
                     speedPaysDouble: gs.speedPaysDouble,
                     showJoke: widget.showJoke && left.isEmpty && !gs.rewindReady,
                   ),
@@ -664,12 +665,19 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                   ],
                 );
               }
-              return Row(
-                children: [
-                  Expanded(child: readouts),
-                  const SizedBox(width: 10),
-                  lengthAndSpeed,
-                ],
+              // At most half the strip, or a long "TAILLE 128 · FULGURANTE"
+              // leaves the readouts no room with large system text.
+              return LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: [
+                    Expanded(child: readouts),
+                    const SizedBox(width: 10),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                      child: _FitLine(child: lengthAndSpeed),
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -692,26 +700,52 @@ class _Readout extends StatelessWidget {
     children: [
       LBPixelIcon(icon, cell: 2.6, color: color),
       const SizedBox(width: 6),
-      Text(
-        text,
-        style: LBText.button(
-          context.lb,
-          color: color,
-          size: 13,
-        ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+      Flexible(
+        child: _FitLine(
+          child: Text(
+            text,
+            maxLines: 1,
+            style: LBText.button(
+              context.lb,
+              color: color,
+              size: 13,
+            ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ),
       ),
     ],
+  );
+}
+
+/// One line that shrinks when the room beside `LEN · SPEED` runs out (long
+/// languages with large system text) instead of overflowing or breaking a
+/// word. Full size whenever it fits.
+class _FitLine extends StatelessWidget {
+  const _FitLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
   );
 }
 
 class _PowerUpReadout extends StatelessWidget {
   const _PowerUpReadout({
     required this.powerUp,
+    required this.oneLine,
     required this.showJoke,
     required this.speedPaysDouble,
   });
 
   final ActivePowerUp powerUp;
+
+  /// Another readout shares the strip, so this one has a single line even
+  /// for the longer "ending" text.
+  final bool oneLine;
   final bool showJoke;
   final bool speedPaysDouble;
 
@@ -775,24 +809,23 @@ class _PowerUpReadout extends StatelessWidget {
         : name.toUpperCase();
     final label = ending ? l10n.lbPowerEnding(short, '$secs') : full;
     final color = ending ? LB.bonk : LB.gold;
+    final singleLine = oneLine || !ending;
+    final text = Text(
+      label,
+      maxLines: singleLine ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: LBText.button(
+        p,
+        color: color,
+        size: 12.5,
+      ).copyWith(letterSpacing: 1.6, height: 1.2),
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         LBPixelIcon(icon, cell: 2.6, color: color),
         const SizedBox(width: 6),
-        Flexible(
-          flex: 3,
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: LBText.button(
-              p,
-              color: color,
-              size: 12.5,
-            ).copyWith(letterSpacing: 1.6, height: 1.2),
-          ),
-        ),
+        Flexible(flex: 3, child: singleLine ? _FitLine(child: text) : text),
         if (showJoke && joke.isNotEmpty && !ending) ...[
           const SizedBox(width: 10),
           Flexible(
