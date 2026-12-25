@@ -122,6 +122,8 @@ Snake Classic 9.5: anlaşılması kolay güçler.
 
 ## App Store Connect (iOS)
 
-9.3.0 (101) is live. The next iOS build is 9.5.0: steps, checks and which of
-these blocks to use are in CLAUDE.md, "macOS session: READ FIRST — ship iOS
-9.5.0". The sale label never shows on iOS.
+**iOS 9.5.1 (104)**, submitted to App Review 2026-12-25 (Waiting for Review). What's New = the 9.5.0 blocks above
+plus the "coins always show in full" bullet from `release_notes_9.4.0.md`, per
+locale (es-MX uses es-419). iOS 9.5.0 was never built. Android's 9.5.1 needs
+build 105 or higher (CLAUDE.md, "Windows session: READ FIRST"). The sale label
+never shows on iOS.

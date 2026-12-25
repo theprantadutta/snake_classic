@@ -174,7 +174,16 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
-#### macOS session: READ FIRST — ship iOS 9.5.0 (written 2026-12-25, Windows) — TO DO, when the owner asks for it
+#### Windows session: READ FIRST — Android 9.5.1 needed (written 2026-12-25, macOS)
+**Owner's call (2026-12-25): Android gets this fix too, as 9.5.1.** iOS took build 104 (`9.5.1+104`), so **Android 9.5.1 must be build 105 or higher**. Let 9.5.0+103 finish its Play review first; ask the owner before sending 9.5.1.
+- **The bug (shared Dart, in 9.5.0+103):** the strip under the board overflowed in fr / es / it / pt with large system text (power-up label beside "REWIND READY" and a long "TAILLE 128 · FULGURANTE"). Fix in `lib/widgets/lb/lb_game_hud.dart` (`_FitLine`): one-line labels shrink to fit, `LEN · SPEED` takes at most half the strip. Meant to change nothing in English at normal text size; have a quick look at the strip on the A24 and the tablet in landscape.
+- Tests: `test/widgets/text_scale_test.dart` now pumps every power-up in every language, phone strip and tablet landscape column.
+- **Worth a look for a later version (seen on the simulator, debug build, slow Mac):** after the startup rework, Home first shows best 0 and 50 coins, then the real numbers once the cubits have read Drift. Check how long it lasts on the A24 in release.
+- **Debug builds on a slow simulator can freeze on the splash:** Sentry's app-hang tracker deadlocks when `options.debug` is on. Release is not affected (debug is off there). To test, set `options.enableAppHangTracking = false` locally and don't commit it.
+
+#### macOS session: ship iOS 9.5.0 (written 2026-12-25, Windows) — DONE as iOS 9.5.1 (104), submitted to App Review 2026-12-25 (Waiting for Review)
+> **What was done (macOS, 2026-12-25):** shipped as **9.5.1 (104)** instead of 9.5.0 (owner) with the label fix above. What's New = the 9.5.0 blocks plus the "coins always show in full" bullet, 10 locales. New pt-BR and es-MX keywords set as listed below. The live lists had already changed since the "Before" lines, so the owner was asked and chose the new lists; replaced: pt-BR `cobrinha,serpente,retro,classico,offline,multijogador,torneio,1v1,pixel,neon,rapido,anos90,comer`, es-MX `culebrita,viborita,vivorita,culebra,gusano,clasico,retro,offline,sin,internet,torneo,1v1,pixel,juego`.
+> **Checked on simulators** (iPhone 17e, 17 Pro Max, Air, iPad Air 13 portrait): startup, brand-new install online, themed start, French start, every power-up and hint, diet berry, mode suggestion, Store → Pro. **Not checked:** iPad landscape by eye, first launch offline, the berry sound, a real iPhone.
 **State on 2026-12-25:** Android **9.5.0+103** (commit `dc54251`) was submitted for Play production review (full rollout); Android 9.4.0+102 is live. iOS is live on **9.3.0 (101)**, so the next IPA carries everything from Android 9.4.0 and 9.5.0. **Ask the owner before building, before the upload and before submitting for review.**
 
 **Build**
@@ -204,7 +213,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 
 **When done:** mark this section and the startup section done, commit, push. No co-author lines and no Claude/model names in commits.
 
-#### macOS session: READ FIRST — check the new startup on an iPhone (written 2026-12-22, Windows) — TO DO BEFORE THE NEXT IPA
+#### macOS session: READ FIRST — check the new startup on an iPhone (written 2026-12-22, Windows) — DONE on simulators 2026-12-25 (offline first launch and a real iPhone still open)
 Startup was reworked on 2026-12-22 (`lib/launch/`, `main.dart`, `loading_screen.dart`, `native_splash.dart`; see "Regenerating Icons and Splash"). It was tested on Android only (Galaxy A24, Tab A9+). **The iPhone version still needs a quick look before release** (owner: keep this note for iPhone and any future macOS version).
 - What changes on iOS: the database opens alongside Firebase and `.env`, and the loading screen has no fixed pauses, so Home can be ready before the splash animation ends. The early launch cover and `firstScreenLeft` are Android-only (`NativeSplash.isWarmStart` is always false on iOS).
 - Check on an iPhone, and on an iPad if one is around:
