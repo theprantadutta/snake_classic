@@ -43,6 +43,12 @@ class PerkDraft {
   /// Levels that open a draft.
   static const levels = [5, 10, 15];
 
+  /// The draft levels when the first one comes early (tuning
+  /// `perk_draft_first_level`): 3 gives 3, 6, 10, 15. Only 8% of new
+  /// players reached level 5 on day 0 (Dec 2026).
+  static List<int> levelsFrom(int first) =>
+      first >= levels.first ? levels : [first, first + 3, 10, 15];
+
   /// How long the timed perks last.
   static const perkDuration = Duration(seconds: 20);
 

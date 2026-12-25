@@ -2236,7 +2236,7 @@ abstract class AppLocalizations {
   /// No description provided for @puSpeedBoostDesc.
   ///
   /// In en, this message translates to:
-  /// **'Increases snake speed for 9 seconds.'**
+  /// **'Faster snake and 2× points for 9 seconds (no bonus points in tournaments).'**
   String get puSpeedBoostDesc;
 
   /// No description provided for @puInvincibilityDesc.
@@ -13122,6 +13122,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rating} ★ on Google Play'**
   String storeProRating(String rating);
+
+  /// Small badge on the board after a diet berry: the snake lost this many segments
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SHORTER'**
+  String lbPopShorter(int count);
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Gold food: 25 points'**
+  String get hintBonus;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Star: 50 points'**
+  String get hintSpecial;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Golden apple: 100 points!'**
+  String get hintGolden;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Blue berry: you are 3 shorter'**
+  String get hintBerry;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Speed: faster, and double points'**
+  String get hintSpeed;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Shield: pass through walls and yourself'**
+  String get hintShield;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Double points for every bite'**
+  String get hintScore;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Slow-mo: time to steer'**
+  String get hintSlow;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Magnet: nearby food comes to you'**
+  String get hintMagnet;
+
+  /// Under the board, the first few times this pickup is eaten: what it just did (keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Rewind: your next crash is undone'**
+  String get hintRewind;
+
+  /// Under the board: level up, and a free power-up just appeared on the board
+  ///
+  /// In en, this message translates to:
+  /// **'LV {level} · BONUS POWER-UP'**
+  String lbLevelGift(String level);
+
+  /// Speed Boost chip while it also pays double points
+  ///
+  /// In en, this message translates to:
+  /// **'SPEED · 2× · {secs}s'**
+  String lbPowerSpeedDouble(String secs);
+
+  /// Game over: suggestion to try another game mode (mode name is upper-cased)
+  ///
+  /// In en, this message translates to:
+  /// **'TRY {mode}'**
+  String goTryMode(String mode);
 }
 
 class _AppLocalizationsDelegate

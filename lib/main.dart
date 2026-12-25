@@ -43,6 +43,7 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/data_sync_service.dart';
 import 'package:snake_classic/services/existing_install_probe.dart';
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/services/pickup_hints.dart';
 import 'package:snake_classic/services/native_splash.dart';
 import 'package:snake_classic/services/event_theme_launch_notifier.dart';
 import 'package:snake_classic/services/notification_service.dart';
@@ -406,6 +407,7 @@ Future<void> _bootstrap() async {
     // safe to "fully onboarded" when uninitialized — so a late init would
     // silently show veteran UI to a brand-new player. Cheap: one prefs read.
     await FirstRunService().initialize();
+    unawaited(PickupHints.instance.load());
 
     // Classify installs that predate those preferences. Runs here because it
     // needs Drift (already up, two statements above) and must land before the

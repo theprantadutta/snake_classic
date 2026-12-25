@@ -180,6 +180,16 @@ class _GameOverAndHud extends StatelessWidget {
           children: [
             LBGameTopBar(gameState: gs, onPause: () {}),
             LBGameInfoRow(gameState: gs),
+            // The narrow landscape column, with a long pickup hint.
+            SizedBox(
+              width: 230,
+              child: LBGameInfoRow(
+                gameState: gs,
+                stacked: true,
+                horizontalPadding: 0,
+                callout: ValueNotifier('Shield: pass through walls and yourself'),
+              ),
+            ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: context.lbGutter),
               child: const GameOverScoreRowForTest(score: 1840, best: 3200, isNewBest: false),

@@ -1262,7 +1262,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get puSpeedBoostDesc =>
-      'Aumenta la velocità del serpente per 9 secondi.';
+      'Serpente più veloce e punti doppi per 9 secondi (niente punti extra nei tornei).';
 
   @override
   String get puInvincibilityDesc =>
@@ -7519,5 +7519,55 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ su Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return '$count IN MENO';
+  }
+
+  @override
+  String get hintBonus => 'Cibo dorato: 25 punti';
+
+  @override
+  String get hintSpecial => 'Stella: 50 punti';
+
+  @override
+  String get hintGolden => 'Mela dorata: 100 punti!';
+
+  @override
+  String get hintBerry => 'Bacca blu: sei più corto di 3';
+
+  @override
+  String get hintSpeed => 'Scatto: più veloce e punti doppi';
+
+  @override
+  String get hintShield => 'Scudo: attraversa muri e te stesso';
+
+  @override
+  String get hintScore => 'Punti doppi a ogni boccone';
+
+  @override
+  String get hintSlow => 'Rallentatore: più tempo per girare';
+
+  @override
+  String get hintMagnet => 'Magnete: il cibo vicino viene da te';
+
+  @override
+  String get hintRewind => 'Riavvolgi: annulla il prossimo urto';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'LV $level · POWER-UP BONUS';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'SCATTO · 2× · ${secs}s';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'PROVA $mode';
   }
 }

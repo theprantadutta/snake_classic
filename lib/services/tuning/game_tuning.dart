@@ -37,6 +37,11 @@ class GameTuning {
     this.forcedAdsIos = false,
     this.forcedAdsAndroid = true,
     this.proRatingAndroid = 0,
+    this.firstPowerUpSeconds = 12,
+    this.levelGiftEnabled = true,
+    this.speedBoostDoublePoints = true,
+    this.beginnerWallHoldMs = 450,
+    this.perkDraftFirstLevel = 5,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -119,6 +124,31 @@ class GameTuning {
   /// shows it only at or above [proRatingMinShown], on Android only.
   final double proRatingAndroid;
 
+  /// Seconds of play after which the first power-up of a run appears for
+  /// certain (the normal roll is a coin flip every 25 s, and 47% of players
+  /// never met one, Dec 2026). 0 = off. Never in tournaments.
+  final int firstPowerUpSeconds;
+
+  /// A level-up drops a power-up on the board. Never in tournaments.
+  final bool levelGiftEnabled;
+
+  /// Speed Boost pays 2x points while it runs (it does not stack with the
+  /// Score Multiplier). Never in tournaments.
+  final bool speedBoostDoublePoints;
+
+  /// How long a move into a wall is held in the first
+  /// [beginnerWallGames] games, so a new player can still turn away. Shorter
+  /// than the normal late-turn hold = the normal hold. Never in tournaments.
+  final int beginnerWallHoldMs;
+
+  /// First level that opens the perk draft (5 = the original 5/10/15). Has
+  /// no effect while [perkDraftEnabled] is false.
+  final int perkDraftFirstLevel;
+
+  /// Games started on this device that count as "new player" for
+  /// [beginnerWallHoldMs].
+  static const int beginnerWallGames = 5;
+
   /// Below this the rating is not worth quoting (owner, 2026-12-17).
   static const double proRatingMinShown = 4.3;
 
@@ -177,6 +207,11 @@ class GameTuning {
     'forced_ads_ios',
     'forced_ads_android',
     'pro_rating_android',
+    'first_power_up_s',
+    'level_gift_enabled',
+    'speed_boost_double_points',
+    'beginner_wall_hold_ms',
+    'perk_draft_first_level',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -223,6 +258,11 @@ class GameTuning {
           _bool(values['forced_ads_android'], d.forcedAdsAndroid),
       proRatingAndroid:
           _double(values['pro_rating_android'], d.proRatingAndroid, 0, 5),
+      firstPowerUpSeconds: _int(values['first_power_up_s'], d.firstPowerUpSeconds, 0, 60),
+      levelGiftEnabled: _bool(values['level_gift_enabled'], d.levelGiftEnabled),
+      speedBoostDoublePoints: _bool(values['speed_boost_double_points'], d.speedBoostDoublePoints),
+      beginnerWallHoldMs: _int(values['beginner_wall_hold_ms'], d.beginnerWallHoldMs, 0, 800),
+      perkDraftFirstLevel: _int(values['perk_draft_first_level'], d.perkDraftFirstLevel, 2, 5),
     );
   }
 
@@ -282,7 +322,12 @@ class GameTuning {
       other.perkDraftEnabled == perkDraftEnabled &&
       other.forcedAdsIos == forcedAdsIos &&
       other.forcedAdsAndroid == forcedAdsAndroid &&
-      other.proRatingAndroid == proRatingAndroid;
+      other.proRatingAndroid == proRatingAndroid &&
+      other.firstPowerUpSeconds == firstPowerUpSeconds &&
+      other.levelGiftEnabled == levelGiftEnabled &&
+      other.speedBoostDoublePoints == speedBoostDoublePoints &&
+      other.beginnerWallHoldMs == beginnerWallHoldMs &&
+      other.perkDraftFirstLevel == perkDraftFirstLevel;
 
   @override
   int get hashCode => Object.hashAll([
@@ -307,6 +352,11 @@ class GameTuning {
         forcedAdsIos,
         forcedAdsAndroid,
         proRatingAndroid,
+        firstPowerUpSeconds,
+        levelGiftEnabled,
+        speedBoostDoublePoints,
+        beginnerWallHoldMs,
+        perkDraftFirstLevel,
       ]);
 }
 

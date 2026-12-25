@@ -38,4 +38,10 @@ class LateTurnGrace {
   /// so a slow game doesn't visibly stall and a fast one still leaves time
   /// to react.
   static int holdMs(int tickMs) => tickMs.clamp(80, 160);
+
+  /// The hold for a move into a WALL in a player's first games:
+  /// [beginnerMs] when it is longer than the normal hold. 82% of crashes in
+  /// a player's first three games are walls (Dec 2026).
+  static int wallHoldMs(int tickMs, int beginnerMs) =>
+      beginnerMs > holdMs(tickMs) ? beginnerMs : holdMs(tickMs);
 }

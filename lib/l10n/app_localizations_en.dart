@@ -1249,7 +1249,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeWatchAdNotReady => 'No ad available right now';
 
   @override
-  String get puSpeedBoostDesc => 'Increases snake speed for 9 seconds.';
+  String get puSpeedBoostDesc =>
+      'Faster snake and 2× points for 9 seconds (no bonus points in tournaments).';
 
   @override
   String get puInvincibilityDesc =>
@@ -7444,5 +7445,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ on Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return '$count SHORTER';
+  }
+
+  @override
+  String get hintBonus => 'Gold food: 25 points';
+
+  @override
+  String get hintSpecial => 'Star: 50 points';
+
+  @override
+  String get hintGolden => 'Golden apple: 100 points!';
+
+  @override
+  String get hintBerry => 'Blue berry: you are 3 shorter';
+
+  @override
+  String get hintSpeed => 'Speed: faster, and double points';
+
+  @override
+  String get hintShield => 'Shield: pass through walls and yourself';
+
+  @override
+  String get hintScore => 'Double points for every bite';
+
+  @override
+  String get hintSlow => 'Slow-mo: time to steer';
+
+  @override
+  String get hintMagnet => 'Magnet: nearby food comes to you';
+
+  @override
+  String get hintRewind => 'Rewind: your next crash is undone';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'LV $level · BONUS POWER-UP';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'SPEED · 2× · ${secs}s';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'TRY $mode';
   }
 }

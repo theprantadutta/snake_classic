@@ -48,9 +48,14 @@ class Autopilot {
     _lastHead = head;
     final dir = _choose(
       body: gs.snake.body,
+      // A power-up first: it is what a test run wants to see used.
       food: [
-        if (gs.food != null) gs.food!.position,
-        ...gs.foods.map((f) => f.position),
+        if (gs.powerUp != null)
+          gs.powerUp!.position
+        else ...[
+          if (gs.food != null) gs.food!.position,
+          ...gs.foods.map((f) => f.position),
+        ],
       ],
       w: gs.boardWidth,
       h: gs.boardHeight,
@@ -204,7 +209,9 @@ class FrameStatsLogger {
       if (m > budget) over++;
       if (m > worst) worst = m;
     }
-    debugPrint('[PERF] ${_build.length} frames | build p50/p90/p99 '
+    // Not debugPrint: Sentry keeps that out of logcat outside debug builds.
+    // ignore: avoid_print
+    print('[PERF] ${_build.length} frames | build p50/p90/p99 '
         '${pct(_build)} ms | raster ${pct(_raster)} ms | over 16.7 ms: $over '
         '(${(over * 100 / _build.length).toStringAsFixed(1)}%) | worst '
         '${worst.toStringAsFixed(1)} ms');

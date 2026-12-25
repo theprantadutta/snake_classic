@@ -508,9 +508,14 @@ class LBGameInfoRow extends StatefulWidget {
     this.showJoke = true,
     this.callout,
     this.horizontalPadding,
+    this.stacked = false,
   });
 
   final GameState gameState;
+
+  /// For the narrow landscape column: length and speed on their own line, so
+  /// the readouts and pickup hints below get the full width.
+  final bool stacked;
 
   /// Side padding; defaults to the screen gutter. See
   /// [LBGameTopBar.horizontalPadding].
@@ -555,7 +560,7 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
     final p = context.lb;
     final gs = widget.gameState;
     return SizedBox(
-      height: context.lbCell * 2,
+      height: context.lbCell * (widget.stacked ? 3 : 2),
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: hudMaxTextScale,
         child: Padding(
@@ -622,6 +627,7 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                 left.add(
                   _PowerUpReadout(
                     powerUp: active.last,
+                    speedPaysDouble: gs.speedPaysDouble,
                     showJoke: widget.showJoke && left.isEmpty && !gs.rewindReady,
                   ),
                 );
@@ -635,23 +641,34 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                   ),
                 );
               }
+              final readouts = Wrap(
+                spacing: 14,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: left,
+              );
+              final lengthAndSpeed = Text(
+                '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).toUpperCase()}',
+                maxLines: 1,
+                style: LBText.label(
+                  p,
+                  color: p.inkMuted,
+                ).copyWith(fontSize: 10.5, letterSpacing: 1.6),
+              );
+              if (widget.stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    lengthAndSpeed,
+                    const SizedBox(height: 6),
+                    Expanded(child: readouts),
+                  ],
+                );
+              }
               return Row(
                 children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 14,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: left,
-                    ),
-                  ),
-                  Text(
-                    '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).toUpperCase()}',
-                    maxLines: 1,
-                    style: LBText.label(
-                      p,
-                      color: p.inkMuted,
-                    ).copyWith(fontSize: 10.5, letterSpacing: 1.6),
-                  ),
+                  Expanded(child: readouts),
+                  const SizedBox(width: 10),
+                  lengthAndSpeed,
                 ],
               );
             },
@@ -688,10 +705,15 @@ class _Readout extends StatelessWidget {
 }
 
 class _PowerUpReadout extends StatelessWidget {
-  const _PowerUpReadout({required this.powerUp, required this.showJoke});
+  const _PowerUpReadout({
+    required this.powerUp,
+    required this.showJoke,
+    required this.speedPaysDouble,
+  });
 
   final ActivePowerUp powerUp;
   final bool showJoke;
+  final bool speedPaysDouble;
 
   @override
   Widget build(BuildContext context) {
@@ -713,8 +735,10 @@ class _PowerUpReadout extends StatelessWidget {
       ),
       PowerUpType.speedBoost => (
         l10n.puSpeedBoost,
-        l10n.lbPowerSpeed('$secs'),
-        l10n.lbPowerSpeedLine,
+        speedPaysDouble
+            ? l10n.lbPowerSpeedDouble('$secs')
+            : l10n.lbPowerSpeed('$secs'),
+        speedPaysDouble ? '' : l10n.lbPowerSpeedLine,
         LBIcon.bolt,
       ),
       PowerUpType.slowMotion => (

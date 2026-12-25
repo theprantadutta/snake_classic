@@ -46,6 +46,7 @@ import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/utils/logger.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/game/assist/adaptive_assist.dart';
+import 'package:snake_classic/services/tuning/game_tuning.dart';
 import 'package:snake_classic/services/tuning/tuning_service.dart';
 
 import 'game_state.dart';
@@ -331,6 +332,20 @@ class GameCubit extends Cubit<GameCubitState> {
   final Set<int> _perkLevelsDrafted = {};
   int? _pendingPerkDraftLevel;
 
+  /// The run's guaranteed first power-up: game-time left before it appears
+  /// (null = done or off). Counted in ticks, so a pause never eats it.
+  int? _firstPowerUpInMs;
+  static const bool _debugPowerUpCycle =
+      !kReleaseMode && bool.fromEnvironment('LB_POWERUP_CYCLE');
+
+  /// Level-ups drop a power-up in this run, and one is owed (it waits for
+  /// the board's power-up slot to be free).
+  bool _levelGiftsThisRun = false;
+  bool _levelGiftPending = false;
+
+  /// Hold for a move into a wall in the player's first games (0 = normal).
+  int _beginnerWallHoldMs = 0;
+
   /// This run is one of the player's first [FirstRunService.onboardingGameCount]
   /// games. Captured in [startGame] before the games-started counter moves.
   ///
@@ -555,9 +570,9 @@ class GameCubit extends Cubit<GameCubitState> {
     final newFoods = state.tournamentMode == null && !_onboardingRun;
     _simulation.goldenAppleChance = newFoods ? tuning.goldenAppleChance : 0;
     _simulation.dietBerryChance = newFoods ? tuning.dietBerryChance : 0;
-    // Debug-only device testing: `--dart-define=LB_FOOD_TEST=true` makes
+    // Device testing, never in release: `--dart-define=LB_FOOD_TEST=true` makes
     // both foods common so a hand test meets them in seconds.
-    if (kDebugMode && const bool.fromEnvironment('LB_FOOD_TEST')) {
+    if (!kReleaseMode && const bool.fromEnvironment('LB_FOOD_TEST')) {
       _simulation.goldenAppleChance = 0.3;
       _simulation.dietBerryChance = 0.3;
     }
@@ -577,7 +592,25 @@ class GameCubit extends Cubit<GameCubitState> {
     const perkTest =
         kDebugMode && bool.fromEnvironment('LB_PERK_TEST');
     _perkDraftThisRun = perkTest || (newFoods && tuning.perkDraftEnabled);
-    _perkDraftLevels = perkTest ? const [2, 3, 4] : PerkDraft.levels;
+    _perkDraftLevels = perkTest
+        ? const [2, 3, 4]
+        : PerkDraft.levelsFrom(tuning.perkDraftFirstLevel);
+    // The Dec 2026 gameplay round. None of it in tournaments, where runs are
+    // ranked against players on older builds.
+    final ranked = state.tournamentMode != null;
+    _firstPowerUpInMs = ranked || tuning.firstPowerUpSeconds <= 0
+        ? null
+        : tuning.firstPowerUpSeconds * 1000;
+    // Never in release: `--dart-define=LB_POWERUP_CYCLE=true` puts every power-up
+    // on the board in turn, the next one 3 s after the last was taken.
+    _simulation.debugCyclePowerUps = _debugPowerUpCycle;
+    if (_debugPowerUpCycle) _firstPowerUpInMs = 3000;
+    _levelGiftsThisRun = !ranked && tuning.levelGiftEnabled;
+    _levelGiftPending = false;
+    _beginnerWallHoldMs = !ranked &&
+            FirstRunService().gamesStarted < GameTuning.beginnerWallGames
+        ? tuning.beginnerWallHoldMs
+        : 0;
     _feedback.resetForNewRun();
 
     // Daily first game XP
@@ -598,6 +631,7 @@ class GameCubit extends Cubit<GameCubitState> {
       gameState: gameState.copyWith(
         food: initialFoods.primary,
         foods: initialFoods.extras,
+        speedPaysDouble: !ranked && tuning.speedBoostDoublePoints,
         // LB_POWERUP_TEST (debug only): start holding both, so a hand test
         // sees the magnet pull and can crash into a rewind at once.
         rewindReady: _simulation.debugNewPowerUpsOnly ? true : null,
@@ -1164,8 +1198,11 @@ class GameCubit extends Cubit<GameCubitState> {
       if (_lateTurnGrace.onFatalMove()) {
         _pendingTickDurationMs = kDebugMode && _debugHoldMs > 0
             ? _debugHoldMs
-            : LateTurnGrace.holdMs(
+            : LateTurnGrace.wallHoldMs(
                 _computeNextTickDurationMs(previousState.gameSpeed),
+                result.crashEvent!.reason == model.CrashReason.wallCollision
+                    ? _beginnerWallHoldMs
+                    : 0,
               );
         if (kDebugMode) {
           debugPrint('[LateTurn] hold ${_pendingTickDurationMs}ms at '
@@ -1189,7 +1226,7 @@ class GameCubit extends Cubit<GameCubitState> {
     // landed: a save.
     if (_lateTurnGrace.held) _lateTurnSavesThisGame++;
     _lateTurnGrace.onMoved();
-    final newGameState = result.nextState!;
+    var newGameState = result.nextState!;
     // The type names are captured from the EVENTS, not re-derived from the
     // post-tick state, because by then the information is gone: the simulation
     // nulls out a collected power-up and regenerates eaten food in the same
@@ -1238,6 +1275,7 @@ class GameCubit extends Cubit<GameCubitState> {
           for (var lvl = event.fromLevel + 1; lvl <= event.toLevel; lvl++) {
             _pendingLevelUpCoinLevels.add(lvl);
           }
+          if (_levelGiftsThisRun) _levelGiftPending = true;
           if (_perkDraftThisRun) {
             final draft = PerkDraft.levelCrossed(
               event.fromLevel,
@@ -1273,6 +1311,10 @@ class GameCubit extends Cubit<GameCubitState> {
           break; // Handled above via result.crashed.
       }
     }
+
+    // Before the emit, never after it: a second emit in the same turn would
+    // replace this tick's events before the board built them.
+    newGameState = _withOwedPowerUp(newGameState, previousState.gameSpeed);
 
     // Audio + haptics for this tick, in one place.
     _feedback.onTickEvents(result.events);
@@ -1407,6 +1449,25 @@ class GameCubit extends Cubit<GameCubitState> {
       activePowerUps: gameState.activePowerUps.map((p) => p.type.name).toList(),
       gameEvent: event,
     );
+  }
+
+  /// Places the run's guaranteed first power-up once its time has come, or a
+  /// level-up gift, as soon as the board has no power-up on it.
+  model.GameState _withOwedPowerUp(model.GameState current, int tickMs) {
+    final wait = _firstPowerUpInMs;
+    if (wait != null) _firstPowerUpInMs = wait - tickMs;
+    final firstDue = wait != null && wait - tickMs <= 0;
+    if (!firstDue && !_levelGiftPending) return current;
+    if (current.powerUp != null) {
+      // One is already waiting on the board: the first one has happened.
+      if (firstDue) _firstPowerUpInMs = _debugPowerUpCycle ? 3000 : null;
+      return current;
+    }
+    final powerUp = _simulation.spawnPowerUp(current, gentle: _onboardingRun);
+    if (powerUp == null) return current;
+    _firstPowerUpInMs = _debugPowerUpCycle ? 3000 : null;
+    _levelGiftPending = false;
+    return current.copyWith(powerUp: powerUp);
   }
 
   void _trySpawnPowerUp() {

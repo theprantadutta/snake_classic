@@ -50,6 +50,7 @@ class AudioService {
     'eat',
     'eat_bonus',
     'eat_special',
+    'eat_berry',
     'combo_up',
     'combo_break',
     'level_up',

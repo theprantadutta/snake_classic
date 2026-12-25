@@ -42,6 +42,11 @@ class SnakeSimulation {
   /// and nothing else.
   bool debugNewPowerUpsOnly = false;
 
+  /// Debug hand tests only (`LB_POWERUP_CYCLE`): the certain spawns go
+  /// through every power-up in turn.
+  bool debugCyclePowerUps = false;
+  int _debugCycle = 0;
+
   /// A Rewind was collected this run (held or spent). Only one per run.
   bool rewindTaken = false;
 
@@ -514,13 +519,26 @@ class SnakeSimulation {
     // doesn't become a guarantee.
     final spawnChance = isPro ? min(0.95, baseChance * 1.3) : baseChance;
     if (random.nextDouble() >= spawnChance) return null;
+    return spawnPowerUp(current);
+  }
+
+  /// A power-up for certain (the run's first one, a level-up gift).
+  /// [gentle] leaves out Speed Boost, for a player still learning to steer.
+  PowerUp? spawnPowerUp(model.GameState current, {bool gentle = false}) {
+    final cycled = debugCyclePowerUps
+        ? PowerUpType.values[_debugCycle++ % PowerUpType.values.length]
+        : null;
     return PowerUp.generateRandom(
       current.boardWidth,
       current.boardHeight,
       current.snake,
       foodPosition: current.food?.position,
       foodPositions: current.foods.map((f) => f.position),
-      types: spawnableTypes(current),
+      types: {
+        if (cycled != null) cycled else
+        for (final t in spawnableTypes(current))
+          if (!gentle || t != PowerUpType.speedBoost) t,
+      },
     );
   }
 }

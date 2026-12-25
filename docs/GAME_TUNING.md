@@ -90,6 +90,11 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `forced_ads_ios` | false (true in 9.2.0 (99)) | bool (false = no banner / interstitial / App Open on iOS; rewarded stays; builds after 9.1.0). **Set false on the dashboard 2026-12-17 (tuning v6).** |
 | `forced_ads_android` | true | bool (same, Android; CAUTION: most of the ad income) |
 | `pro_rating_android` | 0 | 0–5 (the Play rating, typed in by the owner from Play Console → Ratings; the Pro tab shows "X ★ on Google Play" only at 4.3 or more, Android only; 0 = hidden. Builds after 9.2.0) |
+| `first_power_up_s` | 12 | 0–60 (0 = off; the run's first power-up appears for certain after this many seconds of play) |
+| `level_gift_enabled` | true | bool (a level-up drops a power-up on the board) |
+| `speed_boost_double_points` | true | bool (Speed Boost pays 2x, never on top of Score Multiplier) |
+| `beginner_wall_hold_ms` | 450 | 0–800 (wait at a wall in the first 5 games; 0 = normal hold) |
+| `perk_draft_first_level` | 5 | 2–5 (5 = 5/10/15, 3 = 3/6/10/15; use a NEW experiment, never perk_draft_v1) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

@@ -1254,7 +1254,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeWatchAdNotReady => 'अभी कोई विज्ञापन उपलब्ध नहीं';
 
   @override
-  String get puSpeedBoostDesc => '9 सेकंड के लिए साँप की गति बढ़ाता है।';
+  String get puSpeedBoostDesc =>
+      '9 सेकंड के लिए तेज़ साँप और दोगुने अंक (टूर्नामेंट में बोनस अंक नहीं)।';
 
   @override
   String get puInvincibilityDesc =>
@@ -7439,5 +7440,55 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return 'Google Play पर $rating ★';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return '$count छोटा';
+  }
+
+  @override
+  String get hintBonus => 'सुनहरा खाना: 25 अंक';
+
+  @override
+  String get hintSpecial => 'तारा: 50 अंक';
+
+  @override
+  String get hintGolden => 'सुनहरा सेब: 100 अंक!';
+
+  @override
+  String get hintBerry => 'नीली बेरी: आप 3 छोटे हो गए';
+
+  @override
+  String get hintSpeed => 'स्पीड: तेज़ चाल, हर निवाले पर दोगुने अंक';
+
+  @override
+  String get hintShield => 'ढाल: दीवारों और खुद के आर-पार जाएँ';
+
+  @override
+  String get hintScore => 'हर निवाले पर दोगुने अंक';
+
+  @override
+  String get hintSlow => 'स्लो-मो: मुड़ने का ज़्यादा समय';
+
+  @override
+  String get hintMagnet => 'चुंबक: पास का खाना आपकी ओर आता है';
+
+  @override
+  String get hintRewind => 'रिवाइंड: अगली टक्कर रद्द हो जाएगी';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'लेवल $level · बोनस पावर-अप';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'स्पीड · 2× · ${secs}s';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return '$mode आज़माएँ';
   }
 }

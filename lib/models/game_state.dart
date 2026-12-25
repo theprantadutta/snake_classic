@@ -110,6 +110,10 @@ class GameState {
   /// goes back about two seconds instead of ending. One per run.
   final bool rewindReady;
 
+  /// Speed Boost pays double points in this run (tuning
+  /// `speed_boost_double_points`; false in tournaments).
+  final bool speedPaysDouble;
+
   GameState({
     required this.snake,
     this.food,
@@ -141,6 +145,7 @@ class GameState {
     this.pausedAt,
     this.visitedCells = const {},
     this.rewindReady = false,
+    this.speedPaysDouble = false,
   });
 
   factory GameState.initial() {
@@ -373,6 +378,7 @@ class GameState {
     DateTime? pausedAt,
     Set<Position>? visitedCells,
     bool? rewindReady,
+    bool? speedPaysDouble,
     bool clearPausedAt = false,
     bool clearFood = false,
   }) {
@@ -410,6 +416,7 @@ class GameState {
       pausedAt: clearPausedAt ? null : (pausedAt ?? this.pausedAt),
       visitedCells: visitedCells ?? this.visitedCells,
       rewindReady: rewindReady ?? this.rewindReady,
+      speedPaysDouble: speedPaysDouble ?? this.speedPaysDouble,
     );
   }
 
@@ -446,6 +453,8 @@ class GameState {
     final hasMultiplier = activePowerUps.any(
       (p) => _grantsEffect(p, PowerUpType.scoreMultiplier),
     );
-    return hasMultiplier ? 2 : 1;
+    // Speed Boost is the risky one, so it pays too. The two never stack:
+    // 2x is the ceiling, on top of the combo.
+    return hasMultiplier || (speedPaysDouble && hasSpeedBoost) ? 2 : 1;
   }
 }

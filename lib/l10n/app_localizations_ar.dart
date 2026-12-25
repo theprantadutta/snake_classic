@@ -1236,7 +1236,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeWatchAdNotReady => 'لا يوجد إعلان متاح الآن';
 
   @override
-  String get puSpeedBoostDesc => 'يزيد سرعة الثعبان لمدة 9 ثوانٍ.';
+  String get puSpeedBoostDesc =>
+      'ثعبان أسرع ونقاط مضاعفة لمدة 9 ثوانٍ (دون نقاط إضافية في البطولات).';
 
   @override
   String get puInvincibilityDesc => 'اعبر الجدران وجسدك لمدة 8 ثوانٍ.';
@@ -7463,5 +7464,55 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ على Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return 'أقصر بـ $count';
+  }
+
+  @override
+  String get hintBonus => 'طعام ذهبي: 25 نقطة';
+
+  @override
+  String get hintSpecial => 'نجمة: 50 نقطة';
+
+  @override
+  String get hintGolden => 'تفاحة ذهبية: 100 نقطة!';
+
+  @override
+  String get hintBerry => 'التوتة الزرقاء: صرت أقصر بـ 3';
+
+  @override
+  String get hintSpeed => 'سرعة: أسرع، وكل لقمة بنقاط مضاعفة';
+
+  @override
+  String get hintShield => 'درع: اعبر الجدران وجسمك';
+
+  @override
+  String get hintScore => 'نقاط مضاعفة لكل لقمة';
+
+  @override
+  String get hintSlow => 'حركة بطيئة: وقت أطول للتوجيه';
+
+  @override
+  String get hintMagnet => 'مغناطيس: الطعام القريب يأتيك';
+
+  @override
+  String get hintRewind => 'ترجيع: اصطدامك التالي يُلغى';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'مستوى $level · تعزيز إضافي';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'سرعة · 2× · $secsث';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'جرّب $mode';
   }
 }

@@ -166,6 +166,10 @@ extension RetentionEvents on AnalyticsClient {
         'run_number': '$runNumber',
         'perk': ?perk,
       });
+
+  /// "Try this mode" on game over: `shown`, then `picked` when tapped.
+  Future<void> trackModeTip({required String stage, required String mode}) =>
+      trackEvent('mode_tip', {'stage': stage, 'game_mode': mode});
 }
 
 /// ISO-8601 week label (`2026-W48`) for [date] in local time.

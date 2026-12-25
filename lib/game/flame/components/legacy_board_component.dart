@@ -138,6 +138,12 @@ class LegacyBoardComponent extends Component
       growRippleT: game.growRippleT,
       swallowColor: game.swallowColor,
       snapMovement: game.snapMovement,
+      tailShed: game.tailShed,
+      fxClock: game.fxClock,
+      goldSweepT: game.goldSweepT,
+      slowFx: game.slowFx,
+      speedFx: game.speedFx,
+      magnetFrom: game.magnetFrom,
     ).paint(canvas, size);
 
     // Death flash: the body blinks white in the beat between the crash

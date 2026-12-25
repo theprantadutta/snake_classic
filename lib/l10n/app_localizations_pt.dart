@@ -1260,7 +1260,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get puSpeedBoostDesc =>
-      'Aumenta a velocidade da cobra por 9 segundos.';
+      'Cobra mais rápida e pontos em dobro por 9 segundos (sem pontos extras em torneios).';
 
   @override
   String get puInvincibilityDesc =>
@@ -7514,5 +7514,55 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ no Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return '$count A MENOS';
+  }
+
+  @override
+  String get hintBonus => 'Comida dourada: 25 pontos';
+
+  @override
+  String get hintSpecial => 'Estrela: 50 pontos';
+
+  @override
+  String get hintGolden => 'Maçã dourada: 100 pontos!';
+
+  @override
+  String get hintBerry => 'Fruta azul: você ficou 3 menor';
+
+  @override
+  String get hintSpeed => 'Velocidade: rápido e pontos em dobro';
+
+  @override
+  String get hintShield => 'Escudo: atravesse paredes e você mesmo';
+
+  @override
+  String get hintScore => 'Pontos em dobro a cada mordida';
+
+  @override
+  String get hintSlow => 'Câmera lenta: mais tempo para virar';
+
+  @override
+  String get hintMagnet => 'Ímã: a comida próxima vem até você';
+
+  @override
+  String get hintRewind => 'Voltar: sua próxima batida é desfeita';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'NV $level · POWER-UP BÔNUS';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'VELOCIDADE · 2× · ${secs}s';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'EXPERIMENTE $mode';
   }
 }

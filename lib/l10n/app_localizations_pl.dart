@@ -1253,7 +1253,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storeWatchAdNotReady => 'Brak dostępnych reklam';
 
   @override
-  String get puSpeedBoostDesc => 'Zwiększa prędkość węża na 9 sekund.';
+  String get puSpeedBoostDesc =>
+      'Szybszy wąż i podwójne punkty przez 9 sekund (bez premii w turniejach).';
 
   @override
   String get puInvincibilityDesc =>
@@ -7511,5 +7512,55 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ w Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return 'KRÓTSZY O $count';
+  }
+
+  @override
+  String get hintBonus => 'Złote jedzenie: 25 punktów';
+
+  @override
+  String get hintSpecial => 'Gwiazda: 50 punktów';
+
+  @override
+  String get hintGolden => 'Złote jabłko: 100 punktów!';
+
+  @override
+  String get hintBerry => 'Niebieska jagoda: krótszy o 3';
+
+  @override
+  String get hintSpeed => 'Szybkość: szybciej i podwójne punkty';
+
+  @override
+  String get hintShield => 'Tarcza: przenikasz ściany i siebie';
+
+  @override
+  String get hintScore => 'Podwójne punkty za każdy kęs';
+
+  @override
+  String get hintSlow => 'Zwolnienie: więcej czasu na skręt';
+
+  @override
+  String get hintMagnet => 'Magnes: przyciąga bliskie jedzenie';
+
+  @override
+  String get hintRewind => 'Cofnięcie: następna kraksa się cofnie';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'POZ. $level · WZMOCNIENIE GRATIS';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'SZYBKOŚĆ · 2× · ${secs}s';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'ZAGRAJ W $mode';
   }
 }

@@ -28,6 +28,7 @@ class ScorePopupPlacement {
     required int boardWidth,
     required int boardHeight,
     required Size boardSize,
+    double edgeMargin = ScorePopupPlacement.edgeMargin,
   }) {
     final cellW = boardSize.width / boardWidth;
     final cellH = boardSize.height / boardHeight;
@@ -58,13 +59,21 @@ class ScorePopup extends StatefulWidget {
     super.key,
     required this.points,
     this.multiplier = 1,
+    this.label,
+    this.big = false,
     required this.placement,
     required this.color,
     required this.onComplete,
   });
 
   final int points;
-  final int multiplier;
+  final double multiplier;
+
+  /// Shown instead of the points ("3 SHORTER" after a diet berry).
+  final String? label;
+
+  /// A golden apple: a little larger, it is the rarest bite.
+  final bool big;
   final ScorePopupPlacement placement;
   final Color color;
   final VoidCallback onComplete;
@@ -157,8 +166,10 @@ class _ScorePopupState extends State<ScorePopup>
 
   Widget _buildBadge() {
     final combo = widget.multiplier > 1;
-    final text =
-        combo ? '+${widget.points} x${widget.multiplier}' : '+${widget.points}';
+    final m = widget.multiplier;
+    final factor = m == m.roundToDouble() ? '${m.round()}' : '$m';
+    final text = widget.label ??
+        (combo ? '+${widget.points} x$factor' : '+${widget.points}');
     // A combo reads as a brighter tint, never as a bigger badge.
     final fill = combo
         ? Color.lerp(widget.color, Colors.white, 0.15)!
@@ -179,12 +190,12 @@ class _ScorePopupState extends State<ScorePopup>
         maxLines: 1,
         softWrap: false,
         textScaler: TextScaler.noScaling,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
-          fontSize: 11,
+          fontSize: widget.big ? 15 : 11,
           fontWeight: FontWeight.bold,
           height: 1.1,
-          shadows: [
+          shadows: const [
             Shadow(color: Color(0x66000000), offset: Offset(0.5, 0.5)),
           ],
         ),

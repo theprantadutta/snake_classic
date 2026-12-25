@@ -5,6 +5,7 @@ import 'package:flame/flame.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:snake_classic/game/effects/effect_curves.dart';
+import 'package:snake_classic/game/effects/tail_shed.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/flame/rendering/game_board_painter.dart'
     show BoardSprites;
@@ -149,6 +150,29 @@ class SnakeFlameGame extends FlameGame {
         FoodType.dietBerry => const Color(0xFF7A6BFF),
       };
 
+  /// Tail pieces a diet berry took off, shrinking away behind the snake.
+  final TailShed tailShed = TailShed();
+
+  /// A soft gold band down the body after a golden apple.
+  static const double _goldSweepSeconds = 1.0;
+  double _goldSweepStart = -1e9;
+  double? get goldSweepT {
+    if (reducedMotion) return null;
+    final t = (fxClock - _goldSweepStart) / _goldSweepSeconds;
+    return t >= 0 && t < 1 ? t : null;
+  }
+
+  /// Slow Motion (icy) and Speed Boost show on the snake itself; both ease
+  /// in and out over about a third of a second, so nothing snaps.
+  double slowFx = 0;
+  double speedFx = 0;
+
+  /// Food the Magnet pulled this tick slides from here to the mouth.
+  Offset? magnetFrom;
+
+  static double _ease(double v, bool on, double dt) =>
+      (v + (on ? dt : -dt) / .35).clamp(0.0, 1.0);
+
   /// Grow-ripple progress 0..1 after a bite, or null when no ripple runs.
   double? get growRippleT {
     if (reducedMotion) return null;
@@ -240,6 +264,7 @@ class SnakeFlameGame extends FlameGame {
 
     final incoming = newState.gameState;
     if (!identical(incoming, _lastProcessed)) {
+      _syncPickupEffects(newState, incoming);
       cubitStateTickMs = newState.tickDurationMs;
       _emitEventParticles(newState.tickEvents, _lastProcessed, incoming);
       _lastProcessed = incoming;
@@ -269,6 +294,35 @@ class SnakeFlameGame extends FlameGame {
     } else if (!isPaused && paused) {
       resumeEngine();
     }
+  }
+
+  /// Pickup effects that follow the snake from tick to tick.
+  void _syncPickupEffects(GameCubitState s, model.GameState? incoming) {
+    final prev = s.previousGameState;
+    // Only a tick moves the snake (a power-up appearing does not).
+    if (identical(prev, _interpolationBasis)) return;
+    magnetFrom = null;
+    var shed = 0;
+    for (final e in s.tickEvents) {
+      if (e is! FoodEatenEvent) continue;
+      shed = e.shrunkBy;
+      final from = e.pulledFrom;
+      if (from != null) {
+        magnetFrom = Offset(from.x.toDouble(), from.y.toDouble());
+      }
+      if (e.food.type == FoodType.goldenApple) _goldSweepStart = fxClock;
+    }
+    if (reducedMotion ||
+        prev == null ||
+        incoming == null ||
+        incoming.status != model.GameStatus.playing ||
+        identical(prev, incoming) ||
+        prev.livesRemaining != incoming.livesRemaining) {
+      tailShed.clear(); // crash, respawn, rewind
+      return;
+    }
+    tailShed.onTick(prev.snake.body, incoming.snake.body,
+        shed: shed, now: fxClock);
   }
 
   /// The previousGameState of the last tick whose interpolation we started.
@@ -358,6 +412,8 @@ class SnakeFlameGame extends FlameGame {
     fxClock += dt;
     final gs = gameState;
     if (gs == null) return;
+    slowFx = _ease(slowFx, gs.hasSlowMotion, dt);
+    speedFx = _ease(speedFx, gs.hasSpeedBoost, dt);
 
     // Crashed: run the eased death-lunge once. Wall deaths lunge only partway
     // so the head presses into the wall instead of being clipped away.

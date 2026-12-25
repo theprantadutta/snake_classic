@@ -42,7 +42,10 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/ads/game_over_ad_gate.dart';
 import 'package:snake_classic/services/ads/ad_reward_floor.dart';
+import 'package:snake_classic/services/analytics/analytics_facade.dart';
+import 'package:snake_classic/services/analytics/retention_events.dart';
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/services/mode_suggestion.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/achievement_reveal_overlay.dart';
@@ -105,24 +108,39 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   int _extraChartRows = 0;
   bool _chartFitted = false;
 
+  /// The actions block offers another mode: it takes NEXT UP's place, and
+  /// the chart is measured again because the row arrives after the first fit.
+  bool _modeTipShown = false;
+
+  void _onModeTip() {
+    if (!mounted) return;
+    setState(() {
+      _modeTipShown = true;
+      _chartFitted = false;
+    });
+  }
+
   void _fitChart() {
     if (_chartFitted || !mounted) return;
     final content = _contentKey.currentContext?.size;
     final chart = _chartKey.currentContext?.size;
     if (content == null || chart == null || _viewportHeight <= 0) return;
     _chartFitted = true;
-    final cellH = chart.height / _baseChartRows;
+    final cellH = chart.height / (_baseChartRows + _extraChartRows);
     if (cellH <= 0) return;
     final spare = _viewportHeight - content.height;
     // Negative spare = the layout overflows: take rows away (rounding up so
     // the last block clears the banner), down to the minimum.
     final extra =
-        (spare >= 0 ? (spare / cellH).floor() : -((-spare) / cellH).ceil())
+        (_extraChartRows +
+                (spare >= 0
+                    ? (spare / cellH).floor()
+                    : -((-spare) / cellH).ceil()))
             .clamp(
               _minChartRows - _baseChartRows,
               _maxChartRows - _baseChartRows,
             );
-    if (extra != 0) setState(() => _extraChartRows = extra);
+    if (extra != _extraChartRows) setState(() => _extraChartRows = extra);
   }
 
   List<Achievement> _recentAchievements = [];
@@ -568,6 +586,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _GameOverActions(
+                          onModeTip: _onModeTip,
                           reveal: reveal,
                           theme: theme,
                           gameState: gameState,
@@ -684,6 +703,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // until the reminder row has decided, and stays
                         // away for this game over if it asks.
                         if (_runNumber >= 2 &&
+                            !_modeTipShown &&
                             (!isHighScore || _reminderAsking == false)) ...[
                           SizedBox(height: cell * .5),
                           BeatIn(
@@ -1042,6 +1062,46 @@ class _ScoreRow extends StatelessWidget {
 // ignore: library_private_types_in_public_api
 typedef GameOverScoreRowForTest = _ScoreRow;
 
+/// One line under AGAIN: a mode the player has not tried.
+class _ModeTipRow extends StatelessWidget {
+  const _ModeTipRow({required this.mode, required this.onTap});
+
+  final GameMode mode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final title = l10n.goTryMode(mode.localizedName(l10n).toUpperCase());
+    final line = mode == GameMode.multiFood
+        ? l10n.lbModeLineMultiFood
+        : l10n.lbModeLinePowerUp;
+    return LBBlock(
+      kind: LBBlockKind.outline,
+      onTap: onTap,
+      semanticLabel: '$title. $line',
+      padding: const EdgeInsets.fromLTRB(16, 11, 12, 11),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: LBText.button(p, color: p.lime, size: 13)),
+                const SizedBox(height: 3),
+                Text(line, style: LBText.body(p, color: p.inkMuted, size: 11.5)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          LBPixelIcon(LBIcon.play, cell: 3, color: p.lime),
+        ],
+      ),
+    );
+  }
+}
+
 /// AGAIN / CONTINUE, rewards, 2× coins, replay and HOME. Owns the game-over
 /// ad slot: only AGAIN runs it (HOME never shows an ad, owner 2026-11-29),
 /// one press at a time, announced above the buttons, behind a 900 ms
@@ -1056,7 +1116,11 @@ class _GameOverActions extends StatefulWidget {
     required this.claimingAll,
     required this.onClaimAll,
     required this.doubleCoins,
+    required this.onModeTip,
   });
+
+  /// The mode suggestion is on screen.
+  final VoidCallback onModeTip;
 
   final GameTheme theme;
   final GameState gameState;
@@ -1093,9 +1157,23 @@ class _GameOverActionsState extends State<_GameOverActions> {
   /// under a thumb that was reaching for CONTINUE — AGAIN runs the ad slot.
   bool _continueOffered = false;
 
+  /// A mode this Classic player has not tried yet, offered now and then.
+  GameMode? _modeTip;
+
   @override
   void initState() {
     super.initState();
+    if (!context.read<GameCubit>().state.isTournamentMode) {
+      unawaited(
+        ModeSuggestion.onRunFinished(widget.gameState.gameMode).then((mode) {
+          if (mode == null || !mounted) return;
+          setState(() => _modeTip = mode);
+          widget.onModeTip();
+          unawaited(getIt<AnalyticsFacade>()
+              .trackModeTip(stage: 'shown', mode: mode.name));
+        }),
+      );
+    }
     // Repaint the continue countdown while the offer is open, then stop.
     // It used to run for as long as game over stayed up — profiled on the
     // A24, the screen redrew four times a second indefinitely after an
@@ -1189,9 +1267,20 @@ class _GameOverActionsState extends State<_GameOverActions> {
     }
   }
 
-  Future<void> _again(BuildContext context, GameOverAdFormat announced) =>
+  /// AGAIN, or the suggested mode when [tryMode] is given: same path, same
+  /// announced ad, then the run starts in that mode.
+  Future<void> _again(
+    BuildContext context,
+    GameOverAdFormat announced, {
+    GameMode? tryMode,
+  }) =>
       _press(() async {
         final cubit = context.read<GameCubit>();
+        final settings = context.read<GameSettingsCubit>();
+        if (tryMode != null) {
+          unawaited(getIt<AnalyticsFacade>()
+              .trackModeTip(stage: 'picked', mode: tryMode.name));
+        }
         await cubit.finalizeGameOver(trigger: 'again');
         if (!context.mounted) return;
         // Frequency-capped + Pro/connectivity-gated inside AdService; a no-op
@@ -1200,7 +1289,12 @@ class _GameOverActionsState extends State<_GameOverActions> {
         if (!context.mounted) return;
         // Strictly AFTER the ad — the picker is a modal sheet and would
         // otherwise be raced by (or buried under) a full-screen ad.
-        await maybeShowGameModePicker(context);
+        if (tryMode != null) {
+          await settings.setGameMode(tryMode);
+          await settings.markGameModePrompted();
+        } else {
+          await maybeShowGameModePicker(context);
+        }
         if (!context.mounted) return;
         context.read<GameCubit>().resetGame();
         context.go(AppRoutes.game);
@@ -1563,6 +1657,14 @@ class _GameOverActionsState extends State<_GameOverActions> {
                   : again,
             ),
           ),
+          if (_modeTip case final tip?)
+            BeatIn(
+              animation: reveal.action(_GameOverActions.againRow),
+              child: _ModeTipRow(
+                mode: tip,
+                onTap: () => _again(context, announced, tryMode: tip),
+              ),
+            ),
           RepaintBoundary(
             child: BeatPop(
               animation: reveal.coins,

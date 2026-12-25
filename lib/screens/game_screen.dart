@@ -18,6 +18,7 @@ import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
 import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
+import 'package:snake_classic/services/pickup_hints.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
@@ -292,10 +293,13 @@ class _GameScreenState extends State<GameScreen>
   final ValueNotifier<String?> _callout = ValueNotifier(null);
   Timer? _calloutTimer;
 
-  void _showCallout(String text) {
+  void _showCallout(
+    String text, {
+    Duration time = const Duration(milliseconds: 2200),
+  }) {
     _callout.value = text;
     _calloutTimer?.cancel();
-    _calloutTimer = Timer(const Duration(milliseconds: 2200), () {
+    _calloutTimer = Timer(time, () {
       if (mounted) _callout.value = null;
     });
   }
@@ -485,6 +489,8 @@ class _GameScreenState extends State<GameScreen>
           showJoke: !context.read<GameSettingsCubit>().state.dPadEnabled,
           callout: _callout,
           horizontalPadding: horizontalPadding,
+          // Only the landscape control column sets its own padding.
+          stacked: horizontalPadding != null,
         ),
       ),
     );
@@ -612,6 +618,16 @@ class _GameScreenState extends State<GameScreen>
     List<TickEvent> events,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    // What a pickup just did, the first few times. A level-up in the same
+    // tick has the line, and the hint waits for the next pickup.
+    if (!events.any((e) => e is LeveledUpEvent)) {
+      for (final event in events) {
+        final hint = PickupHints.instance.take(event, l10n);
+        if (hint != null) {
+          _showCallout(hint, time: const Duration(milliseconds: 3200));
+        }
+      }
+    }
     for (final event in events) {
       switch (event) {
         case FoodEatenEvent():
@@ -625,6 +641,11 @@ class _GameScreenState extends State<GameScreen>
             current.boardWidth,
             current.boardHeight,
             comboMultiplier: event.newMultiplier,
+            doubled: event.awardedPoints >
+                (event.basePoints * event.newMultiplier).round(),
+            label: event.shrunkBy > 0
+                ? l10n.lbPopShorter(event.shrunkBy)
+                : null,
           );
           switch (event.food.type) {
             case FoodType.normal:
@@ -649,7 +670,14 @@ class _GameScreenState extends State<GameScreen>
           _juiceController.levelUp();
           // The level-up line goes under the board, in the info row; the
           // owner didn't want it over the middle of the board (Dec 2026).
-          _showCallout(l10n.lbLevelUp('${event.toLevel}'));
+          // A power-up that appeared on this very tick is the level's gift.
+          final gift = current.powerUp != null &&
+              current.powerUp?.position != previous?.powerUp?.position;
+          _showCallout(
+            gift
+                ? l10n.lbLevelGift('${event.toLevel}')
+                : l10n.lbLevelUp('${event.toLevel}'),
+          );
         case ComboBrokenEvent(:final previousCombo) when previousCombo >= 5:
           _showCallout(l10n.lbComboBroken.toUpperCase());
         default:
@@ -712,6 +740,8 @@ class _GameScreenState extends State<GameScreen>
     int boardWidth,
     int boardHeight, {
     double comboMultiplier = 1.0,
+    bool doubled = false,
+    String? label,
   }) {
     _scorePopupLayerKey.currentState?.addPopup(
       food: food,
@@ -719,6 +749,8 @@ class _GameScreenState extends State<GameScreen>
       boardWidth: boardWidth,
       boardHeight: boardHeight,
       comboMultiplier: comboMultiplier,
+      doubled: doubled,
+      label: label,
     );
   }
 

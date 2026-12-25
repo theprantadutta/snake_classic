@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/scenes/scenes.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/game/effects/effect_curves.dart';
+import 'package:snake_classic/game/effects/tail_shed.dart';
 import 'package:snake_classic/models/game_state.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/models/power_up.dart';
+import 'package:snake_classic/models/premium_power_up.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/utils/constants.dart';
@@ -105,6 +107,24 @@ class OptimizedGameBoardPainter extends CustomPainter {
   /// [growRippleT] runs).
   final Color swallowColor;
 
+  /// Tail pieces a diet berry took off (null = none), and the effect clock
+  /// they are timed by.
+  final TailShed? tailShed;
+  final double fxClock;
+
+  /// Golden-apple band progress down the body (null = none).
+  final double? goldSweepT;
+
+  /// Strength 0..1 of the Slow Motion (icy) and Speed Boost (streaks) looks.
+  final double slowFx;
+  final double speedFx;
+
+  /// Cell the Magnet pulled this tick's food from (null = plain bite).
+  final Offset? magnetFrom;
+
+  static const Color berryBlue = Color(0xFF7A6BFF);
+  static const Color iceBlue = Color(0xFF7FD8FF);
+
   /// Snap movement (cell by cell, no glide). Elbows are only rounded then.
   final bool snapMovement;
 
@@ -139,6 +159,12 @@ class OptimizedGameBoardPainter extends CustomPainter {
     this.growRippleT,
     this.swallowColor = LB.apple,
     this.snapMovement = false,
+    this.tailShed,
+    this.fxClock = 0,
+    this.goldSweepT,
+    this.slowFx = 0,
+    this.speedFx = 0,
+    this.magnetFrom,
     // Cached paints from _GameBoardState
     Paint? cachedSnakeHeadPaint,
     Paint? cachedSnakeBodyPaint,
@@ -380,11 +406,15 @@ class OptimizedGameBoardPainter extends CustomPainter {
       }
     }
 
+    _drawTailShed(canvas, cellWidth);
+    _drawSpeedStreaks(canvas, segmentRects, cellWidth);
+
     // Living Board look for the classic skin (DESIGN_SPEC §5): separate
     // rounded cells with the board's 2-unit gap, opacity ramping head to
     // tail. Premium skins keep their own renderer below, untouched.
     if (_usesLivingBoardSnake) {
       _drawLivingBoardSnake(canvas, segmentRects, cellWidth, _glideDirection());
+      _drawRewindBadge(canvas, segmentRects, cellWidth);
       return;
     }
 
@@ -410,12 +440,125 @@ class OptimizedGameBoardPainter extends CustomPainter {
       }
     }
 
+    // Premium skins keep their own look; the effect is a wash over it.
+    if (slowFx > 0 || goldSweepT != null) {
+      final wash = Paint();
+      for (var i = snakeLength - 1; i >= 1; i--) {
+        final g = _goldAt(i, snakeLength);
+        final a = math.max(.45 * slowFx, .6 * g);
+        if (a <= .01) continue;
+        wash.color =
+            Color.lerp(iceBlue, LB.gold, g)!.withValues(alpha: a);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              segmentRects[i], Radius.circular(cellWidth * .2)),
+          wash,
+        );
+      }
+    }
+    _drawRewindBadge(canvas, segmentRects, cellWidth);
+
     // Premium skins: the swallowed food travels inside the body too (no
     // white wash: the owner found the old flash distracting).
     final ripple = growRippleT;
     if (ripple != null) {
       _drawSwallowedFood(canvas, segmentRects, cellWidth, ripple, null);
     }
+  }
+
+  double _goldAt(int i, int n) {
+    final t = goldSweepT;
+    return t == null ? 0 : EffectCurves.rippleIntensity(t, i, n);
+  }
+
+  /// The pieces a diet berry took off: blue, still following the tail,
+  /// shrinking away one by one.
+  void _drawTailShed(Canvas canvas, double cell) {
+    final shed = tailShed;
+    if (shed == null || shed.isEmpty) return;
+    final palette = LBPalette.of(theme);
+    // From the tail's own faded colour, so nothing lights up first.
+    final tail =
+        Color.alphaBlend(palette.lime.withValues(alpha: .6), palette.board);
+    final color = Color.lerp(tail, berryBlue, shed.tint(fxClock))!;
+    final paint = Paint()
+      ..isAntiAlias = true
+      ..color = color;
+    for (var k = shed.length - 1; k >= 0; k--) {
+      final s = shed.scaleOf(k, fxClock);
+      if (s <= .02) continue;
+      final (x, y) = shed.centerOf(k, moveProgress);
+      final side = cell * .9 * s;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+              center: Offset(x * cell, y * cell), width: side, height: side),
+          Radius.circular(side * .17),
+        ),
+        paint,
+      );
+    }
+  }
+
+  /// Speed Boost: thin lines sliding back along the sides of the body.
+  void _drawSpeedStreaks(Canvas canvas, List<Rect> rects, double cell) {
+    if (speedFx <= .01 || rects.length < 2) return;
+    final color = PowerUpType.speedBoost.color;
+    final paint = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = cell * .12;
+    final count = math.min(rects.length - 1, 6);
+    for (var i = 1; i <= count; i++) {
+      final from = rects[i].center, to = rects[i - 1].center;
+      final d = to - from;
+      final len = d.distance;
+      // Skip bends mid-glide and the jump when the snake wraps.
+      if (len < cell * .5 || len > cell * 1.5) continue;
+      if (d.dx.abs() > cell * .1 && d.dy.abs() > cell * .1) continue;
+      final u = d / len;
+      final side = Offset(-u.dy, u.dx) * cell * .62;
+      final slide = (fxClock * 2.2 + i * .37) % 1.0;
+      final fade = math.sin(math.pi * slide);
+      paint.color =
+          color.withValues(alpha: .9 * speedFx * fade * (1 - i / (count + 2)));
+      final a = from - u * (cell * (slide - .2));
+      final b = a - u * (cell * .55);
+      canvas
+        ..drawLine(a + side, b + side, paint)
+        ..drawLine(a - side, b - side, paint);
+    }
+  }
+
+  /// A held Rewind rides on the neck, so the player knows it is there.
+  void _drawRewindBadge(Canvas canvas, List<Rect> rects, double cell) {
+    if (!gameState.rewindReady || rects.length < 2) return;
+    if (gameState.status == GameStatus.crashed) return;
+    final img = sprites?.powerUpRewind;
+    if (img == null) return;
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromCenter(
+          center: rects[1].center, width: cell * .82, height: cell * .82),
+      _spritePaint,
+    );
+  }
+
+  /// The shield's colour: gold, breathing slowly back to the snake's own
+  /// colour in its last two seconds, so its end is never a surprise.
+  double _shieldStrength() {
+    var left = Duration.zero;
+    for (final p in gameState.activePowerUps) {
+      final shield = p is PremiumActivePowerUp
+          ? p.premiumType.basicEffect == PowerUpType.invincibility
+          : p.type == PowerUpType.invincibility;
+      if (shield && !p.isExpired && p.remainingTime > left) {
+        left = p.remainingTime;
+      }
+    }
+    final s = left.inMilliseconds / 1000;
+    if (s <= 0 || s >= 2) return 1;
+    return .6 + .4 * math.cos((2 - s) * math.pi * 2);
   }
 
   /// The eaten food slipping inside: a dot in the food's colour that passes
@@ -486,7 +629,9 @@ class OptimizedGameBoardPainter extends CustomPainter {
     if (n == 0) return;
     final invincible = gameState.hasInvincibility;
     final crashed = gameState.status == GameStatus.crashed;
-    final bodyColor = invincible ? LB.gold : palette.lime;
+    final bodyColor = invincible
+        ? Color.lerp(palette.lime, LB.gold, _shieldStrength())!
+        : palette.lime;
 
     _snakeBodyPaint
       ..shader = null
@@ -505,7 +650,11 @@ class OptimizedGameBoardPainter extends CustomPainter {
               .segmentColor(i, t, bodyColor)
               .withValues(alpha: 1 - style.tailFade * t)
           : bodyColor.withValues(alpha: 1 - .4 * t);
-      return Color.alphaBlend(c, palette.board);
+      var out = Color.alphaBlend(c, palette.board);
+      if (slowFx > 0) out = Color.lerp(out, iceBlue, .6 * slowFx)!;
+      final g = _goldAt(i, n);
+      if (g > 0) out = Color.lerp(out, LB.gold, .85 * g)!;
+      return out;
     }
 
     // Smooth glide: a fixed square on every bend cell. Mid-move the square
@@ -2039,6 +2188,37 @@ class OptimizedGameBoardPainter extends CustomPainter {
     final prev = previousGameState;
     if (prev == null || moveProgress >= 1) return;
     final head = gameState.snake.head;
+    // Magnet: the food slides from where it lay to the mouth, with a faint
+    // line back to where it was.
+    final pull = magnetFrom;
+    if (pull != null) {
+      for (final f in [?prev.food, ...prev.foods]) {
+        if (f.position.x != pull.dx || f.position.y != pull.dy) continue;
+        final target = Offset(head.x.toDouble(), head.y.toDouble());
+        final k = Curves.easeIn.transform((moveProgress / .8).clamp(0.0, 1.0));
+        final move = (target - pull) * k;
+        final a = Offset((pull.dx + move.dx + .5) * cellWidth,
+            (pull.dy + move.dy + .5) * cellHeight);
+        canvas.drawLine(
+          Offset((pull.dx + .5) * cellWidth, (pull.dy + .5) * cellHeight),
+          a,
+          Paint()
+            ..strokeWidth = cellWidth * .12
+            ..strokeCap = StrokeCap.round
+            ..color = PowerUpType.magnet.color
+                .withValues(alpha: .45 * (1 - moveProgress)),
+        );
+        canvas
+          ..save()
+          ..translate(move.dx * cellWidth, move.dy * cellHeight);
+        final scale = 1 - ((moveProgress - .7) / .3).clamp(0.0, 1.0);
+        if (scale > .02) {
+          _drawSingleFood(canvas, cellWidth, cellHeight, f, scale: scale);
+        }
+        canvas.restore();
+        return;
+      }
+    }
     for (final f in [?prev.food, ...prev.foods]) {
       if (f.position != head) continue;
       // Full size until the head is over most of it, then into the mouth.

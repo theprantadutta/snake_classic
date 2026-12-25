@@ -26,6 +26,8 @@ class _PopupData {
     required this.id,
     required this.points,
     required this.multiplier,
+    required this.label,
+    required this.big,
     required this.cellX,
     required this.cellY,
     required this.boardWidth,
@@ -35,7 +37,9 @@ class _PopupData {
 
   final int id;
   final int points;
-  final int multiplier;
+  final double multiplier;
+  final String? label;
+  final bool big;
   final int cellX;
   final int cellY;
   final int boardWidth;
@@ -57,10 +61,14 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
     required int boardWidth,
     required int boardHeight,
     double comboMultiplier = 1.0,
+    bool doubled = false,
+    String? label,
   }) {
     if (!mounted || boardWidth <= 0 || boardHeight <= 0) return;
 
-    final color = switch (food.type) {
+    final color = doubled && label == null
+        ? const Color(0xFFD99A1E)
+        : switch (food.type) {
       FoodType.normal => const Color(0xFFD84343),
       FoodType.bonus => const Color(0xFFD99A1E),
       FoodType.special => const Color(0xFF8E4FD1),
@@ -72,7 +80,9 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
       _current = _PopupData(
         id: _nextId++,
         points: points,
-        multiplier: comboMultiplier >= 1.5 ? comboMultiplier.round() : 1,
+        multiplier: comboMultiplier * (doubled ? 2 : 1),
+        label: label,
+        big: food.type == FoodType.goldenApple,
         cellX: food.position.x,
         cellY: food.position.y,
         boardWidth: boardWidth,
@@ -99,6 +109,10 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
               boardWidth: popup.boardWidth,
               boardHeight: popup.boardHeight,
               boardSize: size,
+              // Words are wider than "+20 x2".
+              edgeMargin: popup.label == null
+                  ? ScorePopupPlacement.edgeMargin
+                  : 12 + popup.label!.length * 3.6,
             );
             return Stack(
               clipBehavior: Clip.hardEdge,
@@ -107,6 +121,8 @@ class ScorePopupLayerState extends State<ScorePopupLayer> {
                   key: ValueKey(popup.id),
                   points: popup.points,
                   multiplier: popup.multiplier,
+                  label: popup.label,
+                  big: popup.big,
                   placement: placement,
                   color: popup.color,
                   onComplete: () {

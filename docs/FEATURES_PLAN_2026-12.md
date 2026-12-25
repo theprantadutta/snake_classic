@@ -124,3 +124,20 @@ Each track: build → unit tests → A24 + tablet hand test → report → commi
 | 2 Food | golden apple + diet berry built, unit-tested and hand-tested on tablet + A24 2026-12-15 (also in Sleighther); committed (app 7266612, backend 662015f) |
 | 3 Perk draft | built, unit-tested and hand-tested on A24 + tablet 2026-12-15 (drafts at test levels 2/3/4, no Second wind while holding one, picks apply, pause can't skip, Back → Cancel keeps it, quit mid-draft → next run clean); experiment `perk_draft_v1` STARTED 2026-12-15 10:53 UTC (tuning v5) |
 | 4 Power-ups | magnet + rewind built, unit-tested and hand-tested on tablet + A24 2026-12-15 (magnet pulls, tokens render, rewind 19→12 then a normal crash; HUD rebuild fix for REWIND READY); committed (app 0f22ae5, backend 3c7ea40) |
+
+## Gameplay round (built 2026-12-24, after 9.4.0)
+
+Why: 37% of Classic runs end at level 1 and 64% by level 2; 72% of crashes are walls; 47% of players never picked up a power-up; the diet berry looked and sounded exactly like an apple.
+
+- **Pickups explain themselves.** Diet berry: the 3 lost segments turn blue and shrink away one by one (`lib/game/effects/tail_shed.dart`, draw-only; the simulation still removes them at once), badge "3 SHORTER", own sound `eat_berry`. Golden apple: a gold band down the body and a bigger badge. Shield: breathes back to the snake's colour in its last 2 s. Magnet: the food slides to the mouth. Slow Motion: icy snake. Speed Boost: streaks. Double points: gold badge with the full factor. Rewind: badge on the neck.
+- **First-time hints** (`lib/services/pickup_hints.dart`): one line under the board, 3 times per pickup, per device.
+- **First power-up for certain** after `first_power_up_s` (12) seconds; no Speed Boost in the first 3 games.
+- **Speed Boost pays 2x** (`speed_boost_double_points`); never on top of Score Multiplier.
+- **Level gift** (`level_gift_enabled`): a level-up drops a power-up on the board.
+- **Softer walls** (`beginner_wall_hold_ms`, 450): first 5 games started on the device.
+- **Earlier perks** (`perk_draft_first_level`): default 5 = unchanged. Needs a NEW experiment after `perk_draft_v1`.
+- **Mode suggestion** (`lib/services/mode_suggestion.dart`): on game over after Classic runs 5-6 (Power-Up Madness) and 10-11 (Multi Food), never for a mode already played. Analytics `mode_tip` (`shown` / `picked`).
+- None of the rule changes apply in tournaments (ranked against older builds) or Versus.
+- Owed power-ups are placed BEFORE the tick's emit: a second emit in the same turn drops that tick's events.
+- Debug-only `--dart-define=LB_POWERUP_CYCLE=true`: every power-up in turn, 3 s apart.
+- Tests: `test/game/tail_shed_test.dart`, `test/game/gameplay_round_test.dart`.

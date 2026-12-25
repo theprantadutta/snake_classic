@@ -1246,7 +1246,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storeWatchAdNotReady => 'Реклама сейчас недоступна';
 
   @override
-  String get puSpeedBoostDesc => 'Увеличивает скорость змейки на 9 секунд.';
+  String get puSpeedBoostDesc =>
+      'Быстрее змейка и двойные очки на 9 секунд (в турнирах без бонусных очков).';
 
   @override
   String get puInvincibilityDesc => 'Проходите сквозь стены и себя 8 секунд.';
@@ -7499,5 +7500,55 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String storeProRating(String rating) {
     return '$rating ★ в Google Play';
+  }
+
+  @override
+  String lbPopShorter(int count) {
+    return 'КОРОЧЕ НА $count';
+  }
+
+  @override
+  String get hintBonus => 'Золотая еда: 25 очков';
+
+  @override
+  String get hintSpecial => 'Звезда: 50 очков';
+
+  @override
+  String get hintGolden => 'Золотое яблоко: 100 очков!';
+
+  @override
+  String get hintBerry => 'Синяя ягода: вы короче на 3';
+
+  @override
+  String get hintSpeed => 'Ускорение: быстрее, и очки вдвойне';
+
+  @override
+  String get hintShield => 'Щит: проходите сквозь стены и себя';
+
+  @override
+  String get hintScore => 'Двойные очки за каждый кусочек';
+
+  @override
+  String get hintSlow => 'Замедление: больше времени на поворот';
+
+  @override
+  String get hintMagnet => 'Магнит: еда рядом сама летит к вам';
+
+  @override
+  String get hintRewind => 'Перемотка: следующий удар отменится';
+
+  @override
+  String lbLevelGift(String level) {
+    return 'УР $level · БОНУСНОЕ УСИЛЕНИЕ';
+  }
+
+  @override
+  String lbPowerSpeedDouble(String secs) {
+    return 'УСКОРЕНИЕ · ×2 · $secsс';
+  }
+
+  @override
+  String goTryMode(String mode) {
+    return 'ПОПРОБУЙТЕ $mode';
   }
 }

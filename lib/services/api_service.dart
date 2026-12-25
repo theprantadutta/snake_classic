@@ -65,11 +65,11 @@ class ApiService {
 
   static String get baseUrl {
     final String backendUrl;
-    // Debug-only override: `--dart-define=API_BASE_URL=https://...` points a
+    // Test override: `--dart-define=API_BASE_URL=https://...` points a
     // hot-reload debug run at another backend (e.g. production) without
-    // touching .env. Ignored in profile/release builds.
+    // touching .env. Ignored in release builds.
     const override = String.fromEnvironment('API_BASE_URL');
-    if (kDebugMode && override.isNotEmpty) {
+    if (!kReleaseMode && override.isNotEmpty) {
       backendUrl = override;
     } else if (kDebugMode) {
       if (dotenv.env['DEV_API_BACKEND_URL'] == null) {
