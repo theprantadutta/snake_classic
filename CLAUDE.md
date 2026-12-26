@@ -174,7 +174,30 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
-#### Windows session: READ FIRST — Android 9.5.1 needed (written 2026-12-25, macOS)
+#### macOS session: READ FIRST — App Store privacy answers + next iOS build (written 2026-12-26, Windows)
+**State on 2026-12-26:** iOS **9.5.1 (104)** is live. Android 9.5.1 is build 105. Master also holds the player feedback work (see "Player feedback, controls check and missed touches"), **not released on either store**; pubspec stays at 9.5.1+105 until the owner asks for a version bump.
+
+**1. App Store privacy answers (App Store Connect → App Privacy). No new build needed.** Show the owner the exact changes and get their OK before publishing. Full table and reasons: `docs/STORE_PRIVACY_FORMS_2026-12.md`.
+- Add **User Content: Customer Support** (App Functionality, Analytics), linked to the user, not used for tracking. This is the "Tell us what's wrong" message, sent with the phone model.
+- Add **User Content: Gameplay Content** (App Functionality), linked, not used for tracking: scores, progress and matches on our server.
+- **Check "Contact Info" under "Data Used to Track You".** We don't give email addresses to ad networks, so it looks wrong. Open the answer, see what is ticked, and tell the owner before changing it.
+- Compare the other answers with the app. Google Play's form was wrong for a long time ("no data collected") and was only corrected on 2026-12-26.
+- The privacy policy is 2.2 since 2026-12-26 (in-app `assets/legal/PRIVACY.md`, same text on legal.pranta.dev once the owner deploys it). The legal version stays 3.0, so nobody is asked to accept again.
+
+**2. Next iOS build (only when the owner asks; it needs a new version and build number).**
+- `git pull`, `dart run build_runner build --delete-conflicting-outputs` (Drift is on v27), `flutter clean`, `flutter pub get --enforce-lockfile`.
+- `device_info_plus` is new: commit the updated `Package.resolved`.
+- The owner deploys the backend first. Before that, messages wait on the phone (up to 30 days) and nothing is lost.
+- Simulator checks, Classic theme:
+  1. Send a message from Settings → Help and from the pause sheet. The keyboard must stay open in the pause form, on iPhone and on iPad in portrait and landscape.
+  2. Send one offline, then go online: it arrives on the dashboard's Feedback page, with the model as `iPhoneNN,N`.
+  3. The pause link fits: under STORE · GO PRO in portrait, under the run card in landscape.
+  4. The controls check ("How do the controls feel?") must NOT show: `controls_check_enabled` is off.
+- Never tie the feedback form to the store rating.
+
+**When done:** mark each part done here, then ask the owner before committing and pushing. No co-author lines and no Claude/model names in commits.
+
+#### Windows session: READ FIRST — Android 9.5.1 needed (written 2026-12-25, macOS) — DONE: 9.5.1+105 sent to Play 2026-12-25
 **Owner's call (2026-12-25): Android gets this fix too, as 9.5.1.** iOS took build 104 (`9.5.1+104`), so **Android 9.5.1 must be build 105 or higher**. Let 9.5.0+103 finish its Play review first; ask the owner before sending 9.5.1.
 - **The bug (shared Dart, in 9.5.0+103):** the strip under the board overflowed in fr / es / it / pt with large system text (power-up label beside "REWIND READY" and a long "TAILLE 128 · FULGURANTE"). Fix in `lib/widgets/lb/lb_game_hud.dart` (`_FitLine`): one-line labels shrink to fit, `LEN · SPEED` takes at most half the strip. Meant to change nothing in English at normal text size; have a quick look at the strip on the A24 and the tablet in landscape.
 - Tests: `test/widgets/text_scale_test.dart` now pumps every power-up in every language, phone strip and tablet landscape column.
