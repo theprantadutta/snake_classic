@@ -1,9 +1,9 @@
 # Privacy Policy for Snake Classic
 
 **Legal Version: 3.0** *(shared acceptance version for our Privacy Policy and Terms of Use — when either document changes, this is bumped and you'll be asked to review and accept again)*  
-**Policy Version: 2.1**  
+**Policy Version: 2.2**  
 **Effective Date: July 1, 2026**  
-**Last Updated: September 28, 2026**
+**Last Updated: December 26, 2026**
 
 > **What changed in version 2.0 (May 29, 2026):** Snake Classic now shows
 > advertising in the free version of the app (banner, interstitial, and opt-in
@@ -92,6 +92,7 @@ By downloading and using our App, you agree to the collection and use of informa
 - Feature usage patterns and preferences
 - Navigation paths within the app
 - Performance metrics and crash reports
+- Touch counts per game: how many touches on the controls turned the snake and how many were missed. Only the numbers are recorded, never where on the screen you touched
 
 **Network Information:**
 - Internet connectivity status for online features
@@ -124,6 +125,8 @@ By downloading and using our App, you agree to the collection and use of informa
 **Support Communications:**
 - Messages sent through in-app support or email
 - Bug reports and feedback submitted by users
+- **"Tell us what's wrong" messages**, which you can choose to send from Settings, the pause screen, or after telling us how the controls feel. We receive the topic you pick and any text you add, together with your app version, device model, operating system version, language, control type, theme, number of games played, the touch counts from your latest game, a random installation ID, and your account ID if you're signed in. Please don't include sensitive personal information in the message
+- Ratings and comments you give when the app asks how the game feels
 
 ## How We Use Your Information
 
@@ -167,6 +170,7 @@ By downloading and using our App, you agree to the collection and use of informa
 - Analyze app usage patterns to improve functionality
 - Monitor app performance and identify technical issues
 - Understand player behavior to enhance game design
+- Read the messages you send us and find problems that affect certain devices or control types
 - Generate anonymized analytics reports
 
 ### 8. Legal & Security
@@ -248,6 +252,7 @@ We show ads to support the free version of the app using **Google AdMob**. Pro s
 - **Active Accounts:** Data retained while your account is active
 - **Inactive Accounts:** Data may be deleted after 24 months of inactivity
 - **Legal Requirements:** Some data retained longer if required by law
+- **Messages and feedback:** Kept so we can find and fix problems. Deleting your account also deletes the messages and feedback sent while signed in to it. If you sent a message without an account, email us and we'll delete it
 - **User Deletion:** In-app account deletion removes your account and associated personal data from our servers immediately; residual copies in encrypted backups are purged within 30 days
 
 ## Your Privacy Rights
@@ -354,11 +359,12 @@ Privacy-related disputes are subject to the dispute resolution procedures outlin
 
 *This Privacy Policy is designed to comply with major app store policies and international privacy regulations including GDPR, CCPA, and other applicable laws.*
 
-**Document Version:** 2.1  
+**Document Version:** 2.2  
 **Compliance:** GDPR, CCPA, COPPA  
 **Language:** English (additional translations available in-app)
 
 ### Version History
+- **2.2 — December 26, 2026:** Described the optional "Tell us what's wrong" messages and what is sent with them, the touch counts used to improve the controls, and how long messages are kept. The policy already covered feedback, device information, and usage data, and who data is shared with hasn't changed, so no renewed acceptance is required.
 - **2.1 — September 28, 2026:** Clarified the ad formats the app uses (banner, between-games full-screen ads, occasional app open ads, and rewarded ads) and that the between-games reward ad can always be skipped. No change to what data is collected or who it's shared with, so no renewed acceptance is required.
 - **2.0 — May 29, 2026:** Disclosed in-app advertising via Google AdMob (banner, interstitial, and opt-in rewarded ads), UMP/GDPR consent and iOS App Tracking Transparency, and the ad-free Pro/trial experience. Aligned the "Cookies and Tracking → Advertising" section with the new ad integration. Introduced policy versioning so material changes prompt renewed acceptance.
 - **1.0 — January 17, 2025:** Initial privacy policy.
