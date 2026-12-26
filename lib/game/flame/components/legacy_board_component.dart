@@ -10,6 +10,7 @@ import 'package:snake_classic/game/flame/snake_flame_game.dart';
 import 'package:snake_classic/models/snake.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/game/flame/rendering/game_board_painter.dart';
+import 'package:snake_classic/game/flame/rendering/race_rival_painter.dart';
 
 /// Renders the gameplay board by driving the shared `CustomPainter`s
 /// ([GameBoardBackgroundPainter] + [OptimizedGameBoardPainter]) inside Flame's
@@ -31,6 +32,7 @@ class LegacyBoardComponent extends Component
   final Paint _bgPaint = Paint();
   final Paint _gridPaint = Paint()..style = PaintingStyle.stroke;
   final Paint _ghostPaint = Paint();
+  final RaceRivalPainter _rival = RaceRivalPainter();
 
   // Ghost score reveal (DESIGN_SPEC §5): the digits re-light cell by cell
   // over 220 ms whenever the score changes.
@@ -78,6 +80,16 @@ class LegacyBoardComponent extends Component
     final hairline = scale <= 0 ? 1.0 : (1.0 / scale).clamp(0.5, 1.5);
     _drawGrid(canvas, size, palette, hairline);
     _drawGhostScore(canvas, size, palette, gs.score, scale);
+    final race = game.cubitState.race;
+    if (race != null) {
+      _rival.paint(
+        canvas,
+        race,
+        cellWidth: size.width / game.boardWidth,
+        cellHeight: size.height / game.boardHeight,
+        snapMovement: game.snapMovement,
+      );
+    }
 
     // Head intent shimmer — fade over a ~140ms window from the accept stamp
     // (identical to the legacy widget's computation).

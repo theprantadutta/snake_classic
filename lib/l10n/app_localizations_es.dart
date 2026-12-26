@@ -7624,4 +7624,85 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ccPickDone => 'Listo';
+
+  @override
+  String get raceTitle => 'Corre contra tu récord';
+
+  @override
+  String get raceLine =>
+      'Persigue la serpiente transparente de tu mejor partida. Misma comida, sin potenciadores.';
+
+  @override
+  String get raceSetPace => 'MARCA EL RITMO';
+
+  @override
+  String raceAhead(String gap) {
+    return '$gap DE VENTAJA';
+  }
+
+  @override
+  String raceBehind(String gap) {
+    return '$gap POR DETRÁS';
+  }
+
+  @override
+  String get raceEven => 'EMPATADOS';
+
+  @override
+  String get raceAgain => 'Correr otra vez';
+
+  @override
+  String get raceCourse => 'Circuito';
+
+  @override
+  String get raceRival => 'Rival';
+
+  @override
+  String get raceRivalBest => 'Tu mejor carrera';
+
+  @override
+  String get raceRivalLast => 'Última carrera';
+
+  @override
+  String get raceNoRun => 'sin carreras';
+
+  @override
+  String get raceNewFood => 'Nuevo orden de comida en este circuito';
+
+  @override
+  String get raceNewFoodConfirm =>
+      'Esto borra tu récord aquí. Toca otra vez para hacerlo.';
+
+  @override
+  String get raceStart => 'Correr';
+
+  @override
+  String get raceTookLead => 'TOMAS LA DELANTERA';
+
+  @override
+  String get raceRivalDone => 'TU CARRERA ANTERIOR ACABÓ AQUÍ';
+
+  @override
+  String get raceNewBest => '¡NUEVO RÉCORD! SIGUE ASÍ';
+
+  @override
+  String raceWonBy(String n) {
+    return 'GANASTE POR $n';
+  }
+
+  @override
+  String raceLostBy(String n) {
+    return 'PERDISTE POR $n';
+  }
+
+  @override
+  String get raceTied => 'EMPATE';
+
+  @override
+  String raceStreak(String n) {
+    return 'RACHA DE VICTORIAS: $n';
+  }
+
+  @override
+  String get raceYou => 'Tú';
 }

@@ -8,6 +8,23 @@ import 'analytics_client.dart';
 /// They ride on the generic [AnalyticsClient.trackEvent], so they reach GA4
 /// (and the debug logger) without a method per client.
 extension RetentionEvents on AnalyticsClient {
+  /// A Race Your Best run ended. [result]: `pace` (nobody to race yet),
+  /// `won`, `lost` or `tie`. [rival]: `best` or `last`. [margin] is in points.
+  Future<void> trackRaceResult({
+    required String result,
+    required String rival,
+    required int course,
+    required int margin,
+    required int streak,
+  }) =>
+      trackEvent('race_result', {
+        'result': result,
+        'rival': rival,
+        'course': '$course',
+        'margin': margin,
+        'streak': streak,
+      });
+
   /// The player's first steering input of a run. Only logged for onboarding
   /// runs (the first three games), where it tells whether the controls hint
   /// works. [secondsSinceRunStart] is from the snake starting to move.

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/models/tournament.dart';
+import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
@@ -15,6 +16,7 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/services/statistics_service.dart';
+import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 
 /// The beat between PLAY and the board: what you are about to play, your
@@ -116,7 +118,10 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     // The player's mode unless a tournament staged its own before PLAY.
     final tournamentMode = context.select<GameCubit, TournamentGameMode?>((c) => c.state.tournamentMode);
     final settings = context.watch<GameSettingsCubit>().state;
-    final mode = tournamentMode?.toGameMode() ?? settings.gameMode;
+    final race = context.read<GameCubit>().raceStaged;
+    final mode = race
+        ? GameMode.classic
+        : tournamentMode?.toGameMode() ?? settings.gameMode;
     final isTournament = tournamentMode != null && mode != settings.gameMode;
     final board = settings.boardSize;
 
@@ -167,7 +172,8 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: LBCellText(
-                          mode.localizedName(l10n).toUpperCase(),
+                          (race ? l10n.raceTitle : mode.localizedName(l10n))
+                              .toUpperCase(),
                           cell: cell * .55,
                           glow: true,
                         ),
@@ -175,7 +181,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                     ),
                     SizedBox(height: cell * .8),
                     Text(
-                      RunSetupScreen.modeLine(l10n, mode),
+                      race ? l10n.raceLine : RunSetupScreen.modeLine(l10n, mode),
                       textAlign: TextAlign.center,
                       style: LBText.body(p, size: 13, color: p.ink.withValues(alpha: .85)),
                     ),
@@ -186,7 +192,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                       runSpacing: 8,
                       children: [
                         LBChip(label: '${board.width}×${board.height}', icon: LBIcon.grid),
-                        LBChip(label: settings.difficulty.localizedLabel(l10n).toUpperCase(), icon: LBIcon.bolt),
+                        LBChip(label: (race ? Difficulty.normal : settings.difficulty).localizedLabel(l10n).toUpperCase(), icon: LBIcon.bolt),
                         LBChip(
                           label: (settings.dPadEnabled ? l10n.pgDPadControls : l10n.pgSwipeControls).toUpperCase(),
                           icon: LBIcon.target,
@@ -199,7 +205,11 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                     Row(
                       children: [
                         Expanded(child: _Stat(label: l10n.pgLevel, value: '$level')),
-                        Expanded(child: _Stat(label: l10n.pgBest, value: context.formatCompact(settings.highScore))),
+                        Expanded(child: _Stat(label: l10n.pgBest, value: context.formatCompact(
+                          race
+                              ? RaceStore.best(board.width, board.height)?.finalScore ?? 0
+                              : settings.highScore,
+                        ))),
                         Expanded(child: _Stat(label: l10n.pgGames, value: context.formatCompact(runs))),
                       ],
                     ),

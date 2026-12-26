@@ -4,18 +4,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
+import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
-import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
+import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/screens/home_screen.dart' show loadoutLabelFor;
+import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/race/race_sheet.dart';
 
 /// Run setup (Living Board screen 03): mode, board, difficulty and loadout
 /// on one page, then PLAY. Opened from Home (PLAY long-press, the mode row)
@@ -64,6 +67,47 @@ class RunSetupScreen extends StatelessWidget {
                 ),
             ],
           ),
+          // Race Your Best: Classic at the standard pace, so only the board
+          // choice below applies to it. The sheet picks course and rival.
+          if (!FirstRunService().isInOnboarding)
+            LBBlock(
+              kind: LBBlockKind.gold,
+              height: context.lbCell * 3.5,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              semanticLabel: '${l10n.raceTitle}. ${l10n.raceLine}',
+              onTap: () => _race(context),
+              child: Row(
+                children: [
+                  const LBPixelIcon(LBIcon.flame, cell: 3.6, color: LB.gold),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: LBFitHeight(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.raceTitle.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: LBText.button(p, color: LB.gold, size: 13)
+                                .copyWith(letterSpacing: 1.8),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            l10n.raceLine,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: LBText.body(p, size: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const LBPixelIcon(LBIcon.play, cell: 2.8, color: LB.gold),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
           LBSectionLabel(
             l10n.lbSetupBoard,
@@ -220,7 +264,24 @@ class RunSetupScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _race(BuildContext context) async {
+    unawaited(LegalAcceptance.recordAccepted());
+    HapticService().mediumImpact();
+    final board = context.read<GameSettingsCubit>().state.boardSize;
+    await RaceStore.warmUp();
+    if (!context.mounted) return;
+    final go = await showRaceSheet(
+      context,
+      boardWidth: board.width,
+      boardHeight: board.height,
+    );
+    if (!go || !context.mounted) return;
+    await context.read<GameCubit>().stageRace();
+    if (context.mounted) unawaited(context.push(AppRoutes.playLoading));
+  }
+
   void _play(BuildContext context) {
+    context.read<GameCubit>().leaveRace();
     unawaited(LegalAcceptance.recordAccepted());
     HapticService().mediumImpact();
     context.read<GameSettingsCubit>().markGameModePrompted();

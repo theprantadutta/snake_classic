@@ -7601,4 +7601,85 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ccPickDone => 'Готово';
+
+  @override
+  String get raceTitle => 'Гонка с рекордом';
+
+  @override
+  String get raceLine =>
+      'Догоните прозрачную змейку своей лучшей игры. Та же еда, без бонусов.';
+
+  @override
+  String get raceSetPace => 'ЗАДАЙТЕ ТЕМП';
+
+  @override
+  String raceAhead(String gap) {
+    return 'ВПЕРЕДИ НА $gap';
+  }
+
+  @override
+  String raceBehind(String gap) {
+    return 'ПОЗАДИ НА $gap';
+  }
+
+  @override
+  String get raceEven => 'ВРОВЕНЬ';
+
+  @override
+  String get raceAgain => 'Ещё гонка';
+
+  @override
+  String get raceCourse => 'Трасса';
+
+  @override
+  String get raceRival => 'Соперник';
+
+  @override
+  String get raceRivalBest => 'Лучшая гонка';
+
+  @override
+  String get raceRivalLast => 'Последняя гонка';
+
+  @override
+  String get raceNoRun => 'гонок ещё нет';
+
+  @override
+  String get raceNewFood => 'Новый порядок еды на этой трассе';
+
+  @override
+  String get raceNewFoodConfirm =>
+      'Ваш рекорд здесь будет стёрт. Нажмите ещё раз, чтобы подтвердить.';
+
+  @override
+  String get raceStart => 'Гонка';
+
+  @override
+  String get raceTookLead => 'ВЫ ВЫРВАЛИСЬ ВПЕРЁД';
+
+  @override
+  String get raceRivalDone => 'ПРОШЛАЯ ГОНКА ЗАКОНЧИЛАСЬ ЗДЕСЬ';
+
+  @override
+  String get raceNewBest => 'НОВЫЙ РЕКОРД! ПРОДОЛЖАЙТЕ';
+
+  @override
+  String raceWonBy(String n) {
+    return 'ПОБЕДА: +$n';
+  }
+
+  @override
+  String raceLostBy(String n) {
+    return 'ПОРАЖЕНИЕ: −$n';
+  }
+
+  @override
+  String get raceTied => 'НИЧЬЯ';
+
+  @override
+  String raceStreak(String n) {
+    return 'ПОБЕД ПОДРЯД: $n';
+  }
+
+  @override
+  String get raceYou => 'Вы';
 }

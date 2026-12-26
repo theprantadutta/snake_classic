@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:snake_classic/game/engine/tick_result.dart';
+import 'package:snake_classic/game/race/race_food_order.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/game_state.dart' as model;
 import 'package:snake_classic/models/position.dart';
@@ -32,6 +33,9 @@ class SnakeSimulation {
   /// three foods only, which is what tests and modes without them get.
   double goldenAppleChance = 0;
   double dietBerryChance = 0;
+
+  /// Race Your Best: the course's fixed food order. Null = random food.
+  RaceFoodOrder? raceFood;
 
   /// Whether Magnet and Rewind can spawn this run. Set once per run (off
   /// in tournaments, onboarding runs and PerfectGame); false keeps the
@@ -450,6 +454,13 @@ class SnakeSimulation {
     Snake snake,
     GameMode mode,
   ) {
+    final course = raceFood;
+    if (course != null) {
+      return (
+        primary: course.next(boardWidth, boardHeight, snake),
+        extras: const [],
+      );
+    }
     final primary = Food.generateRandom(
       boardWidth,
       boardHeight,
@@ -482,6 +493,9 @@ class SnakeSimulation {
     Iterable<Food> existing = const [],
     Position? powerUpPosition,
   }) {
+    // Classic without power-ups: nothing but the snake to avoid.
+    final course = raceFood;
+    if (course != null) return course.next(boardWidth, boardHeight, snake);
     final taken = <Position>{
       ...existing.map((f) => f.position),
       ?powerUpPosition,

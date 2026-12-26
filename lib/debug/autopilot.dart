@@ -23,9 +23,16 @@ class Autopilot {
 
   static const bool enabled = bool.fromEnvironment('LB_AUTOPILOT');
 
+  /// Stop steering once the snake is this long, so a run ends by itself
+  /// (0 = never). Each run gets 4 more than the one before: with 12, a second
+  /// race beats the first.
+  static const int _maxLength = int.fromEnvironment('LB_AUTOPILOT_MAX_LEN');
+  static int _runs = 0;
+
   final GameCubit _cubit;
   StreamSubscription<GameCubitState>? _sub;
   Position? _lastHead;
+  static int _lastLength = 0;
 
   void start() {
     if (!enabled) return;
@@ -45,7 +52,12 @@ class Autopilot {
     if (gs == null) return;
     final head = gs.snake.head;
     if (head == _lastHead) return; // decide once per tick
+    if (gs.snake.length == 3 && gs.score == 0 && _lastLength != 3) _runs++;
+    _lastLength = gs.snake.length;
     _lastHead = head;
+    if (_maxLength > 0 && gs.snake.length >= _maxLength + (_runs - 1) * 4) {
+      return;
+    }
     final dir = _choose(
       body: gs.snake.body,
       // A power-up first: it is what a test run wants to see used.

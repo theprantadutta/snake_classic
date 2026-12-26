@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/widgets/lb/lb_fit.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_grid_background.dart';
@@ -32,29 +33,33 @@ class LBChoiceBlock extends StatelessWidget {
         height: context.lbCell * 3.5,
         onTap: onTap,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
-              child: Text(
-                title.toUpperCase(),
-                maxLines: 1,
-                style: LBText.button(p, color: fg, size: 13).copyWith(letterSpacing: 1.8),
+        // Two lines at a large text size are taller than the block.
+        child: LBFitHeight(
+          alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
+                child: Text(
+                  title.toUpperCase(),
+                  maxLines: 1,
+                  style: LBText.button(p, color: fg, size: 13).copyWith(letterSpacing: 1.8),
+                ),
               ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              line,
-              maxLines: 2,
-              textAlign: centered ? TextAlign.center : TextAlign.start,
-              overflow: TextOverflow.ellipsis,
-              style: LBText.body(p, color: fg.withValues(alpha: selected ? .75 : .6), size: 10.5)
-                  .copyWith(height: 1.25),
-            ),
-          ],
+              const SizedBox(height: 5),
+              Text(
+                line,
+                maxLines: 2,
+                textAlign: centered ? TextAlign.center : TextAlign.start,
+                overflow: TextOverflow.ellipsis,
+                style: LBText.body(p, color: fg.withValues(alpha: selected ? .75 : .6), size: 10.5)
+                    .copyWith(height: 1.25),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -7541,4 +7541,85 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ccPickDone => 'हो गया';
+
+  @override
+  String get raceTitle => 'अपने रिकॉर्ड से रेस';
+
+  @override
+  String get raceLine =>
+      'अपने सबसे अच्छे गेम के पारदर्शी सांप का पीछा करें। वही खाना, कोई पावर-अप नहीं।';
+
+  @override
+  String get raceSetPace => 'रफ़्तार तय करें';
+
+  @override
+  String raceAhead(String gap) {
+    return '$gap आगे';
+  }
+
+  @override
+  String raceBehind(String gap) {
+    return '$gap पीछे';
+  }
+
+  @override
+  String get raceEven => 'बराबरी पर';
+
+  @override
+  String get raceAgain => 'फिर से रेस';
+
+  @override
+  String get raceCourse => 'ट्रैक';
+
+  @override
+  String get raceRival => 'मुकाबला';
+
+  @override
+  String get raceRivalBest => 'आपकी सबसे अच्छी रेस';
+
+  @override
+  String get raceRivalLast => 'पिछली रेस';
+
+  @override
+  String get raceNoRun => 'अभी कोई रेस नहीं';
+
+  @override
+  String get raceNewFood => 'इस ट्रैक पर खाने का नया क्रम';
+
+  @override
+  String get raceNewFoodConfirm =>
+      'इससे यहां का आपका रिकॉर्ड मिट जाएगा। पक्का करने के लिए फिर टैप करें।';
+
+  @override
+  String get raceStart => 'रेस करें';
+
+  @override
+  String get raceTookLead => 'आप आगे निकल गए';
+
+  @override
+  String get raceRivalDone => 'आपकी पुरानी रेस यहीं खत्म हुई थी';
+
+  @override
+  String get raceNewBest => 'नया रिकॉर्ड! खेलते रहें';
+
+  @override
+  String raceWonBy(String n) {
+    return 'आप $n से जीते';
+  }
+
+  @override
+  String raceLostBy(String n) {
+    return 'आप $n से हारे';
+  }
+
+  @override
+  String get raceTied => 'बराबरी';
+
+  @override
+  String raceStreak(String n) {
+    return 'लगातार जीत: $n';
+  }
+
+  @override
+  String get raceYou => 'आप';
 }

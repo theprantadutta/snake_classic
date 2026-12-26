@@ -21,6 +21,8 @@ import 'package:snake_classic/models/game_state.dart' as model;
 import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/models/power_up.dart';
 import 'package:snake_classic/models/snake.dart';
+import 'package:snake_classic/game/race/race_food_order.dart';
+import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/models/game_replay.dart' show GameRecorder, GameReplay;
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
@@ -231,7 +233,8 @@ class GameCubit extends Cubit<GameCubitState> {
       wallHits: _wallHitsThisGame,
       selfHits: _selfHitsThisGame,
       consecutiveGamesWithoutWallHits: _consecutiveGamesWithoutWallHits,
-      countsForHighScore: gameState.difficulty.postsToLeaderboard,
+      countsForHighScore:
+          gameState.difficulty.postsToLeaderboard && !state.isRace,
       lateTurnSaves: _lateTurnSavesThisGame,
       // Owned = bought or earned in the Season. Pro's access to every theme
       // doesn't count as collecting them.
@@ -468,12 +471,16 @@ class GameCubit extends Cubit<GameCubitState> {
     // user's settings mode. Previously the cubit ignored tournamentMode at
     // tick time, so PowerUpMadness tournaments played identically to Classic.
     final effectiveGameMode =
-        state.tournamentMode?.toGameMode() ?? settings.gameMode;
+        _raceStaged
+            ? GameMode.classic
+            : state.tournamentMode?.toGameMode() ?? settings.gameMode;
     // Tournaments are ranked play against everyone else's runs, so they
     // always use the standard pace regardless of the player's preset — the
     // same reason Easy runs don't reach the leaderboards.
     final effectiveDifficulty =
-        state.tournamentMode != null ? Difficulty.normal : settings.difficulty;
+        state.tournamentMode != null || _raceStaged
+            ? Difficulty.normal
+            : settings.difficulty;
 
     // Gentler pace for a player's opening games. Normal starts the snake at
     // 300ms/tick, which gives someone who has never played Snake — and who may
@@ -499,15 +506,19 @@ class GameCubit extends Cubit<GameCubitState> {
     // best score reaches the cap. See AdaptiveAssist for the rules. Tuning
     // is read once here, so a refresh mid-run never changes this run.
     final tuning = TuningService.instance.current;
-    final pace = AdaptiveAssist.paceFor(
-      tuning: tuning,
-      difficulty: effectiveDifficulty,
-      mode: effectiveGameMode,
-      isTournament: state.tournamentMode != null,
-      onboarding: _onboardingRun && settings.difficulty == Difficulty.normal,
-      recentRunSeconds: RunHistoryStore.instance.recentRunSeconds,
-      bestScore: settings.highScore,
-    );
+    // A race runs at the standard pace, or two runs of it couldn't be compared.
+    final pace = _raceStaged
+        ? RunPace.standard
+        : AdaptiveAssist.paceFor(
+            tuning: tuning,
+            difficulty: effectiveDifficulty,
+            mode: effectiveGameMode,
+            isTournament: state.tournamentMode != null,
+            onboarding:
+                _onboardingRun && settings.difficulty == Difficulty.normal,
+            recentRunSeconds: RunHistoryStore.instance.recentRunSeconds,
+            bestScore: settings.highScore,
+          );
     _runPace = pace;
     _runTuningVersion = TuningService.instance.version;
     _runVariantLabel = TuningService.instance.variantLabel;
@@ -573,7 +584,10 @@ class GameCubit extends Cubit<GameCubitState> {
     // once per run. Not in tournaments (ranked against everyone's runs, so
     // the food stays the classic three) and not in the first three games,
     // which teach the basics.
-    final newFoods = state.tournamentMode == null && !_onboardingRun;
+    final race = _raceStaged ? _newRace(gameState) : null;
+    _simulation.raceFood = race == null ? null : RaceFoodOrder(race.seed);
+    final newFoods =
+        state.tournamentMode == null && !_onboardingRun && race == null;
     _simulation.goldenAppleChance = newFoods ? tuning.goldenAppleChance : 0;
     _simulation.dietBerryChance = newFoods ? tuning.dietBerryChance : 0;
     // Device testing, never in release: `--dart-define=LB_FOOD_TEST=true` makes
@@ -603,7 +617,8 @@ class GameCubit extends Cubit<GameCubitState> {
         : PerkDraft.levelsFrom(tuning.perkDraftFirstLevel);
     // The Dec 2026 gameplay round. None of it in tournaments, where runs are
     // ranked against players on older builds.
-    final ranked = state.tournamentMode != null;
+    // Nor in a race, which has no power-ups at all.
+    final ranked = state.tournamentMode != null || race != null;
     _firstPowerUpInMs = ranked || tuning.firstPowerUpSeconds <= 0
         ? null
         : tuning.firstPowerUpSeconds * 1000;
@@ -655,6 +670,8 @@ class GameCubit extends Cubit<GameCubitState> {
       coinsEarnedThisGame: 0,
       // A draft left open by a quit must not follow into the new run.
       perkChoices: const [],
+      race: race,
+      clearRace: race == null,
     );
 
     debugPrint(
@@ -674,7 +691,7 @@ class GameCubit extends Cubit<GameCubitState> {
         DateTime.now().add(const Duration(milliseconds: 500));
 
     _startGameLoop();
-    _startPowerUpTimer();
+    if (race == null) _startPowerUpTimer();
     // Must be the EFFECTIVE mode — a TimeAttack tournament played while
     // the user's settings say Classic previously never started its
     // end-of-time timer.
@@ -684,7 +701,7 @@ class GameCubit extends Cubit<GameCubitState> {
     // home-screen loadout, fire it 5 seconds into the game so they have
     // time to settle into the run before the effect kicks in. Consuming
     // from inventory + clearing the armed slot is handled by the cubit.
-    _activateArmedPowerUpIfAny();
+    if (race == null) _activateArmedPowerUpIfAny();
 
     // Tournament-mode start sounds louder + adds a medium haptic so the
     // moment registers as different from a casual run. Casual play keeps
@@ -709,7 +726,11 @@ class GameCubit extends Cubit<GameCubitState> {
     _analytics.trackGameStarted(
       boardWidth: gameState.boardWidth,
       boardHeight: gameState.boardHeight,
-      gameMode: state.isTournamentMode ? 'tournament' : gameState.gameMode.name,
+      gameMode: state.isRace
+          ? 'race'
+          : state.isTournamentMode
+              ? 'tournament'
+              : gameState.gameMode.name,
       controlScheme: _controlSchemeName,
     );
 
@@ -719,6 +740,39 @@ class GameCubit extends Cubit<GameCubitState> {
     unawaited(FirstRunService().recordGameStarted());
 
     debugPrint('🎮 [GameCubit] startGame() completed');
+  }
+
+  /// The next run is a Race Your Best run. Stays on for AGAIN, off again
+  /// when any other kind of run is started.
+  bool _raceStaged = false;
+  bool get raceStaged => _raceStaged;
+
+  /// Make the next [startGame] a race (and stop being in a tournament).
+  Future<void> stageRace() async {
+    await RaceStore.warmUp();
+    if (isClosed) return;
+    _raceStaged = true;
+    emit(state.copyWith(clearTournament: true));
+  }
+
+  void leaveRace() => _raceStaged = false;
+
+  /// The picked course with the picked rival, or a new food order to set the
+  /// pace on.
+  RaceRun _newRace(model.GameState start) {
+    final best = RaceStore.best(start.boardWidth, start.boardHeight);
+    final rival = RaceStore.versusLast
+        ? RaceStore.last(start.boardWidth, start.boardHeight) ?? best
+        : best;
+    return RaceRun(
+      course: RaceStore.course,
+      bestScore: best?.finalScore,
+      seed: best?.seed ?? DateTime.now().millisecondsSinceEpoch & 0x7FFFFFFF,
+      boardWidth: start.boardWidth,
+      boardHeight: start.boardHeight,
+      startBody: start.snake.body,
+      rival: rival,
+    );
   }
 
   /// Consume the user's armed pre-game power-up (if any) and schedule its
@@ -769,6 +823,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Set tournament mode
   void setTournamentMode(String tournamentId, TournamentGameMode gameMode) {
+    leaveRace();
     emit(state.copyWith(tournamentId: tournamentId, tournamentMode: gameMode));
   }
 
@@ -783,6 +838,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
     _gameTimer?.cancel();
     _powerUpTimer?.cancel();
+    state.race?.clock.stop();
     unawaited(_audioService.pauseGameplayMusic());
 
     // TimeAttack: snapshot how much time is left so resume can re-arm.
@@ -881,7 +937,7 @@ class GameCubit extends Cubit<GameCubitState> {
     unawaited(_hapticService.lightImpact());
 
     _startGameLoop();
-    _startPowerUpTimer();
+    if (!state.isRace) _startPowerUpTimer();
     _scheduleTimeAttackTimer();
 
     _analytics.trackGameResumed();
@@ -1016,6 +1072,7 @@ class GameCubit extends Cubit<GameCubitState> {
   void _startGameLoop() {
     _gameTimer?.cancel();
     _lateTurnGrace.reset();
+    state.race?.clock.start();
     _scheduleNextGameTick();
   }
 
@@ -1346,6 +1403,14 @@ class GameCubit extends Cubit<GameCubitState> {
       );
     }
 
+    final race = state.race;
+    race?.recorder.add(
+      ms: race.ms,
+      head: newGameState.snake.head,
+      length: newGameState.snake.length,
+      score: newGameState.score,
+    );
+
     emit(newCubitState);
 
     // Note: No need to restart the game loop on level-up — _scheduleNextGameTick
@@ -1647,6 +1712,7 @@ class GameCubit extends Cubit<GameCubitState> {
     final preMoveState = currentGameState;
 
     // Cancel all timers
+    state.race?.clock.stop();
     _gameTimer?.cancel();
     _powerUpTimer?.cancel();
     _timeAttackTimer?.cancel();
@@ -1816,6 +1882,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Revive eligibility: once per run, and not in Time Attack (a fresh game
   /// loop there would hand back a full timer, which would be exploitable).
   bool _canOfferRevive() {
+    if (state.isRace) return false;
     if (_onboardingRun && !_isPro) return false;
     if (_revivesThisGame >= maxRevivesPerGame) return false;
     final gs = state.gameState;
@@ -2127,6 +2194,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Return to menu state
   void backToMenu() {
+    leaveRace();
     _trackAbandonIfMidRun('quit');
     unawaited(finalizeGameOver(trigger: 'menu'));
     _gameTimer?.cancel();
@@ -2173,13 +2241,18 @@ class GameCubit extends Cubit<GameCubitState> {
     // boards are rendered from it — so allowing a 380ms-start run to write
     // it would put Easy scores on boards built entirely from 300ms runs.
     // There is no separate "submit to leaderboard" call to gate instead.
-    final countsForHighScore = gameState.difficulty.postsToLeaderboard;
+    //
+    // A race neither: its food order can be learnt by heart.
+    final countsForHighScore =
+        gameState.difficulty.postsToLeaderboard && !state.isRace;
     int highScore = gameState.highScore;
     bool isNewHighScore =
         countsForHighScore && gameState.score > highScore;
     if (isNewHighScore) {
       highScore = gameState.score;
     }
+
+    _finishRace(gameState.score);
 
     // Snapshot what local end-of-run tracking mutates, so a continue can
     // put the run back exactly as it was.
@@ -2216,6 +2289,7 @@ class GameCubit extends Cubit<GameCubitState> {
     );
 
     final tournamentId = state.tournamentId;
+    final isRace = state.isRace;
     final runId = _runId;
     // Per-run fields, read now: finalization may run after startGame() has
     // reset them for the next run.
@@ -2230,7 +2304,9 @@ class GameCubit extends Cubit<GameCubitState> {
       if (_runVariantLabel.isNotEmpty) 'exp_variant': _runVariantLabel,
     };
     final countsForAssistHistory =
-        tournamentId == null && gameState.difficulty == Difficulty.normal;
+        tournamentId == null &&
+        !isRace &&
+        gameState.difficulty == Difficulty.normal;
     // Measured now, at the moment of game over — finalization may run up
     // to gameOverContinueWindow later.
     final gameDuration = _gameStartTime != null
@@ -2263,7 +2339,7 @@ class GameCubit extends Cubit<GameCubitState> {
         isNewHighScore: isNewHighScore,
         endTrigger: _endTrigger,
         runNumber: runNumber,
-        gameMode: gameState.gameMode.name,
+        gameMode: isRace ? 'race' : gameState.gameMode.name,
         onboarding: onboardingRun,
         tuning: tuningParams,
       );
@@ -2316,9 +2392,51 @@ class GameCubit extends Cubit<GameCubitState> {
     }
   }
 
+  /// Keep the race for next time (its best and its last run) and settle the
+  /// winning streak. A run without a single bite is no rival for anyone.
+  void _finishRace(int score) {
+    final race = state.race;
+    if (race == null) return;
+    final margin = race.margin(score);
+    race.streak = margin == null
+        ? RaceStore.streak
+        : race.won(score)
+            ? RaceStore.streak + 1
+            : 0;
+    final trace = race.result;
+    unawaited(() async {
+      try {
+        await RaceStore.setStreak(race.streak);
+        if (trace != null && score > 0) {
+          await RaceStore.save(
+            trace,
+            course: race.course,
+            isBest: race.beats(score),
+          );
+        }
+      } catch (e) {
+        AppLogger.error('Failed to save the race run', e);
+      }
+    }());
+    unawaited(_analytics.trackRaceResult(
+      result: margin == null
+          ? 'pace'
+          : margin > 0
+              ? 'won'
+              : margin < 0
+                  ? 'lost'
+                  : 'tie',
+      rival: RaceStore.versusLast ? 'last' : 'best',
+      course: race.course + 1,
+      margin: margin ?? 0,
+      streak: race.streak,
+    ));
+  }
+
   /// Game-over continue eligibility: once per run, after a crash, never in
   /// Time Attack (a fresh loop would hand back the clock).
   bool _canOfferGameOverContinue(model.GameState gs) {
+    if (state.isRace) return false;
     if (_onboardingRun && !_isPro) return false;
     if (_gameOverContinuesThisGame >= maxGameOverContinuesPerGame) return false;
     if (gs.gameMode == GameMode.timeAttack) return false;
@@ -2409,7 +2527,11 @@ class GameCubit extends Cubit<GameCubitState> {
       score: gs.score,
       durationSeconds: seconds,
       runNumber: _runNumber,
-      gameMode: state.isTournamentMode ? 'tournament' : gs.gameMode.name,
+      gameMode: state.isRace
+          ? 'race'
+          : state.isTournamentMode
+              ? 'tournament'
+              : gs.gameMode.name,
     );
     _trackInputQuality(_runNumber);
   }

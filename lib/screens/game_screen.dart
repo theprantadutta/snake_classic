@@ -45,6 +45,8 @@ import 'package:snake_classic/services/analytics/analytics_values.dart';
 import 'package:snake_classic/widgets/walkthrough/game_tutorial.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/input_result.dart';
+import 'package:snake_classic/game/race/race_run.dart';
+import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 
 class GameScreen extends StatefulWidget {
@@ -528,12 +530,18 @@ class _GameScreenState extends State<GameScreen>
               prev.activePowerUps.length != curr.activePowerUps.length ||
               prev.livesRemaining != curr.livesRemaining ||
               prev.rewindReady != curr.rewindReady ||
+              previous.race != current.race ||
               prev.status != curr.status;
         },
         builder: (context, state) => LBGameInfoRow(
           gameState: state.gameState ?? fallback,
           showJoke: !context.read<GameSettingsCubit>().state.dPadEnabled,
           callout: _callout,
+          raceGap: state.race == null
+              ? null
+              : () => state.race?.gap(
+                  context.read<GameCubit>().state.score,
+                ),
           horizontalPadding: horizontalPadding,
           // Only the landscape control column sets its own padding.
           stacked: horizontalPadding != null,
@@ -728,6 +736,19 @@ class _GameScreenState extends State<GameScreen>
           _showCallout(l10n.lbComboBroken.toUpperCase());
         default:
           break;
+      }
+    }
+
+    // Race Your Best: overtaking, outliving the old run, a new best.
+    if (current.status == GameStatus.playing) {
+      final moment = context.read<GameCubit>().state.race?.moment(current.score);
+      if (moment != null) {
+        _showCallout(switch (moment) {
+          RaceMoment.tookLead => l10n.raceTookLead,
+          RaceMoment.rivalDone => l10n.raceRivalDone,
+          RaceMoment.newBest => l10n.raceNewBest,
+        });
+        HapticService().lightImpact();
       }
     }
 

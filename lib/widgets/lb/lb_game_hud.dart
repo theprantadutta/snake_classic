@@ -509,9 +509,14 @@ class LBGameInfoRow extends StatefulWidget {
     this.callout,
     this.horizontalPadding,
     this.stacked = false,
+    this.raceGap,
   });
 
   final GameState gameState;
+
+  /// Race Your Best: points ahead of or behind the rival right now, asked
+  /// every frame; null means this run sets the pace. Null callback = no race.
+  final int? Function()? raceGap;
 
   /// For the narrow landscape column: length and speed on their own line, so
   /// the readouts and pickup hints below get the full width.
@@ -606,6 +611,23 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
               final active = gs.activePowerUps
                   .where((x) => !x.isExpired)
                   .toList();
+              final raceGap = widget.raceGap;
+              if (raceGap != null && callout == null) {
+                final gap = raceGap();
+                left.add(
+                  _Readout(
+                    text: gap == null
+                        ? l10n.raceSetPace
+                        : gap > 0
+                            ? l10n.raceAhead('$gap')
+                            : gap < 0
+                                ? l10n.raceBehind('${-gap}')
+                                : l10n.raceEven,
+                    color: gap == null || gap >= 0 ? p.lime : LB.gold,
+                    icon: LBIcon.flame,
+                  ),
+                );
+              }
               if (callout != null) {
                 // Two lines: callouts ("COMBO MISSED · IT HAPPENS") are short
                 // jokes that lose the punchline to an ellipsis on one line.

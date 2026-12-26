@@ -7564,4 +7564,85 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ccPickDone => 'تم';
+
+  @override
+  String get raceTitle => 'سابق أفضل نتيجة لك';
+
+  @override
+  String get raceLine =>
+      'طارد ثعبانًا شفافًا من أفضل جولة لك. الطعام نفسه، دون قدرات خاصة.';
+
+  @override
+  String get raceSetPace => 'حدد الإيقاع';
+
+  @override
+  String raceAhead(String gap) {
+    return 'متقدم بـ $gap';
+  }
+
+  @override
+  String raceBehind(String gap) {
+    return 'متأخر بـ $gap';
+  }
+
+  @override
+  String get raceEven => 'تعادل';
+
+  @override
+  String get raceAgain => 'سباق آخر';
+
+  @override
+  String get raceCourse => 'المسار';
+
+  @override
+  String get raceRival => 'المنافس';
+
+  @override
+  String get raceRivalBest => 'أفضل سباق لك';
+
+  @override
+  String get raceRivalLast => 'آخر سباق';
+
+  @override
+  String get raceNoRun => 'لا سباق بعد';
+
+  @override
+  String get raceNewFood => 'ترتيب طعام جديد لهذا المسار';
+
+  @override
+  String get raceNewFoodConfirm =>
+      'سيُمحى رقمك القياسي هنا. انقر مرة أخرى للتأكيد.';
+
+  @override
+  String get raceStart => 'سابق';
+
+  @override
+  String get raceTookLead => 'أصبحت في المقدمة';
+
+  @override
+  String get raceRivalDone => 'هنا انتهى سباقك السابق';
+
+  @override
+  String get raceNewBest => 'رقم قياسي جديد! واصل';
+
+  @override
+  String raceWonBy(String n) {
+    return 'فزت بفارق $n';
+  }
+
+  @override
+  String raceLostBy(String n) {
+    return 'خسرت بفارق $n';
+  }
+
+  @override
+  String get raceTied => 'تعادل';
+
+  @override
+  String raceStreak(String n) {
+    return 'انتصارات متتالية: $n';
+  }
+
+  @override
+  String get raceYou => 'أنت';
 }

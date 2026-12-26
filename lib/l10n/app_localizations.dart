@@ -13302,6 +13302,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get ccPickDone;
+
+  /// Race mode name: race a see-through replay of your own best run
+  ///
+  /// In en, this message translates to:
+  /// **'Race Your Best'**
+  String get raceTitle;
+
+  /// Under the race mode name
+  ///
+  /// In en, this message translates to:
+  /// **'Chase a see-through snake of your best run. Same food, no power-ups.'**
+  String get raceLine;
+
+  /// In-game readout of the first race, with no rival yet
+  ///
+  /// In en, this message translates to:
+  /// **'SET THE PACE'**
+  String get raceSetPace;
+
+  /// In-game: points ahead of the rival
+  ///
+  /// In en, this message translates to:
+  /// **'{gap} AHEAD'**
+  String raceAhead(String gap);
+
+  /// In-game: points behind the rival
+  ///
+  /// In en, this message translates to:
+  /// **'{gap} BEHIND'**
+  String raceBehind(String gap);
+
+  /// In-game: level with the rival
+  ///
+  /// In en, this message translates to:
+  /// **'NECK AND NECK'**
+  String get raceEven;
+
+  /// Play the race again button
+  ///
+  /// In en, this message translates to:
+  /// **'Race again'**
+  String get raceAgain;
+
+  /// Heading: which of the three race courses
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get raceCourse;
+
+  /// Heading: who to race against
+  ///
+  /// In en, this message translates to:
+  /// **'Race against'**
+  String get raceRival;
+
+  /// Rival choice: your best race
+  ///
+  /// In en, this message translates to:
+  /// **'Your best'**
+  String get raceRivalBest;
+
+  /// Rival choice: your most recent race
+  ///
+  /// In en, this message translates to:
+  /// **'Last race'**
+  String get raceRivalLast;
+
+  /// Under a course or rival that has no race yet, very short
+  ///
+  /// In en, this message translates to:
+  /// **'no race yet'**
+  String get raceNoRun;
+
+  /// Link: replace this course's food order
+  ///
+  /// In en, this message translates to:
+  /// **'New food order for this course'**
+  String get raceNewFood;
+
+  /// Second tap warning: this erases the best on the course
+  ///
+  /// In en, this message translates to:
+  /// **'This erases your best here. Tap again to do it.'**
+  String get raceNewFoodConfirm;
+
+  /// Button: start the race
+  ///
+  /// In en, this message translates to:
+  /// **'Race'**
+  String get raceStart;
+
+  /// In-race line: passed the rival
+  ///
+  /// In en, this message translates to:
+  /// **'YOU TOOK THE LEAD'**
+  String get raceTookLead;
+
+  /// In-race line: the old run crashed here, you are still going
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR OLD RUN ENDED HERE'**
+  String get raceRivalDone;
+
+  /// In-race line: beat the course best
+  ///
+  /// In en, this message translates to:
+  /// **'NEW BEST! KEEP GOING'**
+  String get raceNewBest;
+
+  /// Result: points ahead at the end
+  ///
+  /// In en, this message translates to:
+  /// **'YOU WON BY {n}'**
+  String raceWonBy(String n);
+
+  /// Result: points behind at the end
+  ///
+  /// In en, this message translates to:
+  /// **'YOU LOST BY {n}'**
+  String raceLostBy(String n);
+
+  /// Result: same score
+  ///
+  /// In en, this message translates to:
+  /// **'A TIE'**
+  String get raceTied;
+
+  /// Consecutive race wins
+  ///
+  /// In en, this message translates to:
+  /// **'WIN STREAK: {n}'**
+  String raceStreak(String n);
+
+  /// Chart legend: the player's own line
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get raceYou;
 }
 
 class _AppLocalizationsDelegate
