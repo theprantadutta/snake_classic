@@ -174,6 +174,17 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
+#### macOS session: READ FIRST — Race Your Best, film it for Apple by Jan 4, 2027 (written 2026-12-26, Windows)
+**10.0.0's headline feature.** Release on both stores **Jan 25, 2027**, Apple nomination in by **Jan 4**. The feature is shared Dart, tested on the A24 and Tab A9+ (portrait and landscape). pubspec stays at 9.5.1+105 until the owner asks. **Ask the owner before every build, upload, submission and before sending the nomination.**
+1. `git pull`, `dart run build_runner build --delete-conflicting-outputs`, `flutter clean`, `flutter pub get --enforce-lockfile`. Commit an updated `Package.resolved`.
+2. **Check on simulators** (iPhone SE, a big iPhone, iPad portrait and landscape), Classic theme. It is hidden until three games were started. Home → mode name under PLAY → RACE YOUR BEST.
+   - First race: "SET THE PACE", no rival. Second race: the pale snake, ahead / behind line, "YOUR OLD RUN ENDED HERE", "NEW BEST! KEEP GOING", the end screen with both lines, RACE AGAIN.
+   - Pause for 15 s: the rival must not move on. The race sheet fits the SE and never changes size.
+   - Daily bonus popup: "CLAIM 2× — WATCH AD" is there from its first frame; an early tap shows "Loading ad…" in place.
+3. **Accessibility, by Jan 18, only claim what passed:** Reduce Motion on (race playable, no needless movement), VoiceOver through Home → Setup → race sheet → end screen, and all foods told apart with Color Filters → Grayscale.
+4. **Film and photograph** per `docs/APPLE_NOMINATION_2027-01.md`. Play by hand so the two snakes take different paths. Show the owner the files.
+5. **Nomination:** fill in App Store Connect from that file and save it as a draft. Send it only with the owner's OK on the final text and video.
+
 #### macOS session: READ FIRST — App Store privacy answers + next iOS build (written 2026-12-26, Windows)
 **State on 2026-12-26:** iOS **9.5.1 (104)** is live. Android 9.5.1 is build 105. Master also holds the player feedback work (see "Player feedback, controls check and missed touches"), **not released on either store**; pubspec stays at 9.5.1+105 until the owner asks for a version bump.
 
@@ -553,6 +564,17 @@ One Firebase Analytics event per game over that reaches `AdService.maybeShowGame
 - Values (`GameOverAdReason` in `lib/services/ads/game_over_ad_gate.dart`): `ads_off` (Pro / no consent / SDK not ready), `first_game`, `cadence`, `interstitial_gap`, `fullscreen_gap` (any full-screen ad in the last 2 min, e.g. a revive watch), `not_loaded`, `told_none` (the screen promised no ad on build), `cancelled`, `show_failed`, `shown_rewarded_interstitial`, `shown_interstitial`, `short_ad` (SHORT AD on the rewarded intro, plain interstitial played), `short_ad_unavailable`.
 - Per game over rather than aggregated: ~45K a month is modest, and one dimension is all a report needs.
 - GA4 custom dimension `game_over_ad_outcome` (event scope, param `outcome`) registered 2026-11-14 on property snake-classic-2a376; it only collects from that date on.
+
+### Race Your Best (10.0.0, Dec 2026) (LOAD-BEARING)
+Race a see-through replay of your own earlier run. Code: `lib/game/race/`, `lib/widgets/race/`, `race_rival_painter.dart`; entry card in Run Setup, hidden in the first three games.
+- **Fair by construction:** Classic, Normal difficulty, standard pace, no assist, no power-ups, revive, continue, Rewind, golden apple or diet berry. `RaceFoodOrder` gives food number N from the course seed alone. **Never change its generator, the rates or the scoring without bumping the `v1` in the storage keys**, or saved rivals ate food that no longer appears.
+- **The rival is a race run**, never the normal high score. Races don't set the high score, reach the leaderboard or feed the adaptive assist (the food order can be memorised). Coins, XP and stats count as usual; ads as after any game.
+- **The rival is only drawn and compared.** It can't block or kill, and must never look like food, a wall or the player: one pale translucent ribbon on every theme.
+- **Time is `RaceRun.clock`** (stops on pause), not the replay recorder's wall clock.
+- **Storage:** SharedPreferences, device-only, never synced (like replays): best and last run for each of three courses per board size, picked course and rival, winning streak.
+- `GameCubit.stageRace()` makes the next run a race and it stays on for RACE AGAIN; every other way of starting a run must call `leaveRace()`.
+- **Analytics:** `game_mode` = `race` on the run events; `race_result` (`result`: `pace` / `won` / `lost` / `tie`, `rival`: `best` / `last`, `course`, `margin`, `streak`). `rival`, `course` and `margin` need GA4 custom definitions before release.
+- Test aid: `LB_AUTOPILOT=true` with `LB_AUTOPILOT_MAX_LEN=9` gives short runs that each beat the one before.
 
 ### Run, retention and push analytics (added 7.6.2, 2026-11-18)
 A Nov 18 GA4 review (Oct 21 – Nov 17) found 94% of new installs start a game, but only 69% of those finish one, about 14% come back the next day, and about 3.4% after a week. These events show where the rest go:
