@@ -383,6 +383,16 @@ class AdService {
   final ValueNotifier<int> _rearmNotifier = ValueNotifier(0);
   ValueListenable<int> get rearmListenable => _rearmNotifier;
 
+  /// Whether a "watch an ad" button is worth showing, asked before the SDK is
+  /// up (the daily bonus opens at launch). False only once it is certain no
+  /// ad can come: Pro, offline, desktop, or ads found off after start-up.
+  bool get mayOfferRewarded =>
+      !kDemoAutopilot &&
+      _isMobile &&
+      !_isPro &&
+      _hasInternet &&
+      (adsEnabled || !_initFinished);
+
   /// A rewarded ad is loaded and ready to show right now.
   bool get isRewardedReady => adsEnabled && _rewardedPool.isNotEmpty;
 

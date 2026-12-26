@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -108,10 +109,11 @@ class DailyBonusPopup extends StatefulWidget {
   /// available and the user isn't Pro, so the popup stays ad-agnostic.
   final Future<void> Function()? onClaimDoubled;
 
-  /// When set, the doubled option shows only while this is true. The popup
-  /// opens at launch, usually before the ad SDK is ready, so a value read once
-  /// at open time hid the 2× button on most cold starts.
-  final ValueListenable<bool>? doubleAvailable;
+  /// Waits until the ad for [onClaimDoubled] can play; false when none came.
+  /// The popup opens at launch, usually before an ad is loaded: the button is
+  /// there from the first frame (it must never appear later and move the
+  /// popup) and shows the wait in place when tapped early.
+  final Future<bool> Function()? prepareDouble;
 
   const DailyBonusPopup({
     super.key,
@@ -121,7 +123,7 @@ class DailyBonusPopup extends StatefulWidget {
     required this.onClose,
     this.isLoading = false,
     this.onClaimDoubled,
-    this.doubleAvailable,
+    this.prepareDouble,
   });
 
   /// Show the daily bonus popup as a dialog
@@ -133,7 +135,7 @@ class DailyBonusPopup extends StatefulWidget {
     required DailyBonusStatus status,
     required Future<bool> Function() onClaim,
     Future<void> Function()? onClaimDoubled,
-    ValueListenable<bool>? doubleAvailable,
+    Future<bool> Function()? prepareDouble,
   }) async {
     await showDialog(
       context: context,
@@ -144,7 +146,7 @@ class DailyBonusPopup extends StatefulWidget {
           theme: theme,
           status: status,
           isLoading: false, // Never show loading - instant feedback
-          doubleAvailable: doubleAvailable,
+          prepareDouble: prepareDouble,
           onClaim: () async {
             // Await the claim BEFORE dismissing the dialog so the
             // Drift write + sync-outbox enqueue lands before
@@ -198,6 +200,14 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
   // make the button inert while the claim is in flight.
   bool _isClaiming = false;
 
+  /// The 2× button was tapped and its ad is still loading. CLAIM and the X
+  /// stay usable meanwhile.
+  bool _adLoading = false;
+
+  /// No ad came: the button says so for a moment, then offers itself again.
+  bool _noAd = false;
+  Timer? _noAdTimer;
+
   /// Today's reward block: the claimed coins fly from it to the Home coin
   /// readout behind the dialog.
   final GlobalKey _rewardKey = GlobalKey();
@@ -226,7 +236,28 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
   }
 
   Future<void> _handleClaimDoubled() async {
-    if (_isClaiming || widget.onClaimDoubled == null) return;
+    if (_isClaiming || _adLoading || widget.onClaimDoubled == null) return;
+    final prepare = widget.prepareDouble;
+    if (prepare != null) {
+      _noAdTimer?.cancel();
+      setState(() {
+        _adLoading = true;
+        _noAd = false;
+      });
+      final ready = await prepare();
+      // Closed or claimed the normal way while waiting: no ad.
+      if (!mounted) return;
+      setState(() => _adLoading = false);
+      if (_isClaiming) return;
+      if (!ready) {
+        // Nothing is claimed, so the player can still take either button.
+        setState(() => _noAd = true);
+        _noAdTimer = Timer(const Duration(seconds: 4), () {
+          if (mounted) setState(() => _noAd = false);
+        });
+        return;
+      }
+    }
     setState(() => _isClaiming = true);
     _flyCoins();
     try {
@@ -247,6 +278,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
 
   @override
   void dispose() {
+    _noAdTimer?.cancel();
     _shimmerController.dispose();
     super.dispose();
   }
@@ -515,7 +547,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
     if (widget.onClaimDoubled == null) return animate(claimButton);
 
     // Ad available → claim button + a "claim and double via ad" option.
-    final withDouble = animate(
+    return animate(
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -527,16 +559,33 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             feedback: false,
-            onTap: busy ? null : _handleClaimDoubled,
+            onTap: busy || _adLoading ? null : _handleClaimDoubled,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LBPixelIcon(LBIcon.tv, cell: 3.2, color: LB.gold),
+                if (_adLoading)
+                  const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: LB.gold,
+                    ),
+                  )
+                else
+                  const LBPixelIcon(LBIcon.tv, cell: 3.2, color: LB.gold),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    l10n.dbClaim2x,
-                    style: LBText.button(p, color: LB.gold, size: 12.5),
+                    _adLoading
+                        ? l10n.rvoLoadingAd
+                        : _noAd
+                            ? l10n.homeNoAdReady
+                            : l10n.dbClaim2x,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _noAd && !_adLoading
+                        ? LBText.body(p, color: LB.gold, size: 11)
+                        : LBText.button(p, color: LB.gold, size: 12.5),
                   ),
                 ),
               ],
@@ -544,13 +593,6 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
           ),
         ],
       ),
-    );
-
-    final available = widget.doubleAvailable;
-    if (available == null) return withDouble;
-    return ValueListenableBuilder<bool>(
-      valueListenable: available,
-      builder: (context, on, _) => on ? withDouble : animate(claimButton),
     );
   }
 

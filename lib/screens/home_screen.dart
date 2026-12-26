@@ -436,10 +436,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // filled, and showRewardedOrWait loads on demand when tapped.
       final bonusCoins = status.todayReward?.coins ?? 0;
       final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
-      // Built whenever the ad service exists; the popup shows the button
-      // only while adsEnabledListenable is true (SDK ready, consent, not
-      // Pro), so it appears once ads come online after the popup opened.
-      final canDouble = ads != null;
+      // Decided once, before the popup opens: a button that arrived when the
+      // ad SDK woke up pushed the whole popup around (owner, 2026-12-26).
+      // Tapped too early, it shows that the ad is loading.
+      final canDouble = ads != null && ads.mayOfferRewarded;
       final claimDay = status.todayReward?.day ?? 1;
       // A claim landing on day 1 after an earlier claim means the streak
       // broke (a day was missed).
@@ -467,7 +467,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         context: context,
         theme: theme,
         status: status,
-        doubleAvailable: ads?.adsEnabledListenable,
+        prepareDouble: canDouble
+            ? () => ads.waitForRewardedReady(
+                  timeout: const Duration(seconds: 8),
+                )
+            : null,
         onClaim: () async {
           if (!mounted) return false;
           // Capture before the await — the popup pops on return, so reading
@@ -1510,6 +1514,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await _maybeShowGameModePrompt();
       if (!context.mounted) return;
     }
+    context.read<GameCubit>().leaveRace();
     context.push(AppRoutes.playLoading);
   }
 
