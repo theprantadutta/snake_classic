@@ -183,7 +183,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
    - Daily bonus popup: "CLAIM 2× — WATCH AD" is there from its first frame; an early tap shows "Loading ad…" in place.
 3. **Accessibility, by Jan 18, only claim what passed:** Reduce Motion on (race playable, no needless movement), VoiceOver through Home → Setup → race sheet → end screen, and all foods told apart with Color Filters → Grayscale.
 4. **Film and photograph** per `docs/APPLE_NOMINATION_2027-01.md`. Play by hand so the two snakes take different paths. Show the owner the files.
-5. **Nomination:** fill in App Store Connect from that file and save it as a draft. Send it only with the owner's OK on the final text and video.
+5. **Nomination:** fill in App Store Connect from that file and save it as a draft. The owner approved the text and wants it sent (2026-12-26): show them the video and pictures, then send it. If the text has to change to fit a field, show that too.
 
 #### macOS session: READ FIRST — App Store privacy answers + next iOS build (written 2026-12-26, Windows)
 **State on 2026-12-26:** iOS **9.5.1 (104)** is live. Android 9.5.1 is build 105. Master also holds the player feedback work (see "Player feedback, controls check and missed touches"), **not released on either store**; pubspec stays at 9.5.1+105 until the owner asks for a version bump.

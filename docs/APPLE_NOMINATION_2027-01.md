@@ -1,6 +1,6 @@
 # Apple featuring nomination: Race Your Best (10.0.0)
 
-**DRAFT, not approved by the owner yet. Nothing goes to Apple before the owner's OK.**
+**Text approved by the owner on 2026-12-26, who also wants the nomination sent. NOT SENT YET:** the iPhone video and pictures don't exist. Once they do, show them to the owner, then send.
 
 - Where: App Store Connect → Featuring → Nominations → Create Nomination.
 - Type: **App Enhancements**. Send by **Jan 4, 2027**; release date in the form: **Jan 25, 2027** (change it there if we slip).
