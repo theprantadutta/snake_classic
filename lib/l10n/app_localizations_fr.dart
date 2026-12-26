@@ -7595,4 +7595,54 @@ class AppLocalizationsFr extends AppLocalizations {
   String goTryMode(String mode) {
     return 'ESSAIE $mode';
   }
+
+  @override
+  String get pfTitle => 'Dis-nous ce qui ne va pas';
+
+  @override
+  String get pfRowSubtitle => 'Ton message arrive directement au développeur';
+
+  @override
+  String get pfControls => 'Commandes';
+
+  @override
+  String get pfAds => 'Publicités';
+
+  @override
+  String get pfPerformance => 'Lent ou buggé';
+
+  @override
+  String get pfOther => 'Autre chose';
+
+  @override
+  String get pfMessage => 'Que s\'est-il passé ?';
+
+  @override
+  String get pfMessageOptional => 'Que s\'est-il passé ? (facultatif)';
+
+  @override
+  String get pfSentWith =>
+      'Envoyé avec la version du jeu, le modèle du téléphone et tes commandes.';
+
+  @override
+  String get pfFailed => 'Échec de l\'enregistrement. Réessaie.';
+
+  @override
+  String get ccQuestion => 'Que penses-tu des commandes ?';
+
+  @override
+  String get ccGood => 'Bien';
+
+  @override
+  String get ccNotGreat => 'Pas terrible';
+
+  @override
+  String get ccPickTitle => 'Trouve celle qui te convient';
+
+  @override
+  String get ccPickBody =>
+      'Touche une commande pour changer. C\'est enregistré aussitôt.';
+
+  @override
+  String get ccPickDone => 'Terminé';
 }

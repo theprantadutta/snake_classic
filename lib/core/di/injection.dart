@@ -36,6 +36,7 @@ import 'package:snake_classic/services/sync/sync_engine.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/services/telemetry/install_identity.dart';
+import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/services/telemetry/telemetry_analytics_client.dart';
 import 'package:snake_classic/services/telemetry/telemetry_service.dart';
 import 'package:snake_classic/services/telemetry/telemetry_session_tracker.dart';
@@ -142,6 +143,19 @@ Future<void> configureDependencies() async {
       tracker: getIt<TelemetrySessionTracker>(),
       uploader: getIt<TelemetryUploader>(),
       connectivity: getIt<ConnectivityService>(),
+      playerFeedback: getIt<PlayerFeedbackService>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<PlayerFeedbackService>(
+    () => PlayerFeedbackService(
+      dao: getIt<AppDatabase>().telemetryDao,
+      api: getIt<ApiService>(),
+      identity: () => InstallIdentity.current,
+      locale: _telemetryLocale,
+      gamesStarted: () => FirstRunService().gamesStarted,
+      canAttempt: () =>
+          getIt<ConnectivityService>().shouldAttemptNetworkWork,
     ),
   );
 

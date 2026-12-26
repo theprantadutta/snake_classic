@@ -151,6 +151,7 @@ dependencies:
   # If sentry_flutter ever relaxes that pin, path_provider_android will
   # float back up on its own.
   sentry_flutter: ^9.30.0
+  device_info_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:

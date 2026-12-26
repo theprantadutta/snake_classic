@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
+import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/services/telemetry/telemetry_session_tracker.dart';
 import 'package:snake_classic/services/telemetry/telemetry_uploader.dart';
 import 'package:snake_classic/utils/logger.dart';
@@ -24,11 +25,15 @@ class TelemetryService {
     required this.tracker,
     required this.uploader,
     this._connectivity,
+    this._playerFeedback,
   });
 
   final TelemetrySessionTracker tracker;
   final TelemetryUploader uploader;
   final ConnectivityService? _connectivity;
+
+  /// Sends messages written while offline; at start and on reconnect.
+  final PlayerFeedbackService? _playerFeedback;
 
   AppLifecycleListener? _lifecycle;
   bool _hadLink = true;
@@ -48,6 +53,7 @@ class TelemetryService {
       }
       uploader.startPeriodic();
       unawaited(uploader.flush());
+      unawaited(_playerFeedback?.flush());
     } catch (e) {
       AppLogger.error('Telemetry: start failed', e);
     }
@@ -94,7 +100,10 @@ class TelemetryService {
 
   void _onConnectivityChanged() {
     final hasLink = _connectivity?.hasInternetAccess ?? true;
-    if (hasLink && !_hadLink) unawaited(uploader.flush());
+    if (hasLink && !_hadLink) {
+      unawaited(uploader.flush());
+      unawaited(_playerFeedback?.flush());
+    }
     _hadLink = hasLink;
   }
 

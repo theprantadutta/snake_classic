@@ -54,8 +54,25 @@ Future<void> showControlsIntroSheet(BuildContext context) async {
   );
 }
 
+/// The same picker, opened by "Not great" on the game-over controls check:
+/// it says so, closes with DONE, and offers the feedback form for a problem
+/// no other control would solve. Resolves true when the player asked for it.
+Future<bool> showControlsFixDialog(BuildContext context) async {
+  await ControlsIntro.markSeen();
+  if (!context.mounted) return false;
+  final tellUs = await showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: .7),
+    builder: (_) => const ControlsIntroDialog(fix: true),
+  );
+  return tellUs ?? false;
+}
+
 class ControlsIntroDialog extends StatelessWidget {
-  const ControlsIntroDialog({super.key});
+  const ControlsIntroDialog({super.key, this.fix = false});
+
+  /// Opened because the controls felt wrong ([showControlsFixDialog]).
+  final bool fix;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +135,8 @@ class ControlsIntroDialog extends StatelessWidget {
                     Semantics(
                       header: true,
                       child: Text(
-                        l10n.ctrlIntroTitle.toUpperCase(),
+                        (fix ? l10n.ccPickTitle : l10n.ctrlIntroTitle)
+                            .toUpperCase(),
                         textAlign: TextAlign.center,
                         style: LBText.button(
                           p,
@@ -129,7 +147,7 @@ class ControlsIntroDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.ctrlIntroBody,
+                      fix ? l10n.ccPickBody : l10n.ctrlIntroBody,
                       textAlign: TextAlign.center,
                       style: LBText.body(p, size: 12),
                     ),
@@ -176,10 +194,28 @@ class ControlsIntroDialog extends StatelessWidget {
                       alignment: Alignment.center,
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
-                        l10n.ctrlIntroPlay.toUpperCase(),
+                        (fix ? l10n.ccPickDone : l10n.ctrlIntroPlay)
+                            .toUpperCase(),
                         style: LBText.button(p, color: p.onLime, size: 13),
                       ),
                     ),
+                    if (fix)
+                      LBBlock(
+                        kind: LBBlockKind.muted,
+                        height: 48,
+                        alignment: Alignment.center,
+                        semanticLabel: l10n.pfTitle,
+                        onTap: () => Navigator.of(context).pop(true),
+                        child: Text(
+                          l10n.pfTitle.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: LBText.button(
+                            p,
+                            color: p.inkMuted,
+                            size: 11.5,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               );

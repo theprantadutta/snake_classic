@@ -95,6 +95,7 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `speed_boost_double_points` | true | bool (Speed Boost pays 2x, never on top of Score Multiplier) |
 | `beginner_wall_hold_ms` | 450 | 0–800 (wait at a wall in the first 5 games; 0 = normal hold) |
 | `perk_draft_first_level` | 5 | 2–5 (5 = 5/10/15, 3 = 3/6/10/15; use a NEW experiment, never perk_draft_v1) |
+| `controls_check_enabled` | false | bool (asks "How do the controls feel?" once on game over, runs 3 to 8; builds after 9.5.1. Turn it on through an experiment, after the running new-player tests are read) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

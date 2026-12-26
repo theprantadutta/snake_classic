@@ -2189,5 +2189,21 @@
   "hintRewind": "ترجيع: اصطدامك التالي يُلغى",
   "lbLevelGift": "مستوى {level} · تعزيز إضافي",
   "lbPowerSpeedDouble": "سرعة · 2× · {secs}ث",
-  "goTryMode": "جرّب {mode}"
+  "goTryMode": "جرّب {mode}",
+  "pfTitle": "أخبرنا بالمشكلة",
+  "pfRowSubtitle": "تصل رسالتك مباشرة إلى المطوّر",
+  "pfControls": "التحكم",
+  "pfAds": "الإعلانات",
+  "pfPerformance": "بطء أو خلل",
+  "pfOther": "شيء آخر",
+  "pfMessage": "ماذا حدث؟",
+  "pfMessageOptional": "ماذا حدث؟ (اختياري)",
+  "pfSentWith": "تُرسل معها نسخة اللعبة وطراز الهاتف وإعدادات التحكم.",
+  "pfFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+  "ccQuestion": "كيف تجد التحكم؟",
+  "ccGood": "جيد",
+  "ccNotGreat": "ليس جيدًا",
+  "ccPickTitle": "اختر ما يناسبك",
+  "ccPickBody": "اضغط على طريقة تحكم للتبديل. تُحفظ فورًا.",
+  "ccPickDone": "تم"
 }

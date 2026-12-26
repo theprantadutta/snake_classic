@@ -14,10 +14,12 @@ import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/services/in_app_update_service.dart';
+import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/control_layout_preview.dart';
 import 'package:snake_classic/widgets/control_tuning.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/player_feedback_sheet.dart';
 
 /// Pause (Living Board screen 06): PAUSED in snake cells over the dimmed
 /// board, RESUME (a 3·2·1 countdown, then go), RESTART, SETTINGS (an
@@ -239,7 +241,7 @@ class _PauseOverlayState extends State<PauseOverlay>
               : const SizedBox.shrink(),
         ),
       ];
-      final links = Row(
+      final storeLinks = Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _TextLink(
@@ -260,6 +262,11 @@ class _PauseOverlayState extends State<PauseOverlay>
           ],
         ],
       );
+      final tellUs = _TextLink(
+        label: l10n.pfTitle,
+        onTap: () =>
+            showPlayerFeedbackSheet(context, source: FeedbackSource.pause),
+      );
       // Three groups spread over the real screen height (header + run card,
       // actions, footer) instead of one block floating in the middle with a
       // dead third below it (owner review 2026-11-21). Scrolls when short.
@@ -268,7 +275,19 @@ class _PauseOverlayState extends State<PauseOverlay>
       // QUIT (tablet review 2026-12-13).
       content = LayoutBuilder(
         builder: (context, box) => box.maxWidth > box.maxHeight * 1.25
-            ? _landscape(context, box, header, actions, links)
+            ? _landscape(
+                context,
+                box,
+                // On the side with room: under the actions it needed a
+                // scroll on the Tab A9+.
+                [
+                  ...header,
+                  SizedBox(height: cell * .8),
+                  Center(child: tellUs),
+                ],
+                actions,
+                storeLinks,
+              )
             : SingleChildScrollView(
                 // Full width between the standard gutters (owner: "take more
                 // width"); tablets cap the column at 480 dp below.
@@ -300,7 +319,8 @@ class _PauseOverlayState extends State<PauseOverlay>
                             ...actions,
                             const Spacer(flex: 3),
                             SizedBox(height: cell * .8),
-                            links,
+                            storeLinks,
+                            Center(child: tellUs),
                           ],
                         ),
                       ),

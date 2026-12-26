@@ -12,6 +12,7 @@ import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/perks/perk_draft.dart';
 import 'package:snake_classic/game/session/game_feedback.dart';
 import 'package:snake_classic/game/session/game_run_summary.dart';
+import 'package:snake_classic/game/session/input_quality_tracker.dart';
 import 'package:snake_classic/game/session/pause_shift.dart';
 import 'package:snake_classic/services/game_end_pipeline.dart';
 import 'package:snake_classic/models/achievement.dart';
@@ -125,6 +126,10 @@ class GameCubit extends Cubit<GameCubitState> {
   /// rejected rate per control scheme is a number rather than a review.
   int _inputsAcceptedThisGame = 0;
   int _inputsRejectedThisGame = 0;
+
+  /// Touches of the current run that did not turn the snake. Fed by the
+  /// game screen; [changeDirection] reports the turns.
+  final InputQualityTracker inputQuality = InputQualityTracker();
   int _consecutiveGamesWithoutWallHits = 0;
 
   // PerfectGame mode visited-cell tracking now lives in [_simulation].
@@ -542,6 +547,7 @@ class GameCubit extends Cubit<GameCubitState> {
     _lateTurnSavesThisGame = 0;
     _inputsAcceptedThisGame = 0;
     _inputsRejectedThisGame = 0;
+    inputQuality.reset();
     _currentGameFoodTypes.clear();
     _currentGameFoodPoints = 0;
     _currentGamePowerUpTypes.clear();
@@ -941,6 +947,7 @@ class GameCubit extends Cubit<GameCubitState> {
     final accepted = held
         ? snake.replaceHeldMove(newDirection)
         : snake.changeDirection(newDirection);
+    inputQuality.noteSteer(accepted: accepted);
     if (accepted) {
       _inputsAcceptedThisGame++;
       if (_inputsAcceptedThisGame == 1 && _onboardingRun) {
@@ -2260,6 +2267,7 @@ class GameCubit extends Cubit<GameCubitState> {
         onboarding: onboardingRun,
         tuning: tuningParams,
       );
+      _trackInputQuality(runNumber);
 
       // Adaptive assist reads how long recent runs lasted. Recorded at
       // finalization, so a continued run counts once, at its real length.
@@ -2402,6 +2410,19 @@ class GameCubit extends Cubit<GameCubitState> {
       durationSeconds: seconds,
       runNumber: _runNumber,
       gameMode: state.isTournamentMode ? 'tournament' : gs.gameMode.name,
+    );
+    _trackInputQuality(_runNumber);
+  }
+
+  void _trackInputQuality(int runNumber) {
+    final quality = inputQuality.counts;
+    if (quality.touches == 0) return;
+    unawaited(
+      _analytics.trackInputQuality(
+        quality: quality,
+        controlScheme: _controlSchemeName,
+        runNumber: runNumber,
+      ),
     );
   }
 

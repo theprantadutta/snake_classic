@@ -8,7 +8,9 @@ part 'telemetry_dao.g.dart';
 ///
 /// No sync outbox here, on purpose: these rows are not user state and the
 /// SyncEngine never drains them. TelemetryUploader is their only reader.
-@DriftAccessor(tables: [TelemetrySessions, TelemetryFeedback])
+@DriftAccessor(
+  tables: [TelemetrySessions, TelemetryFeedback, PlayerFeedbackOutbox],
+)
 class TelemetryDao extends DatabaseAccessor<AppDatabase>
     with _$TelemetryDaoMixin {
   TelemetryDao(super.db);
@@ -130,6 +132,37 @@ class TelemetryDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
+
+  // ==================== Player messages ====================
+
+  Future<void> insertPlayerFeedback(
+    String id,
+    String payload,
+    DateTime createdAt,
+  ) =>
+      into(playerFeedbackOutbox).insert(
+        PlayerFeedbackOutboxCompanion.insert(
+          feedbackId: id,
+          payload: payload,
+          createdAt: createdAt,
+        ),
+      );
+
+  /// Messages not sent yet, oldest first.
+  Future<List<PlayerFeedbackOutboxData>> pendingPlayerFeedback() =>
+      (select(playerFeedbackOutbox)
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
+            ..limit(20))
+          .get();
+
+  Future<void> deletePlayerFeedback(String id) =>
+      (delete(playerFeedbackOutbox)..where((t) => t.feedbackId.equals(id)))
+          .go();
+
+  Future<void> prunePlayerFeedback(DateTime before) =>
+      (delete(playerFeedbackOutbox)
+            ..where((t) => t.createdAt.isSmallerThanValue(before)))
+          .go();
 
   // ==================== Pruning ====================
 

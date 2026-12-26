@@ -141,3 +141,22 @@ One neutral question on BOTH designs so they compare: "How's the game feeling?"
 1–5 + optional comment. Shown once, after the 5th finished run AND ≥ 2 days after
 install, never during a run, never to someone who dismissed it twice. Styled in the
 branch's own design.
+
+## Player messages ("Tell us what's wrong", Dec 2026)
+
+`POST /api/v1/telemetry/player-feedback`: anonymous (a valid JWT attaches the user
+id), same rate limit as the batch, body ≤ 16 KB, ONE message per request, 200
+`{accepted: true}` also for a resend of the same `feedback_id`. 400 only when the id,
+install, category, version or platform is missing or malformed; anything else odd is
+trimmed or dropped, never the message.
+
+Required: `feedback_id`, `install_id`, `category` (`controls` / `ads` / `performance`
+/ `other`), `app_version`, `build`, `platform`, `created_at`. Optional: `message`
+(≤ 500), `source` (`settings` / `pause` / `controls_check`), `os_version`,
+`device_model`, `locale`, `control_scheme`, `theme`, `runs_played`, and the touch
+counts of the player's latest run: `touches`, `touches_missed`, `touches_outside`.
+
+It is not part of the batch because one refused item there refuses everything in it.
+Stored in `player_feedback`; read on the dashboard's Feedback page
+(`GET /api/v1/admin/feedback`), which also shows the `design_feedback` answers.
+Client: Drift `player_feedback_outbox`, deleted once sent, kept ≤ 30 days.

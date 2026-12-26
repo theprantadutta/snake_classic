@@ -7491,4 +7491,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String goTryMode(String mode) {
     return '$mode आज़माएँ';
   }
+
+  @override
+  String get pfTitle => 'हमें बताएं क्या दिक्कत है';
+
+  @override
+  String get pfRowSubtitle => 'आपका संदेश सीधे डेवलपर तक जाता है';
+
+  @override
+  String get pfControls => 'कंट्रोल';
+
+  @override
+  String get pfAds => 'विज्ञापन';
+
+  @override
+  String get pfPerformance => 'धीमा या अटकता है';
+
+  @override
+  String get pfOther => 'कुछ और';
+
+  @override
+  String get pfMessage => 'क्या हुआ?';
+
+  @override
+  String get pfMessageOptional => 'क्या हुआ? (वैकल्पिक)';
+
+  @override
+  String get pfSentWith =>
+      'साथ में गेम वर्शन, फ़ोन मॉडल और कंट्रोल सेटिंग भेजी जाती है।';
+
+  @override
+  String get pfFailed => 'सेव नहीं हो पाया। फिर कोशिश करें।';
+
+  @override
+  String get ccQuestion => 'कंट्रोल कैसे लगे?';
+
+  @override
+  String get ccGood => 'अच्छे';
+
+  @override
+  String get ccNotGreat => 'ठीक नहीं';
+
+  @override
+  String get ccPickTitle => 'अपने लिए सही कंट्रोल चुनें';
+
+  @override
+  String get ccPickBody =>
+      'बदलने के लिए किसी कंट्रोल पर टैप करें। तुरंत सेव हो जाता है।';
+
+  @override
+  String get ccPickDone => 'हो गया';
 }

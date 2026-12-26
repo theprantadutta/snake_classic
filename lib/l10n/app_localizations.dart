@@ -13206,6 +13206,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TRY {mode}'**
   String goTryMode(String mode);
+
+  /// Title of the feedback form, its Settings row and its link on the pause screen
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what\'s wrong'**
+  String get pfTitle;
+
+  /// Settings row under the feedback title
+  ///
+  /// In en, this message translates to:
+  /// **'It goes straight to the developer'**
+  String get pfRowSubtitle;
+
+  /// Feedback topic: how the game is steered
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get pfControls;
+
+  /// Feedback topic: advertising
+  ///
+  /// In en, this message translates to:
+  /// **'Ads'**
+  String get pfAds;
+
+  /// Feedback topic: the game stutters or misbehaves
+  ///
+  /// In en, this message translates to:
+  /// **'Slow or glitchy'**
+  String get pfPerformance;
+
+  /// Feedback topic: anything else
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get pfOther;
+
+  /// Label of the message field when a message is needed
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get pfMessage;
+
+  /// Label of the message field when it can be left empty
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? (optional)'**
+  String get pfMessageOptional;
+
+  /// Tells the player what is sent along with the message
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with your game version, phone model and control settings.'**
+  String get pfSentWith;
+
+  /// The message could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that. Please try again.'**
+  String get pfFailed;
+
+  /// Asked once on game over after an early game
+  ///
+  /// In en, this message translates to:
+  /// **'How do the controls feel?'**
+  String get ccQuestion;
+
+  /// Answer: the controls feel good
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get ccGood;
+
+  /// Answer: the controls do not feel good
+  ///
+  /// In en, this message translates to:
+  /// **'Not great'**
+  String get ccNotGreat;
+
+  /// Title of the controls picker opened by "Not great"
+  ///
+  /// In en, this message translates to:
+  /// **'Find a better fit'**
+  String get ccPickTitle;
+
+  /// Text under that title
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a control to switch. It\'s saved right away.'**
+  String get ccPickBody;
+
+  /// Button that closes the controls picker
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get ccPickDone;
 }
 
 class _AppLocalizationsDelegate

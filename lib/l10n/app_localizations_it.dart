@@ -7570,4 +7570,53 @@ class AppLocalizationsIt extends AppLocalizations {
   String goTryMode(String mode) {
     return 'PROVA $mode';
   }
+
+  @override
+  String get pfTitle => 'Dicci cosa non va';
+
+  @override
+  String get pfRowSubtitle => 'Arriva direttamente allo sviluppatore';
+
+  @override
+  String get pfControls => 'Controlli';
+
+  @override
+  String get pfAds => 'Pubblicità';
+
+  @override
+  String get pfPerformance => 'Lento o con problemi';
+
+  @override
+  String get pfOther => 'Altro';
+
+  @override
+  String get pfMessage => 'Cos\'è successo?';
+
+  @override
+  String get pfMessageOptional => 'Cos\'è successo? (facoltativo)';
+
+  @override
+  String get pfSentWith =>
+      'Inviato con la versione del gioco, il modello del telefono e i controlli.';
+
+  @override
+  String get pfFailed => 'Salvataggio non riuscito. Riprova.';
+
+  @override
+  String get ccQuestion => 'Come ti sembrano i controlli?';
+
+  @override
+  String get ccGood => 'Bene';
+
+  @override
+  String get ccNotGreat => 'Non granché';
+
+  @override
+  String get ccPickTitle => 'Trova quello giusto per te';
+
+  @override
+  String get ccPickBody => 'Tocca un controllo per cambiarlo. Si salva subito.';
+
+  @override
+  String get ccPickDone => 'Fatto';
 }

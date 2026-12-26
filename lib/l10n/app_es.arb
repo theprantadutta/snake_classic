@@ -2189,5 +2189,21 @@
   "hintRewind": "Rebobinar: anula tu próximo choque",
   "lbLevelGift": "NV {level} · POTENCIADOR EXTRA",
   "lbPowerSpeedDouble": "VELOCIDAD · 2× · {secs}s",
-  "goTryMode": "PRUEBA {mode}"
+  "goTryMode": "PRUEBA {mode}",
+  "pfTitle": "Cuéntanos qué falla",
+  "pfRowSubtitle": "Llega directo al desarrollador",
+  "pfControls": "Controles",
+  "pfAds": "Anuncios",
+  "pfPerformance": "Lento o con fallos",
+  "pfOther": "Otra cosa",
+  "pfMessage": "¿Qué pasó?",
+  "pfMessageOptional": "¿Qué pasó? (opcional)",
+  "pfSentWith": "Se envía con la versión del juego, el modelo de tu teléfono y tus controles.",
+  "pfFailed": "No se pudo guardar. Inténtalo de nuevo.",
+  "ccQuestion": "¿Qué tal los controles?",
+  "ccGood": "Bien",
+  "ccNotGreat": "No muy bien",
+  "ccPickTitle": "Busca el que te vaya mejor",
+  "ccPickBody": "Toca un control para cambiarlo. Se guarda al momento.",
+  "ccPickDone": "Listo"
 }

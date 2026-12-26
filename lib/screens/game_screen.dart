@@ -12,6 +12,7 @@ import 'package:snake_classic/widgets/lb/lb_game_hud.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
+import 'package:snake_classic/game/session/input_quality_tracker.dart';
 import 'package:snake_classic/models/game_state.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
@@ -386,6 +387,51 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
+  // ── Touches that did not turn the snake (InputQualityTracker) ──────────
+
+  InputQualityTracker get _touches => context.read<GameCubit>().inputQuality;
+
+  bool get _canSteer =>
+      !_tutorialActive &&
+      context.read<GameCubit>().state.status == GamePlayStatus.playing;
+
+  /// Around the play area, outside every control in it, so it sees each
+  /// pointer event after the control has handled it. Only watches: it never
+  /// takes a touch.
+  Widget _watchTouches(Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (e) => _touches.pointerDown(e.pointer, live: _canSteer),
+    onPointerMove: (e) {
+      // The finger can outlast the screen (game over).
+      if (mounted) _touches.pointerMove(e.pointer);
+    },
+    onPointerUp: (e) {
+      if (mounted) _touches.pointerUp(e.pointer, live: _canSteer);
+    },
+    onPointerCancel: (e) {
+      if (mounted) _touches.pointerCancel(e.pointer, live: _canSteer);
+    },
+    child: child,
+  );
+
+  Widget _touchZone(TouchZone zone, Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) => _touches.markZone(zone),
+    child: child,
+  );
+
+  /// The board is a swipe player's control. With on-screen controls it still
+  /// takes swipes, but a touch there that does nothing missed the controls.
+  Widget _boardZone(Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) {
+      if (!context.read<GameSettingsCubit>().state.dPadEnabled) {
+        _touches.markZone(TouchZone.steering);
+      }
+    },
+    child: child,
+  );
+
   /// The HUD strip (level, combo, power-ups, pause). Its own scoped rebuild
   /// on score/level/combo/power-up changes, so a bite repaints just this
   /// strip, not the whole gameplay tree. Across the top in portrait; at the
@@ -404,7 +450,7 @@ class _GameScreenState extends State<GameScreen>
               prev.status != curr.status ||
               previous.tournamentId != current.tournamentId;
         },
-        builder: (context, hudState) => LBGameTopBar(
+        builder: (context, hudState) => _touchZone(TouchZone.ignored, LBGameTopBar(
           gameState: hudState.gameState ?? fallback,
           onPause: () => context.read<GameCubit>().togglePause(),
           tournamentMode: hudState.tournamentId != null
@@ -413,7 +459,7 @@ class _GameScreenState extends State<GameScreen>
           pauseButtonKey: GameTutorialKeys.pauseButtonKey,
           tickEvents: hudState.tickEvents,
           horizontalPadding: horizontalPadding,
-        ),
+        )),
       );
 
   /// The control zone under the board. Its size comes from the layout
@@ -432,7 +478,7 @@ class _GameScreenState extends State<GameScreen>
         buildWhen: (previous, current) =>
             previous.gameState?.status != current.gameState?.status,
         builder: (context, zoneState) => LayoutBuilder(
-          builder: (context, zone) => GameBottomBar(
+          builder: (context, zone) => _touchZone(TouchZone.steering, GameBottomBar(
             gameState: zoneState.gameState ?? fallback,
             theme: theme,
             isSmallScreen: isSmallScreen,
@@ -448,7 +494,7 @@ class _GameScreenState extends State<GameScreen>
             // Without this the control it is teaching would be dimmed
             // and inert, and the player could not finish the practice.
             canSteerOverride: _tutorialActive ? true : null,
-          ),
+          )),
         ),
       ),
     );
@@ -726,7 +772,7 @@ class _GameScreenState extends State<GameScreen>
     return Stack(
       fit: StackFit.expand,
       children: [
-        board,
+        _boardZone(board),
         ScorePopupLayer(key: _scorePopupLayerKey),
       ],
     );
@@ -833,6 +879,11 @@ class _GameScreenState extends State<GameScreen>
                   onKeyEvent: _handleKeyPress,
                   child: Scaffold(
                     backgroundColor: context.lb.board,
+                    // The only text field here is in a sheet opened from pause.
+                    // Resizing for its keyboard flipped the game to landscape,
+                    // which rebuilt the board, and Flame's GameWidget
+                    // autofocuses: the keyboard shut as soon as it opened.
+                    resizeToAvoidBottomInset: false,
                     // Backdrop sits OUTSIDE the SafeArea so the gradient
                     // and grid paint under the status-bar inset — same as
                     // AppBackground on every other screen. With it inside,
@@ -912,15 +963,17 @@ class _GameScreenState extends State<GameScreen>
                                                 Stack(
                                                   children: [
                                                     // Main game content
-                                                    LayoutBuilder(
+                                                    _watchTouches(LayoutBuilder(
                                                       builder: (context, constraints) {
                                                         final screenHeight =
                                                             constraints
                                                                 .maxHeight;
                                                         final isSmallScreen =
                                                             screenHeight < 700;
-                                                        // Same test as the board's landscape
-                                                        // branch below.
+                                                        // Decided once, for the HUD and the board:
+                                                        // two tests on different heights disagreed
+                                                        // on a near-square window (foldable, split
+                                                        // screen) and drew the HUD twice.
                                                         final landscape =
                                                             constraints
                                                                 .maxWidth >
@@ -1075,10 +1128,7 @@ class _GameScreenState extends State<GameScreen>
                                                                     // lock): the board takes the full height and the control zone
                                                                     // becomes a column on the right, instead of a small board above
                                                                     // a wide strip.
-                                                                    if (boardConstraints
-                                                                            .maxWidth >
-                                                                        boardConstraints.maxHeight *
-                                                                            1.25) {
+                                                                    if (landscape) {
                                                                       final zoneW = math.max(
                                                                         240 *
                                                                             context.uiScale,
@@ -1257,7 +1307,7 @@ class _GameScreenState extends State<GameScreen>
                                                           ],
                                                         );
                                                       },
-                                                    ),
+                                                    )),
 
                                                     // Level-Up Corner Popup
                                                   ],

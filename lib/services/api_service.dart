@@ -1760,6 +1760,20 @@ class ApiService {
     );
   }
 
+  /// `POST /telemetry/player-feedback`: one message from "Tell us what's
+  /// wrong". Anonymous like [postTelemetryBatch]; called only by
+  /// PlayerFeedbackService.
+  Future<ApiResult<Map<String, dynamic>>> postPlayerFeedback(
+    Map<String, dynamic> body,
+  ) {
+    return sendJson(
+      method: 'POST',
+      path: '/telemetry/player-feedback',
+      body: body,
+      authenticated: isAuthenticated,
+    );
+  }
+
   // ==================== Notifications ====================
 
   /// Register FCM token. Forwards the device's UTC offset so the backend

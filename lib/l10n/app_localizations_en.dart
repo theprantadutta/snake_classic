@@ -7496,4 +7496,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String goTryMode(String mode) {
     return 'TRY $mode';
   }
+
+  @override
+  String get pfTitle => 'Tell us what\'s wrong';
+
+  @override
+  String get pfRowSubtitle => 'It goes straight to the developer';
+
+  @override
+  String get pfControls => 'Controls';
+
+  @override
+  String get pfAds => 'Ads';
+
+  @override
+  String get pfPerformance => 'Slow or glitchy';
+
+  @override
+  String get pfOther => 'Something else';
+
+  @override
+  String get pfMessage => 'What happened?';
+
+  @override
+  String get pfMessageOptional => 'What happened? (optional)';
+
+  @override
+  String get pfSentWith =>
+      'Sent with your game version, phone model and control settings.';
+
+  @override
+  String get pfFailed => 'Couldn\'t save that. Please try again.';
+
+  @override
+  String get ccQuestion => 'How do the controls feel?';
+
+  @override
+  String get ccGood => 'Good';
+
+  @override
+  String get ccNotGreat => 'Not great';
+
+  @override
+  String get ccPickTitle => 'Find a better fit';
+
+  @override
+  String get ccPickBody => 'Tap a control to switch. It\'s saved right away.';
+
+  @override
+  String get ccPickDone => 'Done';
 }

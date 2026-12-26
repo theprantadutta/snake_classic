@@ -24,7 +24,7 @@ import 'package:snake_classic/data/database/app_database.dart';
 /// device whose upgrade was interrupted after its last step: the columns are
 /// there, the version says they are not. The upgrade must complete.
 /// The schema version every upgrade must land on.
-const current = 26;
+const current = 27;
 
 void main() {
   late Directory dir;
@@ -289,6 +289,35 @@ void main() {
     expect(after.requiredGameMode, 'zen');
     expect(after.currentProgress, 5);
   });
+
+  for (final alreadyThere in [false, true]) {
+    test('v27 adds the message outbox (${alreadyThere ? 'replayed onto a '
+        'database that has it, keeping its rows' : 'to a real v26 database'})',
+        () async {
+      final file = await completeSchemaStampedAs(26);
+      final raw = AppDatabase.forTesting(NativeDatabase(file));
+      await raw.customSelect('SELECT 1').get();
+      final written = DateTime(2026, 12, 26, 9);
+      if (alreadyThere) {
+        await raw.telemetryDao.insertPlayerFeedback('a', '{}', written);
+      } else {
+        await raw.customStatement('DROP TABLE player_feedback_outbox');
+      }
+      await raw.customStatement('PRAGMA user_version = 26');
+      await raw.close();
+
+      final db = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+      expect(await userVersion(db), current);
+      await db.telemetryDao.insertPlayerFeedback('b', '{}', written);
+      expect(
+        (await db.telemetryDao.pendingPlayerFeedback())
+            .map((r) => r.feedbackId),
+        alreadyThere ? ['a', 'b'] : ['b'],
+      );
+    });
+  }
 
   test('replaying the v26 step onto a database that already has both '
       'columns is a no-op that keeps the data', () async {

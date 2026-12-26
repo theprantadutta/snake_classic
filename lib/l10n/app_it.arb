@@ -2189,5 +2189,21 @@
   "hintRewind": "Riavvolgi: annulla il prossimo urto",
   "lbLevelGift": "LV {level} · POWER-UP BONUS",
   "lbPowerSpeedDouble": "SCATTO · 2× · {secs}s",
-  "goTryMode": "PROVA {mode}"
+  "goTryMode": "PROVA {mode}",
+  "pfTitle": "Dicci cosa non va",
+  "pfRowSubtitle": "Arriva direttamente allo sviluppatore",
+  "pfControls": "Controlli",
+  "pfAds": "Pubblicità",
+  "pfPerformance": "Lento o con problemi",
+  "pfOther": "Altro",
+  "pfMessage": "Cos'è successo?",
+  "pfMessageOptional": "Cos'è successo? (facoltativo)",
+  "pfSentWith": "Inviato con la versione del gioco, il modello del telefono e i controlli.",
+  "pfFailed": "Salvataggio non riuscito. Riprova.",
+  "ccQuestion": "Come ti sembrano i controlli?",
+  "ccGood": "Bene",
+  "ccNotGreat": "Non granché",
+  "ccPickTitle": "Trova quello giusto per te",
+  "ccPickBody": "Tocca un controllo per cambiarlo. Si salva subito.",
+  "ccPickDone": "Fatto"
 }

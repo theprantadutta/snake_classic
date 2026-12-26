@@ -2189,5 +2189,21 @@
   "hintRewind": "Cofnięcie: następna kraksa się cofnie",
   "lbLevelGift": "POZ. {level} · WZMOCNIENIE GRATIS",
   "lbPowerSpeedDouble": "SZYBKOŚĆ · 2× · {secs}s",
-  "goTryMode": "ZAGRAJ W {mode}"
+  "goTryMode": "ZAGRAJ W {mode}",
+  "pfTitle": "Powiedz, co jest nie tak",
+  "pfRowSubtitle": "Trafia prosto do twórcy gry",
+  "pfControls": "Sterowanie",
+  "pfAds": "Reklamy",
+  "pfPerformance": "Wolno lub z błędami",
+  "pfOther": "Coś innego",
+  "pfMessage": "Co się stało?",
+  "pfMessageOptional": "Co się stało? (opcjonalnie)",
+  "pfSentWith": "Wysyłane z wersją gry, modelem telefonu i ustawieniami sterowania.",
+  "pfFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+  "ccQuestion": "Jak ci się steruje?",
+  "ccGood": "Dobrze",
+  "ccNotGreat": "Nie najlepiej",
+  "ccPickTitle": "Znajdź lepsze sterowanie",
+  "ccPickBody": "Dotknij, aby zmienić. Zapisuje się od razu.",
+  "ccPickDone": "Gotowe"
 }

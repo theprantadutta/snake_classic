@@ -1,3 +1,4 @@
+import 'package:snake_classic/game/session/input_quality_tracker.dart';
 import 'analytics_client.dart';
 
 /// Retention analytics added for the November 2026 retention plan
@@ -170,6 +171,50 @@ extension RetentionEvents on AnalyticsClient {
   /// "Try this mode" on game over: `shown`, then `picked` when tapped.
   Future<void> trackModeTip({required String stage, required String mode}) =>
       trackEvent('mode_tip', {'stage': stage, 'game_mode': mode});
+
+  /// "Tell us what's wrong": `opened`, then `sent` with the [category]
+  /// (`controls` / `ads` / `performance` / `other`). The message itself goes
+  /// only to our own server, never to analytics.
+  Future<void> trackPlayerFeedback({
+    required String stage,
+    required String source,
+    String? category,
+  }) =>
+      trackEvent('player_feedback', {
+        'stage': stage,
+        'source': source,
+        'category': ?category,
+      });
+
+  /// "How do the controls feel?" on game over: `shown`, then `good` or
+  /// `not_great`; `switched` when "not great" ended in another control.
+  Future<void> trackControlsCheck({
+    required String stage,
+    required String controlScheme,
+    required int runNumber,
+  }) =>
+      trackEvent('controls_check', {
+        'stage': stage,
+        'control_scheme': controlScheme,
+        'run_number': '$runNumber',
+      });
+
+  /// One per run that had a touch: how many touches did not turn the snake
+  /// (see InputQuality). GA adds the phone model by itself.
+  Future<void> trackInputQuality({
+    required InputQuality quality,
+    required String controlScheme,
+    required int runNumber,
+  }) =>
+      trackEvent('input_quality', {
+        'control_scheme': controlScheme,
+        'run_number': '$runNumber',
+        'touches': quality.touches,
+        'touches_missed': quality.missed,
+        'touches_outside': quality.outside,
+        'touches_cancelled': quality.cancelled,
+        'touches_refused': quality.refused,
+      });
 }
 
 /// ISO-8601 week label (`2026-W48`) for [date] in local time.

@@ -124,6 +124,18 @@ void main() {
       }
     });
 
+    test('the controls check is off unless the server says true', () {
+      expect(GameTuning.defaults.controlsCheckEnabled, isFalse);
+      expect(GameTuning.knownKeys, contains('controls_check_enabled'));
+      final on = GameTuning.fromValues(const {'controls_check_enabled': true});
+      expect(on.controlsCheckEnabled, isTrue);
+      expect(on, isNot(GameTuning.defaults));
+      expect(
+        GameTuning.fromValues(const {'controls_check_enabled': 1}),
+        GameTuning.defaults,
+      );
+    });
+
     test('known keys include both switches', () {
       expect(GameTuning.knownKeys, contains('forced_ads_ios'));
       expect(GameTuning.knownKeys, contains('forced_ads_android'));

@@ -42,6 +42,7 @@ class GameTuning {
     this.speedBoostDoublePoints = true,
     this.beginnerWallHoldMs = 450,
     this.perkDraftFirstLevel = 5,
+    this.controlsCheckEnabled = false,
   });
 
   /// Adaptive assist on/off. Off by default: the first rollout is an A/B
@@ -145,6 +146,10 @@ class GameTuning {
   /// no effect while [perkDraftEnabled] is false.
   final int perkDraftFirstLevel;
 
+  /// Ask "How do the controls feel?" once on an early game over
+  /// (ControlsCheck). Off by default: turn it on through an experiment.
+  final bool controlsCheckEnabled;
+
   /// Games started on this device that count as "new player" for
   /// [beginnerWallHoldMs].
   static const int beginnerWallGames = 5;
@@ -212,6 +217,7 @@ class GameTuning {
     'speed_boost_double_points',
     'beginner_wall_hold_ms',
     'perk_draft_first_level',
+    'controls_check_enabled',
   };
 
   /// Builds tuning from a flat `{key: number|bool}` map, clamping each value
@@ -263,6 +269,7 @@ class GameTuning {
       speedBoostDoublePoints: _bool(values['speed_boost_double_points'], d.speedBoostDoublePoints),
       beginnerWallHoldMs: _int(values['beginner_wall_hold_ms'], d.beginnerWallHoldMs, 0, 800),
       perkDraftFirstLevel: _int(values['perk_draft_first_level'], d.perkDraftFirstLevel, 2, 5),
+      controlsCheckEnabled: _bool(values['controls_check_enabled'], d.controlsCheckEnabled),
     );
   }
 
@@ -327,7 +334,8 @@ class GameTuning {
       other.levelGiftEnabled == levelGiftEnabled &&
       other.speedBoostDoublePoints == speedBoostDoublePoints &&
       other.beginnerWallHoldMs == beginnerWallHoldMs &&
-      other.perkDraftFirstLevel == perkDraftFirstLevel;
+      other.perkDraftFirstLevel == perkDraftFirstLevel &&
+      other.controlsCheckEnabled == controlsCheckEnabled;
 
   @override
   int get hashCode => Object.hashAll([
@@ -357,6 +365,7 @@ class GameTuning {
         speedBoostDoublePoints,
         beginnerWallHoldMs,
         perkDraftFirstLevel,
+        controlsCheckEnabled,
       ]);
 }
 

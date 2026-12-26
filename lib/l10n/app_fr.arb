@@ -2189,5 +2189,21 @@
   "hintRewind": "Retour : annule ton prochain choc",
   "lbLevelGift": "NIV {level} · POWER-UP BONUS",
   "lbPowerSpeedDouble": "VITESSE · 2× · {secs}s",
-  "goTryMode": "ESSAIE {mode}"
+  "goTryMode": "ESSAIE {mode}",
+  "pfTitle": "Dis-nous ce qui ne va pas",
+  "pfRowSubtitle": "Ton message arrive directement au développeur",
+  "pfControls": "Commandes",
+  "pfAds": "Publicités",
+  "pfPerformance": "Lent ou buggé",
+  "pfOther": "Autre chose",
+  "pfMessage": "Que s'est-il passé ?",
+  "pfMessageOptional": "Que s'est-il passé ? (facultatif)",
+  "pfSentWith": "Envoyé avec la version du jeu, le modèle du téléphone et tes commandes.",
+  "pfFailed": "Échec de l'enregistrement. Réessaie.",
+  "ccQuestion": "Que penses-tu des commandes ?",
+  "ccGood": "Bien",
+  "ccNotGreat": "Pas terrible",
+  "ccPickTitle": "Trouve celle qui te convient",
+  "ccPickBody": "Touche une commande pour changer. C'est enregistré aussitôt.",
+  "ccPickDone": "Terminé"
 }

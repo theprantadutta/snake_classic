@@ -7563,4 +7563,53 @@ class AppLocalizationsPl extends AppLocalizations {
   String goTryMode(String mode) {
     return 'ZAGRAJ W $mode';
   }
+
+  @override
+  String get pfTitle => 'Powiedz, co jest nie tak';
+
+  @override
+  String get pfRowSubtitle => 'Trafia prosto do twórcy gry';
+
+  @override
+  String get pfControls => 'Sterowanie';
+
+  @override
+  String get pfAds => 'Reklamy';
+
+  @override
+  String get pfPerformance => 'Wolno lub z błędami';
+
+  @override
+  String get pfOther => 'Coś innego';
+
+  @override
+  String get pfMessage => 'Co się stało?';
+
+  @override
+  String get pfMessageOptional => 'Co się stało? (opcjonalnie)';
+
+  @override
+  String get pfSentWith =>
+      'Wysyłane z wersją gry, modelem telefonu i ustawieniami sterowania.';
+
+  @override
+  String get pfFailed => 'Nie udało się zapisać. Spróbuj ponownie.';
+
+  @override
+  String get ccQuestion => 'Jak ci się steruje?';
+
+  @override
+  String get ccGood => 'Dobrze';
+
+  @override
+  String get ccNotGreat => 'Nie najlepiej';
+
+  @override
+  String get ccPickTitle => 'Znajdź lepsze sterowanie';
+
+  @override
+  String get ccPickBody => 'Dotknij, aby zmienić. Zapisuje się od razu.';
+
+  @override
+  String get ccPickDone => 'Gotowe';
 }

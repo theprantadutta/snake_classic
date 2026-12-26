@@ -26,7 +26,9 @@ import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/control_layout_preview.dart';
 import 'package:snake_classic/widgets/control_tuning.dart';
 import 'package:snake_classic/widgets/account_upgrade_sheet.dart';
+import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/widgets/player_feedback_sheet.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/more_games_section.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/settings_display_panel.dart';
@@ -872,6 +874,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           subtitle: l10n.settingsReplayTutorialSubtitle,
           leading: const LBPixelIcon(LBIcon.play, cell: 3.4),
           onTap: _showReplayTutorialSheet,
+        ),
+        SettingsValueRow(
+          title: l10n.pfTitle,
+          subtitle: l10n.pfRowSubtitle,
+          leading: Icon(
+            Icons.chat_bubble_rounded,
+            size: 17,
+            color: context.lb.lime,
+          ),
+          onTap: () => showPlayerFeedbackSheet(
+            context,
+            source: FeedbackSource.settings,
+          ),
         ),
         // "Gestures & keys" was here: an older copy of the controls list
         // that still promised tap-to-pause. How to Play (above) is the one

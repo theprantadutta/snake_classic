@@ -45,7 +45,13 @@ import 'package:snake_classic/services/ads/ad_reward_floor.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/retention_events.dart';
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/services/controls_check.dart';
 import 'package:snake_classic/services/mode_suggestion.dart';
+import 'package:snake_classic/services/telemetry/player_feedback.dart';
+import 'package:snake_classic/services/tuning/tuning_service.dart';
+import 'package:snake_classic/widgets/dialogs/control_choice_dialog.dart';
+import 'package:snake_classic/widgets/lb_screens/game_over/controls_check_row.dart';
+import 'package:snake_classic/widgets/player_feedback_sheet.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/achievement_reveal_overlay.dart';
@@ -112,6 +118,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   /// the chart is measured again because the row arrives after the first fit.
   bool _modeTipShown = false;
 
+  /// The mode suggestion or the controls check is on screen.
   void _onModeTip() {
     if (!mounted) return;
     setState(() {
@@ -587,6 +594,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       children: [
                         _GameOverActions(
                           onModeTip: _onModeTip,
+                          isNewBest: isHighScore,
                           reveal: reveal,
                           theme: theme,
                           gameState: gameState,
@@ -1117,10 +1125,12 @@ class _GameOverActions extends StatefulWidget {
     required this.onClaimAll,
     required this.doubleCoins,
     required this.onModeTip,
+    required this.isNewBest,
   });
 
-  /// The mode suggestion is on screen.
+  /// The mode suggestion or the controls check is on screen.
   final VoidCallback onModeTip;
+  final bool isNewBest;
 
   final GameTheme theme;
   final GameState gameState;
@@ -1160,20 +1170,13 @@ class _GameOverActionsState extends State<_GameOverActions> {
   /// A mode this Classic player has not tried yet, offered now and then.
   GameMode? _modeTip;
 
+  /// "How do the controls feel?", asked once per install.
+  bool _controlsCheck = false;
+
   @override
   void initState() {
     super.initState();
-    if (!context.read<GameCubit>().state.isTournamentMode) {
-      unawaited(
-        ModeSuggestion.onRunFinished(widget.gameState.gameMode).then((mode) {
-          if (mode == null || !mounted) return;
-          setState(() => _modeTip = mode);
-          widget.onModeTip();
-          unawaited(getIt<AnalyticsFacade>()
-              .trackModeTip(stage: 'shown', mode: mode.name));
-        }),
-      );
-    }
+    unawaited(_pickPanel());
     // Repaint the continue countdown while the offer is open, then stop.
     // It used to run for as long as game over stayed up — profiled on the
     // A24, the screen redrew four times a second indefinitely after an
@@ -1183,6 +1186,59 @@ class _GameOverActionsState extends State<_GameOverActions> {
       if (!context.read<GameCubit>().canContinueFromGameOver) t.cancel();
       setState(() {});
     });
+  }
+
+  /// The controls check or the mode suggestion, never both.
+  Future<void> _pickPanel() async {
+    final cubit = context.read<GameCubit>();
+    if (cubit.state.isTournamentMode) return;
+    final checkDue = ControlsCheck.isDue(
+      enabled: TuningService.instance.current.controlsCheckEnabled,
+      runNumber: cubit.runNumber,
+      tournament: false,
+      newBest: widget.isNewBest,
+    );
+    // Counts the run either way.
+    final mode = await ModeSuggestion.onRunFinished(widget.gameState.gameMode);
+    if (!mounted) return;
+    if (checkDue && await ControlsCheck.claim()) {
+      if (!mounted) return;
+      setState(() => _controlsCheck = true);
+      widget.onModeTip();
+      _trackControlsCheck('shown');
+      return;
+    }
+    if (mode == null || !mounted) return;
+    setState(() => _modeTip = mode);
+    widget.onModeTip();
+    unawaited(getIt<AnalyticsFacade>()
+        .trackModeTip(stage: 'shown', mode: mode.name));
+  }
+
+  void _trackControlsCheck(String stage) {
+    final cubit = context.read<GameCubit>();
+    unawaited(getIt<AnalyticsFacade>().trackControlsCheck(
+      stage: stage,
+      controlScheme: cubit.controlSchemeName,
+      runNumber: cubit.runNumber,
+    ));
+  }
+
+  /// "Not great": the controls picker, and from there the feedback form.
+  Future<void> _fixControls() async {
+    _trackControlsCheck('not_great');
+    final cubit = context.read<GameCubit>();
+    final before = cubit.controlSchemeName;
+    final tellUs = await showControlsFixDialog(context);
+    if (!mounted) return;
+    if (cubit.controlSchemeName != before) _trackControlsCheck('switched');
+    if (tellUs) {
+      await showPlayerFeedbackSheet(
+        context,
+        source: FeedbackSource.controlsCheck,
+        category: FeedbackCategory.controls,
+      );
+    }
   }
 
   @override
@@ -1657,6 +1713,17 @@ class _GameOverActionsState extends State<_GameOverActions> {
                   : again,
             ),
           ),
+          if (_controlsCheck)
+            BeatIn(
+              animation: reveal.action(_GameOverActions.againRow),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: ControlsCheckRow(
+                  onGood: () => _trackControlsCheck('good'),
+                  onNotGreat: _fixControls,
+                ),
+              ),
+            ),
           if (_modeTip case final tip?)
             BeatIn(
               animation: reveal.action(_GameOverActions.againRow),

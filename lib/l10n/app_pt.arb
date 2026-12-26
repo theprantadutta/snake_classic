@@ -2189,5 +2189,21 @@
   "hintRewind": "Voltar: sua próxima batida é desfeita",
   "lbLevelGift": "NV {level} · POWER-UP BÔNUS",
   "lbPowerSpeedDouble": "VELOCIDADE · 2× · {secs}s",
-  "goTryMode": "EXPERIMENTE {mode}"
+  "goTryMode": "EXPERIMENTE {mode}",
+  "pfTitle": "Conte o que está errado",
+  "pfRowSubtitle": "Vai direto para o desenvolvedor",
+  "pfControls": "Controles",
+  "pfAds": "Anúncios",
+  "pfPerformance": "Lento ou travando",
+  "pfOther": "Outra coisa",
+  "pfMessage": "O que aconteceu?",
+  "pfMessageOptional": "O que aconteceu? (opcional)",
+  "pfSentWith": "Enviado com a versão do jogo, o modelo do celular e seus controles.",
+  "pfFailed": "Não deu para salvar. Tente de novo.",
+  "ccQuestion": "O que achou dos controles?",
+  "ccGood": "Bons",
+  "ccNotGreat": "Não muito bons",
+  "ccPickTitle": "Ache o melhor para você",
+  "ccPickBody": "Toque em um controle para trocar. Salva na hora.",
+  "ccPickDone": "Pronto"
 }

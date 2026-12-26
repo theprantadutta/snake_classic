@@ -7551,4 +7551,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String goTryMode(String mode) {
     return 'ПОПРОБУЙТЕ $mode';
   }
+
+  @override
+  String get pfTitle => 'Расскажите, что не так';
+
+  @override
+  String get pfRowSubtitle => 'Сообщение придёт прямо разработчику';
+
+  @override
+  String get pfControls => 'Управление';
+
+  @override
+  String get pfAds => 'Реклама';
+
+  @override
+  String get pfPerformance => 'Тормозит или глючит';
+
+  @override
+  String get pfOther => 'Другое';
+
+  @override
+  String get pfMessage => 'Что случилось?';
+
+  @override
+  String get pfMessageOptional => 'Что случилось? (необязательно)';
+
+  @override
+  String get pfSentWith =>
+      'Отправляется вместе с версией игры, моделью телефона и настройками управления.';
+
+  @override
+  String get pfFailed => 'Не удалось сохранить. Попробуйте ещё раз.';
+
+  @override
+  String get ccQuestion => 'Как вам управление?';
+
+  @override
+  String get ccGood => 'Хорошо';
+
+  @override
+  String get ccNotGreat => 'Не очень';
+
+  @override
+  String get ccPickTitle => 'Подберите удобное';
+
+  @override
+  String get ccPickBody =>
+      'Нажмите на управление, чтобы сменить его. Сохраняется сразу.';
+
+  @override
+  String get ccPickDone => 'Готово';
 }

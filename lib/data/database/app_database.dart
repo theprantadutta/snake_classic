@@ -793,6 +793,18 @@ class TelemetryFeedback extends Table {
   Set<Column> get primaryKey => {feedbackId};
 }
 
+/// Messages from "Tell us what's wrong" that the server has not taken yet.
+/// [payload] is the whole request body, frozen when it was written (the app
+/// version and phone it is about). The row is deleted once it is sent.
+class PlayerFeedbackOutbox extends Table {
+  TextColumn get feedbackId => text()();
+  TextColumn get payload => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {feedbackId};
+}
+
 // =====================================================
 // TABLE 11: Cache Store (Offline cache with TTL)
 // =====================================================
@@ -1044,6 +1056,7 @@ class PlayerProgressTable extends Table {
     DevicePreferences,
     TelemetrySessions,
     TelemetryFeedback,
+    PlayerFeedbackOutbox,
     UserProfile,
     PurchaseHistory,
     LeaderboardEntries,
@@ -1078,7 +1091,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1393,6 +1406,11 @@ class AppDatabase extends _$AppDatabase {
           // refresh writes the real values.
           await _addColumnIfMissing(m, weeklyQuests, weeklyQuests.difficulty);
           await _addColumnIfMissing(m, weeklyQuests, weeklyQuests.requiredGameMode);
+        }
+        if (from < 27) {
+          // v27: messages from "Tell us what's wrong" waiting to be sent.
+          // CREATE TABLE IF NOT EXISTS, so a replay is a no-op.
+          await m.createTable(playerFeedbackOutbox);
         }
       });
     },

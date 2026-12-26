@@ -7515,4 +7515,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String goTryMode(String mode) {
     return 'جرّب $mode';
   }
+
+  @override
+  String get pfTitle => 'أخبرنا بالمشكلة';
+
+  @override
+  String get pfRowSubtitle => 'تصل رسالتك مباشرة إلى المطوّر';
+
+  @override
+  String get pfControls => 'التحكم';
+
+  @override
+  String get pfAds => 'الإعلانات';
+
+  @override
+  String get pfPerformance => 'بطء أو خلل';
+
+  @override
+  String get pfOther => 'شيء آخر';
+
+  @override
+  String get pfMessage => 'ماذا حدث؟';
+
+  @override
+  String get pfMessageOptional => 'ماذا حدث؟ (اختياري)';
+
+  @override
+  String get pfSentWith =>
+      'تُرسل معها نسخة اللعبة وطراز الهاتف وإعدادات التحكم.';
+
+  @override
+  String get pfFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get ccQuestion => 'كيف تجد التحكم؟';
+
+  @override
+  String get ccGood => 'جيد';
+
+  @override
+  String get ccNotGreat => 'ليس جيدًا';
+
+  @override
+  String get ccPickTitle => 'اختر ما يناسبك';
+
+  @override
+  String get ccPickBody => 'اضغط على طريقة تحكم للتبديل. تُحفظ فورًا.';
+
+  @override
+  String get ccPickDone => 'تم';
 }
