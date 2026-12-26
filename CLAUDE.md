@@ -185,6 +185,21 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 4. **Film and photograph** per `docs/APPLE_NOMINATION_2027-01.md`. Play by hand so the two snakes take different paths. Show the owner the files.
 5. **Nomination:** fill in App Store Connect from that file and save it as a draft. The owner approved the text and wants it sent (2026-12-26): show them the video and pictures, then send it. If the text has to change to fit a field, show that too.
 
+**Everything else you need to know (decided with the owner, 2026-12-26):**
+- **Dates:** nomination in by Jan 4 · all testing done and 10.0.0 sent to App Review by Jan 18 · release Jan 25. If we slip, change the date in the nomination, don't rush.
+- **What a nomination is:** a request to Apple's editors to consider the game. It is separate from App Review and promises nothing. A build or version 10.0.0 does not have to exist in App Store Connect to send it; a TestFlight link is a bonus. Building for TestFlight needs the owner's OK.
+- **Name:** always "Race Your Best", never "Race Your Past". Never name a phone brand: the story says "old button phone" on purpose. The owner's story is used word for word.
+- **Not in 10.0.0, so never promise it:** shared daily challenge, Game Center, widgets, replay videos, iCloud sync, Apple Watch, German.
+- **Recording:** `xcrun simctl io booted recordVideo --codec h264 race.mov` (Ctrl+C to stop), `xcrun simctl io booted screenshot x.png`. Set a clean status bar first: `xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100`. A debug or profile build is fine for filming; hide the debug banner. iOS shows no forced ads (`forced_ads_ios` is off), but the opt-in "2× COINS · AD" button is on the end screen: use a Pro test account so no ad button is filmed.
+- **A good take:** first race a slow, short run (about 8 foods) to set the pace, then a second one that takes other paths, falls behind early, overtakes, and outlives it. That shows every line in the shot list. If you can't steer the simulator by hand well enough, ask the owner to play while you record.
+- **Files:** keep videos and pictures out of git (large); put them in a folder the owner can open and tell them where.
+- **Version:** still 9.5.1+105. For 10.0.0 ask the owner, then use the next free build number (106 or higher, one number per store build). What's New for 10.0.0 is not written yet; the Windows session writes it with the Android notes. The build also carries the player feedback work and the daily bonus button fix.
+- **Backend:** Race Your Best needs nothing from it. The player feedback endpoint is already deployed.
+- **Windows session does:** GA4 definitions for `rival`, `course`, `margin`, the Android build and Play release, the What's New texts.
+- **Apple Ads is a different matter:** the owner's question to Apple (case 103053695283) is unanswered and no ad money is spent until it is. Don't mix it with the nomination.
+- **Rules:** ask before every commit and every push; no co-author lines and no Claude or model names in commits; test in the Classic theme; the owner signs in and enters passwords themselves.
+- **When done:** write here what was checked, what failed and whether the nomination was sent (with the date), then ask to commit and push.
+
 #### macOS session: READ FIRST — App Store privacy answers + next iOS build (written 2026-12-26, Windows)
 **State on 2026-12-26:** iOS **9.5.1 (104)** is live. Android 9.5.1 is build 105. Master also holds the player feedback work (see "Player feedback, controls check and missed touches"), **not released on either store**; pubspec stays at 9.5.1+105 until the owner asks for a version bump.
 
