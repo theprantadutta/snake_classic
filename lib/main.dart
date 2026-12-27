@@ -1013,8 +1013,7 @@ class _SnakeClassicAppState extends State<SnakeClassicApp>
     // `resumed`, so marking on `inactive` restarted the away-clock on the very
     // transition that was supposed to end it. maybeShowAppOpenOnResume then
     // measured ~0ms away, failed its three-minute gate, and returned. Every
-    // time. AdMob showed the result plainly: App Open, 0 impressions, $0.00,
-    // -100% -- an entire ad format that had never once served.
+    // time. AdMob showed the result plainly: an entire ad format that had never once served.
     //
     // `paused` is the only state that means the app actually went away, and it
     // does not occur on the way back in. A notification shade pulled down over

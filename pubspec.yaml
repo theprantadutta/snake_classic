@@ -100,7 +100,7 @@ dependencies:
   # only bidder). AppLovin is left out: its publisher account is disabled
   # (see CLAUDE.md). Pangle is left out: it only accepts registered
   # companies, not individual developers. Liftoff Monetize was removed on
-  # 2026-11-30: ~$1/week at a $0.50 eCPM, below AdMob's own (owner). No
+  # 2026-11-30: it earned too little to keep (owner). No
   # Dart code: the adapters register themselves and read the UMP/TCF
   # consent signal. Each must match the google_mobile_ads version it was
   # built against (see its CHANGELOG) or the build can break, so bump them

@@ -158,7 +158,7 @@ The coin cosmetics have been live for about 9 days on a release that is still ro
 
 ## 4. Rewarded ads and coins
 
-AdMob (Android): optional rewarded views fell from about 145–220 a day (Nov 5–7) to 75–95 (Dec 2–4), and rewarded interstitials from about 150 to about 100 a day. eCPMs held.
+AdMob (Android): players watched clearly fewer optional rewarded ads in early December than in early November, and rewarded interstitials fell too, while the price per ad held.
 
 ### 4.1 Every rewarded placement and what it gives
 

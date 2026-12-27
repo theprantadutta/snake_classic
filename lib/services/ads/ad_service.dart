@@ -89,10 +89,10 @@ class AdService {
   // — so a quick app-switch (checking a message, a share sheet) never pops an
   // ad — and never more than once per [_appOpenMinGap].
   //
-  // History: 15min / 3min produced 25 impressions a week, but that was mostly
+  // History: 15min / 3min almost never showed an ad, but that was mostly
   // the `inactive` lifecycle bug (see main.dart), not the thresholds. They were
   // then cut to 45s / 4min, and the September 2026 AdMob audit showed what
-  // that cost: App Open had the highest CTR in the app (17-30%, most of it
+  // that cost: App Open got the most clicks of any format (most of them
   // players tapping at a game they had just switched back to) while earning
   // about $1.30 a month. An ad that ambushes a returning player is the most
   // disruptive thing the app does, so it now only greets a genuinely new
@@ -116,8 +116,8 @@ class AdService {
 
   // Keep one rewarded ad warm. This was 2, so a second "watch for coins" right
   // after the first never waited — but it doubled the standing inventory, and
-  // the September 2026 audit showed 91K rewarded requests for 8K impressions
-  // (show rate ~8-11%): the second ad mostly expired unseen on the player's
+  // the September 2026 audit showed most
+  // rewarded requests were never shown: the second ad mostly expired unseen on the player's
   // data plan. Every button goes through [showRewardedOrWait], which already
   // waits up to [_rewardedOnDemandWait] for the replacement, so one is enough.
   static const int _rewardedBufferTarget = 1;
@@ -451,9 +451,8 @@ class AdService {
   /// isn't needed until a run ends.
   ///
   /// App Open is deliberately not here. It can only show on a return after
-  /// 30+ minutes away, so a request at startup almost always expired unshown:
-  /// November 2026, ~17K App Open loads in 28 days for ~44 impressions a
-  /// week. It is requested when the app comes back to the foreground instead
+  /// 30+ minutes away, so a request at startup almost always expired unshown.
+  /// It is requested when the app comes back to the foreground instead
   /// ([preloadAppOpen], from the lifecycle observer), so it is held for the
   /// next return after a real break.
   void _preloadAll() {
@@ -598,8 +597,8 @@ class AdService {
       // This was PG, which is the setting for an audience that includes
       // children. That was a guess, and an expensive one: AdMob's own account
       // ceiling is MA with nothing blocked, so PG here was the ONLY thing
-      // narrowing the eligible pool, against a 32.84% match rate — two of
-      // every three requests coming back empty.
+      // narrowing the eligible pool, while most requests
+      // came back empty.
       //
       // Deliberately NOT MA. MA permits alcohol, weapons and sexual content,
       // and 13-15 year olds are inside the declared audience. Legality is not
@@ -923,8 +922,7 @@ class AdService {
   /// The rewarded interstitial is the slot's first choice; the plain
   /// interstitial is only requested when that one is neither loaded nor on
   /// its way (it failed, and its failure handler asks for the fallback).
-  /// Loading both every game meant the plain one almost never showed —
-  /// September 2026: 19.7K requests for 155 impressions, a 1% show rate —
+  /// Loading both every game meant the plain one almost never showed,
   /// so nearly every request was a player's data spent on nothing.
   ///
   /// The one exception is a game whose game over will open the slot: then
@@ -1677,10 +1675,10 @@ class AdService {
   //
   // Each banner widget used to retry on its own (2/8/30 s) beside the warm
   // spare's retries, and every screen opened during a no-fill spell asked
-  // again at once. October 2026 ad_load_stats: 25–37 first-load requests per
-  // player, 13% filled, and AdMob answering "Too many recently failed
+  // again at once. October 2026 ad_load_stats: dozens of first-load requests
+  // per player, few of them filled, and AdMob answering "Too many recently failed
   // requests for ad unit ID" — while auto-refreshes of banners already on
-  // screen filled 68%. Asking less often is what gets answered. Any banner
+  // screen mostly filled. Asking less often is what gets answered. Any banner
   // fill (including a refresh) clears it.
   static const List<Duration> _bannerBackoff = [
     Duration(seconds: 15),
