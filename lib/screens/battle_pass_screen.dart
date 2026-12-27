@@ -220,17 +220,10 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
   }
 
   String _subtitle(AppLocalizations l10n, BattlePassSeason season) {
-    final name = localizedBattlePassSeasonName(season.name, l10n);
-    if (season.hasEnded) return l10n.lbSeasonEnded(name);
-    final days = season.daysRemaining;
-    if (days <= 0) {
-      final hours = season.timeRemaining.inHours;
-      return l10n.lbSeasonSubtitleSoon(
-        name,
-        hours <= 0 ? l10n.storeEndingSoon : l10n.bpHoursLeft(hours),
-      );
-    }
-    return l10n.lbSeasonSubtitle(name, days);
+    // No countdown: the built-in season never ends (see
+    // BattlePassState.isValid). It used to count 60 days down and then say
+    // "season over. A new one is coming", and none ever came.
+    return localizedBattlePassSeasonName(season.name, l10n);
   }
 
   /// Every tier, or a window from the tier before the current one.

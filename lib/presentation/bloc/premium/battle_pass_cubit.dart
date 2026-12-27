@@ -206,7 +206,11 @@ class BattlePassCubit extends Cubit<BattlePassState> {
       emit(
         state.copyWith(
           status: BattlePassStatus.ready,
-          isActive: data['is_active'] ?? false,
+          // Pro itself decides, not the saved flag: the server never clears
+          // that flag, so a sync brought it back after the free 3-day
+          // welcome Pro had ended and unlocked premium claims again.
+          isActive:
+              _premiumCubit?.state.hasPremium ?? data['is_active'] ?? false,
           currentTier: data['current_tier'] ?? 0,
           currentXP: data['current_xp'] ?? 0,
           xpForNextTier: data['xp_for_next_tier'] ?? 100,

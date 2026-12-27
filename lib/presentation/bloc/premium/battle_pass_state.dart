@@ -68,19 +68,13 @@ class BattlePassState extends Equatable {
     );
   }
 
-  /// Whether battle pass is expired. [expiryDate] is only populated from saved
-  /// data and is frequently null (it was never derived from the season), so we
-  /// fall back to the live season's end date. Without this fallback a null
-  /// expiry reads as "expired", which makes [isValid] false and silently
-  /// rejects every premium reward claim even though the season is live.
-  bool get isExpired {
-    final expiry = expiryDate ?? season?.endDate;
-    if (expiry == null) return true;
-    return DateTime.now().isAfter(expiry);
-  }
-
-  /// Whether battle pass is valid (active and not expired)
-  bool get isValid => isActive && !isExpired;
+  /// Whether premium rewards can be claimed: the player has Pro.
+  ///
+  /// Never tie this to the season's end date. The app has one built-in season
+  /// and nothing starts another, but it was saved with an end date 60 days
+  /// after the first launch: from day 61 Pro players silently lost every
+  /// premium claim, for good.
+  bool get isValid => isActive;
 
   /// Progress to next tier (0.0 to 1.0)
   double get tierProgress {
