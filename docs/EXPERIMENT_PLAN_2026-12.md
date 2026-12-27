@@ -84,7 +84,7 @@ Android installs first seen since the start on 8.3.1 or later:
 - Decision rule: inconclusive does not ship, so assist was turned off
   (tuning version 7, 2026-12-19 09:29 UTC).
 
-## Test 2 — `onboarding_pace_v1` (RUNNING since 2026-12-05 04:05 UTC)
+## Test 2 — `onboarding_pace_v1` (2026-12-05 to 2026-12-27, FLAT, off)
 
 Started in parallel with test 1 (owner's decision). Saved on the dashboard
 as tuning document version 3. Analysis cohort: Android installs first
@@ -111,6 +111,23 @@ starts at the slower of the two (assist tops out at 375 ms, so 420 wins);
 assist's gentler speed-up still applies. Check the 2×2 at readout.
 
 **Size:** 2,400 per group → **readout ~2026-12-27**. One read.
+
+**READ 2026-12-27: FLAT, does not ship.** Android installs first seen
+2026-12-05 04:05 to 2026-12-25 08:50 UTC (before 9.5.0 changed the first
+games), first version 8.3.1 to 9.4.0:
+
+| | control (380 ms) | slow (420 ms) | z |
+|---|---|---|---|
+| installs | 2,668 | 2,756 | 1.19 (split is fine) |
+| D1 | 15.87% | 16.58% | 0.71 |
+| 60-second share | 40.70% | 41.40% | 0.52 |
+| finished a run on day 0 | 75.94% | 73.26% | **-2.27** (guardrail) |
+| runs per install | 2.44 | 2.49 | 0.34 |
+
+D1 difference +0.72 pts, 95% CI -1.25 to +2.68. Fewer players finished a
+run in the slow group, so a guardrail fails too. With assist off the D1
+difference was zero (17.1% vs 16.9%). Turned off 2026-12-27 03:33 UTC (tuning
+version 9, owner OK).
 
 ## Test 3 — depends on test 1
 
