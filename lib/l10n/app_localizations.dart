@@ -13117,6 +13117,12 @@ abstract class AppLocalizations {
   /// **'Rather pay once? Remove Ads is a one-time purchase.'**
   String get storeProOneTime;
 
+  /// Pro card on Android, under the Pro name: the game passed 50,000 downloads on Google Play
+  ///
+  /// In en, this message translates to:
+  /// **'50,000+ downloads. Thank you!'**
+  String get storeProDownloads;
+
   /// Pro tab social proof: the app's Google Play rating, e.g. "4.6 ★ on Google Play". Shown only when the rating is 4.3 or more.
   ///
   /// In en, this message translates to:

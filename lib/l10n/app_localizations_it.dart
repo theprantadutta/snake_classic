@@ -7517,6 +7517,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Preferisci pagare una volta? Rimuovi pubblicità è un acquisto unico.';
 
   @override
+  String get storeProDownloads => 'Oltre 50.000 download. Grazie!';
+
+  @override
   String storeProRating(String rating) {
     return '$rating ★ su Google Play';
   }

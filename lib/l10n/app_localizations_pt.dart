@@ -7512,6 +7512,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Prefere pagar uma vez? Remover anúncios é uma compra única.';
 
   @override
+  String get storeProDownloads => 'Mais de 50.000 downloads. Obrigado!';
+
+  @override
   String storeProRating(String rating) {
     return '$rating ★ no Google Play';
   }

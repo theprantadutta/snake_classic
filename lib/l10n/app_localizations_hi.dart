@@ -7438,6 +7438,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'एक बार भुगतान करना चाहते हैं? विज्ञापन हटाएँ एक बार की खरीद है।';
 
   @override
+  String get storeProDownloads => '50,000+ डाउनलोड। धन्यवाद!';
+
+  @override
   String storeProRating(String rating) {
     return 'Google Play पर $rating ★';
   }

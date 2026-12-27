@@ -4801,6 +4801,8 @@
   },
   "storeProOneTime": "Rather pay once? Remove Ads is a one-time purchase.",
   "@storeProOneTime": {"description": "Pro tab FAQ line under the plans when the Remove Ads one-time purchase is on sale."},
+  "storeProDownloads": "50,000+ downloads. Thank you!",
+  "@storeProDownloads": {"description": "Pro card on Android, under the Pro name: the game passed 50,000 downloads on Google Play"},
   "storeProRating": "{rating} ★ on Google Play",
   "@storeProRating": {"description": "Pro tab social proof: the app's Google Play rating, e.g. \"4.6 ★ on Google Play\". Shown only when the rating is 4.3 or more.", "placeholders": {"rating": {"type": "String", "example": "4.6"}}},
   "lbPopShorter": "{count} SHORTER",

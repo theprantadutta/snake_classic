@@ -7498,6 +7498,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Хотите заплатить один раз? «Убрать рекламу» — разовая покупка.';
 
   @override
+  String get storeProDownloads => 'Более 50 000 загрузок. Спасибо!';
+
+  @override
   String storeProRating(String rating) {
     return '$rating ★ в Google Play';
   }

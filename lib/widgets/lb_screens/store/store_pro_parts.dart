@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -203,6 +204,16 @@ class StoreProCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: LBText.label(p).copyWith(fontSize: 10.5),
                     ),
+                    // Google Play's count, so Android only.
+                    if (defaultTargetPlatform == TargetPlatform.android) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.storeProDownloads,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: LBText.body(p, color: LB.gold, size: 11.5),
+                      ),
+                    ],
                     if (rating != null) ...[
                       const SizedBox(height: 6),
                       Text(
