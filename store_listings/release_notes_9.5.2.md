@@ -55,7 +55,7 @@ Snake Classic 9.5.2: 50,000 डाउनलोड। खेलने के ल�
 • डेली बोनस की विंडो अब लोड होते समय हिलती नहीं।
 </hi-IN>
 <it-IT>
-Snake Classic 9.5.2: 50.000 download. Grazie per giocare!
+Snake Classic 9.5.2: 50.000 download. Grazie a chi gioca!
 
 • La stagione non si ferma più: i premi Pro si possono riscattare di nuovo.
 • Novità: dicci cosa non va dalle impostazioni o dalla schermata di pausa.
