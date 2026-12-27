@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/perks/perk_draft.dart';
-import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/game_state.dart' as model;
 import 'package:snake_classic/models/power_up.dart';
@@ -79,10 +78,6 @@ class GameCubitState extends Equatable {
   /// [gameState] alone, dropped by ones that replace it without events.
   final List<TickEvent> tickEvents;
 
-  /// Race Your Best: this run's course, clock and rival. Null in every
-  /// other run.
-  final RaceRun? race;
-
   const GameCubitState({
     this.status = GamePlayStatus.initial,
     this.gameState,
@@ -99,7 +94,6 @@ class GameCubitState extends Equatable {
     this.tournamentScoreSubmission = TournamentScoreSubmission.none,
     this.tickDurationMs,
     this.tickEvents = const [],
-    this.race,
   });
 
   /// Initial state
@@ -122,8 +116,6 @@ class GameCubitState extends Equatable {
     TournamentScoreSubmission? tournamentScoreSubmission,
     int? tickDurationMs,
     List<TickEvent>? tickEvents,
-    RaceRun? race,
-    bool clearRace = false,
     bool clearTournament = false,
     bool clearPreviousGameState = false,
     bool clearRejectedInput = false,
@@ -168,7 +160,6 @@ class GameCubitState extends Equatable {
       // Consumers key off identical(gameState), so nothing replays.
       tickEvents:
           tickEvents ?? (gameState == null ? this.tickEvents : const []),
-      race: clearRace ? null : (race ?? this.race),
     );
   }
 
@@ -186,9 +177,6 @@ class GameCubitState extends Equatable {
 
   /// Whether in tournament mode
   bool get isTournamentMode => tournamentId != null;
-
-  /// Whether this run is a Race Your Best run
-  bool get isRace => race != null;
 
   /// Current score
   int get score => gameState?.score ?? 0;
@@ -249,6 +237,5 @@ class GameCubitState extends Equatable {
     tournamentScoreSubmission,
     tickDurationMs,
     tickEvents,
-    race,
   ];
 }

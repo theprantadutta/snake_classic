@@ -26,8 +26,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/achievement_l10n.dart';
-import 'package:snake_classic/game/race/race_run.dart';
-import 'package:snake_classic/widgets/race/race_chart.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/models/daily_challenge.dart';
@@ -378,15 +376,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
     final p = context.lb;
     final authState = context.watch<AuthCubit>().state;
     final displayHighScore = math.max(gameState.highScore, authState.highScore);
-    // A race is scored against its own rival and never sets the high score.
-    final race = gameCubitState.race;
-    final raceWon = race != null && race.beats(gameState.score);
-    // Null in a normal run and in the race that sets the pace.
-    final raceMargin = race?.margin(gameState.score);
     final isHighScore =
-        race == null &&
-        gameState.score == displayHighScore &&
-        gameState.score > 0;
+        gameState.score == displayHighScore && gameState.score > 0;
 
     // Guests who just beat their own record get the sign-in offer here —
     // the moment their progress is demonstrably worth keeping.
@@ -454,7 +445,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
               gameState.snake.length,
               bites.length,
             ),
-            isNewBest: race == null ? isHighScore : raceWon,
+            isNewBest: isHighScore,
             // Full reveal in the first three games ever, quick after.
             short: _pastOnboarding,
             onBeat: _onBeat,
@@ -523,8 +514,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   _BlockAligned(
                     child: _ScoreRow(
                       score: gameState.score,
-                      best: race?.bestWith(gameState.score) ?? displayHighScore,
-                      isNewBest: race == null ? isHighScore : raceWon,
+                      best: displayHighScore,
+                      isNewBest: isHighScore,
                       reveal: reveal,
                     ),
                   ),
@@ -533,28 +524,14 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   SizedBox(height: cell),
                   BeatIn(
                     animation: reveal.chartLabel,
-                    child: raceMargin == null
-                        ? LBSectionLabel(
-                            l10n.lbGoChartTitle,
-                            color: p.lime,
-                            trailing: l10n.lbGoChartStats(
-                              context.formatInt(bites.length),
-                              '${gameState.maxCombo}',
-                            ),
-                          )
-                        : LBSectionLabel(
-                            raceMargin > 0
-                                ? l10n.raceWonBy(context.formatInt(raceMargin))
-                                : raceMargin < 0
-                                    ? l10n.raceLostBy(
-                                        context.formatInt(-raceMargin),
-                                      )
-                                    : l10n.raceTied,
-                            color: raceMargin < 0 ? LB.gold : p.lime,
-                            trailing: race!.streak >= 2
-                                ? l10n.raceStreak('${race.streak}')
-                                : null,
-                          ),
+                    child: LBSectionLabel(
+                      l10n.lbGoChartTitle,
+                      color: p.lime,
+                      trailing: l10n.lbGoChartStats(
+                        context.formatInt(bites.length),
+                        '${gameState.maxCombo}',
+                      ),
+                    ),
                   ),
                   KeyedSubtree(
                     key: _chartKey,
@@ -562,14 +539,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                     // growth runs underneath, untouched.
                     child: BeatClipReveal(
                       animation: reveal.chart,
-                      child: raceMargin != null && race?.result != null
-                          ? RaceChart(
-                              run: race!.result!,
-                              rival: race.rival!,
-                              height:
-                                  cell * (_baseChartRows + _extraChartRows),
-                            )
-                          : bites.isEmpty
+                      child: bites.isEmpty
                           // No food: an empty grid with a lone crash mark reads as
                           // broken. Same footprint, said in words.
                           ? LBBlock(
@@ -598,36 +568,18 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             ),
                     ),
                   ),
-                  if (bites.isNotEmpty || raceMargin != null) ...[
+                  if (bites.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     BeatIn(
                       animation: reveal.chartCaption,
                       rise: 0,
-                      child: raceMargin != null
-                          ? Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '● ${l10n.raceYou}',
-                                    style: TextStyle(color: p.lime),
-                                  ),
-                                  TextSpan(
-                                    text: '    ● ${RaceStore.versusLast ? l10n.raceRivalLast : l10n.raceRivalBest}',
-                                    style: const TextStyle(
-                                      color: RaceChart.rivalColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              style: LBText.label(p).copyWith(fontSize: 10),
-                            )
-                          : Text(
-                              l10n.lbGoChartCaption,
-                              style: LBText.label(
-                                p,
-                                color: p.inkDim,
-                              ).copyWith(fontSize: 9),
-                            ),
+                      child: Text(
+                        l10n.lbGoChartCaption,
+                        style: LBText.label(
+                          p,
+                          color: p.inkDim,
+                        ).copyWith(fontSize: 9),
+                      ),
                     ),
                   ],
                 ];
@@ -1394,10 +1346,9 @@ class _GameOverActionsState extends State<_GameOverActions> {
         // Strictly AFTER the ad — the picker is a modal sheet and would
         // otherwise be raced by (or buried under) a full-screen ad.
         if (tryMode != null) {
-          cubit.leaveRace();
           await settings.setGameMode(tryMode);
           await settings.markGameModePrompted();
-        } else if (!cubit.raceStaged) {
+        } else {
           await maybeShowGameModePicker(context);
         }
         if (!context.mounted) return;
@@ -1480,36 +1431,25 @@ class _GameOverActionsState extends State<_GameOverActions> {
     );
     final claimXp = widget.claimable.fold<int>(0, (s, c) => s + c.xpReward);
     final reveal = widget.reveal;
-    final racing = cubit.state.isRace;
 
     final again = LBBlock(
       kind: LBBlockKind.fill,
       height: cell * 5,
       alignment: Alignment.center,
-      semanticLabel: racing ? l10n.raceAgain : l10n.lbAgain,
+      semanticLabel: l10n.lbAgain,
       onTap: () => _again(context, announced),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Shrinks to fit: "race again" is long in some languages.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: LBCellText(
-                racing ? l10n.raceAgain.toUpperCase() : l10n.lbAgain,
-                cell: 6.5 * context.uiScale,
-                color: p.onLime,
-              ),
-            ),
+          LBCellText(
+            l10n.lbAgain,
+            cell: 6.5 * context.uiScale,
+            color: p.onLime,
           ),
           const SizedBox(height: 8),
           Text(
             l10n.lbModeBoard(
-              (racing
-                      ? l10n.raceTitle
-                      : widget.gameState.gameMode.localizedName(l10n))
-                  .toUpperCase(),
+              widget.gameState.gameMode.localizedName(l10n).toUpperCase(),
               settings.boardSize.id.replaceAll('x', '×'),
             ),
             style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),

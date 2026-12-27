@@ -1512,7 +1512,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await _maybeShowGameModePrompt();
       if (!context.mounted) return;
     }
-    context.read<GameCubit>().leaveRace();
     context.push(AppRoutes.playLoading);
   }
 
