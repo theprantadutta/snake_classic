@@ -46,6 +46,7 @@ import 'package:snake_classic/widgets/walkthrough/game_tutorial.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/input_result.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key, this.startTutorial = false});
@@ -725,7 +726,7 @@ class _GameScreenState extends State<GameScreen>
                 : l10n.lbLevelUp('${event.toLevel}'),
           );
         case ComboBrokenEvent(:final previousCombo) when previousCombo >= 5:
-          _showCallout(l10n.lbComboBroken.toUpperCase());
+          _showCallout(l10n.lbComboBroken.upper);
         default:
           break;
       }

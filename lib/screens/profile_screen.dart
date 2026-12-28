@@ -25,6 +25,7 @@ import 'package:snake_classic/widgets/account_upgrade_sheet.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Profile (Living Board screen 13): who you are, your numbers, a fun fact,
 /// links to the deeper screens, and where your progress lives. Every account
@@ -430,7 +431,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    label.toUpperCase(),
+                    label.upper,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LBText.button(p, size: 12.5),

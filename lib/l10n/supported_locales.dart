@@ -18,6 +18,17 @@ class SupportedLocales {
     Locale('pl'),
     Locale('ar'),
     Locale('it'),
+    Locale('de'),
+    Locale('tr'),
+    Locale('nl'),
+    Locale('id'),
+    Locale('ro'),
+    Locale('hu'),
+    Locale('uk'),
+    Locale('vi'),
+    Locale('cs'),
+    Locale('uz'),
+    Locale('fa'),
   ];
 
   static const Map<String, String> endonyms = {
@@ -30,6 +41,17 @@ class SupportedLocales {
     'pl': 'Polski',
     'ar': 'العربية',
     'it': 'Italiano',
+    'de': 'Deutsch',
+    'tr': 'Türkçe',
+    'nl': 'Nederlands',
+    'id': 'Bahasa Indonesia',
+    'ro': 'Română',
+    'hu': 'Magyar',
+    'uk': 'Українська',
+    'vi': 'Tiếng Việt',
+    'cs': 'Čeština',
+    'uz': 'O‘zbekcha',
+    'fa': 'فارسی',
   };
 
   /// Resolve a stored language tag to a Locale, or null for "follow the

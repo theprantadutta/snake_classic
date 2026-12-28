@@ -7544,4 +7544,63 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ccPickDone => 'हो गया';
+
+  @override
+  String get shareAppTitle => 'SNAKE CLASSIC शेयर करें';
+
+  @override
+  String get shareAppSub => 'गेम किसी दोस्त को भेजें';
+
+  @override
+  String get shareAppText => 'Snake Classic में मेरा स्कोर तोड़कर दिखाओ!';
+
+  @override
+  String get shareScoreLabel => 'मेरा स्कोर शेयर करें';
+
+  @override
+  String shareScoreText(String score) {
+    return 'Snake Classic में मेरा स्कोर $score है। क्या तुम इसे तोड़ सकते हो?';
+  }
+
+  @override
+  String get shareRoomLabel => 'रूम कोड शेयर करें';
+
+  @override
+  String shareRoomText(String code) {
+    return 'Snake Classic में मुझसे मुकाबला करो! मेरा रूम कोड है $code';
+  }
+
+  @override
+  String get updCheckTitle => 'अपडेट देखें';
+
+  @override
+  String updCheckVersion(String version) {
+    return 'वर्शन $version';
+  }
+
+  @override
+  String get updCheckChecking => 'जाँच हो रही है…';
+
+  @override
+  String get updCheckUpToDate => 'आपके पास सबसे नया वर्शन है';
+
+  @override
+  String get updCheckFailed => 'जाँच नहीं हो सकी। बाद में फिर कोशिश करें।';
+
+  @override
+  String get notifBlockedTitle => 'नोटिफ़िकेशन बंद हैं';
+
+  @override
+  String get notifBlockedSub =>
+      'आपका फ़ोन इन्हें रोक रहा है। चालू करने के लिए टैप करें।';
+
+  @override
+  String get updateFailedTitle => 'अपडेट पूरा नहीं हुआ';
+
+  @override
+  String get updateFailedBody =>
+      'आपकी प्रगति सुरक्षित है और आप खेलना जारी रख सकते हैं। फिर कोशिश करें, या Google Play से अपडेट करें।';
+
+  @override
+  String get updateOpenPlay => 'Google Play खोलें';
 }

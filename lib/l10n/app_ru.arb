@@ -2206,5 +2206,22 @@
   "ccNotGreat": "Не очень",
   "ccPickTitle": "Подберите удобное",
   "ccPickBody": "Нажмите на управление, чтобы сменить его. Сохраняется сразу.",
-  "ccPickDone": "Готово"
+  "ccPickDone": "Готово",
+  "shareAppTitle": "Поделиться Snake Classic",
+  "shareAppSub": "Отправьте игру другу",
+  "shareAppText": "Я играю в Snake Classic. Побей мой рекорд!",
+  "shareScoreLabel": "Поделиться результатом",
+  "shareScoreText": "Мой результат в Snake Classic: {score}. Сможешь лучше?",
+  "shareRoomLabel": "Поделиться кодом комнаты",
+  "shareRoomText": "Сыграй со мной в Snake Classic! Код моей комнаты: {code}",
+  "updCheckTitle": "Проверить обновления",
+  "updCheckVersion": "Версия {version}",
+  "updCheckChecking": "Проверяем…",
+  "updCheckUpToDate": "У вас последняя версия",
+  "updCheckFailed": "Не удалось проверить. Попробуйте позже.",
+  "notifBlockedTitle": "Уведомления отключены",
+  "notifBlockedSub": "Их блокирует телефон. Нажмите, чтобы включить.",
+  "updateFailedTitle": "Обновление не завершилось",
+  "updateFailedBody": "Ваш прогресс сохранён, можно играть дальше. Попробуйте ещё раз или обновите игру в Google Play.",
+  "updateOpenPlay": "Открыть Google Play"
 }

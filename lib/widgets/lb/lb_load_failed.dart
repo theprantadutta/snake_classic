@@ -4,6 +4,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb_grid_background.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_pixel_icon.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The empty state for a list that could NOT be fetched (offline, server
 /// unreachable, no session yet), as opposed to one that is genuinely empty.
@@ -41,7 +42,7 @@ class LBLoadFailedBlock extends StatelessWidget {
           LBPixelIcon(icon, cell: 6, color: p.inkDim),
           const SizedBox(height: 16),
           Text(
-            l10n.lbLoadFailedTitle.toUpperCase(),
+            l10n.lbLoadFailedTitle.upper,
             textAlign: TextAlign.center,
             style: LBText.button(p, color: p.inkMuted, size: 14)
                 .copyWith(letterSpacing: 2),

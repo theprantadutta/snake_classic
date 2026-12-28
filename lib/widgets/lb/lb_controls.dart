@@ -5,6 +5,7 @@ import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/widgets/lb/lb_feedback.dart';
 import 'package:snake_classic/widgets/lb/lb_pixel_icon.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Two-cell switch (DESIGN_SPEC §3): off = `[lit grey][off]`,
 /// on = `[off][lit lime]`.
@@ -246,7 +247,7 @@ class LBSectionLabel extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              text.toUpperCase(),
+              text.upper,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: LBText.label(p, color: color),
@@ -257,7 +258,7 @@ class LBSectionLabel extends StatelessWidget {
           if (trailing != null)
             Expanded(
               child: Text(
-                trailing!.toUpperCase(),
+                trailing!.upper,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,

@@ -112,12 +112,27 @@ extension RetentionEvents on AnalyticsClient {
   /// (priority release, blocking flow unasked), `flexible_fallback`,
   /// `immediate_result` ([result]: `success` / `userDeniedUpdate` /
   /// `failed` / `error`), `auto_completed` ([result]: `home`, a finished
-  /// download installed at launch).
+  /// download installed at launch), `manual_check` (Settings / About row;
+  /// [result]: `upToDate` / `available` / `failed` / `downloaded`).
+  /// Since 9.5.3, what became of it: `installed` (first launch on a newer
+  /// build; `accepted` = after "Update now", `elsewhere` = Play itself),
+  /// `not_installed` (accepted, still the old build; [result] = how it ended,
+  /// `interrupted` when the app never heard back), `found_unfinished`,
+  /// `closed_unanswered`, `failure_shown`, `retried`, `store_opened`,
+  /// `store_open_failed`, `check_failed`, `blocked_by_play`,
+  /// `flexible_result`, `flexible_status`, `install_failed`. Failures carry
+  /// `play_<code>` (Play's install error), `timeout` or a plugin code.
   Future<void> trackAppUpdate({required String stage, String? result}) =>
       trackEvent('play_update', {
         'stage': stage,
         'result': ?result,
       });
+
+  /// The phone's share sheet was used. [source]: `settings`, `about`,
+  /// `gameOver`, `versusRoom`. [result]: `success`, `dismissed`,
+  /// `unavailable`, `error`. Both params are already GA4 dimensions.
+  Future<void> trackShare({required String source, required String result}) =>
+      trackEvent('share', {'source': source, 'result': result});
 
   // ---- User properties ----
 

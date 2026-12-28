@@ -42,6 +42,7 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_pro_parts.dart';
 import 'package:snake_classic/widgets/lb_screens/store/theme_preview.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The store (Living Board screens 14/15).
 ///
@@ -585,7 +586,7 @@ class _StoreScreenState extends State<StoreScreen>
               children: [
                 Text(
                   (toYearly ? l10n.pbSwitchToYearly : l10n.pbSwitchToMonthly)
-                      .toUpperCase(),
+                      .upper,
                   style: LBText.button(p, color: accent, size: 12.5),
                 ),
                 const SizedBox(height: 3),
@@ -949,7 +950,7 @@ class _StoreScreenState extends State<StoreScreen>
                     children: [
                       Flexible(
                         child: Text(
-                          name.toUpperCase(),
+                          name.upper,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: LBText.button(p, color: p.ink, size: 12.5),
@@ -1130,7 +1131,7 @@ class _StoreScreenState extends State<StoreScreen>
                   children: [
                     Flexible(
                       child: Text(
-                        option.localizedName(l10n).toUpperCase(),
+                        option.localizedName(l10n).upper,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LBText.button(p, color: p.ink, size: 12.5),
@@ -1922,7 +1923,7 @@ class _StoreScreenState extends State<StoreScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.storeRemoveAdsTitle.toUpperCase(),
+                  l10n.storeRemoveAdsTitle.upper,
                   style: LBText.button(p, color: p.lime, size: 12.5),
                 ),
                 const SizedBox(height: 3),
@@ -1995,7 +1996,7 @@ class _StoreScreenState extends State<StoreScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.storeAllThemesBundle.toUpperCase(),
+                  l10n.storeAllThemesBundle.upper,
                   style: LBText.button(p, color: LB.gold, size: 12.5),
                 ),
                 const SizedBox(height: 3),
@@ -2680,7 +2681,7 @@ class _StoreScreenState extends State<StoreScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.storeWatchAdTitle.toUpperCase(),
+                  l10n.storeWatchAdTitle.upper,
                   style: LBText.button(p, size: 12.5),
                 ),
                 const SizedBox(height: 3),
@@ -2821,7 +2822,7 @@ class _StoreScreenState extends State<StoreScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.name.toUpperCase(),
+                item.name.upper,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LBText.button(p, color: p.ink, size: 12),
@@ -2932,7 +2933,7 @@ class _StoreScreenState extends State<StoreScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      bundle.localizedName(l10n).toUpperCase(),
+                      bundle.localizedName(l10n).upper,
                       style: LBText.button(p, color: LB.gold, size: 12.5),
                     ),
                     const SizedBox(height: 3),

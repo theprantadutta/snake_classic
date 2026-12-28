@@ -55,7 +55,7 @@ PLAY YOUR WAY
 • Play as a guest, or sign in with Google to back up your progress and sync it across devices
 • Rewatch your best runs with frame-by-frame replays
 • Add friends and see who is online
-• Available in 9 languages
+• Available in 20 languages
 
 GO PRO
 An optional monthly or yearly subscription: no ads, every premium theme, skin and trail, the premium battle pass track, double coins, a free revive in every game, and tournament entries each billing cycle.

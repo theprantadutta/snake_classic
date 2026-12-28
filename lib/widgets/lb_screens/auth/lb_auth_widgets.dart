@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/widgets/lb/lb_markdown.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Living Board pieces shared by the account screens (first-time sign-in,
 /// email, username, privacy re-consent) and the account sheets. Presentation
@@ -137,7 +138,7 @@ class LBPrimaryBlock extends StatelessWidget {
               ],
               Flexible(
                 child: Text(
-                  label.toUpperCase(),
+                  label.upper,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -207,7 +208,7 @@ class LBAuthOptionBlock extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: LBText.button(p, color: fg, size: 13),
@@ -326,7 +327,7 @@ class LBTabBlocks extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      labels[i].toUpperCase(),
+                      labels[i].upper,
                       maxLines: 1,
                       style: LBText.button(
                         p,
@@ -416,7 +417,7 @@ InputDecoration lbInputDecoration(
     borderSide: BorderSide(color: c, width: w),
   );
   return InputDecoration(
-    labelText: label.toUpperCase(),
+    labelText: label.upper,
     labelStyle: LBText.label(p).copyWith(fontSize: 11),
     floatingLabelStyle: LBText.label(p, color: p.lime).copyWith(fontSize: 11),
     helperText: helperText,

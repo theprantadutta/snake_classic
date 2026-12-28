@@ -305,21 +305,6 @@ class Tournament {
     return Duration.zero;
   }
 
-  String get timeRemainingFormatted {
-    final duration = timeRemaining;
-    if (duration.isNegative || duration == Duration.zero) {
-      return status == TournamentStatus.upcoming ? 'Starting...' : 'Ended';
-    }
-
-    if (duration.inDays > 0) {
-      return '${duration.inDays}d ${duration.inHours % 24}h';
-    } else if (duration.inHours > 0) {
-      return '${duration.inHours}h ${duration.inMinutes % 60}m';
-    } else {
-      return '${duration.inMinutes}m ${duration.inSeconds % 60}s';
-    }
-  }
-
   int get userRank {
     if (userBestScore == null) return 0;
 

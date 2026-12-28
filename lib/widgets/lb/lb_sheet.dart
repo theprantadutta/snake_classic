@@ -5,6 +5,7 @@ import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/widgets/lb/lb_cells_bar.dart';
 import 'package:snake_classic/widgets/lb/lb_text_action.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Opens a Living Board bottom sheet: a `sheet` block docked to the bottom,
 /// a three-cell grab handle, an optional cell-font title and the body.
@@ -124,7 +125,7 @@ Future<T?> showLBDialog<T>({
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  title.toUpperCase(),
+                  title.upper,
                   style: LBText.button(p, color: titleColor ?? p.head, size: 14),
                 ),
                 if (body != null) ...[
@@ -139,7 +140,7 @@ Future<T?> showLBDialog<T>({
                   alignment: Alignment.center,
                   onTap: onPrimary,
                   child: Text(
-                    primaryLabel.toUpperCase(),
+                    primaryLabel.upper,
                     style: LBText.button(p, color: LBBlock.foregroundOf(primaryKind, p), size: 13),
                   ),
                 ),
@@ -208,7 +209,7 @@ class LBRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title.toUpperCase(),
+                  title.upper,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: fg, size: 12.5),

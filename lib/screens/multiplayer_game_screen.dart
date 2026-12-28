@@ -28,6 +28,7 @@ import 'package:snake_classic/widgets/swipe_control_zone.dart';
 import 'package:snake_classic/widgets/swipe_detector.dart';
 import 'package:snake_classic/widgets/screen_shake.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The live 1v1 match screen (Living Board renders 19 and 20).
 /// Server-authoritative: everything on screen (both snakes, food, scores,
@@ -969,7 +970,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                               SizedBox(width: cell * .6),
                               Flexible(
                                 child: Text(
-                                  l10n.mpReconnecting.toUpperCase(),
+                                  l10n.mpReconnecting.upper,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: LBText.button(
@@ -1018,7 +1019,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
               const VersusBusyCells(cell: 10),
               const SizedBox(height: 22),
               Text(
-                l10n.mpReconnecting.toUpperCase(),
+                l10n.mpReconnecting.upper,
                 style: LBText.button(
                   p,
                   color: p.lime,
@@ -1057,7 +1058,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
           ).gameBreathe(intensity: 1.08),
           const SizedBox(height: 30),
           Text(
-            l10n.mpGetReady.toUpperCase(),
+            l10n.mpGetReady.upper,
             style: LBText.button(
               p,
               color: p.lime,
@@ -1297,7 +1298,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                       fit: BoxFit.scaleDown,
                       child: Text(
                         isRejected
-                            ? l10n.mpTurnBlocked.toUpperCase()
+                            ? l10n.mpTurnBlocked.upper
                             : l10n.lbSwipeToSteer,
                         maxLines: 1,
                         style: LBText.button(

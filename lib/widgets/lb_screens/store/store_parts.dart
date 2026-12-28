@@ -6,6 +6,7 @@ import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/widgets/ads/rewarded_coins_button.dart'
     show watchAdForCoins;
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Living Board pieces for the store (screens 14/15). Presentation only:
 /// every purchase, equip and restore decision stays in the screen that hosts
@@ -614,7 +615,7 @@ class StoreTabStripState extends State<StoreTabStrip> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(labels[i].toUpperCase()),
+                      Text(labels[i].upper),
                       const SizedBox(width: 5),
                       Container(
                         width: 6,
@@ -627,7 +628,7 @@ class StoreTabStripState extends State<StoreTabStrip> {
                     ],
                   ),
                 )
-              : Tab(height: 48, text: labels[i].toUpperCase()),
+              : Tab(height: 48, text: labels[i].upper),
       ],
     );
   }
@@ -857,7 +858,7 @@ class StoreActionBlock extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 style: LBText.button(p, color: fg, size: 12.5),
               ),
@@ -909,7 +910,7 @@ class StoreFeaturedCard extends StatelessWidget {
               children: [
                 if (badge != null) ...[badge!, const SizedBox(height: 6)],
                 Text(
-                  title.toUpperCase(),
+                  title.upper,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: titleColor ?? p.head, size: 15)
@@ -1008,7 +1009,7 @@ class StoreItemBlock extends StatelessWidget {
               background: swatchBackground,
             ),
             Text(
-              name.toUpperCase(),
+              name.upper,
               maxLines: nameLines,
               overflow: TextOverflow.ellipsis,
               style: nameStyle(p),
@@ -1076,7 +1077,7 @@ class StoreCatalogGrid extends StatelessWidget {
         var lines = 1;
         for (final item in items) {
           final tp = TextPainter(
-            text: TextSpan(text: item.name.toUpperCase(), style: nameStyle),
+            text: TextSpan(text: item.name.upper, style: nameStyle),
             textDirection: dir,
             textScaler: scaler,
           )..layout(maxWidth: inner);

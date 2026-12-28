@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// "Swipe to turn" over the board during a player's first games, until
 /// their first accepted turn (retention plan 2026-11, B4). The only cue
@@ -72,7 +73,7 @@ class _ControlsHintState extends State<ControlsHint>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    text.toUpperCase(),
+                    text.upper,
                     textAlign: TextAlign.center,
                     style: LBText.button(p, color: p.lime, size: 13)
                         .copyWith(letterSpacing: 2),

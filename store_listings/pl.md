@@ -53,7 +53,7 @@ GRAJ PO SWOJEMU
 • Graj jako gość albo zaloguj się przez Google, aby zapisać postępy w chmurze i synchronizować je między urządzeniami
 • Oglądaj swoje najlepsze rundy w powtórkach klatka po klatce
 • Dodawaj znajomych i sprawdzaj, kto jest online
-• Dostępna w 9 językach
+• Dostępna w 20 językach
 
 PRZEJDŹ NA PRO
 Opcjonalna subskrypcja miesięczna lub roczna: bez reklam, wszystkie motywy, skórki i ślady premium, ścieżka premium Przepustki bojowej, podwójne monety, darmowe wskrzeszenie w każdej grze i wejściówki na turnieje w każdym okresie rozliczeniowym.

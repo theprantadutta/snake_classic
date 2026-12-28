@@ -2206,5 +2206,22 @@
   "ccNotGreat": "No muy bien",
   "ccPickTitle": "Busca el que te vaya mejor",
   "ccPickBody": "Toca un control para cambiarlo. Se guarda al momento.",
-  "ccPickDone": "Listo"
+  "ccPickDone": "Listo",
+  "shareAppTitle": "Compartir Snake Classic",
+  "shareAppSub": "Envía el juego a un amigo",
+  "shareAppText": "Estoy jugando a Snake Classic. ¡Ven y supera mi puntuación!",
+  "shareScoreLabel": "Compartir mi puntuación",
+  "shareScoreText": "Hice {score} puntos en Snake Classic. ¿Puedes superarlo?",
+  "shareRoomLabel": "Compartir el código de sala",
+  "shareRoomText": "¡Juega contra mí en Snake Classic! Mi código de sala es {code}",
+  "updCheckTitle": "Buscar actualizaciones",
+  "updCheckVersion": "Versión {version}",
+  "updCheckChecking": "Buscando…",
+  "updCheckUpToDate": "Ya tienes la última versión",
+  "updCheckFailed": "No se pudo comprobar. Inténtalo más tarde.",
+  "notifBlockedTitle": "Notificaciones desactivadas",
+  "notifBlockedSub": "Tu teléfono las bloquea. Toca para activarlas.",
+  "updateFailedTitle": "La actualización no terminó",
+  "updateFailedBody": "Tu progreso está a salvo y puedes seguir jugando. Inténtalo de nuevo o actualiza desde Google Play.",
+  "updateOpenPlay": "Abrir Google Play"
 }

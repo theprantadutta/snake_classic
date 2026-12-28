@@ -6,14 +6,25 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_cs.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fa.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_hi.dart';
+import 'app_localizations_hu.dart';
+import 'app_localizations_id.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_nl.dart';
 import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_ro.dart';
 import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
+import 'app_localizations_uz.dart';
+import 'app_localizations_vi.dart';
 
 // ignore_for_file: type=lint
 
@@ -99,14 +110,25 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
+    Locale('cs'),
+    Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fa'),
     Locale('fr'),
     Locale('hi'),
+    Locale('hu'),
+    Locale('id'),
     Locale('it'),
+    Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('ro'),
     Locale('ru'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('uz'),
+    Locale('vi'),
   ];
 
   /// Settings section header for the app language picker. Uppercase like the other section headers.
@@ -13308,6 +13330,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get ccPickDone;
+
+  /// Settings / About row that opens the share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share Snake Classic'**
+  String get shareAppTitle;
+
+  /// Under that title
+  ///
+  /// In en, this message translates to:
+  /// **'Send the game to a friend'**
+  String get shareAppSub;
+
+  /// Message sent to a friend; the link is added on the next line
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m playing Snake Classic. Come and beat my score!'**
+  String get shareAppText;
+
+  /// Screen reader label of the share button on game over
+  ///
+  /// In en, this message translates to:
+  /// **'Share my score'**
+  String get shareScoreLabel;
+
+  /// Message sent to a friend; the link is added on the next line
+  ///
+  /// In en, this message translates to:
+  /// **'I scored {score} in Snake Classic. Can you beat it?'**
+  String shareScoreText(String score);
+
+  /// Screen reader label of the share button in a Versus room
+  ///
+  /// In en, this message translates to:
+  /// **'Share the room code'**
+  String get shareRoomLabel;
+
+  /// Message sent to a friend; the link is added on the next line
+  ///
+  /// In en, this message translates to:
+  /// **'Play me in Snake Classic! My room code is {code}'**
+  String shareRoomText(String code);
+
+  /// Settings / About row that asks the store for a newer version
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updCheckTitle;
+
+  /// Under that title before a check
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String updCheckVersion(String version);
+
+  /// Under that title while asking the store
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updCheckChecking;
+
+  /// Under that title when nothing newer exists
+  ///
+  /// In en, this message translates to:
+  /// **'You have the newest version'**
+  String get updCheckUpToDate;
+
+  /// Under that title when the store could not be asked
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check. Try again later.'**
+  String get updCheckFailed;
+
+  /// Settings row shown when the phone blocks our notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get notifBlockedTitle;
+
+  /// Under that title; a tap opens the phone settings
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is blocking them. Tap to turn them on.'**
+  String get notifBlockedSub;
+
+  /// Android dialog after an update that did not go in
+  ///
+  /// In en, this message translates to:
+  /// **'The update didn\'t finish'**
+  String get updateFailedTitle;
+
+  /// Under that title. Buttons: Try again, Open Google Play, Later
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress is safe and you can keep playing. Try again, or update from Google Play.'**
+  String get updateFailedBody;
+
+  /// Button that opens the game page in the Google Play app
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play'**
+  String get updateOpenPlay;
 }
 
 class _AppLocalizationsDelegate
@@ -13322,14 +13446,25 @@ class _AppLocalizationsDelegate
   @override
   bool isSupported(Locale locale) => <String>[
     'ar',
+    'cs',
+    'de',
     'en',
     'es',
+    'fa',
     'fr',
     'hi',
+    'hu',
+    'id',
     'it',
+    'nl',
     'pl',
     'pt',
+    'ro',
     'ru',
+    'tr',
+    'uk',
+    'uz',
+    'vi',
   ].contains(locale.languageCode);
 
   @override
@@ -13341,22 +13476,44 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'cs':
+      return AppLocalizationsCs();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fa':
+      return AppLocalizationsFa();
     case 'fr':
       return AppLocalizationsFr();
     case 'hi':
       return AppLocalizationsHi();
+    case 'hu':
+      return AppLocalizationsHu();
+    case 'id':
+      return AppLocalizationsId();
     case 'it':
       return AppLocalizationsIt();
+    case 'nl':
+      return AppLocalizationsNl();
     case 'pl':
       return AppLocalizationsPl();
     case 'pt':
       return AppLocalizationsPt();
+    case 'ro':
+      return AppLocalizationsRo();
     case 'ru':
       return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
+    case 'uz':
+      return AppLocalizationsUz();
+    case 'vi':
+      return AppLocalizationsVi();
   }
 
   throw FlutterError(

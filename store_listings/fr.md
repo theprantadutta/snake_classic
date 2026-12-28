@@ -53,7 +53,7 @@ JOUEZ COMME VOUS VOULEZ
 • Jouez en invité, ou connectez-vous avec Google pour sauvegarder votre progression et la synchroniser sur tous vos appareils
 • Revoyez vos meilleures parties avec des replays image par image
 • Ajoutez des amis et voyez qui est en ligne
-• Disponible en 9 langues
+• Disponible en 20 langues
 
 PASSEZ PRO
 Un abonnement mensuel ou annuel facultatif : aucune publicité, tous les thèmes, skins et traînées premium, la piste premium du Passe de combat, des pièces doublées, une réanimation gratuite à chaque partie et des entrées de tournoi à chaque cycle de facturation.

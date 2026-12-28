@@ -1,14 +1,23 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/number_symbols_data.dart';
 
 /// Locale-aware number/date formatting helpers.
 ///
 /// Always format through these (or the [FormatX] context extension) instead
 /// of hand-rolling separators — hardcoded ',' / '$' / 'M/D/Y' shapes are
-/// wrong for most of our 9 locales. Date symbols for every supported locale
+/// wrong for most of our 20 locales. Date symbols for every supported locale
 /// are initialized once in main.dart via initializeDateFormatting.
 class AppFormats {
   AppFormats._();
+
+  /// Persian would format numbers and dates with its own digits (۱۲۳), while
+  /// scores, timers and numbers inside sentences are drawn as 123 everywhere.
+  /// One set of digits on screen, same as Arabic. Call once at startup.
+  static void useLatinDigits() {
+    numberFormatSymbols['fa'] = numberFormatSymbols['en']!;
+    DateFormat.useNativeDigitsByDefaultFor('fa', false);
+  }
 
   static String _tag(Locale locale) => Intl.canonicalizedLocale(
         locale.countryCode == null || locale.countryCode!.isEmpty

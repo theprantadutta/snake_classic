@@ -3,6 +3,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/services/in_app_update_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// One-line strip above the banner on Home: a flexible update has finished
 /// downloading and only needs a restart. Renders nothing until then, so it
@@ -46,7 +47,7 @@ class UpdateReadyNotice extends StatelessWidget {
                   alignment: Alignment.center,
                   onTap: () => InAppUpdateService().completeUpdate(),
                   child: Text(
-                    l10n.updateReadyRestart.toUpperCase(),
+                    l10n.updateReadyRestart.upper,
                     style: LBText.button(p, color: p.lime, size: 11.5),
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/app_release_policy.dart';
 import 'package:snake_classic/services/app_release_service.dart';
+import 'package:snake_classic/services/update_check.dart';
 
 /// Answers getAppRelease with a fixed policy row.
 class _FakeApi implements ApiService {
@@ -90,5 +91,35 @@ void main() {
       force: true,
     );
     expect(service.storeUrl, isNull);
+  });
+
+  group('Check for updates (iOS)', () {
+    Future<UpdateCheckResult> ask(
+      Map<String, dynamic>? row,
+      String current, [
+      AppReleaseService? service,
+    ]) => (service ?? AppReleaseService.forTesting()).checkNow(
+      api: _FakeApi(row),
+      currentVersionOverride: current,
+    );
+
+    test('newer, same and older store versions', () async {
+      expect(await ask(_row(), '8.1.0'), UpdateCheckResult.available);
+      expect(await ask(_row(), '8.2.0'), UpdateCheckResult.upToDate);
+      expect(await ask(_row(), '8.3.0'), UpdateCheckResult.upToDate);
+    });
+
+    test('an earlier "Later" does not hide it', () async {
+      final service = AppReleaseService.forTesting();
+      await service.recordDeclined();
+      expect(await ask(_row(), '8.1.0', service), UpdateCheckResult.available);
+      expect(service.latestVersion, '8.2.0');
+      expect(service.storeUrl, AppReleaseService.appStoreUrl);
+    });
+
+    test('no answer is a failure, never "up to date"', () async {
+      expect(await ask(null, '8.1.0'), UpdateCheckResult.failed);
+      expect(await ask({'enabled': true}, '8.1.0'), UpdateCheckResult.failed);
+    });
   });
 }

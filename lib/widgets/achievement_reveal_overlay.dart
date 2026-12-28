@@ -10,6 +10,7 @@ import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/daily/lb_daily_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Full-screen achievement reveal on the Living Board — a real "you earned a
 /// trophy" moment: dimmed board, a square cell medallion in the rarity
@@ -381,7 +382,7 @@ class _RevealCardState extends State<_RevealCard>
                         .fadeIn(duration: 450.ms, delay: 850.ms),
                     const SizedBox(height: 24),
                     Text(
-                      l10n.aroTapToContinue.toUpperCase(),
+                      l10n.aroTapToContinue.upper,
                       style: LBText.label(p, color: p.inkDim),
                     )
                         .animate(
@@ -505,7 +506,7 @@ class _CellMedallion extends StatelessWidget {
                 boxShadow: [BoxShadow(color: rarityColor.withValues(alpha: .5), blurRadius: 12)],
               ),
               child: Text(
-                achievement.localizedRarityName(l10n).toUpperCase(),
+                achievement.localizedRarityName(l10n).upper,
                 style: LBText.label(p, color: const Color(0xFF0A0F06)).copyWith(fontSize: 10),
               ),
             )
@@ -691,7 +692,7 @@ class _SkipButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label.toUpperCase(), style: LBText.button(p, color: p.head, size: 11.5)),
+          Text(label.upper, style: LBText.button(p, color: p.head, size: 11.5)),
           const SizedBox(width: 8),
           LBPixelIcon(LBIcon.next, cell: 2.6, color: p.lime),
         ],

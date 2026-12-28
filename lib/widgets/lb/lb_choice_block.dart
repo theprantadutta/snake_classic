@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_grid_background.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// A selectable block: uppercase title + one-liner. Selected = lime fill.
 class LBChoiceBlock extends StatelessWidget {
@@ -40,7 +41,7 @@ class LBChoiceBlock extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
               child: Text(
-                title.toUpperCase(),
+                title.upper,
                 maxLines: 1,
                 style: LBText.button(p, color: fg, size: 13).copyWith(letterSpacing: 1.8),
               ),

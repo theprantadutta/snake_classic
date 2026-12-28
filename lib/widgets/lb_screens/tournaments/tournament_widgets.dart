@@ -4,6 +4,8 @@ import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/l10n/server_text_l10n.dart';
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/lb_screens/daily/lb_daily_parts.dart' show lbResetCountdown;
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Living Board pieces shared by the tournament list and detail screens.
 
@@ -34,7 +36,7 @@ class TournamentStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LBChip(
-      label: status.localizedName(l10n).toUpperCase(),
+      label: status.localizedName(l10n).upper,
       icon: status == TournamentStatus.active ? LBIcon.play : null,
     );
   }
@@ -56,7 +58,7 @@ class TournamentCountdown extends StatelessWidget {
     final label = tournament.status == TournamentStatus.upcoming
         ? l10n.lbStartsIn
         : l10n.lbEndsIn;
-    final time = tournament.timeRemainingFormatted;
+    final time = lbResetCountdown(l10n, tournament.timeRemaining);
     return Semantics(
       label: '$label $time',
       excludeSemantics: true,
@@ -66,7 +68,7 @@ class TournamentCountdown extends StatelessWidget {
         children: [
           Text(label, style: LBText.label(p)),
           const SizedBox(height: 6),
-          LBCellText(time.toUpperCase(), cell: cell * context.uiScale),
+          LBCellText(time.upper, cell: cell * context.uiScale),
         ],
       ),
     );
@@ -114,14 +116,14 @@ class TournamentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        t.localizedName(l10n, Localizations.localeOf(context)).toUpperCase(),
+                        t.localizedName(l10n, Localizations.localeOf(context)).upper,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: LBText.button(p, color: p.ink, size: 13),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        t.type.localizedName(l10n).toUpperCase(),
+                        t.type.localizedName(l10n).upper,
                         style: LBText.label(
                           p,
                           color: t.type == TournamentType.special ? LB.gold : p.inkMuted,
@@ -150,7 +152,7 @@ class TournamentCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    LBChip(label: t.gameMode.localizedName(l10n).toUpperCase()),
+                    LBChip(label: t.gameMode.localizedName(l10n).upper),
                     const SizedBox(height: 6),
                     Text(
                       l10n.tnPlayersCount(t.currentParticipants, t.maxParticipants),
@@ -164,7 +166,7 @@ class TournamentCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  LBChip(label: l10n.tnJoined.toUpperCase(), icon: LBIcon.check),
+                  LBChip(label: l10n.tnJoined.upper, icon: LBIcon.check),
                   const Spacer(),
                   if (t.userBestScore != null)
                     Semantics(
@@ -228,7 +230,7 @@ class TournamentCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l10n.tnRewardsAvailable(t.rewards.length).toUpperCase(),
+                        l10n.tnRewardsAvailable(t.rewards.length).upper,
                         style: LBText.button(p, color: LB.gold, size: 11),
                       ),
                     ),
@@ -278,7 +280,7 @@ class TournamentStatTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    label.toUpperCase(),
+                    label.upper,
                     maxLines: 2,
                     style: LBText.label(p, color: gold ? LB.gold : p.inkMuted),
                   ),
@@ -328,7 +330,7 @@ class TournamentSection extends StatelessWidget {
                   const SizedBox(width: 10),
                 ],
                 Expanded(
-                  child: Text(title.toUpperCase(), style: LBText.button(p, color: color, size: 12.5)),
+                  child: Text(title.upper, style: LBText.button(p, color: color, size: 12.5)),
                 ),
               ],
             ),

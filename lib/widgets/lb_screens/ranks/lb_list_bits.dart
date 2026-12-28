@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Small Living Board pieces shared by the list screens (Ranks, Season,
 /// Tournaments): block tabs, a loading state, an empty state and the
@@ -36,7 +37,7 @@ class LBTabBlocks extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      labels[i].toUpperCase(),
+                      labels[i].upper,
                       maxLines: 1,
                       style: LBText.button(
                         p,
@@ -290,7 +291,7 @@ class LBEmptyState extends StatelessWidget {
             LBPixelIcon(icon, cell: 9, color: iconColor ?? p.cellOff),
             const SizedBox(height: 18),
             Text(
-              title.toUpperCase(),
+              title.upper,
               textAlign: TextAlign.center,
               style: LBText.button(p, size: 14),
             ),
@@ -305,7 +306,7 @@ class LBEmptyState extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 alignment: Alignment.center,
                 onTap: onAction,
-                child: Text(actionLabel!.toUpperCase(), style: LBText.button(p, size: 12)),
+                child: Text(actionLabel!.upper, style: LBText.button(p, size: 12)),
               ),
             ],
           ],

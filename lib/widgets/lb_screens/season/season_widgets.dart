@@ -6,6 +6,7 @@ import 'package:snake_classic/models/battle_pass.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_state.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Pieces of the Season screen (Living Board screen 11).
 
@@ -149,7 +150,7 @@ class SeasonNextUp extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  name.toUpperCase(),
+                  name.upper,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.value(p, color: p.ink, size: 19).copyWith(letterSpacing: 1.4),
@@ -375,7 +376,7 @@ class SeasonClaimRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  localizedBattlePassRewardName(reward.name, l10n).toUpperCase(),
+                  localizedBattlePassRewardName(reward.name, l10n).upper,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: p.ink, size: 11.5),
@@ -419,7 +420,7 @@ class SeasonPremiumTeaser extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.bpPremiumWaiting.toUpperCase(), style: LBText.button(p, color: LB.gold, size: 12)),
+                Text(l10n.bpPremiumWaiting.upper, style: LBText.button(p, color: LB.gold, size: 12)),
                 const SizedBox(height: 2),
                 Text(l10n.bpSubscribeToClaim, style: LBText.body(p, size: 11)),
               ],
@@ -582,7 +583,7 @@ class SeasonTierRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.toUpperCase(),
+                  name.upper,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: nameColor, size: 11).copyWith(letterSpacing: .8),
@@ -637,7 +638,7 @@ class SeasonRewardSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      localizedBattlePassRewardName(reward.name, l10n).toUpperCase(),
+                      localizedBattlePassRewardName(reward.name, l10n).upper,
                       style: LBText.value(p, color: p.ink, size: 18).copyWith(letterSpacing: 1.2),
                     ),
                     const SizedBox(height: 8),
@@ -671,7 +672,7 @@ class SeasonRewardSheet extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  (unlocked ? l10n.bpUnlocked : l10n.bpReachTier(tier)).toUpperCase(),
+                  (unlocked ? l10n.bpUnlocked : l10n.bpReachTier(tier)).upper,
                   style: LBText.label(p, color: unlocked ? p.lime : p.inkMuted),
                 ),
               ),

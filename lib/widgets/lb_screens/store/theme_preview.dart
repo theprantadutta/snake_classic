@@ -10,6 +10,7 @@ import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// What the player chose in a theme preview. The preview itself never acts
 /// on it: the store does, after checking again that the choice is still
@@ -162,7 +163,7 @@ class _ThemePreviewState extends State<ThemePreview> {
                           onTap: () =>
                               Navigator.of(context).pop(widget.action!.choice),
                           child: Text(
-                            widget.action!.label.toUpperCase(),
+                            widget.action!.label.upper,
                             style: LBText.button(
                               p,
                               color: LBBlock.foregroundOf(
@@ -200,12 +201,12 @@ class _ThemePreviewState extends State<ThemePreview> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l10n.storePreviewTitle.toUpperCase(),
+                l10n.storePreviewTitle.upper,
                 style: LBText.label(p, color: p.inkMuted),
               ),
               const SizedBox(height: 4),
               Text(
-                widget.theme.localizedName(l10n).toUpperCase(),
+                widget.theme.localizedName(l10n).upper,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LBText.button(
@@ -244,7 +245,7 @@ class _ThemePreviewState extends State<ThemePreview> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    label.toUpperCase(),
+                    label.upper,
                     style: LBText.label(p, color: on ? p.head : p.inkDim),
                   ),
                   const SizedBox(height: 6),

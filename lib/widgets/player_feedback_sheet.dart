@@ -13,6 +13,7 @@ import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// "Tell us what's wrong": pick what it is about, add a line if you like,
 /// send. Open to everyone at any time, and never tied to the store rating.
@@ -111,7 +112,7 @@ class _PlayerFeedbackSheetState extends State<PlayerFeedbackSheet> {
             semanticLabel: label,
             onTap: () => setState(() => _category = c),
             child: Text(
-              label.toUpperCase(),
+              label.upper,
               textAlign: TextAlign.center,
               style: LBText.button(p, color: on ? p.lime : p.ink, size: 11.5),
             ),
@@ -179,7 +180,7 @@ class _PlayerFeedbackSheetState extends State<PlayerFeedbackSheet> {
             alignment: Alignment.center,
             onTap: () => Navigator.of(context).pop(),
             child: Text(
-              l10n.dfNotNow.toUpperCase(),
+              l10n.dfNotNow.upper,
               style: LBText.button(p, color: p.inkMuted, size: 12),
             ),
           ),

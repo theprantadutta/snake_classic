@@ -7567,4 +7567,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ccPickDone => 'تم';
+
+  @override
+  String get shareAppTitle => 'شارك Snake Classic';
+
+  @override
+  String get shareAppSub => 'أرسل اللعبة إلى صديق';
+
+  @override
+  String get shareAppText => 'ألعب Snake Classic. تعال وتغلّب على نتيجتي!';
+
+  @override
+  String get shareScoreLabel => 'شارك نتيجتي';
+
+  @override
+  String shareScoreText(String score) {
+    return 'حققت $score نقطة في Snake Classic. هل يمكنك التغلب عليها؟';
+  }
+
+  @override
+  String get shareRoomLabel => 'شارك رمز الغرفة';
+
+  @override
+  String shareRoomText(String code) {
+    return 'العب ضدي في Snake Classic! رمز غرفتي هو $code';
+  }
+
+  @override
+  String get updCheckTitle => 'التحقق من التحديثات';
+
+  @override
+  String updCheckVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get updCheckChecking => 'جارٍ التحقق…';
+
+  @override
+  String get updCheckUpToDate => 'لديك أحدث إصدار';
+
+  @override
+  String get updCheckFailed => 'تعذّر التحقق. حاول لاحقًا.';
+
+  @override
+  String get notifBlockedTitle => 'الإشعارات متوقفة';
+
+  @override
+  String get notifBlockedSub => 'هاتفك يحظرها. اضغط لتفعيلها.';
+
+  @override
+  String get updateFailedTitle => 'لم يكتمل التحديث';
+
+  @override
+  String get updateFailedBody =>
+      'تقدّمك محفوظ ويمكنك متابعة اللعب. حاول مجددًا أو حدّث من Google Play.';
+
+  @override
+  String get updateOpenPlay => 'فتح Google Play';
 }

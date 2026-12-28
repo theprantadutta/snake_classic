@@ -64,6 +64,7 @@ import 'package:snake_classic/services/update_policy.dart';
 import 'package:snake_classic/services/app_release_policy.dart';
 import 'package:snake_classic/services/app_release_service.dart';
 import 'package:snake_classic/widgets/update_ready_notice.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -72,7 +73,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   /// The tiles' staggered entrance plays on the first Home of a session
   /// only; back from a game, Home is just there (owner, 2026-12-17).
   static bool _tilesEnteredThisSession = false;
@@ -91,6 +93,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _tilesEnteredThisSession = true;
+    WidgetsBinding.instance.addObserver(this);
 
     // First-launch prompts (walkthrough, daily bonus, notification
     // soft-ask/primer) used to fire on independent timers and could
@@ -122,6 +125,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       unawaited(DevDataSeeder.runIfRequested(context.read<AuthCubit>()));
     });
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_recheckUpdate());
+  }
+
+  /// BACK on Home keeps the game in memory, sometimes for days, so the
+  /// launch check alone could miss an update that long. The service only
+  /// asks Play again after some hours.
+  bool _rechecking = false;
+  Future<void> _recheckUpdate() async {
+    if (_rechecking || !FirstRunService().hasCompletedOnboarding) return;
+    _rechecking = true;
+    try {
+      // Let an App Open ad take the screen first: it pauses the app, and its
+      // closing brings us back here.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!_homeInFront) return;
+      final flow = await InAppUpdateService().checkOnReturn();
+      if (!mounted) return;
+      if (flow == UpdateFlow.offer && _homeInFront) {
+        await showPlayUpdateOfferDialog(context);
+      }
+    } finally {
+      _rechecking = false;
+    }
+  }
+
+  /// Home is what the player sees: no game, screen, popup or ad over it.
+  bool get _homeInFront =>
+      mounted &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      (ModalRoute.of(context)?.isCurrent ?? false);
 
   /// Debug builds only: `--dart-define=LB_DEBUG_ROUTE=/settings` opens that
   /// route once Home is up, so a screen can be checked on a device without
@@ -1154,7 +1196,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   SizedBox(height: 8 * context.uiScale),
                   Text(
                     l10n.lbModeBoard(
-                      settings.gameMode.localizedName(l10n).toUpperCase(),
+                      settings.gameMode.localizedName(l10n).upper,
                       settings.boardSize.id.replaceAll('x', '×'),
                     ),
                     style: LBText.label(
@@ -1195,7 +1237,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: l10n.lbModeRow(
                 '${modeIndex + 1}',
                 '${modes.length}',
-                settings.gameMode.localizedName(l10n).toUpperCase(),
+                settings.gameMode.localizedName(l10n).upper,
               ),
               onPrev: () => context.read<GameSettingsCubit>().setGameMode(
                 modes[(modeIndex - 1 + modes.length) % modes.length],
@@ -1465,7 +1507,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: adsOn ? l10n.lbHomeFreePowerUp : l10n.lbHomePowerUps,
                 subtitle: armed != null
                     ? l10n.lbArmedChip(
-                        loadoutLabelFor(l10n, armed).toUpperCase(),
+                        loadoutLabelFor(l10n, armed).upper,
                       )
                     : adsOn
                     ? l10n.lbHomeFreePowerUpSub

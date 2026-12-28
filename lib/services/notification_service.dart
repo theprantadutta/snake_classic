@@ -825,6 +825,7 @@ class NotificationService {
 
   static const Set<String> _supportedLangs = {
     'en', 'hi', 'pt', 'es', 'fr', 'ru', 'pl', 'ar', 'it',
+    'de', 'tr', 'nl', 'id', 'ro', 'hu', 'uk', 'vi', 'cs', 'uz', 'fa',
   };
 
   /// The user's effective language code (Settings pick, else device locale),

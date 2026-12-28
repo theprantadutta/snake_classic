@@ -44,6 +44,7 @@ import 'package:snake_classic/services/ads/game_over_ad_gate.dart';
 import 'package:snake_classic/services/ads/ad_reward_floor.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/analytics/retention_events.dart';
+import 'package:snake_classic/services/share_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/controls_check.dart';
 import 'package:snake_classic/services/mode_suggestion.dart';
@@ -58,6 +59,7 @@ import 'package:snake_classic/widgets/achievement_reveal_overlay.dart';
 import 'package:snake_classic/widgets/deferred_sign_in_prompt.dart';
 import 'package:snake_classic/widgets/level_up_popup.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 class GameOverScreen extends ConsumerStatefulWidget {
   const GameOverScreen({super.key});
@@ -468,7 +470,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         Expanded(
                           child: Text(
                             l10n.lbGameOverHeadline(
-                              crashCopy.line.toUpperCase(),
+                              crashCopy.line.upper,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -505,7 +507,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             TournamentScoreSubmission.failed =>
                               l10n.goRibbonTournamentFailed,
                             _ => l10n.goRibbonTournamentSubmitting,
-                          }.toUpperCase(),
+                          }.upper,
                         ),
                       ),
                     ),
@@ -1081,7 +1083,7 @@ class _ModeTipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
-    final title = l10n.goTryMode(mode.localizedName(l10n).toUpperCase());
+    final title = l10n.goTryMode(mode.localizedName(l10n).upper);
     final line = mode == GameMode.multiFood
         ? l10n.lbModeLineMultiFood
         : l10n.lbModeLinePowerUp;
@@ -1449,7 +1451,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
           const SizedBox(height: 8),
           Text(
             l10n.lbModeBoard(
-              widget.gameState.gameMode.localizedName(l10n).toUpperCase(),
+              widget.gameState.gameMode.localizedName(l10n).upper,
               settings.boardSize.id.replaceAll('x', '×'),
             ),
             style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),
@@ -1897,7 +1899,9 @@ class _GameOverActionsState extends State<_GameOverActions> {
             animation: reveal.action(_GameOverActions.homeRow),
             child: Row(
               children: [
+                // Replay's label is the longest in every language.
                 Expanded(
+                  flex: 4,
                   child: LBTextAction(
                     icon: LBIcon.film,
                     label: l10n.lbGoWatchReplay,
@@ -1907,7 +1911,35 @@ class _GameOverActionsState extends State<_GameOverActions> {
                   ),
                 ),
                 Container(width: 1, height: 18, color: p.inkDim.withValues(alpha: .4)),
+                // Icon only, so the two labels keep their room.
+                Builder(
+                  builder: (context) => Semantics(
+                    button: true,
+                    label: l10n.shareScoreLabel,
+                    excludeSemantics: true,
+                    child: LBPressable(
+                      onTap: () {
+                        LBFeedback.tap();
+                        ShareService.share(
+                          context,
+                          text: l10n.shareScoreText(
+                            context.formatInt(widget.gameState.score),
+                          ),
+                          source: ShareSource.gameOver,
+                        );
+                      },
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: LBPixelIcon(LBIcon.share, cell: 3.2, color: p.head),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Container(width: 1, height: 18, color: p.inkDim.withValues(alpha: .4)),
                 Expanded(
+                  flex: 3,
                   child: LBTextAction(
                     icon: LBIcon.back,
                     label: l10n.lbHome,

@@ -2206,5 +2206,22 @@
   "ccNotGreat": "ठीक नहीं",
   "ccPickTitle": "अपने लिए सही कंट्रोल चुनें",
   "ccPickBody": "बदलने के लिए किसी कंट्रोल पर टैप करें। तुरंत सेव हो जाता है।",
-  "ccPickDone": "हो गया"
+  "ccPickDone": "हो गया",
+  "shareAppTitle": "SNAKE CLASSIC शेयर करें",
+  "shareAppSub": "गेम किसी दोस्त को भेजें",
+  "shareAppText": "Snake Classic में मेरा स्कोर तोड़कर दिखाओ!",
+  "shareScoreLabel": "मेरा स्कोर शेयर करें",
+  "shareScoreText": "Snake Classic में मेरा स्कोर {score} है। क्या तुम इसे तोड़ सकते हो?",
+  "shareRoomLabel": "रूम कोड शेयर करें",
+  "shareRoomText": "Snake Classic में मुझसे मुकाबला करो! मेरा रूम कोड है {code}",
+  "updCheckTitle": "अपडेट देखें",
+  "updCheckVersion": "वर्शन {version}",
+  "updCheckChecking": "जाँच हो रही है…",
+  "updCheckUpToDate": "आपके पास सबसे नया वर्शन है",
+  "updCheckFailed": "जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
+  "notifBlockedTitle": "नोटिफ़िकेशन बंद हैं",
+  "notifBlockedSub": "आपका फ़ोन इन्हें रोक रहा है। चालू करने के लिए टैप करें।",
+  "updateFailedTitle": "अपडेट पूरा नहीं हुआ",
+  "updateFailedBody": "आपकी प्रगति सुरक्षित है और आप खेलना जारी रख सकते हैं। फिर कोशिश करें, या Google Play से अपडेट करें।",
+  "updateOpenPlay": "Google Play खोलें"
 }

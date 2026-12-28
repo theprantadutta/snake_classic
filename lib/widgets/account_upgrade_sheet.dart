@@ -11,6 +11,7 @@ import 'package:snake_classic/widgets/account_switch_confirmation.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Bottom sheet shown when an anonymous (guest) user tries to make a
 /// purchase. Offers two ways to upgrade the account in place — keeping
@@ -118,7 +119,7 @@ class _AccountUpgradeSheetState extends State<_AccountUpgradeSheet> {
               alignment: Alignment.center,
               onTap: () => Navigator.of(context).pop(false),
               child: Text(
-                l10n.auNotNow.toUpperCase(),
+                l10n.auNotNow.upper,
                 style: LBText.button(p, color: p.inkMuted, size: 12),
               ),
             ),
@@ -237,7 +238,7 @@ class _UpgradeOption extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title.toUpperCase(),
+                  title.upper,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: busy ? p.inkDim : fg, size: 12.5),

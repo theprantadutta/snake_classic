@@ -53,7 +53,7 @@ JOGUE COMO QUISER
 • Jogue como convidado ou entre com o Google para fazer backup do progresso e sincronizá-lo entre dispositivos
 • Reveja suas melhores partidas com replays quadro a quadro
 • Adicione amigos e veja quem está online
-• Disponível em 9 idiomas
+• Disponível em 20 idiomas
 
 SEJA PRO
 Uma assinatura opcional mensal ou anual: sem anúncios, todos os temas, skins e rastros premium, a trilha premium do Passe de Batalha, moedas em dobro, um renascimento grátis em cada partida e entradas de torneio a cada ciclo de cobrança.

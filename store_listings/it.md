@@ -53,7 +53,7 @@ GIOCA COME VUOI
 • Gioca come ospite o accedi con Google per salvare i progressi e sincronizzarli tra i dispositivi
 • Rivedi le tue partite migliori con replay fotogramma per fotogramma
 • Aggiungi amici e guarda chi è online
-• Disponibile in 9 lingue
+• Disponibile in 20 lingue
 
 PASSA A PRO
 Un abbonamento mensile o annuale facoltativo: niente pubblicità, tutti i temi, le skin e le scie premium, il percorso premium del Pass Battaglia, monete doppie, una rinascita gratuita in ogni partita e ingressi ai tornei a ogni ciclo di fatturazione.

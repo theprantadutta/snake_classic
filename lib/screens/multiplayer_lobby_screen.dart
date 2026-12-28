@@ -14,12 +14,14 @@ import 'package:snake_classic/models/user_profile.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
+import 'package:snake_classic/services/share_service.dart';
 import 'package:snake_classic/services/social_service.dart';
 import 'package:snake_classic/utils/game_animations.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_widgets.dart';
 import 'package:snake_classic/services/multiplayer/matchmaking_watch.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Versus lobby (Living Board renders 17 and 18): the record strip, quick
 /// match, join-by-code, create room and the room itself with its ready
@@ -483,6 +485,19 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                     );
                   },
                 ),
+                // The code through any app, for friends who aren't in the
+                // game's friend list (or don't have the game yet).
+                Builder(
+                  builder: (context) => LBIconBlock(
+                    icon: LBIcon.share,
+                    semanticLabel: l10n.shareRoomLabel,
+                    onTap: () => ShareService.share(
+                      context,
+                      text: l10n.shareRoomText(game.roomCode!),
+                      source: ShareSource.versusRoom,
+                    ),
+                  ),
+                ),
                 // Ping a friend with this room code — their push deep-links
                 // straight into the room.
                 LBIconBlock(
@@ -518,7 +533,7 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 style: LBText.button(
                   p,
@@ -546,7 +561,7 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     final p = context.lb;
     return LBTextAction(
       icon: icon,
-      label: label.toUpperCase(),
+      label: label.upper,
       color: p.inkMuted,
       onTap: onTap,
     );
@@ -761,7 +776,7 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      title.toUpperCase(),
+                      title.upper,
                       textAlign: TextAlign.center,
                       style: LBText.button(
                         p,
@@ -1189,7 +1204,7 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
                 LBPixelIcon(LBIcon.check, cell: 3.4, color: p.lime),
                 const SizedBox(width: 12),
                 Text(
-                  l10n.mpLobbyReadyDone.toUpperCase(),
+                  l10n.mpLobbyReadyDone.upper,
                   style: LBText.button(
                     p,
                     color: p.lime,

@@ -29,7 +29,7 @@ void main() {
     File('lib/l10n/app_$code.arb').readAsStringSync(),
   ) as Map<String, dynamic>;
 
-  const locales = ['en', 'hi', 'pt', 'es', 'fr', 'ru', 'pl', 'ar', 'it'];
+  const locales = ['en', 'hi', 'pt', 'es', 'fr', 'ru', 'pl', 'ar', 'it', 'de', 'tr', 'nl', 'id', 'ro', 'hu', 'uk', 'vi', 'cs', 'uz', 'fa'];
 
   group('Help describes the controls the game actually has', () {
     test('tap-to-pause is gone from every locale', () {

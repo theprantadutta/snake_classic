@@ -18,6 +18,7 @@ import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/presentation/bloc/multiplayer/multiplayer_cubit.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Match HUD and result card for the Versus match (renders 19 and 20).
 
@@ -222,7 +223,7 @@ class _Side extends StatelessWidget {
           if (note != null) ...[
             const SizedBox(height: 4),
             Text(
-              note.toUpperCase(),
+              note.upper,
               style: LBText.label(p, color: !alive ? LB.bonk : LB.gold).copyWith(fontSize: 8.5),
             ),
           ],

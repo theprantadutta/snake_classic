@@ -1,42 +1,40 @@
 # Turkish (tr-TR)
 
-> Translation of `en.md` (2026-09-30). Title mirrors the App Store tr name exactly.
-> Türkiye is #7 by active users. The app UI has no Turkish, so the listing names the
-> 9 app languages explicitly instead of implying Turkish support. Not reviewed by a
-> native speaker.
+> Translation of `en.md`, written for 9.5.3 (2026-12-28), when the app itself got this
+> language. Not reviewed by a native speaker.
 
 ## title (≤30)
 Snake Classic - Yılan Oyunu
 
 ## short (≤80)
-Çevrimdışı yılan oyunu: 8 mod, online 1v1 düellolar, güçlendirmeler ve temalar.
+Klasik yılan oyunu: çevrimdışı ya da online 1v1. 8 mod, güçlendirme, kostüm.
 
 ## full (≤4000)
-Snake Classic, çocukluğunuzun retro yılan oyununu modern bir arcade oyunu olarak yeniden hayata döndürüyor. Yön değiştirin, yiyin, büyüyün ve kendi kuyruğunuza çarpmayın. Bir sonraki tur her zaman bir kaydırma uzağınızda. İnternet olmadan her yerde oynayın ya da online 1v1 maçlara katılın.
+Snake Classic, birlikte büyüdüğün klasik yılan oyununun modern bir retro arcade oyunu olarak yeniden yapılmış hâli. Yön ver, ye, büyü ve kendi kuyruğuna çarpma. Bir tur daha her zaman bir kaydırma uzağında. İnternet olmadan her yerde çevrimdışı oyna ya da online 1v1 çok oyunculu maçlara katıl.
 
 RETRO ARCADE OYNANIŞ
 • 60 FPS akıcı hareket ve hızlı tepki veren kaydırma kontrolleri
-• İsteğe bağlı ekran üstü yön tuşları, dönüş düğmeleri veya joystick, ayrıca klavye desteği
+• Kaydırma, ekran üstü yön tuşları, dönüş düğmeleri veya serbest joystick, ayrıca klavye desteği
 • Kolay, Normal ve Zor zorluk seviyeleri
 • Dar 15x15'ten devasa 50x50'ye kadar dokuz tahta boyutu
-• Yemeye devam ettikçe kombolar puanınızı 3 katına kadar çıkarır
-• Bonus puan için altın elmalar ve yıldız yemleri
+• Yemeye devam ettikçe kombolar puanını 3 katına kadar çıkarır
+• Bonus puan için altın elmalar ve yıldız yemler
 
 8 OYUN MODU
 • Klasik: duvarlı klasik yılan oyunu
 • Zen Modu: duvar yok, yılan ekranın kenarlarından geçer
-• Hız Mücadelesi: hız hızla artar, keskin refleksler için
+• Hız Mücadelesi: hız çabucak artar, keskin refleksler için
 • Çoklu Yem: tahtada aynı anda birden fazla yem
-• Hayatta Kalma: sınırlı canla olabildiğince uzun dayanın
-• Zamana Karşı: saate karşı en yüksek puan
+• Hayatta Kalma: sınırlı canla olabildiğince uzun dayan
+• Zamana Karşı: saate karşı en yüksek puan için hız koşusu
 • Güçlendirme Çılgınlığı: güçlendirmeler çok daha sık çıkar
-• Kusursuz Oyun: kendi izinizi asla kesmeyin
+• Kusursuz Oyun: kendi izini asla kesme
 
 GÜÇLENDİRMELER
-Hız Artışı, Yenilmezlik, Puan Çarpanı ve Ağır Çekim tahtada belirir ve her turu tersine çevirebilir.
+Hız Artışı, Yenilmezlik, Puan Çarpanı ve Ağır Çekim tahtada belirir ve her turun gidişatını değiştirebilir.
 
 ONLINE 1V1 ÇOK OYUNCULU
-Hızlı Maç sizin için otomatik olarak rakip bulur ya da özel bir oda oluşturup kodu bir arkadaşınızla paylaşın. Düellolar klasik kurallarla oynanır ve galibiyetler jeton kazandırır.
+Hızlı Maç sana otomatik olarak rakip bulur; istersen özel bir oda oluşturup kodu bir arkadaşınla paylaş. Düellolar klasik kurallarla oynanır ve galibiyetler jeton kazandırır.
 
 TURNUVALAR, GÖREVLER VE SAVAŞ BİLETİ
 • Günlük, haftalık ve aylık turnuvalar
@@ -47,22 +45,22 @@ TURNUVALAR, GÖREVLER VE SAVAŞ BİLETİ
 • Oyuncu seviyeleri, günlük giriş bonusu ve ayrıntılı istatistikler
 
 SENİN TARZIN
-Retro, Neon, Siberpunk ve Uzay dahil 11 tahta temasından birini seçin, ardından 12 yılan kostümü ve 11 parlayan iz efektinin kilidini açın.
+Retro, Neon, Siberpunk ve Uzay dahil 11 tahta temasından birini seç, ardından 12 yılan kostümünün ve 11 parlayan iz efektinin kilidini aç.
 
 İSTEDİĞİN GİBİ OYNA
-• Tek oyunculu mod tamamen çevrimdışı çalışır, Wi-Fi gerekmez
-• Telefon ve tabletler için, tabletlerde yatay modda oynayın
-• Misafir olarak oynayın ya da ilerlemenizi yedeklemek ve cihazlar arasında eşitlemek için Google ile giriş yapın
-• En iyi turlarınızı kare kare tekrarlarla yeniden izleyin
-• Arkadaş ekleyin ve kimin çevrimiçi olduğunu görün
-• Uygulama dilleri: İngilizce, Hintçe, Portekizce, İspanyolca, Fransızca, Rusça, Lehçe, Arapça ve İtalyanca
+• Tek oyunculu mod tamamen çevrimdışı çalışır, internet veya Wi-Fi gerekmez
+• Telefon ve tabletler için yapıldı, tabletlerde yatay oynanabilir
+• Misafir olarak oyna ya da ilerlemeni yedeklemek ve cihazların arasında eşitlemek için Google ile giriş yap
+• En iyi turlarını kare kare tekrarlarla yeniden izle
+• Arkadaş ekle ve kimin çevrimiçi olduğunu gör
+• 20 dilde oynanabilir
 
 PRO'YA GEÇ
 İsteğe bağlı aylık veya yıllık abonelik: reklam yok, tüm premium temalar, kostümler ve izler, Savaş Bileti'nin premium yolu, iki kat jeton, her oyunda bir ücretsiz canlanma ve her fatura döneminde turnuva girişleri.
 
 REKLAMLARI KALDIR
-Reklamsız ve aboneliksiz bir yılan oyunu mu istiyorsunuz? Reklamları Kaldır, banner ve tam ekran reklamları tamamen kapatan tek seferlik bir satın almadır. Bonus reklamlar isteğe bağlı kalır.
+Reklamsız ve aboneliksiz bir yılan oyunu mu istiyorsun? Reklamları Kaldır, banner ve tam ekran reklamları kalıcı olarak kapatan tek seferlik bir satın almadır. Bonus reklamlar isteğe bağlı kalır.
 
-Snake Classic ücretsizdir; reklamlar ve isteğe bağlı uygulama içi satın almalar içerir.
+Snake Classic ücretsiz oynanır; reklamlar ve isteğe bağlı uygulama içi satın almalar içerir.
 
-İlk telefonunuzdaki yılan oyununu sevdiyseniz, bu bugün için yapılmış arcade klasiği. Snake Classic'i indirin ve ne kadar uzayabileceğinizi görün.
+90'larda ilk telefonundaki eski usul yılan oyununu sevdiysen, bu bugün için yapılmış retro klasik. Snake Classic'i indir ve ne kadar uzayabileceğini gör.

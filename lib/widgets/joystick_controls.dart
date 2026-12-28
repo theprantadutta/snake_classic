@@ -5,6 +5,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Turns thumb movement into four-way steering. Pure; no widgets, no time.
 ///
@@ -208,7 +209,7 @@ class _FloatingJoystickState extends State<FloatingJoystick> {
                               LBPixelIcon(LBIcon.plus, cell: 4.4, color: p.lime.withValues(alpha: .7 * ink)),
                               const SizedBox(width: 12),
                               Text(
-                                l10n.gameJoystickHint.toUpperCase(),
+                                l10n.gameJoystickHint.upper,
                                 style: LBText.button(p, color: p.head.withValues(alpha: .75 * ink), size: 15)
                                     .copyWith(letterSpacing: 2.2),
                               ),

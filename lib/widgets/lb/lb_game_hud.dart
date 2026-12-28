@@ -12,6 +12,7 @@ import 'package:snake_classic/models/power_up.dart';
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Largest text scale the gameplay HUD bands take. They are fixed-height
 /// strips above and below the board (the board must never move), and their
@@ -103,7 +104,7 @@ class LBGameTopBar extends StatelessWidget {
                             key: const ValueKey('tournament'),
                             label:
                                 '${l10n.hudTournamentBadge} · '
-                                '${tournamentMode!.localizedName(l10n).toUpperCase()}',
+                                '${tournamentMode!.localizedName(l10n).upper}',
                             kind: LBChipKind.gold,
                             icon: LBIcon.trophy,
                             height: 26,
@@ -648,7 +649,7 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                 children: left,
               );
               final lengthAndSpeed = Text(
-                '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).toUpperCase()}',
+                '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).upper}',
                 maxLines: 1,
                 style: LBText.label(
                   p,
@@ -806,7 +807,7 @@ class _PowerUpReadout extends StatelessWidget {
     // the room beside LEN · SPEED on a 384 dp phone.
     final short = full.contains(' · ')
         ? full.split(' · ').first
-        : name.toUpperCase();
+        : name.upper;
     final label = ending ? l10n.lbPowerEnding(short, '$secs') : full;
     final color = ending ? LB.bonk : LB.gold;
     final singleLine = oneLine || !ending;
@@ -831,7 +832,7 @@ class _PowerUpReadout extends StatelessWidget {
           Flexible(
             flex: 2,
             child: Text(
-              joke.toUpperCase(),
+              joke.upper,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: LBText.label(

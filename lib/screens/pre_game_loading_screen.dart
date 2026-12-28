@@ -16,6 +16,7 @@ import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The beat between PLAY and the board: what you are about to play, your
 /// numbers, a tip, and a cell bar filling up.
@@ -167,7 +168,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: LBCellText(
-                          mode.localizedName(l10n).toUpperCase(),
+                          mode.localizedName(l10n).upper,
                           cell: cell * .55,
                           glow: true,
                         ),
@@ -186,9 +187,9 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                       runSpacing: 8,
                       children: [
                         LBChip(label: '${board.width}×${board.height}', icon: LBIcon.grid),
-                        LBChip(label: settings.difficulty.localizedLabel(l10n).toUpperCase(), icon: LBIcon.bolt),
+                        LBChip(label: settings.difficulty.localizedLabel(l10n).upper, icon: LBIcon.bolt),
                         LBChip(
-                          label: (settings.dPadEnabled ? l10n.pgDPadControls : l10n.pgSwipeControls).toUpperCase(),
+                          label: (settings.dPadEnabled ? l10n.pgDPadControls : l10n.pgSwipeControls).upper,
                           icon: LBIcon.target,
                         ),
                       ],

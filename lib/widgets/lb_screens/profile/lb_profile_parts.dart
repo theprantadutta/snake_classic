@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Small Living Board pieces shared by the profile family of screens
 /// (profile, statistics, replays, replay viewer, friends). Kept out of
@@ -71,7 +72,7 @@ class LBStatTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(label.toUpperCase(), maxLines: 1, style: LBText.label(p)),
+              child: Text(label.upper, maxLines: 1, style: LBText.label(p)),
             ),
             const SizedBox(height: 8),
             FittedBox(
@@ -155,7 +156,7 @@ class LBLinkBlock extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  label.toUpperCase(),
+                  label.upper,
                   maxLines: 1,
                   style: LBText.button(p, color: fg, size: 12.5).copyWith(letterSpacing: 1.8),
                 ),
@@ -216,7 +217,7 @@ class LBTabStrip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          labels[i].toUpperCase(),
+                          labels[i].upper,
                           style: LBText.button(
                             p,
                             color: i == index ? p.head : p.inkMuted,
@@ -278,7 +279,7 @@ class LBEmptyBlock extends StatelessWidget {
           LBPixelIcon(icon, cell: 5, color: p.inkDim),
           const SizedBox(height: 14),
           Text(
-            title.toUpperCase(),
+            title.upper,
             textAlign: TextAlign.center,
             style: LBText.button(p, color: p.head, size: 13),
           ),
@@ -367,7 +368,7 @@ class _LBLoadingCellsState extends State<LBLoadingCells> with SingleTickerProvid
               ),
               if (widget.label != null) ...[
                 const SizedBox(height: 14),
-                Text(widget.label!.toUpperCase(), style: LBText.label(p)),
+                Text(widget.label!.upper, style: LBText.label(p)),
               ],
             ],
           ),
@@ -466,7 +467,7 @@ class LBCellColumns extends StatelessWidget {
                     for (final l in labels!)
                       Expanded(
                         child: Text(
-                          l.toUpperCase(),
+                          l.upper,
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.clip,

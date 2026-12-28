@@ -53,7 +53,7 @@ JUEGA A TU MANERA
 • Juega como invitado o inicia sesión con Google para respaldar tu progreso y sincronizarlo entre dispositivos
 • Vuelve a ver tus mejores partidas con repeticiones cuadro por cuadro
 • Agrega amigos y mira quién está en línea
-• Disponible en 9 idiomas
+• Disponible en 20 idiomas
 
 HAZTE PRO
 Una suscripción opcional mensual o anual: sin anuncios, todos los temas, skins y estelas premium, la línea premium del Pase de Batalla, monedas dobles, una reaparición gratis en cada partida y entradas a torneos en cada ciclo de facturación.

@@ -10,6 +10,7 @@ import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Celebratory dialog shown when the player crosses a level threshold.
 /// Shows the coin reward that ProgressionService credited for the level, and
@@ -161,7 +162,7 @@ class _LevelUpPopupState extends State<LevelUpPopup> {
                 alignment: Alignment.center,
                 onTap: () => context.pop(),
                 child: Text(
-                  l10n.luNice.toUpperCase(),
+                  l10n.luNice.upper,
                   style: LBText.button(p, color: p.onLime, size: 14).copyWith(letterSpacing: 2.4),
                 ),
               ),
