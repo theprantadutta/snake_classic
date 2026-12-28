@@ -1276,11 +1276,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (showHintL)
             Positioned.fromRect(
               rect: r(tc0, hintRowL, tCols, 1),
-              child: Center(
+              // A long translation shrinks a touch instead of losing its end.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   l10n.lbHomeHint,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: LBText.label(
                     p,
                     color: p.inkDim,
@@ -1987,16 +1988,21 @@ class _HomeTile extends StatelessWidget {
               children: [
                 LBPixelIcon(icon, cell: (tall ? 3.8 : 3.2) * k, color: fg),
                 SizedBox(width: 10 * k),
+                // Shrinks rather than cutting: the daily title ends in its
+                // counter ("ЗАВДАННЯ 0/3"), which an ellipsis would hide.
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LBText.button(
-                      p,
-                      color: fg,
-                      size: 14 * k,
-                    ).copyWith(letterSpacing: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: LBText.button(
+                        p,
+                        color: fg,
+                        size: 14 * k,
+                      ).copyWith(letterSpacing: 2),
+                    ),
                   ),
                 ),
               ],

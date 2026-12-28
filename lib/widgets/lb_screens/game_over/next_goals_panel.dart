@@ -137,7 +137,17 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       }
       if (line != null) {
         goals.add('tomorrow');
-        rows.add(_GoalRow(icon: LBIcon.gift, title: line, gold: true));
+        // The coins go to the end of the row like the other goals: on one
+        // line the ready bonus was cut on most phones, English included.
+        final cut = line.lastIndexOf(' · ');
+        rows.add(
+          _GoalRow(
+            icon: LBIcon.gift,
+            title: cut < 0 ? line : line.substring(0, cut),
+            trailing: cut < 0 ? null : line.substring(cut + 3),
+            gold: true,
+          ),
+        );
       }
     }
 
@@ -219,7 +229,7 @@ class _GoalRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: subtitle == null && progress == null ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.label(p, color: fg).copyWith(fontSize: 11),
                 ),

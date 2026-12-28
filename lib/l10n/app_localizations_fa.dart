@@ -77,8 +77,8 @@ class AppLocalizationsFa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count سکه',
-      one: '+$count سکه',
+      other: '‎+$count سکه',
+      one: '‎+$count سکه',
     );
     return '$_temp0';
   }
@@ -760,7 +760,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'تبلیغ کوتاه پیش از بازی بعدی · +$count سکه';
+    return 'تبلیغ کوتاه پیش از بازی بعدی · ‎+$count سکه';
   }
 
   @override
@@ -1180,7 +1180,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dbItemSpeedBoost => 'شتاب';
 
   @override
-  String get dbItemXpBoost => 'XP فصل ×2 · 24 ساعت';
+  String get dbItemXpBoost => 'XP فصل ‎×2 · 24 ساعت';
 
   @override
   String get dbItemThemeDay => 'تم پریمیوم · 1 روز';
@@ -1228,7 +1228,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String bpXpBoostActive(int hours) {
-    return 'XP ×2 · $hours ساعت مانده';
+    return 'XP ‎×2 · $hours ساعت مانده';
   }
 
   @override
@@ -2290,7 +2290,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String acXpReward(Object xp) {
-    return '+$xp XP';
+    return '‎+$xp XP';
   }
 
   @override
@@ -2899,7 +2899,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String dcBonusCoins(Object count) {
-    return '+$count جایزه';
+    return '‎+$count جایزه';
   }
 
   @override
@@ -4054,7 +4054,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String bpRewardTypeQty(Object type, Object quantity) {
-    return '$type ×$quantity';
+    return '$type ‎×$quantity';
   }
 
   @override
@@ -4168,7 +4168,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insTip4 =>
-      'پشت سر هم بخورید: کمبوی ×3 هر خوراکی را سه‌برابر می‌کند.';
+      'پشت سر هم بخورید: کمبوی ‎×3 هر خوراکی را سه‌برابر می‌کند.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4490,7 +4490,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String tbWatchAd(Object seconds) {
-    return 'تماشای تبلیغ — +$seconds ث';
+    return 'تماشای تبلیغ — ‎+$seconds ث';
   }
 
   @override
@@ -4628,7 +4628,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String rcWatchAd(Object coins) {
-    return 'تماشای تبلیغ — +$coins سکه';
+    return 'تماشای تبلیغ — ‎+$coins سکه';
   }
 
   @override
@@ -4750,7 +4750,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String wqClaimToast(Object coins, Object xp) {
-    return '+$coins سکه، +$xp XP بتل‌پس';
+    return '‎+$coins سکه، ‎+$xp XP بتل‌پس';
   }
 
   @override
@@ -4842,7 +4842,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbHomeDailySubShort(String time, String coins) {
-    return '$time · +$coins¢';
+    return '$time · ‎+$coins¢';
   }
 
   @override
@@ -5520,7 +5520,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insCombosBody =>
-      'پشت سر هم بخورید تا کمبو بسازید: 5 لقمه پیاپی ×1.5، 10 لقمه ×2 و 20 لقمه ×3. شش ثانیه بدون خوراکی آن را صفر می‌کند (در حالت ذن هرگز).';
+      'پشت سر هم بخورید تا کمبو بسازید: 5 لقمه پیاپی ‎×1.5، 10 لقمه ‎×2 و 20 لقمه ‎×3. شش ثانیه بدون خوراکی آن را صفر می‌کند (در حالت ذن هرگز).';
 
   @override
   String get insPowerUps => 'قدرت‌ها';
@@ -5613,7 +5613,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbHomeDailySub(String time, String coins) {
-    return 'تازه می‌شود تا $time · +$coins¢';
+    return 'تازه می‌شود تا $time · ‎+$coins¢';
   }
 
   @override
@@ -5756,17 +5756,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbComboWarm(String mult) {
-    return '×$mult گرم';
+    return '‎×$mult گرم';
   }
 
   @override
   String lbComboHot(String mult) {
-    return '×$mult داغ · باز هم بخورید';
+    return '‎×$mult داغ · باز هم بخورید';
   }
 
   @override
   String lbComboFire(String mult) {
-    return '×$mult شعله‌ور';
+    return '‎×$mult شعله‌ور';
   }
 
   @override
@@ -6017,7 +6017,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbGoBehind(String gap) {
-    return '−$gap';
+    return '‎−$gap';
   }
 
   @override
@@ -6039,7 +6039,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbGoChartStats(String food, String combo) {
-    return '$food خوراکی · اوج ×$combo';
+    return '$food خوراکی · اوج ‎×$combo';
   }
 
   @override
@@ -6084,12 +6084,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbGoEarned(String coins) {
-    return '+$coins¢ گرفتید';
+    return '‎+$coins¢ گرفتید';
   }
 
   @override
   String lbGoRewardsLine(String ready, String coins, String xp) {
-    return '$ready روزانه آماده · +$coins¢ · +$xp XP';
+    return '$ready روزانه آماده · ‎+$coins¢ · ‎+$xp XP';
   }
 
   @override
@@ -6138,7 +6138,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get lbClaimAll => 'دریافت همه';
 
   @override
-  String get lbClaimAllDouble => 'دریافت همه ×2';
+  String get lbClaimAllDouble => 'دریافت همه ‎×2';
 
   @override
   String get lbClaimAllDoubleLine => 'یک تبلیغ کوتاه، دوبرابر جایزه';
@@ -6198,7 +6198,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbCoinsReward(String coins) {
-    return '+$coins¢';
+    return '‎+$coins¢';
   }
 
   @override
@@ -6265,7 +6265,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbXpAd(String xp) {
-    return '+$xp XP · تماشای تبلیغ';
+    return '‎+$xp XP · تماشای تبلیغ';
   }
 
   @override
@@ -6453,7 +6453,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbFreeCoins(String coins) {
-    return '+$coins¢ رایگان';
+    return '‎+$coins¢ رایگان';
   }
 
   @override
@@ -6879,7 +6879,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbAdRewardWhenEnds(String coins) {
-    return '+$coins¢ در پایان';
+    return '‎+$coins¢ در پایان';
   }
 
   @override
@@ -6956,7 +6956,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String lbOwnedCount(String count) {
-    return '×$count';
+    return '‎×$count';
   }
 
   @override
@@ -7217,17 +7217,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String goNextSeasonXp(Object xp) {
-    return '+$xp XP';
+    return '‎+$xp XP';
   }
 
   @override
   String goNextTomorrow(Object day, Object coins) {
-    return 'فردا · روز $day · +$coins¢';
+    return 'فردا · روز $day · ‎+$coins¢';
   }
 
   @override
   String goNextBonusReady(Object coins) {
-    return 'جایزه امروز در خانه منتظر است · +$coins¢';
+    return 'جایزه امروز در خانه منتظر است · ‎+$coins¢';
   }
 
   @override

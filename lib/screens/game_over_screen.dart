@@ -1449,12 +1449,17 @@ class _GameOverActionsState extends State<_GameOverActions> {
             color: p.onLime,
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.lbModeBoard(
-              widget.gameState.gameMode.localizedName(l10n).upper,
-              settings.boardSize.id.replaceAll('x', '×'),
+          // One line under AGAIN; a long mode name shrinks instead of
+          // wrapping to the left.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l10n.lbModeBoard(
+                widget.gameState.gameMode.localizedName(l10n).upper,
+                settings.boardSize.id.replaceAll('x', '×'),
+              ),
+              style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),
             ),
-            style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),
           ),
         ],
       ),
@@ -1496,7 +1501,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                   AdService.freeCoinsPerAd,
                                 )
                               : l10n.goAdNoticeInterstitial,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: LBText.body(
                             p,
@@ -1628,7 +1633,10 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                   Expanded(
                                     child: LBFitHeight(
                                     alignment: AlignmentDirectional.bottomStart,
-                                    child: Row(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         LBPixelIcon(
@@ -1647,6 +1655,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                         ),
                                       ],
                                     ),
+                                    ),
                                   ),
                                   )
                                 else
@@ -1657,7 +1666,12 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(
+                                        // A long label ("XEM QUẢNG CÁO")
+                                        // shrinks to the block's width.
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: AlignmentDirectional.centerStart,
+                                          child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             if (!isPro) ...[
@@ -1679,6 +1693,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                                               ),
                                             ),
                                           ],
+                                        ),
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
