@@ -14,6 +14,10 @@ subfolders are the localized sets: es -> es-MX, pt -> pt-BR, fr -> fr-FR,
 it, pl, hi, ar -> ar-SA, tr. ru/ is rendered but the iOS listing has no
 Russian locale, so it is not uploaded.
 
+These sets show English screens under translated captions. Newer sets are in the
+player's own language, have nine frames and stay out of git: see
+docs/MACOS_TOOLKIT.md section 5.
+
 Built by tools/store_shots/gen_store_shots.py from
   tools/store_shots/jobs_appstore_2026_12_iphone.json
   tools/store_shots/jobs_appstore_2026_12_ipad.json   (run with STORE_SHOT_IPAD=1)

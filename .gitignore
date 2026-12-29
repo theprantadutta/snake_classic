@@ -101,3 +101,7 @@ l10n_untranslated.txt
 # should fall back to the Sentry check rather than inherit a stale list.
 .released-versions
 .released-versions-ios
+
+# Per-language iOS captures (about 1 GB, see docs/MACOS_TOOLKIT.md section 5)
+/ios_screenshots/*/
+/ios_tablet_screenshots/*/

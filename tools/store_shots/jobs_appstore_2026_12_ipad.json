@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../ios_tablet_screenshots/01-home.png",
+  "src": "../../ios_tablet_screenshots/en/01-home.png",
   "out": "../../app_store_screenshots/ipad-13/01-home.png",
   "head": [
    "EAT. GROW."
@@ -9,7 +9,7 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "src": "../../ios_tablet_screenshots/en/02-gameplay-combo.png",
   "out": "../../app_store_screenshots/ipad-13/02-combo.png",
   "head": [
    "CHAIN BITES"
@@ -18,8 +18,8 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/03-controls.png",
-  "out": "../../app_store_screenshots/ipad-13/03-controls.png",
+  "src": "../../ios_tablet_screenshots/en/03-controls.png",
+  "out": "../../app_store_screenshots/ipad-13/04-controls.png",
   "head": [
    "4 WAYS",
    "TO STEER"
@@ -29,8 +29,8 @@
   "accent": 0
  },
  {
-  "src": "../../ios_tablet_screenshots/04-gameplay-space.png",
-  "out": "../../app_store_screenshots/ipad-13/04-themes.png",
+  "src": "../../ios_tablet_screenshots/en/04-gameplay-space.png",
+  "out": "../../app_store_screenshots/ipad-13/05-themes.png",
   "head": [
    "11 THEMES"
   ],
@@ -38,8 +38,8 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
-  "out": "../../app_store_screenshots/ipad-13/05-power-ups.png",
+  "src": "../../ios_tablet_screenshots/en/05-gameplay-ocean-powerup.png",
+  "out": "../../app_store_screenshots/ipad-13/06-power-ups.png",
   "head": [
    "POWER-UPS"
   ],
@@ -47,8 +47,8 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/06-versus-live.png",
-  "out": "../../app_store_screenshots/ipad-13/06-versus.png",
+  "src": "../../ios_tablet_screenshots/en/06-versus-live.png",
+  "out": "../../app_store_screenshots/ipad-13/07-versus.png",
   "head": [
    "LIVE 1V1"
   ],
@@ -56,8 +56,8 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/07-game-over.png",
-  "out": "../../app_store_screenshots/ipad-13/07-uncoiled.png",
+  "src": "../../ios_tablet_screenshots/en/07-game-over.png",
+  "out": "../../app_store_screenshots/ipad-13/08-uncoiled.png",
   "head": [
    "RUN UNCOILED"
   ],
@@ -65,12 +65,23 @@
   "ios_status_bar": false
  },
  {
-  "src": "../../ios_tablet_screenshots/08-store-skins.png",
-  "out": "../../app_store_screenshots/ipad-13/08-skins.png",
+  "src": "../../ios_tablet_screenshots/en/08-store-skins.png",
+  "out": "../../app_store_screenshots/ipad-13/09-skins.png",
   "head": [
    "WAY MORE DRIP"
   ],
   "sub": "Skins, trails and themes to unlock.",
   "ios_status_bar": false
+ },
+ {
+  "src": "../../ios_tablet_screenshots/en/09-race-your-best.png",
+  "out": "../../app_store_screenshots/ipad-13/03-race.png",
+  "head": [
+   "RACE YOUR",
+   "BEST"
+  ],
+  "sub": "Chase a see-through snake of your best run.",
+  "ios_status_bar": false,
+  "accent": 1
  }
 ]
