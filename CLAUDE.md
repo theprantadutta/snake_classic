@@ -183,7 +183,7 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 #### macOS session: READ FIRST — App Store privacy answers + next iOS build (written 2026-12-26, Windows)
 **State on 2026-12-26:** iOS **9.5.1 (104)** is live. Android 9.5.1 is build 105. Master also holds the player feedback work (see "Player feedback, controls check and missed touches"), **not released on either store**; pubspec stays at 9.5.1+105 until the owner asks for a version bump.
 
-**1. App Store privacy answers (App Store Connect → App Privacy). No new build needed.** Show the owner the exact changes and get their OK before publishing. Full table and reasons: `docs/STORE_PRIVACY_FORMS_2026-12.md`.
+**1. App Store privacy answers: DONE 2026-12-29, live.** Both types below were added, and Name and Email no longer say advertising or tracking. Original task: show the owner the exact changes and get their OK before publishing. Full table and reasons: `docs/STORE_PRIVACY_FORMS_2026-12.md`.
 - Add **User Content: Customer Support** (App Functionality, Analytics), linked to the user, not used for tracking. This is the "Tell us what's wrong" message, sent with the phone model.
 - Add **User Content: Gameplay Content** (App Functionality), linked, not used for tracking: scores, progress and matches on our server.
 - **Check "Contact Info" under "Data Used to Track You".** We don't give email addresses to ad networks, so it looks wrong. Open the answer, see what is ticked, and tell the owner before changing it.
