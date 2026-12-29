@@ -6253,7 +6253,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbXpToTier(String xp, String need, String tier) {
-    return '$xp / $need خبرة للمستوى $tier';
+    return '‎$xp / $need‎ خبرة للمستوى $tier';
   }
 
   @override

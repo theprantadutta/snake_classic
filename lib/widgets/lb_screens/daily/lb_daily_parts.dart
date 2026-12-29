@@ -320,7 +320,7 @@ class _PlayLink extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Text(
-              '${label.upper} →',
+              '${label.upper} ${lbOpenArrow(context)}',
               style: LBText.button(p, color: p.lime, size: 12.5).copyWith(letterSpacing: 1.8),
             ),
           ),

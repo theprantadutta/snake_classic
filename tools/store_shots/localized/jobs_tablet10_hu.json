@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/hu/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/01-home.png",
+  "head": [
+   "EGYÉL. NŐJ."
+  ],
+  "sub": "Klasszikus kígyó. Egy koppintás, és megy.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/02-combo.png",
+  "head": [
+   "FALAT FALAT UTÁN"
+  ],
+  "sub": "Építs kombót. Lángolj. Rágj tovább.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/03-controls.png",
+  "head": [
+   "4-FÉLE",
+   "IRÁNYÍTÁS"
+  ],
+  "sub": "Húzás, D-pad, fordulógomb vagy joystick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/04-themes.png",
+  "head": [
+   "11 TÉMA"
+  ],
+  "sub": "A világűrtől a mélytengerig.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/05-power-ups.png",
+  "head": [
+   "ERŐSÍTŐK"
+  ],
+  "sub": "Lassítás, dupla pont és még több.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/06-versus.png",
+  "head": [
+   "ÉLŐ 1V1"
+  ],
+  "sub": "Előzz meg egy igazi játékost az almáért.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/07-uncoiled.png",
+  "head": [
+   "KITEKEREDETT KÖR"
+  ],
+  "sub": "Minden megevett almád, egymásra rakva.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../tablet_screenshots/hu/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/hu/08-skins.png",
+  "head": [
+   "ÖLTÖZZ MENŐBEN"
+  ],
+  "sub": "Feloldható kinézetek, csóvák és témák.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "hu"
+ }
+]

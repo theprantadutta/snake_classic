@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/nl/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/01-home.png",
+  "head": [
+   "EET. GROEI."
+  ],
+  "sub": "De klassieke slang. Eén tik en je speelt.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/02-combo.png",
+  "head": [
+   "HAP NA HAP"
+  ],
+  "sub": "Stapel combo's. Vat vlam. Blijf kauwen.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/03-controls.png",
+  "head": [
+   "STUUR OP",
+   "4 MANIEREN"
+  ],
+  "sub": "Vegen, D-pad, draaiknoppen of stick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/04-themes.png",
+  "head": [
+   "11 THEMA'S"
+  ],
+  "sub": "Van de diepe ruimte tot de diepzee.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Slow-mo, dubbele punten en meer.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Race tegen een echte speler om de appel.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/07-uncoiled.png",
+  "head": [
+   "JE POTJE UITGEROLD"
+  ],
+  "sub": "Elke appel die je at, op een rij.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../tablet_screenshots/nl/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/nl/08-skins.png",
+  "head": [
+   "VEEL MEER STIJL"
+  ],
+  "sub": "Ontgrendel skins, sporen en thema's.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "nl"
+ }
+]

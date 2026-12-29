@@ -11,6 +11,7 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb/lb_game_hud.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
+import 'package:snake_classic/game/engine/tap_steer.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/session/input_quality_tracker.dart';
 import 'package:snake_classic/models/game_state.dart';
@@ -28,7 +29,7 @@ import 'package:snake_classic/widgets/revive_overlay.dart';
 import 'package:snake_classic/widgets/time_bonus_overlay.dart';
 import 'package:snake_classic/widgets/perk_draft_overlay.dart';
 import 'package:snake_classic/services/walkthrough_service.dart';
-import 'package:snake_classic/utils/constants.dart' show GameTheme;
+import 'package:snake_classic/utils/constants.dart' show ControlLayout, GameTheme;
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/flame_game_board.dart';
 import 'package:snake_classic/widgets/pause_overlay.dart';
@@ -432,6 +433,35 @@ class _GameScreenState extends State<GameScreen>
     },
     child: child,
   );
+
+  /// Stick players only: a tap on the board turns the snake toward it. The
+  /// d-pad and turn buttons show exactly what to press, and a swipe player's
+  /// taps stay harmless.
+  ValueChanged<Offset>? _boardTap() {
+    final controls = context.read<GameSettingsCubit>().state;
+    if (!controls.dPadEnabled ||
+        controls.controlLayout != ControlLayout.joystick) {
+      return null;
+    }
+    return _onBoardTap;
+  }
+
+  void _onBoardTap(Offset at) {
+    if (!mounted) return;
+    final gameState = context.read<GameCubit>().state.gameState;
+    // The badge layer covers exactly the board.
+    final board = _scorePopupLayerKey.currentContext?.size;
+    if (gameState == null || board == null) return;
+    final direction = tapSteer(
+      tap: at,
+      board: board,
+      columns: gameState.boardWidth,
+      rows: gameState.boardHeight,
+      head: gameState.snake.head,
+      heading: gameState.snake.plannedDirection,
+    );
+    if (direction != null) _handleSwipe(direction);
+  }
 
   /// The HUD strip (level, combo, power-ups, pause). Its own scoped rebuild
   /// on score/level/combo/power-up changes, so a bite repaints just this
@@ -1204,6 +1234,7 @@ class _GameScreenState extends State<GameScreen>
                                                                                     columns: gameState.boardWidth,
                                                                                     child: SwipeDetector(
                                                                                     onSwipe: _handleSwipe,
+                                                                                    onTapAt: _boardTap(),
                                                                                     child: _boardWithPopups(
                                                                                       FlameGameBoard(gameState: gameState, isTournamentMode: gameCubitState.isTournamentMode),
                                                                                     ),
@@ -1279,6 +1310,7 @@ class _GameScreenState extends State<GameScreen>
                                                                             child: SwipeDetector(
                                                                             onSwipe:
                                                                                 _handleSwipe,
+                                                                            onTapAt: _boardTap(),
                                                                             child: _boardWithPopups(
                                                                               FlameGameBoard(
                                                                                 gameState: gameState,

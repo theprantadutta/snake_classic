@@ -3702,37 +3702,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get skinClassic => 'Klassik';
 
   @override
-  String get skinGolden => 'Goldschlange';
+  String get skinGolden => 'Gold-Schlange';
 
   @override
-  String get skinRainbow => 'Regenbogenschlange';
+  String get skinRainbow => 'Regenbogen-Schlange';
 
   @override
-  String get skinGalaxy => 'Galaxieschlange';
+  String get skinGalaxy => 'Galaxie-Schlange';
 
   @override
-  String get skinDragon => 'Drachenschlange';
+  String get skinDragon => 'Drachen-Schlange';
 
   @override
-  String get skinElectric => 'Elektroschlange';
+  String get skinElectric => 'Elektro-Schlange';
 
   @override
-  String get skinFire => 'Feuerschlange';
+  String get skinFire => 'Feuer-Schlange';
 
   @override
-  String get skinIce => 'Eisschlange';
+  String get skinIce => 'Eis-Schlange';
 
   @override
-  String get skinShadow => 'Schattenschlange';
+  String get skinShadow => 'Schatten-Schlange';
 
   @override
-  String get skinNeon => 'Neonschlange';
+  String get skinNeon => 'Neon-Schlange';
 
   @override
-  String get skinCrystal => 'Kristallschlange';
+  String get skinCrystal => 'Kristall-Schlange';
 
   @override
-  String get skinCosmic => 'Kosmosschlange';
+  String get skinCosmic => 'Kosmos-Schlange';
 
   @override
   String get skinClassicDesc => 'Der ursprüngliche Schlangen-Look';

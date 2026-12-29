@@ -34,14 +34,16 @@ class LateTurnGrace {
   /// A fresh start (new run, resume, revive).
   void reset() => _held = false;
 
-  /// How long a fatal move is held: about the tick the glide hides, bounded
-  /// so a slow game doesn't visibly stall and a fast one still leaves time
-  /// to react.
-  static int holdMs(int tickMs) => tickMs.clamp(80, 160);
+  /// How long a fatal move is held: short enough that a crash still looks
+  /// like a crash. Up to 9.5.3 it was a whole tick (up to 160 ms), and the
+  /// snake visibly stopped at the wall without the game ending (owner,
+  /// 2026-12-29: "way too flexible").
+  static int holdMs(int tickMs) => (tickMs ~/ 2).clamp(60, 90);
 
   /// The hold for a move into a WALL in a player's first games:
   /// [beginnerMs] when it is longer than the normal hold. 82% of crashes in
-  /// a player's first three games are walls (Dec 2026).
+  /// a player's first three games are walls (Dec 2026). It was 450 ms up to
+  /// 9.5.3, which read as the snake stopping.
   static int wallHoldMs(int tickMs, int beginnerMs) =>
       beginnerMs > holdMs(tickMs) ? beginnerMs : holdMs(tickMs);
 }

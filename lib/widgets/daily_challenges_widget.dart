@@ -294,7 +294,8 @@ class DailyChallengesWidget extends ConsumerWidget {
                 Icon(Icons.monetization_on, color: Colors.white, size: 14),
                 const SizedBox(width: 4),
                 Text(
-                  '+${challenge.coinReward}',
+                  // U+200E keeps the plus in front in Arabic and Persian.
+                  '\u200E+${challenge.coinReward}',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

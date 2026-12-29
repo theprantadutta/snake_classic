@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../screenshots/01-home.png",
+  "src": "../../../screenshots/it/01-home.png",
   "out": "../../../play_store_screenshots/it/01-home.png",
   "head": [
    "MANGIA. CRESCI."
@@ -12,7 +12,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/02-gameplay-combo.png",
+  "src": "../../../screenshots/it/02-gameplay-combo.png",
   "out": "../../../play_store_screenshots/it/02-combo.png",
   "head": [
    "COMBO A CATENA"
@@ -24,7 +24,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/03-controls.png",
+  "src": "../../../screenshots/it/03-controls.png",
   "out": "../../../play_store_screenshots/it/03-controls.png",
   "head": [
    "4 MODI",
@@ -38,7 +38,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/04-gameplay-space.png",
+  "src": "../../../screenshots/it/04-gameplay-space.png",
   "out": "../../../play_store_screenshots/it/04-themes.png",
   "head": [
    "11 TEMI"
@@ -50,7 +50,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../screenshots/it/05-gameplay-ocean-powerup.png",
   "out": "../../../play_store_screenshots/it/05-power-ups.png",
   "head": [
    "POTENZIAMENTI"
@@ -62,7 +62,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/06-versus-live.png",
+  "src": "../../../screenshots/it/06-versus-live.png",
   "out": "../../../play_store_screenshots/it/06-versus.png",
   "head": [
    "1V1 DAL VIVO"
@@ -74,7 +74,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/07-game-over.png",
+  "src": "../../../screenshots/it/07-game-over.png",
   "out": "../../../play_store_screenshots/it/07-uncoiled.png",
   "head": [
    "LA PARTITA SROTOLATA"
@@ -86,7 +86,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../screenshots/08-store-skins.png",
+  "src": "../../../screenshots/it/08-store-skins.png",
   "out": "../../../play_store_screenshots/it/08-skins.png",
   "head": [
    "PIÙ STILE"

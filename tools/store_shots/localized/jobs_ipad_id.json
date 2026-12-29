@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/01-home.png",
+  "head": [
+   "MAKAN. TUMBUH."
+  ],
+  "sub": "Game ular klasik. Sekali ketuk, main.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/02-combo.png",
+  "head": [
+   "GIGIT BERUNTUN"
+  ],
+  "sub": "Tumpuk kombo. Membara. Terus kunyah.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/03-controls.png",
+  "head": [
+   "4 CARA",
+   "KENDALIKAN ULAR"
+  ],
+  "sub": "Geser, D-pad, tombol belok, atau stik.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/04-themes.png",
+  "head": [
+   "11 TEMA"
+  ],
+  "sub": "Dari angkasa luas sampai laut dalam.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/05-power-ups.png",
+  "head": [
+   "POWER-UP"
+  ],
+  "sub": "Gerak lambat, poin ganda, dan lainnya.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/06-versus.png",
+  "head": [
+   "1V1 LIVE"
+  ],
+  "sub": "Rebutan apel lawan pemain sungguhan.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/07-uncoiled.png",
+  "head": [
+   "BEDAH RONDEMU"
+  ],
+  "sub": "Semua apel yang kamu santap, berjajar.",
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/id/08-skins.png",
+  "head": [
+   "MAKIN KECE"
+  ],
+  "sub": "Buka skin, jejak, dan tema baru.",
+  "ios_status_bar": false,
+  "lang": "id"
+ }
+]

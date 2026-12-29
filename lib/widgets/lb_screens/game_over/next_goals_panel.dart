@@ -97,7 +97,8 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
           ),
           subtitle: next.localizedDescription(l10n),
           progress: next.progressPercentage,
-          trailing: '+${next.coinReward}¢',
+          // U+200E keeps the plus in front in Arabic and Persian.
+          trailing: '\u200E+${next.coinReward}¢',
           onTap: () => _open('daily'),
         ),
       );
@@ -113,7 +114,8 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
         _GoalRow(
           icon: LBIcon.star,
           title: l10n.goNextSeasonTier('${bp.currentTier}'),
-          subtitle: '${bp.currentXP} / ${bp.xpForNextTier} XP',
+          // The mark keeps "562 / 700 XP" in order in Arabic and Persian.
+          subtitle: '\u200E${bp.currentXP} / ${bp.xpForNextTier} XP',
           progress: bp.tierProgress,
           trailing: gained > 0 ? l10n.goNextSeasonXp('$gained') : null,
           onTap: () => _open('season'),

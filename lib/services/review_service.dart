@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,8 +25,10 @@ enum ReviewTrigger {
 /// rendered or what the rating was. This service adds a thinner local gate on
 /// top so we never *ask* the platform during a bad moment.
 ///
-/// Wire callers via [maybeRequestReview]; eligibility, delay, and dispatch
-/// all live in this class. The platform decides if a dialog actually shows.
+/// The game calls [noteGoodMoment] and [noteRunFinished]; Home calls [askNow]
+/// once it has been calm for a moment. Until 9.5.3 the ask fired 1.8 s after
+/// the moment itself, so it could land on the revive offer, on an ad or two
+/// seconds into the next game (Dec 2026: 959 players asked, 17 ratings).
 class ReviewService {
   /// Stop asking once the platform's annual cap is likely hit. The Play
   /// store typically caps ~3–4 in-app reviews per year per user, so 60 days
@@ -61,12 +61,12 @@ class ReviewService {
   static Duration get _minDaysSinceFirstPlay =>
       _isIOS ? Duration.zero : const Duration(days: 1);
 
-  /// Delay before triggering the OS dialog after the eligibility check
-  /// passes. Lets celebration audio + animation finish first so the prompt
-  /// lands during a satisfied moment instead of interrupting one.
-  static const Duration _promptDelay = Duration(milliseconds: 1800);
+  /// How long a good moment stays worth asking about.
+  static const Duration _momentLifetime = Duration(days: 3);
 
   static const String _kLastPromptedAtMillisKey = 'review_last_prompted_at';
+  static const String _kMomentAtMillisKey = 'review_moment_at';
+  static const String _kMomentTriggerKey = 'review_moment_trigger';
 
   /// Apple ID of the App Store listing. `openStoreListing` needs it on iOS
   /// (and macOS): without it in_app_review has nothing to open, so the
@@ -78,37 +78,90 @@ class ReviewService {
   final StatisticsService _statisticsService;
   final AnalyticsFacade _analytics;
 
-  Timer? _pendingPromptTimer;
-
   ReviewService({
     InAppReview? inAppReview,
     required this._statisticsService,
     required this._analytics,
   }) : _inAppReview = inAppReview ?? InAppReview.instance;
 
-  /// Ask the platform to consider showing a review prompt, if [trigger] is
-  /// strong enough and the user has crossed the local eligibility gates.
+  /// Something good just happened. Nothing is asked here: the run is still on
+  /// screen (a revive offer, an ad, or already the next game). Home asks later,
+  /// once the player is back there and nothing else is going on.
   ///
-  /// Always fire-and-forget safe. Returns whether the request was actually
-  /// dispatched to the platform — `false` means we filtered it locally.
-  /// A `true` return does *not* guarantee a dialog was shown; the platform
-  /// silently no-ops if its own cap is hit.
-  Future<bool> maybeRequestReview(ReviewTrigger trigger) async {
+  /// Kept on the device for [_momentLifetime], so a player who closes the app
+  /// from the game-over screen is asked after a run on a later visit.
+  Future<void> noteGoodMoment(ReviewTrigger trigger) async {
     try {
-      if (!await _isEligible(trigger)) return false;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kMomentTriggerKey, trigger.name);
+      await prefs.setInt(
+        _kMomentAtMillisKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
+    } catch (e) {
+      AppLogger.info('$_kEligibilityTag could not note the moment: $e');
+    }
+  }
 
-      // Stamp the timestamp BEFORE the delayed call. If anything cancels or
-      // crashes the timer, we'd rather skip the next eligible moment than
-      // risk firing twice in a row.
-      await _recordPromptScheduled();
+  /// Counts the runs finished this session. Home gets one try per run, so a
+  /// cold start never opens with the store's sheet and a visit where another
+  /// popup showed is left alone.
+  final ValueNotifier<int> finishedRuns = ValueNotifier<int>(0);
 
-      _pendingPromptTimer?.cancel();
-      _pendingPromptTimer = Timer(_promptDelay, () => _dispatch(trigger));
+  void noteRunFinished() => finishedRuns.value++;
+
+  /// Whether Home should wait for a calm moment and call [askNow].
+  Future<bool> wantsToAsk() async {
+    try {
+      final trigger = await _notedMoment();
+      return trigger != null && await _isEligible(trigger);
+    } catch (e) {
+      AppLogger.info('$_kEligibilityTag check errored: $e');
+      return false;
+    }
+  }
+
+  /// Ask the platform to consider showing its review prompt. Returns whether
+  /// the request went out; the platform still decides if a dialog shows.
+  Future<bool> askNow() async {
+    try {
+      final trigger = await _notedMoment();
+      if (trigger == null || !await _isEligible(trigger)) return false;
+      final prefs = await SharedPreferences.getInstance();
+      // Stamped before the call: if it crashes, skipping a turn beats asking
+      // twice in a row.
+      await prefs.setInt(
+        _kLastPromptedAtMillisKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
+      await _forgetMoment(prefs);
+      await _dispatch(trigger);
       return true;
     } catch (e) {
       AppLogger.info('$_kEligibilityTag request errored: $e');
       return false;
     }
+  }
+
+  Future<ReviewTrigger?> _notedMoment() async {
+    final prefs = await SharedPreferences.getInstance();
+    final at = prefs.getInt(_kMomentAtMillisKey);
+    final trigger =
+        ReviewTrigger.values.asNameMap()[prefs.getString(_kMomentTriggerKey)];
+    if (at == null || trigger == null) return null;
+    final age = DateTime.now().difference(
+      DateTime.fromMillisecondsSinceEpoch(at),
+    );
+    if (age > _momentLifetime) {
+      await _forgetMoment(prefs);
+      return null;
+    }
+    return trigger;
+  }
+
+  Future<void> _forgetMoment(SharedPreferences prefs) async {
+    await prefs.remove(_kMomentAtMillisKey);
+    await prefs.remove(_kMomentTriggerKey);
   }
 
   Future<bool> _isEligible(ReviewTrigger trigger) async {
@@ -169,16 +222,8 @@ class ReviewService {
     return true;
   }
 
-  Future<void> _recordPromptScheduled() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-      _kLastPromptedAtMillisKey,
-      DateTime.now().millisecondsSinceEpoch,
-    );
-  }
-
   /// Opens the native store listing for an explicit user action (e.g. a
-  /// "Rate us" button in Settings). Unlike [maybeRequestReview] — the
+  /// "Rate us" button in Settings). Unlike [askNow] — the
   /// quota-limited in-app sheet that the platform may silently skip — this
   /// always takes the user to the store, which is what Google recommends for
   /// a deliberate tap. Fire-and-forget safe.
@@ -199,10 +244,5 @@ class ReviewService {
     } catch (e) {
       AppLogger.info('$_kEligibilityTag platform request failed: $e');
     }
-  }
-
-  void dispose() {
-    _pendingPromptTimer?.cancel();
-    _pendingPromptTimer = null;
   }
 }

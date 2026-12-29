@@ -384,7 +384,10 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
                   ),
             titleColor: p.head,
             subtitle: l10n.lbWeeklyTeaserLine,
-            trailing: Text('→', style: LBText.button(p, color: p.lime, size: 14)),
+            trailing: Text(
+              lbOpenArrow(context),
+              style: LBText.button(p, color: p.lime, size: 14),
+            ),
             onTap: () => context.push(AppRoutes.weeklyQuests),
           );
         },

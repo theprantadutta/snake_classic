@@ -1140,12 +1140,11 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                 ? _miniLeaderboard(snapshot, currentUserId)
                 : gapLine == null
                 ? const SizedBox.shrink()
-                : Text(
+                : LBFitText(
                     gapLine,
-                    // Two lines before an ellipsis: the taunts run long in
+                    // Two lines, smaller if it must: the taunts run long in
                     // some languages, and a cut-off joke is no joke.
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: LBText.body(p, color: lineColor, size: 11),
                   ),

@@ -471,7 +471,8 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
               const SizedBox(width: 12),
               Flexible(
                 child: LBCellText(
-                  '+${reward.coins}',
+                  // U+200E keeps the plus in front in Arabic and Persian.
+                  '\u200E+${reward.coins}',
                   cell: 6,
                   color: LB.gold,
                   glow: true,

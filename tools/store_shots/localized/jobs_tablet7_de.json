@@ -1,0 +1,101 @@
+[
+ {
+  "src": "../../../tablet_screenshots/de/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/01-home.png",
+  "head": [
+   "FRISS. WACHSE."
+  ],
+  "sub": "Snake wie früher. Einmal tippen, los.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/02-combo.png",
+  "head": [
+   "HAPPEN",
+   "FÜR HAPPEN"
+  ],
+  "sub": "Kombos stapeln. Feuer fangen. Weiterkauen.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/03-controls.png",
+  "head": [
+   "LENK, WIE",
+   "DU WILLST"
+  ],
+  "sub": "Wischen, D-Pad, Lenktasten oder Stick.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/04-themes.png",
+  "head": [
+   "11 THEMES"
+  ],
+  "sub": "Vom Weltall bis in die Tiefsee.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Zeitlupe, doppelte Punkte und mehr.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Schnapp echten Gegnern den Apfel weg.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/07-uncoiled.png",
+  "head": [
+   "RUNDE, ENTROLLT"
+  ],
+  "sub": "Jeder gefressene Apfel, schön gestapelt.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../tablet_screenshots/de/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/de/08-skins.png",
+  "head": [
+   "MEHR STYLE"
+  ],
+  "sub": "Skins, Spuren und Themes freischalten.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "de"
+ }
+]

@@ -4,6 +4,10 @@ import 'package:snake_classic/widgets/lb/lb_feedback.dart';
 import 'package:snake_classic/widgets/lb/lb_pixel_icon.dart';
 import 'package:snake_classic/widgets/lb/lb_pressable.dart';
 
+/// The text arrow that means "opens this": points left in Arabic and Persian.
+String lbOpenArrow(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl ? '←' : '→';
+
 /// A secondary action with no box: icon + label, pressed like every LB
 /// surface. Boxes are for the main actions (PLAY, AGAIN, REVIVE); the ways
 /// out and side trips (replay, home, see all) use this, so a screen has one
@@ -83,7 +87,7 @@ class LBTextAction extends StatelessWidget {
                   ),
                   if (trailingArrow) ...[
                     const SizedBox(width: 6),
-                    Text('→', style: style),
+                    Text(lbOpenArrow(context), style: style),
                   ],
                 ],
               ),

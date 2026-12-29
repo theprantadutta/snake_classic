@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/uk/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/01-home.png",
+  "head": [
+   "ЇЖ. РОСТИ."
+  ],
+  "sub": "Класична змійка. Один дотик — і граєш.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/02-combo.png",
+  "head": [
+   "ЗБИРАЙ КОМБО"
+  ],
+  "sub": "Укус за укусом. Запалюй. Жуй далі.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/03-controls.png",
+  "head": [
+   "4 СПОСОБИ",
+   "КЕРУВАТИ"
+  ],
+  "sub": "Свайп, D-pad, поворот або джойстик.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/04-themes.png",
+  "head": [
+   "11 ТЕМ"
+  ],
+  "sub": "Від космосу до морських глибин.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/05-power-ups.png",
+  "head": [
+   "ПІДСИЛЕННЯ"
+  ],
+  "sub": "Сповільнення, подвійні очки та інше.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/06-versus.png",
+  "head": [
+   "ДУЕЛІ 1V1"
+  ],
+  "sub": "Живий суперник. Одне яблуко на двох.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/07-uncoiled.png",
+  "head": [
+   "ЗАБІГ НА ДОЛОНІ"
+  ],
+  "sub": "Кожне з’їдене яблуко — на графіку.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../tablet_screenshots/uk/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/uk/08-skins.png",
+  "head": [
+   "БІЛЬШЕ СТИЛЮ"
+  ],
+  "sub": "Відкривай скіни, сліди й теми.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "uk"
+ }
+]

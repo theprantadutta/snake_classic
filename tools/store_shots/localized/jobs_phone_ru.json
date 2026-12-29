@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../screenshots/01-home.png",
+  "src": "../../../screenshots/ru/01-home.png",
   "out": "../../../play_store_screenshots/ru/01-home.png",
   "head": [
    "ЕШЬ. РАСТИ."
@@ -12,7 +12,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/02-gameplay-combo.png",
+  "src": "../../../screenshots/ru/02-gameplay-combo.png",
   "out": "../../../play_store_screenshots/ru/02-combo.png",
   "head": [
    "КОМБО ПОДРЯД"
@@ -24,7 +24,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/03-controls.png",
+  "src": "../../../screenshots/ru/03-controls.png",
   "out": "../../../play_store_screenshots/ru/03-controls.png",
   "head": [
    "4 СПОСОБА",
@@ -38,7 +38,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/04-gameplay-space.png",
+  "src": "../../../screenshots/ru/04-gameplay-space.png",
   "out": "../../../play_store_screenshots/ru/04-themes.png",
   "head": [
    "11 ТЕМ"
@@ -50,7 +50,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../screenshots/ru/05-gameplay-ocean-powerup.png",
   "out": "../../../play_store_screenshots/ru/05-power-ups.png",
   "head": [
    "БОНУСЫ"
@@ -62,7 +62,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/06-versus-live.png",
+  "src": "../../../screenshots/ru/06-versus-live.png",
   "out": "../../../play_store_screenshots/ru/06-versus.png",
   "head": [
    "1 НА 1 ВЖИВУЮ"
@@ -74,7 +74,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/07-game-over.png",
+  "src": "../../../screenshots/ru/07-game-over.png",
   "out": "../../../play_store_screenshots/ru/07-uncoiled.png",
   "head": [
    "ВСЯ ЗМЕЙКА В ЛИНИЮ"
@@ -86,7 +86,7 @@
   "lang": "ru"
  },
  {
-  "src": "../../../screenshots/08-store-skins.png",
+  "src": "../../../screenshots/ru/08-store-skins.png",
   "out": "../../../play_store_screenshots/ru/08-skins.png",
   "head": [
    "БОЛЬШЕ СТИЛЯ"

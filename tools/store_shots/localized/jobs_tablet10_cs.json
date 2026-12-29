@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/cs/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/01-home.png",
+  "head": [
+   "JEZ. ROSŤ."
+  ],
+  "sub": "Klasický had. Klepneš a hraješ.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/02-combo.png",
+  "head": [
+   "SOUSTO ZA SOUSTEM"
+  ],
+  "sub": "Skládej komba. Rozpal se. Žvýkej dál.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/03-controls.png",
+  "head": [
+   "4 ZPŮSOBY",
+   "ŘÍZENÍ"
+  ],
+  "sub": "Tahy, D-pad, tlačítka nebo páčka.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/04-themes.png",
+  "head": [
+   "11 MOTIVŮ"
+  ],
+  "sub": "Z vesmíru až do mořských hlubin.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/05-power-ups.png",
+  "head": [
+   "VYLEPŠENÍ"
+  ],
+  "sub": "Zpomalení, dvojité body a další.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/06-versus.png",
+  "head": [
+   "ŽIVĚ 1V1"
+  ],
+  "sub": "O jablko se skutečným hráčem.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/07-uncoiled.png",
+  "head": [
+   "HRA V GRAFU"
+  ],
+  "sub": "Každé snědené jablko, sloupec po sloupci.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ },
+ {
+  "src": "../../../tablet_screenshots/cs/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/cs/08-skins.png",
+  "head": [
+   "MNOHEM VÍC STYLU"
+  ],
+  "sub": "Odemykej skiny, stopy a motivy.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "cs"
+ }
+]

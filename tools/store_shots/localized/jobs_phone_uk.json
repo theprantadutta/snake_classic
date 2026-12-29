@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/uk/01-home.png",
+  "out": "../../../play_store_screenshots/uk/01-home.png",
+  "head": [
+   "ЇЖ. РОСТИ."
+  ],
+  "sub": "Класична змійка. Один дотик — і граєш.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/uk/02-combo.png",
+  "head": [
+   "ЗБИРАЙ КОМБО"
+  ],
+  "sub": "Укус за укусом. Запалюй. Жуй далі.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/03-controls.png",
+  "out": "../../../play_store_screenshots/uk/03-controls.png",
+  "head": [
+   "4 СПОСОБИ",
+   "КЕРУВАТИ"
+  ],
+  "sub": "Свайп, D-pad, поворот або джойстик.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/uk/04-themes.png",
+  "head": [
+   "11 ТЕМ"
+  ],
+  "sub": "Від космосу до морських глибин.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/uk/05-power-ups.png",
+  "head": [
+   "ПІДСИЛЕННЯ"
+  ],
+  "sub": "Сповільнення, подвійні очки та інше.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/06-versus-live.png",
+  "out": "../../../play_store_screenshots/uk/06-versus.png",
+  "head": [
+   "ДУЕЛІ 1V1"
+  ],
+  "sub": "Живий суперник. Одне яблуко на двох.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/07-game-over.png",
+  "out": "../../../play_store_screenshots/uk/07-uncoiled.png",
+  "head": [
+   "ЗАБІГ НА ДОЛОНІ"
+  ],
+  "sub": "Кожне з’їдене яблуко — на графіку.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../screenshots/uk/08-store-skins.png",
+  "out": "../../../play_store_screenshots/uk/08-skins.png",
+  "head": [
+   "БІЛЬШЕ СТИЛЮ"
+  ],
+  "sub": "Відкривай скіни, сліди й теми.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uk"
+ }
+]

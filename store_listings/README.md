@@ -1,6 +1,6 @@
 # Localized Play Store listings
 
-Draft listing copy for the 9 launch locales, ready to paste into Play Console
+Listing copy for every Play locale (20 listings, English included), ready to paste into Play Console
 (Store presence → Main store listing → Manage translations).
 
 - `title` — max 30 chars. "Snake Classic" stays untranslated (brand).
@@ -42,5 +42,29 @@ paste Play text into the subtitle.
   Attaching files puts them in random order. To get 01→08, remove them from
   the slot, tick them in order, then use "Attach to listing".
 - **Custom listing.** `snake_search` inherits the default listing's assets.
-- **AI asset declaration.** The owner's choice is "Don't label assets". Ask
-  the owner every time; never choose it for them.
+- **AI asset declaration.** Always "Don't label assets" (owner, 2026-12-28).
+  No need to ask.
+
+## Screenshots in the player's own language (sent to Play 2026-12-29)
+
+All 19 non-English listings (es serves both es-ES and es-419) show the game
+itself in that language, not English screens under translated captions. Uzbek is
+in the app but Play has no Uzbek listing.
+
+- **The pictures are not in this repo** (about 1 GB). They are on the Windows PC in
+  `G:\Personal\MyProjects\snake-classic\store_images\play_2026-12-29`, same folder
+  names. Copy them back here to render again. The translated sets still in the
+  repo are the older ones from December 13.
+- **Raw captures** are `screenshots/<lang>/` (phone) and
+  `tablet_screenshots/<lang>/`, taken on the A24 and Tab A9+ in the Classic
+  theme with `adb shell cmd locale set-app-locales`.
+- **Render** as above. The generator waits for the caption font before it
+  measures; without that, long headlines lost their last letter.
+- **Look at every picture** before uploading: right language, nothing cut.
+- **Upload in Play Console:** JPG copies named `<lang>-<p|t7|t10>-<1..8>.jpg`,
+  at most 8 files at a time (more are silently dropped). They land in random
+  order, so clear the slot, tick 1 to 8 in the library and use
+  "Attach to listing". Save as draft after each language.
+- Play may warn about a running listing experiment when the last one is long
+  over. Check Store listings, Experiments.
+- The App Store screenshots still show English screens.

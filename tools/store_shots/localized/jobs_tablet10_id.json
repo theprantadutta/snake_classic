@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/id/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/01-home.png",
+  "head": [
+   "MAKAN. TUMBUH."
+  ],
+  "sub": "Game ular klasik. Sekali ketuk, main.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/02-combo.png",
+  "head": [
+   "GIGIT BERUNTUN"
+  ],
+  "sub": "Tumpuk kombo. Membara. Terus kunyah.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/03-controls.png",
+  "head": [
+   "4 CARA",
+   "KENDALIKAN ULAR"
+  ],
+  "sub": "Geser, D-pad, tombol belok, atau stik.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/04-themes.png",
+  "head": [
+   "11 TEMA"
+  ],
+  "sub": "Dari angkasa luas sampai laut dalam.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/05-power-ups.png",
+  "head": [
+   "POWER-UP"
+  ],
+  "sub": "Gerak lambat, poin ganda, dan lainnya.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/06-versus.png",
+  "head": [
+   "1V1 LIVE"
+  ],
+  "sub": "Rebutan apel lawan pemain sungguhan.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/07-uncoiled.png",
+  "head": [
+   "BEDAH RONDEMU"
+  ],
+  "sub": "Semua apel yang kamu santap, berjajar.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ },
+ {
+  "src": "../../../tablet_screenshots/id/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/id/08-skins.png",
+  "head": [
+   "MAKIN KECE"
+  ],
+  "sub": "Buka skin, jejak, dan tema baru.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "id"
+ }
+]

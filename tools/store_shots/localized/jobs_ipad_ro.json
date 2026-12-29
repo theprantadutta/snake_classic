@@ -1,0 +1,85 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/01-home.png",
+  "head": [
+   "MĂNÂNCĂ. CREȘTI."
+  ],
+  "sub": "Șarpele clasic. O atingere și joci.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/02-combo.png",
+  "head": [
+   "LEAGĂ COMBOURI"
+  ],
+  "sub": "Mușcă, ia foc, mestecă mai departe.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/03-controls.png",
+  "head": [
+   "4 FELURI",
+   "DE A VIRA"
+  ],
+  "sub": "Glisare, D-Pad, viraj sau stick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/04-themes.png",
+  "head": [
+   "11 TEME"
+  ],
+  "sub": "Din spațiu până în adâncul mării.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/05-power-ups.png",
+  "head": [
+   "PUTERI"
+  ],
+  "sub": "Încetinire, puncte duble și altele.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/06-versus.png",
+  "head": [
+   "1V1 LIVE"
+  ],
+  "sub": "Întrece un jucător real la măr.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/07-uncoiled.png",
+  "head": [
+   "PARTIDA",
+   "DESFĂȘURATĂ"
+  ],
+  "sub": "Fiecare măr mâncat, pus în grafic.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/ro/08-skins.png",
+  "head": [
+   "STIL DIN PLIN"
+  ],
+  "sub": "Skinuri, dâre și teme de deblocat.",
+  "ios_status_bar": false,
+  "lang": "ro"
+ }
+]

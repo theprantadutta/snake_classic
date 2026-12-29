@@ -229,9 +229,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
     ) {
       // Only the settlement for the match currently on screen. An older one
       // being repaired in the background must not relabel this result.
-      if (_settlingGameId != null && settlement.gameId != _settlingGameId) {
-        return;
-      }
+      if (!_isSettlementForShownMatch(settlement)) return;
       emit(
         state.copyWith(
           settlementStatus: SettlementStatus.applied,
@@ -239,6 +237,19 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
         ),
       );
     });
+  }
+
+  /// Rewards carry the match's short code. A quick match is known here by
+  /// that same code, but a private room by the server's row id (a GUID), so
+  /// for a room the two can't be compared: before 9.5.4 the card waited for a
+  /// match that never came and said "processing" for good. For a room, the
+  /// latest reward wins while the card is still waiting (rows come oldest
+  /// first, so this match's own is the last one).
+  bool _isSettlementForShownMatch(MultiplayerSettlement settlement) {
+    final shown = _settlingGameId;
+    if (shown == null || settlement.gameId == shown) return true;
+    final isRoom = shown.contains('-');
+    return isRoom && state.status == MultiplayerStatus.finished;
   }
 
   void _startErrorListener() {

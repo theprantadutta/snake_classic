@@ -1,0 +1,85 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/01-home.png",
+  "head": [
+   "FRISS. WACHSE."
+  ],
+  "sub": "Snake wie früher. Einmal tippen, los.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/02-combo.png",
+  "head": [
+   "HAPPEN",
+   "FÜR HAPPEN"
+  ],
+  "sub": "Kombos stapeln. Feuer fangen. Weiterkauen.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/03-controls.png",
+  "head": [
+   "LENK, WIE",
+   "DU WILLST"
+  ],
+  "sub": "Wischen, D-Pad, Lenktasten oder Stick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/04-themes.png",
+  "head": [
+   "11 THEMES"
+  ],
+  "sub": "Vom Weltall bis in die Tiefsee.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Zeitlupe, doppelte Punkte und mehr.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Schnapp echten Gegnern den Apfel weg.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/07-uncoiled.png",
+  "head": [
+   "RUNDE, ENTROLLT"
+  ],
+  "sub": "Jeder gefressene Apfel, schön gestapelt.",
+  "ios_status_bar": false,
+  "lang": "de"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/de/08-skins.png",
+  "head": [
+   "MEHR STYLE"
+  ],
+  "sub": "Skins, Spuren und Themes freischalten.",
+  "ios_status_bar": false,
+  "lang": "de"
+ }
+]

@@ -1844,7 +1844,7 @@
   "lbTier": "المستوى",
   "lbTierOf": "/ {max}",
   "lbProTrack": "مسار Pro",
-  "lbXpToTier": "{xp} / {need} خبرة للمستوى {tier}",
+  "lbXpToTier": "‎{xp} / {need}‎ خبرة للمستوى {tier}",
   "lbNextUp": "التالي · المستوى {tier} · {track}",
   "lbTiersAwayLine": "{n, plural, zero{يفصلك {n} مستوى. كُل أسرع.} one{يفصلك مستوى واحد. كُل أسرع.} two{يفصلك مستويان. كُل أسرع.} few{يفصلك {n} مستويات. كُل أسرع.} many{يفصلك {n} مستوى. كُل أسرع.} other{يفصلك {n} مستوى. كُل أسرع.}}",
   "lbTiersAway": "{n, plural, zero{{n} مستوى} one{مستوى واحد} two{مستويان} few{{n} مستويات} many{{n} مستوى} other{{n} مستوى}}",

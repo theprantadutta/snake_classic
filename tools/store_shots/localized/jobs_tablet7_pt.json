@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../tablet_screenshots/01-home.png",
+  "src": "../../../tablet_screenshots/pt/01-home.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/01-home.png",
   "head": [
    "COMA. CRESÇA."
@@ -12,7 +12,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "src": "../../../tablet_screenshots/pt/02-gameplay-combo.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/02-combo.png",
   "head": [
    "COMBOS EM SEQUÊNCIA"
@@ -24,7 +24,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/03-controls.png",
+  "src": "../../../tablet_screenshots/pt/03-controls.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/03-controls.png",
   "head": [
    "4 JEITOS",
@@ -38,7 +38,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "src": "../../../tablet_screenshots/pt/04-gameplay-space.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/04-themes.png",
   "head": [
    "11 TEMAS"
@@ -50,7 +50,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../tablet_screenshots/pt/05-gameplay-ocean-powerup.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/05-power-ups.png",
   "head": [
    "PODERES"
@@ -62,7 +62,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "src": "../../../tablet_screenshots/pt/06-versus-live.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/06-versus.png",
   "head": [
    "1V1 AO VIVO"
@@ -74,7 +74,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/07-game-over.png",
+  "src": "../../../tablet_screenshots/pt/07-game-over.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/07-uncoiled.png",
   "head": [
    "SUA PARTIDA ESTICADA"
@@ -86,7 +86,7 @@
   "lang": "pt"
  },
  {
-  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "src": "../../../tablet_screenshots/pt/08-store-skins.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/pt/08-skins.png",
   "head": [
    "MUITO MAIS ESTILO"

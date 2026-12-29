@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/01-home.png",
+  "head": [
+   "EGYÉL. NŐJ."
+  ],
+  "sub": "Klasszikus kígyó. Egy koppintás, és megy.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/02-combo.png",
+  "head": [
+   "FALAT FALAT UTÁN"
+  ],
+  "sub": "Építs kombót. Lángolj. Rágj tovább.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/03-controls.png",
+  "head": [
+   "4-FÉLE",
+   "IRÁNYÍTÁS"
+  ],
+  "sub": "Húzás, D-pad, fordulógomb vagy joystick.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/04-themes.png",
+  "head": [
+   "11 TÉMA"
+  ],
+  "sub": "A világűrtől a mélytengerig.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/05-power-ups.png",
+  "head": [
+   "ERŐSÍTŐK"
+  ],
+  "sub": "Lassítás, dupla pont és még több.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/06-versus.png",
+  "head": [
+   "ÉLŐ 1V1"
+  ],
+  "sub": "Előzz meg egy igazi játékost az almáért.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/07-uncoiled.png",
+  "head": [
+   "KITEKEREDETT KÖR"
+  ],
+  "sub": "Minden megevett almád, egymásra rakva.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/hu/08-skins.png",
+  "head": [
+   "ÖLTÖZZ MENŐBEN"
+  ],
+  "sub": "Feloldható kinézetek, csóvák és témák.",
+  "ios_status_bar": false,
+  "lang": "hu"
+ }
+]

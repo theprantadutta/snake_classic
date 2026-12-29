@@ -18,6 +18,7 @@ import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
+import 'package:snake_classic/services/review_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/data/daos/leaderboard_dao.dart';
@@ -88,12 +89,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// [_maybeRunOnboardingPromptQueue]); this keeps it to a single dispatch per
   /// Home instance rather than one per frame.
   bool _promptQueueDispatched = false;
+  bool _promptQueueRunning = false;
 
   @override
   void initState() {
     super.initState();
     _tilesEnteredThisSession = true;
     WidgetsBinding.instance.addObserver(this);
+    _reviewService.finishedRuns.addListener(_maybeAskForReview);
 
     // First-launch prompts (walkthrough, daily bonus, notification
     // soft-ask/primer) used to fire on independent timers and could
@@ -123,12 +126,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _maybeOpenDebugRoute();
       // Debug builds launched with --dart-define=LB_SEED=true only.
       unawaited(DevDataSeeder.runIfRequested(context.read<AuthCubit>()));
+      _maybeAskForReview();
     });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _reviewService.finishedRuns.removeListener(_maybeAskForReview);
     super.dispose();
   }
 
@@ -164,6 +169,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       mounted &&
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
       (ModalRoute.of(context)?.isCurrent ?? false);
+
+  final ReviewService _reviewService = getIt<ReviewService>();
+
+  /// The finished run Home last tried to ask after: one try per run.
+  static int _reviewTriedAtRun = 0;
+
+  /// Back from a run with a good moment noted (a new best, a rare
+  /// achievement): ask for a store rating once Home has been calm for two
+  /// seconds. Any popup, screen or the tour over Home ends this try; the
+  /// moment is kept for the next return from a run.
+  Future<void> _maybeAskForReview() async {
+    final run = _reviewService.finishedRuns.value;
+    if (run == _reviewTriedAtRun || !_homeInFront) return;
+    _reviewTriedAtRun = run;
+    if (!await _reviewService.wantsToAsk()) return;
+    var calm = 0;
+    while (calm < 4) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted || !_homeInFront) return;
+      if (ref.read(walkthroughProvider).isActive) return;
+      calm = _promptQueueRunning ? 0 : calm + 1;
+    }
+    await _reviewService.askNow();
+  }
 
   /// Debug builds only: `--dart-define=LB_DEBUG_ROUTE=/settings` opens that
   /// route once Home is up, so a screen can be checked on a device without
@@ -222,7 +251,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // gate already uses, and the one FirstRunService documents.
     if (!FirstRunService().hasCompletedOnboarding) return;
     _promptQueueDispatched = true;
-    unawaited(_runOnboardingPromptQueue());
+    _promptQueueRunning = true;
+    unawaited(
+      _runOnboardingPromptQueue().whenComplete(
+        () => _promptQueueRunning = false,
+      ),
+    );
   }
 
   Future<void> _runOnboardingPromptQueue() async {
@@ -692,6 +726,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (!_promptQueueDispatched) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _maybeRunOnboardingPromptQueue();
+      });
+    }
+
+    // Same for the way back by Android back: isCurrentOf rebuilds this when
+    // Home is in front again.
+    if ((ModalRoute.isCurrentOf(context) ?? false) &&
+        _reviewService.finishedRuns.value != _reviewTriedAtRun) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeAskForReview();
       });
     }
 

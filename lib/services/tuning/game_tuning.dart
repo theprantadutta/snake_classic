@@ -40,7 +40,7 @@ class GameTuning {
     this.firstPowerUpSeconds = 12,
     this.levelGiftEnabled = true,
     this.speedBoostDoublePoints = true,
-    this.beginnerWallHoldMs = 450,
+    this.beginnerWallHoldMs = 160,
     this.perkDraftFirstLevel = 5,
     this.controlsCheckEnabled = false,
   });

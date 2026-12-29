@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../screenshots/01-home.png",
+  "src": "../../../screenshots/hi/01-home.png",
   "out": "../../../play_store_screenshots/hi/01-home.png",
   "head": [
    "खाओ. बढ़ो."
@@ -12,7 +12,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/02-gameplay-combo.png",
+  "src": "../../../screenshots/hi/02-gameplay-combo.png",
   "out": "../../../play_store_screenshots/hi/02-combo.png",
   "head": [
    "लगातार कॉम्बो"
@@ -24,7 +24,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/03-controls.png",
+  "src": "../../../screenshots/hi/03-controls.png",
   "out": "../../../play_store_screenshots/hi/03-controls.png",
   "head": [
    "कंट्रोल के",
@@ -38,7 +38,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/04-gameplay-space.png",
+  "src": "../../../screenshots/hi/04-gameplay-space.png",
   "out": "../../../play_store_screenshots/hi/04-themes.png",
   "head": [
    "11 थीम"
@@ -50,7 +50,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../screenshots/hi/05-gameplay-ocean-powerup.png",
   "out": "../../../play_store_screenshots/hi/05-power-ups.png",
   "head": [
    "पावर-अप"
@@ -62,7 +62,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/06-versus-live.png",
+  "src": "../../../screenshots/hi/06-versus-live.png",
   "out": "../../../play_store_screenshots/hi/06-versus.png",
   "head": [
    "लाइव 1V1"
@@ -74,7 +74,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/07-game-over.png",
+  "src": "../../../screenshots/hi/07-game-over.png",
   "out": "../../../play_store_screenshots/hi/07-uncoiled.png",
   "head": [
    "पूरा साँप सीधा"
@@ -86,7 +86,7 @@
   "lang": "hi"
  },
  {
-  "src": "../../../screenshots/08-store-skins.png",
+  "src": "../../../screenshots/hi/08-store-skins.png",
   "out": "../../../play_store_screenshots/hi/08-skins.png",
   "head": [
    "और भी स्टाइल"

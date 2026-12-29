@@ -150,10 +150,12 @@ html, body {{ margin: 0; background: transparent; }}
 .s {{ font-family: JBS, NAR, NDR; font-size: {int(40*S)}px; line-height: 1.3; margin-top: {int(34*S)}px; color: rgb(220,234,190); }}
 </style></head><body><div id="c">{lines}<div class="s">{html.escape(j['sub'])}</div></div>
 <script>
-for (const h of document.querySelectorAll('.h')) {{
+// After the fonts are in: measured on the fallback font, long headlines were
+// left too wide and lost their last letter.
+document.fonts.ready.then(() => {{ for (const h of document.querySelectorAll('.h')) {{
   let px = {int(118*S)};
   while (h.scrollWidth > {W - int(140*S)} && px > 40) {{ px -= 2; h.style.fontSize = px + 'px'; }}
-}}
+}} }});
 </script></body></html>"""
     tmp = tempfile.mkdtemp()
     page, shot = os.path.join(tmp, 'c.html'), os.path.join(tmp, 'c.png')

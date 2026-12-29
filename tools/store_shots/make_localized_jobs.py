@@ -3,6 +3,10 @@
     python tools/store_shots/make_localized_jobs.py
     STORE_SHOT_PLAY=1 python tools/store_shots/gen_store_shots.py tools/store_shots/localized/jobs_phone_fr.json
 
+Android sets use captures taken in that language: screenshots/<lang>/ and
+tablet_screenshots/<lang>/, same file names as the English ones. Never put a
+translated caption over an English capture (owner, 2026-12-28).
+
 Outputs go next to the English sets, one folder per language:
 play_store_screenshots/<lang>/, tablet_play_store_screenshots/<size>/<lang>/.
 """
@@ -32,6 +36,11 @@ for lang, shots in captions.items():
         for job, cap in zip(base, shots):
             j = dict(job)
             j['src'] = '../' + job['src']
+            if name in ('phone', 'tablet7', 'tablet10'):
+                folder, shot = os.path.split(j['src'])
+                j['src'] = folder + '/' + lang + '/' + shot
+                if not os.path.exists(os.path.join(OUT, j['src'])):
+                    raise SystemExit('no capture: ' + j['src'])
             head, tail = os.path.split(job['out'])
             j['out'] = '../' + head + '/' + lang + '/' + tail
             j['head'] = cap['head']

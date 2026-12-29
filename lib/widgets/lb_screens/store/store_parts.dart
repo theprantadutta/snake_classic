@@ -1008,10 +1008,9 @@ class StoreItemBlock extends StatelessWidget {
               cell: swatchCell(context),
               background: swatchBackground,
             ),
-            Text(
+            LBFitText(
               name.upper,
               maxLines: nameLines,
-              overflow: TextOverflow.ellipsis,
               style: nameStyle(p),
             ),
             Row(

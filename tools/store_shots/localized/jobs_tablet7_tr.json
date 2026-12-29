@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../tablet_screenshots/01-home.png",
+  "src": "../../../tablet_screenshots/tr/01-home.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/01-home.png",
   "head": [
    "YE. BÜYÜ."
@@ -12,25 +12,25 @@
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "src": "../../../tablet_screenshots/tr/02-gameplay-combo.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/02-combo.png",
   "head": [
-   "ZİNCİRLEME KOMBO"
+   "ART ARDA YE"
   ],
-  "sub": "Kombo yap. Durmadan ye.",
+  "sub": "Kombo yap. Alev al. Yemeye devam et.",
   "crop_top": 0,
   "crop_bottom": 20,
   "ios_status_bar": false,
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/03-controls.png",
+  "src": "../../../tablet_screenshots/tr/03-controls.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/03-controls.png",
   "head": [
    "4 FARKLI",
    "KONTROL"
   ],
-  "sub": "Kaydır, yön tuşu, dönüş ya da joystick.",
+  "sub": "Kaydırma, yön tuşu, dönüş ya da joystick.",
   "crop_top": 0,
   "crop_bottom": 20,
   "ios_status_bar": false,
@@ -38,7 +38,7 @@
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "src": "../../../tablet_screenshots/tr/04-gameplay-space.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/04-themes.png",
   "head": [
    "11 TEMA"
@@ -50,19 +50,19 @@
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../tablet_screenshots/tr/05-gameplay-ocean-powerup.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/05-power-ups.png",
   "head": [
    "GÜÇLENDİRMELER"
   ],
-  "sub": "Ağır çekim, çift puan ve fazlası.",
+  "sub": "Ağır çekim, çift puan ve daha fazlası.",
   "crop_top": 0,
   "crop_bottom": 20,
   "ios_status_bar": false,
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "src": "../../../tablet_screenshots/tr/06-versus-live.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/06-versus.png",
   "head": [
    "CANLI 1V1"
@@ -74,24 +74,25 @@
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/07-game-over.png",
+  "src": "../../../tablet_screenshots/tr/07-game-over.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/07-uncoiled.png",
   "head": [
-   "YILANI UZAT"
+   "TURUN,",
+   "BOYDAN BOYA"
   ],
-  "sub": "Yediğin her elma, art arda dizili.",
+  "sub": "Yediğin her elma, yan yana dizildi.",
   "crop_top": 0,
   "crop_bottom": 20,
   "ios_status_bar": false,
   "lang": "tr"
  },
  {
-  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "src": "../../../tablet_screenshots/tr/08-store-skins.png",
   "out": "../../../tablet_play_store_screenshots/7-inch-1080x1920/tr/08-skins.png",
   "head": [
-   "DAHA FAZLA TARZ"
+   "TARZINI KONUŞTUR"
   ],
-  "sub": "Kostümler, izler ve açılacak temalar.",
+  "sub": "Açılacak kostümler, izler ve temalar.",
   "crop_top": 0,
   "crop_bottom": 20,
   "ios_status_bar": false,

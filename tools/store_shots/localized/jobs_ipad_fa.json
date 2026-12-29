@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_tablet_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/01-home.png",
+  "head": [
+   "بخورید. رشد کنید."
+  ],
+  "sub": "مار کلاسیک. با یک لمس شروع کنید.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/02-combo.png",
+  "head": [
+   "پشت سر هم بخورید"
+  ],
+  "sub": "کمبو بسازید. آتش بگیرید. باز هم بخورید.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/03-controls.png",
+  "head": [
+   "4 روش",
+   "برای هدایت مار"
+  ],
+  "sub": "کشیدن، دکمه جهت، پیچیدن یا استیک.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/04-themes.png",
+  "head": [
+   "11 تم"
+  ],
+  "sub": "از دل فضا تا اعماق دریا.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/05-power-ups.png",
+  "head": [
+   "قدرت‌ها"
+  ],
+  "sub": "اسلوموشن، امتیاز دوبرابر و بیشتر.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/06-versus.png",
+  "head": [
+   "دوئل 1V1 زنده"
+  ],
+  "sub": "با یک بازیکن واقعی سر سیب بجنگید.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/07-uncoiled.png",
+  "head": [
+   "دور شما در یک نگاه"
+  ],
+  "sub": "همه سیب‌هایی که خوردید، کنار هم.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ },
+ {
+  "src": "../../../ios_tablet_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/ipad-13/fa/08-skins.png",
+  "head": [
+   "کلی تیپ خفن"
+  ],
+  "sub": "اسکین، دنباله و تم برای باز کردن.",
+  "ios_status_bar": false,
+  "lang": "fa"
+ }
+]

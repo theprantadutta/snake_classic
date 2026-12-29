@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/uz/01-home.png",
+  "out": "../../../play_store_screenshots/uz/01-home.png",
+  "head": [
+   "YENG. O‘SING."
+  ],
+  "sub": "Klassik ilon. Bir bosishda o‘yindasiz.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/uz/02-combo.png",
+  "head": [
+   "TO‘XTAMAY YENG"
+  ],
+  "sub": "Kombo yig‘ing. Olov bo‘ling. Yeyavering.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/03-controls.png",
+  "out": "../../../play_store_screenshots/uz/03-controls.png",
+  "head": [
+   "4 XIL",
+   "BOSHQARUV"
+  ],
+  "sub": "Surish, D-pad, tugmalar yoki joystik.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/uz/04-themes.png",
+  "head": [
+   "11 TA MAVZU"
+  ],
+  "sub": "Koinot qa’ridan dengiz tubigacha.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/uz/05-power-ups.png",
+  "head": [
+   "BUSTERLAR"
+  ],
+  "sub": "Sekinlashuv, ikki baravar ball va boshqa.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/06-versus-live.png",
+  "out": "../../../play_store_screenshots/uz/06-versus.png",
+  "head": [
+   "JONLI 1V1"
+  ],
+  "sub": "Olma uchun haqiqiy o‘yinchi bilan poyga.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/07-game-over.png",
+  "out": "../../../play_store_screenshots/uz/07-uncoiled.png",
+  "head": [
+   "O‘YIN YOYILMASI"
+  ],
+  "sub": "Yegan har bir olmangiz ustma-ust.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ },
+ {
+  "src": "../../../screenshots/uz/08-store-skins.png",
+  "out": "../../../play_store_screenshots/uz/08-skins.png",
+  "head": [
+   "ILONNI YASANTIRING"
+  ],
+  "sub": "Skinlar, izlar va mavzularni oching.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "uz"
+ }
+]

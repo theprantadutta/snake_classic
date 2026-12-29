@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../tablet_screenshots/01-home.png",
+  "src": "../../../tablet_screenshots/it/01-home.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/01-home.png",
   "head": [
    "MANGIA. CRESCI."
@@ -12,7 +12,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/02-gameplay-combo.png",
+  "src": "../../../tablet_screenshots/it/02-gameplay-combo.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/02-combo.png",
   "head": [
    "COMBO A CATENA"
@@ -24,7 +24,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/03-controls.png",
+  "src": "../../../tablet_screenshots/it/03-controls.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/03-controls.png",
   "head": [
    "4 MODI",
@@ -38,7 +38,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/04-gameplay-space.png",
+  "src": "../../../tablet_screenshots/it/04-gameplay-space.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/04-themes.png",
   "head": [
    "11 TEMI"
@@ -50,7 +50,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../tablet_screenshots/it/05-gameplay-ocean-powerup.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/05-power-ups.png",
   "head": [
    "POTENZIAMENTI"
@@ -62,7 +62,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/06-versus-live.png",
+  "src": "../../../tablet_screenshots/it/06-versus-live.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/06-versus.png",
   "head": [
    "1V1 DAL VIVO"
@@ -74,7 +74,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/07-game-over.png",
+  "src": "../../../tablet_screenshots/it/07-game-over.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/07-uncoiled.png",
   "head": [
    "LA PARTITA SROTOLATA"
@@ -86,7 +86,7 @@
   "lang": "it"
  },
  {
-  "src": "../../../tablet_screenshots/08-store-skins.png",
+  "src": "../../../tablet_screenshots/it/08-store-skins.png",
   "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/it/08-skins.png",
   "head": [
    "PIÙ STILE"

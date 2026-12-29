@@ -673,7 +673,7 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                                         ),
                                       ),
                                       Text(
-                                        '→',
+                                        lbOpenArrow(context),
                                         style: LBText.button(
                                           p,
                                           color: LB.gold,
@@ -1822,7 +1822,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
                     ),
                     if (widget.claimable.isNotEmpty)
                       Text(
-                        '${l10n.lbClaim} →',
+                        '${l10n.lbClaim} ${lbOpenArrow(context)}',
                         style: LBText.button(p, color: LB.gold, size: 13),
                       ),
                     // The 2x offer lives with the coins it doubles, and
