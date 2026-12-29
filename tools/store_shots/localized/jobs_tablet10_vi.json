@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../tablet_screenshots/vi/01-home.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/01-home.png",
+  "head": [
+   "ĂN VÀ LỚN."
+  ],
+  "sub": "Rắn săn mồi cổ điển. Chạm là chơi.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/02-gameplay-combo.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/02-combo.png",
+  "head": [
+   "ĂN LIÊN TỤC"
+  ],
+  "sub": "Dồn combo. Bốc cháy. Nhai tiếp.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/03-controls.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/03-controls.png",
+  "head": [
+   "4 CÁCH",
+   "ĐIỀU KHIỂN"
+  ],
+  "sub": "Vuốt, D-Pad, nút rẽ hoặc cần gạt.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/04-gameplay-space.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/04-themes.png",
+  "head": [
+   "11 CHỦ ĐỀ"
+  ],
+  "sub": "Từ vũ trụ xa xăm đến đáy biển sâu.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/05-gameplay-ocean-powerup.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/05-power-ups.png",
+  "head": [
+   "BỔ TRỢ"
+  ],
+  "sub": "Làm chậm, gấp đôi điểm và hơn thế.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/06-versus-live.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/06-versus.png",
+  "head": [
+   "SO TÀI 1V1"
+  ],
+  "sub": "Tranh táo với người chơi thật.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/07-game-over.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/07-uncoiled.png",
+  "head": [
+   "VÁN DUỖI THẲNG"
+  ],
+  "sub": "Từng quả táo đã ăn, xếp thành cột.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ },
+ {
+  "src": "../../../tablet_screenshots/vi/08-store-skins.png",
+  "out": "../../../tablet_play_store_screenshots/10-inch-1440x2560/vi/08-skins.png",
+  "head": [
+   "CHẤT HƠN HẲN"
+  ],
+  "sub": "Skin, vệt sáng và chủ đề để mở khóa.",
+  "crop_top": 0,
+  "crop_bottom": 20,
+  "ios_status_bar": false,
+  "lang": "vi"
+ }
+]

@@ -1,10 +1,10 @@
 # Polish (pl-PL)
 
-> Translation of `en.md` (2026-09-30). Title mirrors the App Store pl name exactly.
+> Translation of `en.md` (2026-09-30). Title no longer mirrors the App Store pl name (keyword update 2026-12-29).
 > Mode / power-up / theme names match `lib/l10n/app_pl.arb`.
 
 ## title (≤30)
-Snake Classic: Wąż Retro
+Snake Classic: Gra Wąż Retro
 
 ## short (≤80)
 Gra w węża offline: 8 trybów, pojedynki 1v1 online, wzmocnienia, skórki i motywy
@@ -53,7 +53,7 @@ GRAJ PO SWOJEMU
 • Graj jako gość albo zaloguj się przez Google, aby zapisać postępy w chmurze i synchronizować je między urządzeniami
 • Oglądaj swoje najlepsze rundy w powtórkach klatka po klatce
 • Dodawaj znajomych i sprawdzaj, kto jest online
-• Dostępna w 9 językach
+• Dostępna w 20 językach
 
 PRZEJDŹ NA PRO
 Opcjonalna subskrypcja miesięczna lub roczna: bez reklam, wszystkie motywy, skórki i ślady premium, ścieżka premium Przepustki bojowej, podwójne monety, darmowe wskrzeszenie w każdej grze i wejściówki na turnieje w każdym okresie rozliczeniowym.

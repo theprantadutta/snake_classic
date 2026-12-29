@@ -23,7 +23,7 @@ abstract class GameTypography {
   static const List<String> scriptFallback = <String>[
     'NotoSans', // Cyrillic (ru) + Latin Extended-A (pl)
     'NotoSansDevanagari', // hi
-    'NotoSansArabic', // ar
+    'NotoSansArabic', // ar, fa
   ];
 
   /// Scripts where inter-glyph spacing damages the writing system.
@@ -36,13 +36,15 @@ abstract class GameTypography {
   /// it looks like the word has been broken in half — Hindi "खेलें" renders
   /// as "खे लें".
   ///
+  /// Persian (fa) is written in the Arabic script, so it counts too.
+  ///
   /// Returns 0 for those scripts — identical to leaving `letterSpacing`
   /// unset, but expressible. (It can't return null: `TextStyle.copyWith`
   /// treats a null argument as "leave unchanged", so a null here would
   /// silently keep the Latin spacing on the themed styles below.)
   static double letterSpacingFor(Locale locale, double value) =>
       switch (locale.languageCode) {
-        'hi' || 'ar' => 0,
+        'hi' || 'ar' || 'fa' => 0,
         _ => value,
       };
 

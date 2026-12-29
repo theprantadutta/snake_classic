@@ -13,11 +13,11 @@ import 'package:snake_classic/widgets/home/sleighther_home_decor.dart';
 import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/home/lb_home_snake.dart';
-import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
+import 'package:snake_classic/services/review_service.dart';
 import 'package:snake_classic/services/purchase_service.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/data/daos/leaderboard_dao.dart';
@@ -64,6 +64,7 @@ import 'package:snake_classic/services/update_policy.dart';
 import 'package:snake_classic/services/app_release_policy.dart';
 import 'package:snake_classic/services/app_release_service.dart';
 import 'package:snake_classic/widgets/update_ready_notice.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -72,7 +73,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   /// The tiles' staggered entrance plays on the first Home of a session
   /// only; back from a game, Home is just there (owner, 2026-12-17).
   static bool _tilesEnteredThisSession = false;
@@ -86,11 +88,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// [_maybeRunOnboardingPromptQueue]); this keeps it to a single dispatch per
   /// Home instance rather than one per frame.
   bool _promptQueueDispatched = false;
+  bool _promptQueueRunning = false;
 
   @override
   void initState() {
     super.initState();
     _tilesEnteredThisSession = true;
+    WidgetsBinding.instance.addObserver(this);
+    _reviewService.finishedRuns.addListener(_maybeAskForReview);
 
     // First-launch prompts (walkthrough, daily bonus, notification
     // soft-ask/primer) used to fire on independent timers and could
@@ -120,7 +125,72 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _maybeOpenDebugRoute();
       // Debug builds launched with --dart-define=LB_SEED=true only.
       unawaited(DevDataSeeder.runIfRequested(context.read<AuthCubit>()));
+      _maybeAskForReview();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reviewService.finishedRuns.removeListener(_maybeAskForReview);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_recheckUpdate());
+  }
+
+  /// BACK on Home keeps the game in memory, sometimes for days, so the
+  /// launch check alone could miss an update that long. The service only
+  /// asks Play again after some hours.
+  bool _rechecking = false;
+  Future<void> _recheckUpdate() async {
+    if (_rechecking || !FirstRunService().hasCompletedOnboarding) return;
+    _rechecking = true;
+    try {
+      // Let an App Open ad take the screen first: it pauses the app, and its
+      // closing brings us back here.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!_homeInFront) return;
+      final flow = await InAppUpdateService().checkOnReturn();
+      if (!mounted) return;
+      if (flow == UpdateFlow.offer && _homeInFront) {
+        await showPlayUpdateOfferDialog(context);
+      }
+    } finally {
+      _rechecking = false;
+    }
+  }
+
+  /// Home is what the player sees: no game, screen, popup or ad over it.
+  bool get _homeInFront =>
+      mounted &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      (ModalRoute.of(context)?.isCurrent ?? false);
+
+  final ReviewService _reviewService = getIt<ReviewService>();
+
+  /// The finished run Home last tried to ask after: one try per run.
+  static int _reviewTriedAtRun = 0;
+
+  /// Back from a run with a good moment noted (a new best, a rare
+  /// achievement): ask for a store rating once Home has been calm for two
+  /// seconds. Any popup, screen or the tour over Home ends this try; the
+  /// moment is kept for the next return from a run.
+  Future<void> _maybeAskForReview() async {
+    final run = _reviewService.finishedRuns.value;
+    if (run == _reviewTriedAtRun || !_homeInFront) return;
+    _reviewTriedAtRun = run;
+    if (!await _reviewService.wantsToAsk()) return;
+    var calm = 0;
+    while (calm < 4) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted || !_homeInFront) return;
+      if (ref.read(walkthroughProvider).isActive) return;
+      calm = _promptQueueRunning ? 0 : calm + 1;
+    }
+    await _reviewService.askNow();
   }
 
   /// Debug builds only: `--dart-define=LB_DEBUG_ROUTE=/settings` opens that
@@ -180,7 +250,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // gate already uses, and the one FirstRunService documents.
     if (!FirstRunService().hasCompletedOnboarding) return;
     _promptQueueDispatched = true;
-    unawaited(_runOnboardingPromptQueue());
+    _promptQueueRunning = true;
+    unawaited(
+      _runOnboardingPromptQueue().whenComplete(
+        () => _promptQueueRunning = false,
+      ),
+    );
   }
 
   Future<void> _runOnboardingPromptQueue() async {
@@ -650,6 +725,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!_promptQueueDispatched) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _maybeRunOnboardingPromptQueue();
+      });
+    }
+
+    // Same for the way back by Android back: isCurrentOf rebuilds this when
+    // Home is in front again.
+    if ((ModalRoute.isCurrentOf(context) ?? false) &&
+        _reviewService.finishedRuns.value != _reviewTriedAtRun) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeAskForReview();
       });
     }
 
@@ -1154,7 +1238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   SizedBox(height: 8 * context.uiScale),
                   Text(
                     l10n.lbModeBoard(
-                      settings.gameMode.localizedName(l10n).toUpperCase(),
+                      settings.gameMode.localizedName(l10n).upper,
                       settings.boardSize.id.replaceAll('x', '×'),
                     ),
                     style: LBText.label(
@@ -1195,7 +1279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: l10n.lbModeRow(
                 '${modeIndex + 1}',
                 '${modes.length}',
-                settings.gameMode.localizedName(l10n).toUpperCase(),
+                settings.gameMode.localizedName(l10n).upper,
               ),
               onPrev: () => context.read<GameSettingsCubit>().setGameMode(
                 modes[(modeIndex - 1 + modes.length) % modes.length],
@@ -1234,11 +1318,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           if (showHintL)
             Positioned.fromRect(
               rect: r(tc0, hintRowL, tCols, 1),
-              child: Center(
+              // A long translation shrinks a touch instead of losing its end.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   l10n.lbHomeHint,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: LBText.label(
                     p,
                     color: p.inkDim,
@@ -1465,7 +1550,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: adsOn ? l10n.lbHomeFreePowerUp : l10n.lbHomePowerUps,
                 subtitle: armed != null
                     ? l10n.lbArmedChip(
-                        loadoutLabelFor(l10n, armed).toUpperCase(),
+                        loadoutLabelFor(l10n, armed).upper,
                       )
                     : adsOn
                     ? l10n.lbHomeFreePowerUpSub
@@ -1946,16 +2031,21 @@ class _HomeTile extends StatelessWidget {
               children: [
                 LBPixelIcon(icon, cell: (tall ? 3.8 : 3.2) * k, color: fg),
                 SizedBox(width: 10 * k),
+                // Shrinks rather than cutting: the daily title ends in its
+                // counter ("ЗАВДАННЯ 0/3"), which an ellipsis would hide.
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LBText.button(
-                      p,
-                      color: fg,
-                      size: 14 * k,
-                    ).copyWith(letterSpacing: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: LBText.button(
+                        p,
+                        color: fg,
+                        size: 14 * k,
+                      ).copyWith(letterSpacing: 2),
+                    ),
                   ),
                 ),
               ],

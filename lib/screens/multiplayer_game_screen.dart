@@ -28,6 +28,7 @@ import 'package:snake_classic/widgets/swipe_control_zone.dart';
 import 'package:snake_classic/widgets/swipe_detector.dart';
 import 'package:snake_classic/widgets/screen_shake.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The live 1v1 match screen (Living Board renders 19 and 20).
 /// Server-authoritative: everything on screen (both snakes, food, scores,
@@ -725,14 +726,16 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                                 // Main game content, padded for the insets
                                 // the Stack ignores.
                                 SafeArea(
+                                  // The header paints behind the
+                                  // status bar and pads it itself.
+                                  top: false,
                                   child: Column(
                                     children: [
-                                      // YOU · clock · RIVAL (render 19).
+                                      // YOU · clock · RIVAL, and the bar.
                                       VersusMatchHeader(
                                         me: me,
                                         opponent: opponent,
                                         elapsedGameMs: snapshot.elapsedGameMs,
-                                        onLeave: _handleBack,
                                         phase: phase,
                                       ),
 
@@ -779,7 +782,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
     );
   }
 
-  /// The split cell row, the board, the status row and the control zone.
+  /// The board, the status row and the control zone.
   ///
   /// Same frame as single-player: the board sits at the top, and the zone
   /// under it is the same size for every control layout (at least
@@ -820,32 +823,25 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
           tablet: 640,
           largeTablet: 820,
         );
-        // The split meter (its track, 3 dp gap and 1 dp wall), plus 4 dp
-        // before the board.
-        final barH = LBMeter.heightOf(context);
-        final topGap = cell * .5;
+        final topGap = 4 * context.uiScale;
         final statusH = cell * 3.2;
         final zoneMin = _zoneMin(context);
-        // Half a cell of margin per side: edge to edge, the 1 px side walls
-        // sat on the screen's own edge, where rounded corners and curved
-        // glass hide them (same fix as the single-player board).
-        var side = math.min(c.maxWidth - cell, cap);
-        final maxH = c.maxHeight - topGap - statusH - zoneMin - barH - 4;
+        // Nearly edge to edge: just room for the wall, so it never sits on the
+        // screen's own edge.
+        var side = math.min(c.maxWidth - 6, cap);
+        final maxH = c.maxHeight - topGap - statusH - zoneMin;
         if (side > maxH) side = math.max(0.0, maxH);
         // Whole device pixels per cell, so the gaps (and the gap to the
         // border) are even on every screen.
         final cols = multiplayerState.boardSize;
         side = BoardFrame.snapWidth(context, side, cols);
 
-        final myScore = me?.score ?? 0;
-        final rivalScore = opponent?.score ?? 0;
-
         // Landscape (tablets, where Android 16 ignores the portrait lock):
         // board at full height on the left, controls in a column on the
         // right, same as single-player.
         if (c.maxWidth > c.maxHeight * 1.25) {
           final zoneW = math.max(240 * context.uiScale, c.maxWidth * .3);
-          var ls = c.maxHeight - topGap - statusH - barH - 4;
+          var ls = c.maxHeight - topGap - statusH;
           ls = math.min(ls, c.maxWidth - zoneW - cell * 1.5);
           ls = BoardFrame.snapWidth(context, ls, cols);
           return Row(
@@ -856,14 +852,6 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                 child: Column(
                   children: [
                     SizedBox(height: topGap),
-                    SizedBox(
-                      width: ls,
-                      child: VersusSplitBar(
-                        myScore: myScore,
-                        rivalScore: rivalScore,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
                     SizedBox(
                       width: ls,
                       height: ls,
@@ -901,11 +889,6 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
         return Column(
           children: [
             SizedBox(height: topGap),
-            SizedBox(
-              width: side,
-              child: VersusSplitBar(myScore: myScore, rivalScore: rivalScore),
-            ),
-            const SizedBox(height: 4),
             // Swipe recognition is scoped to the board rectangle (and the
             // swipe pad below). It used to wrap the whole column, so a drag
             // starting on the versus header could steer. The board is square;
@@ -916,7 +899,12 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
               child: LBGridAligned(columns: cols, strength: .75, child: board),
             ),
             SizedBox(
-              width: side,
+              // On a short phone the board is narrower than the screen; the
+              // line under it needn't be.
+              width: math.min(
+                c.maxWidth,
+                math.max(side, 420 * context.uiScale),
+              ),
               height: statusH,
               child: _statusRow(snapshot, currentUserId, me, opponent, phase),
             ),
@@ -969,7 +957,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                               SizedBox(width: cell * .6),
                               Flexible(
                                 child: Text(
-                                  l10n.mpReconnecting.toUpperCase(),
+                                  l10n.mpReconnecting.upper,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: LBText.button(
@@ -1018,7 +1006,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
               const VersusBusyCells(cell: 10),
               const SizedBox(height: 22),
               Text(
-                l10n.mpReconnecting.toUpperCase(),
+                l10n.mpReconnecting.upper,
                 style: LBText.button(
                   p,
                   color: p.lime,
@@ -1057,7 +1045,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
           ).gameBreathe(intensity: 1.08),
           const SizedBox(height: 30),
           Text(
-            l10n.mpGetReady.toUpperCase(),
+            l10n.mpGetReady.upper,
             style: LBText.button(
               p,
               color: p.lime,
@@ -1088,7 +1076,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
     }
   }
 
-  /// Under the board: your length, who is ahead (or a mini scoreboard in a
+  /// Under the board: the way out, who is ahead (or a mini scoreboard in a
   /// rare >2-player match), and the steering echo. Swipe players see the
   /// echo in their swipe pad instead, so it is not repeated here.
   Widget _statusRow(
@@ -1101,7 +1089,6 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
     final cell = context.lbCell;
-    final length = snapshot.playerByUserId(currentUserId)?.body.length ?? 0;
     final manyPlayers = snapshot.players.length > 2;
     // A read, not a select: this runs inside a LayoutBuilder on the State's
     // context, where provider's select asserts. build() already watches
@@ -1121,39 +1108,81 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
         opponent == null
             ? null
             : rivalScore > myScore
-            ? l10n.lbMatchBehind(opponent.username, context.formatInt(gap))
+            ? l10n.lbMatchBehind(
+                // The header has the full name; here it would push the line
+                // out of its two rows.
+                opponent.username.length > 12
+                    ? '${opponent.username.substring(0, 11)}…'
+                    : opponent.username,
+                context.formatInt(gap),
+              )
             : myScore > rivalScore
             ? l10n.lbMatchAhead(context.formatInt(gap))
             : l10n.lbMatchTied,
     };
-    final lineColor = phase == VersusMatchPhase.reconnecting ? LB.gold : null;
+    final lineColor = switch (phase) {
+      VersusMatchPhase.reconnecting => LB.gold,
+      VersusMatchPhase.ended => p.ink,
+      VersusMatchPhase.live =>
+        rivalScore > myScore
+            ? p.rivalHead
+            : (myScore > rivalScore ? p.head : p.ink),
+    };
+    final side = cell * 2.4;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: cell * .4),
+      padding: EdgeInsets.symmetric(
+        horizontal: cell * .4,
+        vertical: cell * .4,
+      ),
       child: Row(
         children: [
-          _lenBlock(length, width: cell * 3.4),
-          const SizedBox(width: 8),
+          LBIconBlock(
+            icon: LBIcon.back,
+            isBack: true,
+            size: side,
+            semanticLabel: l10n.gameLeaveMatch,
+            onTap: _handleBack,
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: manyPlayers
                 ? _miniLeaderboard(snapshot, currentUserId)
                 : gapLine == null
                 ? const SizedBox.shrink()
-                : Text(
-                    gapLine,
-                    // Two lines before an ellipsis: the taunts run long in
-                    // some languages, and a cut-off joke is no joke.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: LBText.body(p, color: lineColor, size: 11),
+                : DecoratedBox(
+                    // A theme's scene can be busy right here.
+                    decoration: BoxDecoration(
+                      color: p.board.withValues(alpha: .7),
+                      borderRadius: BorderRadius.circular(side / 2),
+                    ),
+                    child: SizedBox(
+                      height: side,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: LBFitText(
+                            gapLine,
+                            // Two lines, smaller if it must: the taunts run long in
+                            // some languages, and a cut-off joke is no joke.
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            style: LBText.body(
+                              p,
+                              color: lineColor,
+                              size: 14,
+                            ).copyWith(fontWeight: FontWeight.w700, height: 1.25),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
           ),
-          const SizedBox(width: 8),
-          if (swipe)
-            SizedBox(width: cell * 3.4)
-          else
-            _swipeIndicator(maxWidth: cell * 5),
+          const SizedBox(width: 10),
+          SizedBox.square(
+            dimension: side,
+            child: swipe ? null : _swipeIndicator(),
+          ),
         ],
       ),
     );
@@ -1182,6 +1211,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                 dPadPosition: controls.dPadPosition,
                 controlLayout: controls.controlLayout,
                 controlSize: controls.controlSize,
+                capBoost: 1.15,
                 onRelativeTurn: _handleRelativeTurn,
                 onDirection: _handleSwipe,
                 canSteerOverride: canSteer,
@@ -1200,34 +1230,6 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
     cue: _swipeCue,
   );
 
-  /// `LEN 4` (render 19).
-  Widget _lenBlock(int length, {double? width}) {
-    final l10n = AppLocalizations.of(context)!;
-    final p = context.lb;
-    // Plain text like the solo info row: a box here sat in a row of
-    // other boxes under the board.
-    return Semantics(
-      label: '${l10n.mpLength} $length',
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              l10n.lbHudLen('$length'),
-              maxLines: 1,
-              style: LBText.label(
-                p,
-                color: p.inkMuted,
-              ).copyWith(letterSpacing: 1.6),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// The steering indicator: idle, accepted, or refused.
   ///
   /// Three states, deliberately, because two were not enough. An accepted
@@ -1240,7 +1242,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
   /// Both cues are local and immediate. Neither waits for the server: the
   /// refusal never left the device, and the acceptance is the client's own
   /// echo until the next snapshot overrides it.
-  Widget _swipeIndicator({double? maxWidth}) {
+  Widget _swipeIndicator() {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
     return BlocBuilder<MultiplayerCubit, MultiplayerState>(
@@ -1268,55 +1270,25 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                 ? LB.bonk
                 : (isActive ? p.lime : p.inkMuted);
 
-            final block = LBBlock(
-              kind: kind,
-              selected: isActive,
-              height: context.lbCell * 2.4,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isRejected)
-                    const LBPixelIcon(LBIcon.x, cell: 2.6, color: LB.bonk)
-                  else if (_lastSwipeDirection != null)
-                    AnimatedRotation(
-                      turns: _getDirectionRotation(_lastSwipeDirection),
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOutCubic,
-                      child: LBPixelIcon(
-                        LBIcon.next,
-                        cell: 2.6,
-                        color: isActive ? p.lime : p.lime.withValues(alpha: .6),
+            if (!isRejected && _lastSwipeDirection == null) {
+              return const SizedBox.shrink();
+            }
+            return Semantics(
+              label: isRejected ? l10n.mpTurnBlocked : null,
+              child: LBBlock(
+                kind: kind,
+                selected: isActive,
+                alignment: Alignment.center,
+                child: isRejected
+                    ? const LBPixelIcon(LBIcon.x, cell: 3, color: LB.bonk)
+                    : AnimatedRotation(
+                        turns: _getDirectionRotation(_lastSwipeDirection),
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        child: LBPixelIcon(LBIcon.next, cell: 3, color: color),
                       ),
-                    ),
-                  if (isRejected || _lastSwipeDirection != null)
-                    const SizedBox(width: 8),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        isRejected
-                            ? l10n.mpTurnBlocked.toUpperCase()
-                            : l10n.lbSwipeToSteer,
-                        maxLines: 1,
-                        style: LBText.button(
-                          p,
-                          color: color,
-                          size: 11.5,
-                        ).copyWith(letterSpacing: 2),
-                      ),
-                    ),
-                  ),
-                ],
               ),
             );
-            return maxWidth == null
-                ? block
-                : ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: maxWidth),
-                    child: block,
-                  );
           },
         );
       },
@@ -1337,7 +1309,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
         itemBuilder: (context, index) {
           final player = sortedPlayers[index];
           final isMe = player.userId == currentUserId;
-          final color = !player.alive ? p.inkDim : (isMe ? p.lime : LB.rival);
+          final color = !player.alive ? p.inkDim : (isMe ? p.lime : p.rival);
 
           return LBBlock(
             kind: isMe ? LBBlockKind.outline : LBBlockKind.muted,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Living Board pieces for the Versus screens (renders 17–20). Specific to
 /// `multiplayer_lobby_screen.dart` and `multiplayer_game_screen.dart`; the
@@ -143,7 +144,7 @@ class VersusTextLink extends StatelessWidget {
           height: 48,
           child: Center(
             child: Text(
-              label.toUpperCase(),
+              label.upper,
               style: LBText.button(
                 p,
                 color: color ?? p.inkMuted,
@@ -187,7 +188,7 @@ class VersusRecordTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 style: LBText.label(p),
               ),
@@ -457,7 +458,7 @@ class VersusPlayerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
-    final swatch = isYou ? p.lime : LB.rival;
+    final swatch = isYou ? p.lime : p.rival;
     final kind = ready && !isYou ? LBBlockKind.gold : LBBlockKind.outline;
     final statusColor = ready ? (isYou ? p.lime : LB.gold) : p.inkMuted;
     return LBBlock(
@@ -593,7 +594,7 @@ class VersusReadyCheck extends StatelessWidget {
             const SizedBox(width: 10),
             Flexible(
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LBText.button(
@@ -723,7 +724,7 @@ class VersusCountdownOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  value > 0 ? getReadyLabel.toUpperCase() : '',
+                  value > 0 ? getReadyLabel.upper : '',
                   style: LBText.button(
                     p,
                     color: p.inkMuted,

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/game/race/race_trace.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -62,7 +63,7 @@ void main() {
         await pump(tester, locale.languageCode, scale);
         expect(tester.takeException(), isNull, reason: '$locale x$scale');
         final l10n = lookupAppLocalizations(locale);
-        final start = tester.getRect(find.text(l10n.raceStart.toUpperCase()));
+        final start = tester.getRect(find.text(l10n.raceStart.upper));
         // An empty course, back again, and the erase question.
         await tester.tap(find.text('2'));
         await tester.pump(const Duration(milliseconds: 300));
@@ -75,7 +76,7 @@ void main() {
           expect(RaceStore.best(20, 20), isNotNull);
         }
         expect(
-          tester.getRect(find.text(l10n.raceStart.toUpperCase())),
+          tester.getRect(find.text(l10n.raceStart.upper)),
           start,
           reason: '$locale x$scale moved',
         );

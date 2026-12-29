@@ -2264,16 +2264,15 @@ class GameCubit extends Cubit<GameCubitState> {
     _trackGameEndLocal();
 
     // If this game unlocked anything rare or better, treat it as a positive
-    // moment worth asking for an app-store review. The service runs all
-    // eligibility gates (cap, install grace period, lifetime games) and
-    // self-throttles, so it's safe to fire on every qualifying unlock.
+    // moment. Only noted here: Home asks for the review later, when nothing
+    // else is going on (ReviewService).
     final unlockedSomethingMeaningful =
         _achievementService.lastGameUnlocks.any(
       (a) => a.rarity.index >= AchievementRarity.rare.index,
     );
     if (unlockedSomethingMeaningful) {
       unawaited(
-        _reviewService.maybeRequestReview(ReviewTrigger.achievementUnlocked),
+        _reviewService.noteGoodMoment(ReviewTrigger.achievementUnlocked),
       );
     }
 
@@ -2631,13 +2630,12 @@ class GameCubit extends Cubit<GameCubitState> {
         // on top of this fanfare.
         _audioService.playSound('high_score', volume: 1.0);
 
-        // Strongest positive signal we have — ask the platform to consider
-        // a review prompt. Service self-throttles to once per 60 days and
-        // gates on lifetime games + install age.
-        unawaited(
-          _reviewService.maybeRequestReview(ReviewTrigger.newHighScore),
-        );
+        // Strongest positive signal we have. Noted, not asked: this also
+        // runs when the player taps AGAIN, so asking here put the store's
+        // sheet into the next game.
+        await _reviewService.noteGoodMoment(ReviewTrigger.newHighScore);
       }
+      _reviewService.noteRunFinished();
 
       await _endPipeline.runPostGame(
         summary,

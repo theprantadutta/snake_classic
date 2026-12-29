@@ -1,6 +1,7 @@
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:snake_classic/design/lb_motion.dart';
 import 'package:snake_classic/game/flame/multiplayer_flame_game.dart';
 import 'package:snake_classic/game/multiplayer/local_snake_predictor.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -53,6 +54,17 @@ class _MultiplayerFlameBoardState extends State<MultiplayerFlameBoard> {
   void initState() {
     super.initState();
     _game = _createGame(context.read<ThemeCubit>().state.currentTheme);
+    _cubit = context.read<MultiplayerCubit>()..attachBoard(_drawnTick);
+  }
+
+  late final MultiplayerCubit _cubit;
+
+  double _drawnTick() => _game.localRenderTick;
+
+  @override
+  void dispose() {
+    _cubit.detachBoard(_drawnTick);
+    super.dispose();
   }
 
   MultiplayerFlameGame _createGame(GameTheme theme) => MultiplayerFlameGame(
@@ -75,6 +87,7 @@ class _MultiplayerFlameBoardState extends State<MultiplayerFlameBoard> {
         // Thread the localized "You" label into the (context-less) Flame
         // painter layer. Cheap plain-field write, safe to do every build.
         _game.youLabel = AppLocalizations.of(context)!.lbYou;
+        _game.reducedMotion = LBMotion.reduced(context);
         _game.onLocalFoodEaten = widget.onLocalFoodEaten;
         _game.syncState(
           snapshot: widget.snapshot,

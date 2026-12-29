@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/app_release_policy.dart';
+import 'package:snake_classic/services/update_check.dart';
 import 'package:snake_classic/utils/logger.dart';
 
 /// Compares this build with the release policy the operator sets on the
@@ -37,6 +38,9 @@ class AppReleaseService {
   /// Used when the Android policy row has no store URL.
   static const playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.pranta.snakeclassic';
+
+  /// Used by "Check for updates" when the iOS policy row has no store URL.
+  static const appStoreUrl = 'https://apps.apple.com/app/id6779621362';
 
   Future<UpdatePrompt>? _sessionCheck;
 
@@ -141,6 +145,34 @@ class AppReleaseService {
     } catch (e, stackTrace) {
       AppLogger.error('App release check failed', e, stackTrace);
       return UpdatePrompt.none;
+    }
+  }
+
+  /// The player tapped "Check for updates" (iOS). Compares with the latest
+  /// version on the dashboard, ignoring the snooze and the prompt switch:
+  /// both are about asking unprompted.
+  Future<UpdateCheckResult> checkNow({
+    @visibleForTesting ApiService? api,
+    @visibleForTesting String? currentVersionOverride,
+  }) async {
+    try {
+      final response = await (api ?? ApiService()).getAppRelease('ios');
+      final latest = response?['latest_version'] as String?;
+      final current =
+          currentVersionOverride ?? (await PackageInfo.fromPlatform()).version;
+      final latestVersion = AppVersion.tryParse(latest);
+      final currentVersion = AppVersion.tryParse(current);
+      if (latestVersion == null || currentVersion == null) {
+        return UpdateCheckResult.failed;
+      }
+      if (!(currentVersion < latestVersion)) return UpdateCheckResult.upToDate;
+      final url = (response?['store_url'] as String?)?.trim();
+      storeUrl = url == null || url.isEmpty ? appStoreUrl : url;
+      this.latestVersion = latest;
+      return UpdateCheckResult.available;
+    } catch (e) {
+      AppLogger.warning('Manual update check failed: $e');
+      return UpdateCheckResult.failed;
     }
   }
 

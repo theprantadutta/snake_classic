@@ -18,6 +18,7 @@ import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/presentation/bloc/multiplayer/multiplayer_cubit.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/versus/versus_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Match HUD and result card for the Versus match (renders 19 and 20).
 
@@ -46,23 +47,24 @@ enum VersusMatchPhase {
   ended,
 }
 
-/// The top of the match (render 19): you on the left in lime cell digits,
-/// the clock and a LIVE dot in the middle, the rival on the right in red.
-/// Once the match is over the dot goes out and the badge reads FINAL.
+/// The top of the match: two corners, like a fighting game. Your side is in
+/// your snake's colour with your score, the rival's in theirs, the clock
+/// between them, and along the bottom the bar that says who is winning
+/// ([VersusSplitBar]). It runs up behind the status bar.
+///
+/// You are on the left in every language, like the bar and the colours.
 class VersusMatchHeader extends StatelessWidget {
   const VersusMatchHeader({
     super.key,
     required this.me,
     required this.opponent,
     required this.elapsedGameMs,
-    required this.onLeave,
     this.phase = VersusMatchPhase.live,
   });
 
   final MatchPlayerState? me;
   final MatchPlayerState? opponent;
   final int elapsedGameMs;
-  final VoidCallback onLeave;
   final VersusMatchPhase phase;
 
   @override
@@ -70,54 +72,122 @@ class VersusMatchHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
     final cell = context.lbCell;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(context.lbGutter, cell * .5, context.lbGutter, cell * .6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: _Side(
-              player: me,
-              name: l10n.lbYou,
-              color: p.lime,
-              end: false,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: cell * .4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Leaving sits between the two players, not beside either:
-                // both names get the full width of their side.
-                LBIconBlock(
-                  icon: LBIcon.back,
-                  isBack: true,
-                  size: cell * 2.4,
-                  semanticLabel: l10n.gameLeaveMatch,
-                  onTap: onLeave,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  versusClock(elapsedGameMs),
-                  style: LBText.value(p, size: 19).copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+          CustomPaint(
+            painter: _CornersPainter(board: p.board, mine: p.lime, theirs: p.rival),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                cell * .8,
+                MediaQuery.paddingOf(context).top + cell * .5,
+                cell * .8,
+                cell * .6,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Side(player: me, name: l10n.lbYou, color: p.lime, end: false),
                   ),
-                ),
-                const SizedBox(height: 6),
-                _MatchBadge(phase: phase),
-              ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: cell * .4),
+                    child: _ClockPill(elapsedGameMs: elapsedGameMs, phase: phase),
+                  ),
+                  Expanded(
+                    child: _Side(
+                      player: opponent,
+                      name: opponent?.username ?? l10n.mpWaitingPlayer,
+                      color: p.rival,
+                      end: true,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          Expanded(
-            child: _Side(
-              player: opponent,
-              name: opponent?.username ?? l10n.mpWaitingPlayer,
-              color: LB.rival,
-              end: true,
-            ),
-          ),
+          VersusSplitBar(myScore: me?.score ?? 0, rivalScore: opponent?.score ?? 0),
         ],
+      ),
+    );
+  }
+}
+
+/// The two corners, meeting on a slant.
+class _CornersPainter extends CustomPainter {
+  const _CornersPainter({required this.board, required this.mine, required this.theirs});
+
+  final Color board;
+  final Color mine;
+  final Color theirs;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = Offset.zero & size;
+    // The theme's scene stays out from behind the scores.
+    canvas.drawRect(all, Paint()..color = board.withValues(alpha: .72));
+    final slant = size.height * .11;
+    final mid = size.width / 2;
+    Shader fade(Color c, Alignment from, Alignment to) => LinearGradient(
+          begin: from,
+          end: to,
+          colors: [c.withValues(alpha: .34), c.withValues(alpha: .05)],
+        ).createShader(all);
+    canvas.drawPath(
+      Path()
+        ..lineTo(mid + slant, 0)
+        ..lineTo(mid - slant, size.height)
+        ..lineTo(0, size.height)
+        ..close(),
+      Paint()..shader = fade(mine, Alignment.centerLeft, Alignment.center),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width, 0)
+        ..lineTo(mid + slant, 0)
+        ..lineTo(mid - slant, size.height)
+        ..lineTo(size.width, size.height)
+        ..close(),
+      Paint()..shader = fade(theirs, Alignment.centerRight, Alignment.center),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CornersPainter old) =>
+      old.board != board || old.mine != mine || old.theirs != theirs;
+}
+
+/// The match clock with the state of the match under it.
+class _ClockPill extends StatelessWidget {
+  const _ClockPill({required this.elapsedGameMs, required this.phase});
+
+  final int elapsedGameMs;
+  final VersusMatchPhase phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.lb;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.board.withValues(alpha: .85),
+        borderRadius: BorderRadius.circular(16 * context.uiScale),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              versusClock(elapsedGameMs),
+              style: LBText.value(p, size: 20).copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 4),
+            _MatchBadge(phase: phase),
+          ],
+        ),
       ),
     );
   }
@@ -181,22 +251,22 @@ class _Side extends StatelessWidget {
     final score = player?.score ?? 0;
     final c = alive ? color : color.withValues(alpha: .45);
 
-    // Usernames run to 20 characters: shrink a long one to fit rather than
-    // cut it, so the rival is always fully named.
-    final label = Flexible(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: end ? Alignment.centerRight : Alignment.centerLeft,
-        child: Text(
-          name.toUpperCase(),
-          maxLines: 1,
-          style: LBText.label(p, color: c).copyWith(fontSize: 10.5, letterSpacing: 1.2),
-        ),
-      ),
-    );
-    final cells = VersusPlayerCells(color: color, cell: 6, dim: !alive);
-
     final String? note = !alive ? l10n.mpOut : (!connected ? l10n.mpReconnectingInline : null);
+    final align = end ? Alignment.centerRight : Alignment.centerLeft;
+
+    final digits = LBAnimatedCellText(
+      '$score',
+      cell: 8 * context.uiScale,
+      color: c,
+      glow: alive,
+    );
+    // Beside the score, not under it, so the header never changes height.
+    final noteText = note == null
+        ? null
+        : Text(
+            note.upper,
+            style: LBText.label(p, color: !alive ? LB.bonk : LB.gold).copyWith(fontSize: 13),
+          );
 
     return Semantics(
       liveRegion: true,
@@ -206,38 +276,44 @@ class _Side extends StatelessWidget {
         crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: end ? MainAxisAlignment.end : MainAxisAlignment.start,
-            children: end
-                ? [label, const SizedBox(width: 8), cells]
-                : [cells, const SizedBox(width: 8), label],
-          ),
-          const SizedBox(height: 8),
-          LBAnimatedCellText(
-            '$score',
-            cell: 6.5 * context.uiScale,
-            color: c,
-            glow: alive,
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              note.toUpperCase(),
-              style: LBText.label(p, color: !alive ? LB.bonk : LB.gold).copyWith(fontSize: 8.5),
+          // Usernames run to 20 characters: shrink a long one to fit rather
+          // than cut it, so the rival is always fully named.
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(18),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: align,
+              child: Text(
+                name.toUpperCase(),
+                maxLines: 1,
+                style: LBText.label(p, color: c).copyWith(fontSize: 14, letterSpacing: .5),
+              ),
             ),
-          ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: align,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (end && noteText != null) ...[noteText, const SizedBox(width: 10)],
+                digits,
+                if (!end && noteText != null) ...[const SizedBox(width: 10), noteText],
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// The tug-of-war above the board (Dec 2026 redesign, see [LBMeter]): lime
-/// from your side for your share of the combined score, the rival's red
-/// from theirs, meeting at a bright divider. When someone scores, the
-/// divider eases over and the scorer's side brightens for a moment. The
-/// scores are on screen as numbers too, so colour is never the only signal.
-class VersusSplitBar extends StatefulWidget {
+/// Who is winning, at a glance: a solid bar across the screen, your colour
+/// from your side and the rival's from theirs, meeting where the combined
+/// score splits. The scores are on screen as numbers too, so colour is never
+/// the only signal.
+class VersusSplitBar extends StatelessWidget {
   const VersusSplitBar({super.key, required this.myScore, required this.rivalScore});
 
   final int myScore;
@@ -247,6 +323,8 @@ class VersusSplitBar extends StatefulWidget {
   /// out.
   static const double minShare = .06;
 
+  static double heightOf(BuildContext context) => 7 * context.uiScale;
+
   static double shareOf(int mine, int theirs) {
     final total = mine + theirs;
     if (total <= 0) return .5;
@@ -254,79 +332,43 @@ class VersusSplitBar extends StatefulWidget {
   }
 
   @override
-  State<VersusSplitBar> createState() => _VersusSplitBarState();
-}
-
-class _VersusSplitBarState extends State<VersusSplitBar> with TickerProviderStateMixin {
-  late final AnimationController _move = AnimationController(vsync: this, duration: LBMotion.lingering);
-  late final AnimationController _myFlash = AnimationController(vsync: this, duration: LBMotion.slow, value: 1);
-  late final AnimationController _theirFlash = AnimationController(vsync: this, duration: LBMotion.slow, value: 1);
-  late Animation<double> _share = AlwaysStoppedAnimation(VersusSplitBar.shareOf(widget.myScore, widget.rivalScore));
-
-  /// The two snakes' idle slither.
-  late final AnimationController _slither = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (LBMotion.reduced(context)) {
-      _slither.stop();
-    } else if (!_slither.isAnimating) {
-      _slither.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(VersusSplitBar old) {
-    super.didUpdateWidget(old);
-    final reduced = LBMotion.reduced(context);
-    if (widget.myScore > old.myScore && !reduced) _myFlash.forward(from: 0);
-    if (widget.rivalScore > old.rivalScore && !reduced) _theirFlash.forward(from: 0);
-    final target = VersusSplitBar.shareOf(widget.myScore, widget.rivalScore);
-    final from = _share.value;
-    if ((target - from).abs() < 1e-6) return;
-    if (reduced) {
-      _share = AlwaysStoppedAnimation(target);
-      return;
-    }
-    _share = Tween(begin: from, end: target).animate(CurvedAnimation(parent: _move, curve: Curves.easeInOutCubic));
-    _move.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _move.dispose();
-    _myFlash.dispose();
-    _theirFlash.dispose();
-    _slither.dispose();
-    super.dispose();
-  }
-
-  static double _flash(AnimationController c) => c.value >= 1 ? 0 : 1 - Curves.easeOut.transform(c.value);
-
-  @override
   Widget build(BuildContext context) {
     final p = context.lb;
     return ExcludeSemantics(
-      child: RepaintBoundary(
-        child: SizedBox(
-          height: LBMeter.heightOf(context),
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_move, _myFlash, _theirFlash, _slither]),
-            builder: (context, _) => CustomPaint(
-              painter: LBSnakeMeterPainter.split(
-                palette: p,
-                share: _share.value,
-                wave: _slither.value * 2 * math.pi,
-                leftFlash: _flash(_myFlash),
-                rightFlash: _flash(_theirFlash),
-              ),
-            ),
-          ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: shareOf(myScore, rivalScore)),
+        duration: LBMotion.of(context, LBMotion.lingering),
+        curve: Curves.easeInOutCubic,
+        builder: (context, share, _) => CustomPaint(
+          size: Size(double.infinity, heightOf(context)),
+          painter: _SplitPainter(share, p.lime, p.rival),
         ),
       ),
     );
   }
+}
+
+class _SplitPainter extends CustomPainter {
+  const _SplitPainter(this.share, this.mine, this.theirs);
+
+  final double share;
+  final Color mine;
+  final Color theirs;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final meet = size.width * share;
+    canvas.drawRect(Rect.fromLTRB(0, 0, meet, size.height), Paint()..color = mine);
+    canvas.drawRect(Rect.fromLTRB(meet, 0, size.width, size.height), Paint()..color = theirs);
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(meet, size.height / 2), width: 4, height: size.height),
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SplitPainter old) =>
+      old.share != share || old.mine != mine || old.theirs != theirs;
 }
 
 /// The settled reward under the result (server-decided, fetched).
@@ -543,6 +585,8 @@ class VersusResultCard extends StatelessWidget {
       VersusOutcome.draw => (l10n.lbDraw, p.ink, p.inkDim),
     };
     final scoreCell = 10 * context.uiScale;
+    final short = _shortWindow(context);
+    final gap = short ? cell * .6 : cell;
 
     Widget scoreColumn(String label, int score, Color color) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -583,7 +627,7 @@ class VersusResultCard extends StatelessWidget {
         children: [
           Container(height: 5, color: stripe),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 24, 18, 16),
+            padding: EdgeInsets.fromLTRB(18, short ? 16 : 24, 18, short ? 8 : 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -604,7 +648,7 @@ class VersusResultCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(line2!, textAlign: TextAlign.center, style: LBText.body(p, size: 11.5)),
                 ],
-                SizedBox(height: cell),
+                SizedBox(height: gap),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -613,12 +657,22 @@ class VersusResultCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 18),
                       child: Text(l10n.lbVs, style: LBText.button(p, color: p.inkDim, size: 13)),
                     ),
-                    Expanded(child: Center(child: scoreColumn(l10n.lbRival, rivalScore, LB.rival))),
+                    Expanded(child: Center(child: scoreColumn(l10n.lbRival, rivalScore, p.rival))),
                   ],
                 ),
-                SizedBox(height: cell),
-                if (lengths != null) statRow(l10n.lbLength, lengths!),
-                if (survived != null) statRow(l10n.lbSurvived, survived!),
+                SizedBox(height: gap),
+                if (short && lengths != null && survived != null)
+                  Row(
+                    children: [
+                      Expanded(child: statRow(l10n.lbLength, lengths!)),
+                      const SizedBox(width: 10),
+                      Expanded(child: statRow(l10n.lbSurvived, survived!)),
+                    ],
+                  )
+                else ...[
+                  if (lengths != null) statRow(l10n.lbLength, lengths!),
+                  if (survived != null) statRow(l10n.lbSurvived, survived!),
+                ],
                 const VersusRewardLine(),
                 if (outcome == VersusOutcome.victory) const VersusDoubleCoinsButton(),
                 SizedBox(height: cell * .7),
@@ -659,6 +713,13 @@ class VersusResultCard extends StatelessWidget {
   }
 }
 
+/// A tablet on its side: wide, but too short for the tall result card, which
+/// used to hide the way back to the lobby under the edge.
+bool _shortWindow(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  return size.width > size.height && size.height < 720;
+}
+
 /// The footer under the result card, one per outcome: the loss line under a
 /// win read like the game hadn't noticed who won.
 String versusResultFooter(AppLocalizations l10n, VersusOutcome outcome) => switch (outcome) {
@@ -687,14 +748,14 @@ Future<void> showVersusResultDialog({
           vertical: 24,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: BoxConstraints(maxWidth: _shortWindow(dialogContext) ? 560 : 440),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 card(dialogContext),
-                const SizedBox(height: 18),
+                SizedBox(height: _shortWindow(dialogContext) ? 10 : 18),
                 Text(
                   versusResultFooter(AppLocalizations.of(dialogContext)!, outcome),
                   textAlign: TextAlign.center,

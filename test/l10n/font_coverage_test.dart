@@ -34,6 +34,17 @@ void main() {
     'pl',
     'ar',
     'it',
+    'de',
+    'tr',
+    'nl',
+    'id',
+    'ro',
+    'hu',
+    'uk',
+    'vi',
+    'cs',
+    'uz',
+    'fa',
   ];
 
   /// Codepoints that are never drawn from a text font: whitespace, bidi and
@@ -111,7 +122,7 @@ void main() {
       // alphabetic and keep the game's tracked-out display look.
       for (final locale in SupportedLocales.locales) {
         final spacing = GameTypography.letterSpacingFor(locale, 2);
-        if (locale.languageCode == 'hi' || locale.languageCode == 'ar') {
+        if (const {'hi', 'ar', 'fa'}.contains(locale.languageCode)) {
           expect(spacing, 0,
               reason: '${locale.languageCode} must not get letter spacing');
         } else {
@@ -149,6 +160,7 @@ void main() {
       }
 
       expect(await spacingFor(const Locale('ar')), 0);
+      expect(await spacingFor(const Locale('fa')), 0);
       expect(await spacingFor(const Locale('hi')), 0);
       expect(await spacingFor(const Locale('ru')), 2);
       expect(await spacingFor(const Locale('en')), 2);

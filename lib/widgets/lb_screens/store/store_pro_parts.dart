@@ -12,6 +12,7 @@ import 'package:snake_classic/services/purchases/pro_sale.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The Pro pitch pieces shared by the store's PRO tab and the premium
 /// benefits screen (screen 14), so both say the same thing the same way.
@@ -295,7 +296,7 @@ class StorePlanBlock extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    label.toUpperCase(),
+                    label.upper,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LBText.label(p, color: fg.withValues(alpha: .75))
@@ -407,7 +408,7 @@ class StoreGoProButton extends StatelessWidget {
       );
     } else if (trialLabel != null) {
       child = Text(
-        trialLabel!.toUpperCase(),
+        trialLabel!.upper,
         textAlign: TextAlign.center,
         maxLines: 2,
         style: LBText.button(p, color: fg, size: 16),

@@ -34,10 +34,10 @@ void main() {
       expect(grace.onFatalMove(), isTrue);
     });
 
-    test('hold is about a tick, bounded', () {
-      expect(LateTurnGrace.holdMs(150), 150);
-      expect(LateTurnGrace.holdMs(50), 80);
-      expect(LateTurnGrace.holdMs(400), 160);
+    test('hold is half a tick, bounded', () {
+      expect(LateTurnGrace.holdMs(150), 75);
+      expect(LateTurnGrace.holdMs(50), 60);
+      expect(LateTurnGrace.holdMs(400), 90);
     });
   });
 

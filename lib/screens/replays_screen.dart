@@ -11,6 +11,7 @@ import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Replays on the Living Board. Replays are phone-only: they live in the
 /// Drift `replays` table and never leave the device.
@@ -286,7 +287,7 @@ class _ReplayCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        outcome.toUpperCase(),
+                        outcome.upper,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         // Red is the icon's job; the words stay calm.

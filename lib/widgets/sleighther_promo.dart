@@ -11,6 +11,7 @@ import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Device-local flag: the Sleighther invitation has been shown. Once per
 /// install, never synced (it's a nudge, not an entitlement).
@@ -136,7 +137,7 @@ class _SleightherPromoBody extends StatelessWidget {
           alignment: Alignment.center,
           onTap: () => Navigator.of(context).pop(false),
           child: Text(
-            l10n.dfNotNow.toUpperCase(),
+            l10n.dfNotNow.upper,
             style: LBText.button(p, color: p.inkMuted),
           ),
         ),

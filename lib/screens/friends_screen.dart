@@ -10,6 +10,7 @@ import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Friends on the Living Board: search, the friends list, requests in and
 /// out, and the per-friend actions (challenge, profile, remove, block).
@@ -394,7 +395,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               ],
             ),
           ),
-          LBChip(label: l10n.frPending.toUpperCase(), kind: LBChipKind.gold),
+          LBChip(label: l10n.frPending.upper, kind: LBChipKind.gold),
           // Withdraw the request — the sender's counterpart to the
           // recipient's reject button.
           LBIconBlock(
@@ -418,11 +419,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     final hasReceivedRequest = notifier.hasReceivedRequestFrom(user.uid);
 
     if (isFriend) {
-      return LBChip(label: l10n.frAlreadyFriends.toUpperCase());
+      return LBChip(label: l10n.frAlreadyFriends.upper);
     }
 
     if (hasSentRequest) {
-      return LBChip(label: l10n.frPending.toUpperCase(), kind: LBChipKind.gold);
+      return LBChip(label: l10n.frPending.upper, kind: LBChipKind.gold);
     }
 
     if (hasReceivedRequest) {
@@ -656,7 +657,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               height: 46,
               alignment: Alignment.center,
               onTap: () => Navigator.of(sheetContext).pop(),
-              child: Text(l10n.commonClose.toUpperCase(), style: LBText.button(p, color: p.inkMuted, size: 12)),
+              child: Text(l10n.commonClose.upper, style: LBText.button(p, color: p.inkMuted, size: 12)),
             ),
           ],
         ),
@@ -695,7 +696,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               height: 46,
               alignment: Alignment.center,
               onTap: () => Navigator.of(sheetContext).pop(),
-              child: Text(l10n.commonClose.toUpperCase(), style: LBText.button(p, color: p.inkMuted, size: 12)),
+              child: Text(l10n.commonClose.upper, style: LBText.button(p, color: p.inkMuted, size: 12)),
             ),
           ],
         ),
@@ -776,7 +777,7 @@ class _UserRow extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          status.toUpperCase(),
+                          status.upper,
                           style: LBText.label(p, color: here ? p.lime : p.inkDim).copyWith(fontSize: 8.5),
                         ),
                       ],
@@ -841,7 +842,7 @@ class _SmallAction extends StatelessWidget {
           children: [
             LBPixelIcon(icon, cell: 2, color: p.lime),
             const SizedBox(width: 7),
-            Text(label.toUpperCase(), style: LBText.button(p, size: 10.5)),
+            Text(label.upper, style: LBText.button(p, size: 10.5)),
           ],
         ),
       ),

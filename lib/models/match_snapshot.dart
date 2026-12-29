@@ -74,6 +74,15 @@ class MatchPlayerState {
   /// Head first, grid coordinates.
   final List<Position> body;
 
+  /// The newest scheduled turn the server has used up for this snake (see
+  /// LocalSnakePredictor). Null from a server that does not take scheduled
+  /// turns.
+  final int? turnSeq;
+
+  /// Held at a fatal move this tick by the late-turn grace: it did not move,
+  /// and cannot be held again next tick.
+  final bool held;
+
   const MatchPlayerState({
     required this.playerIndex,
     required this.userId,
@@ -84,6 +93,8 @@ class MatchPlayerState {
     required this.score,
     required this.deathReason,
     required this.body,
+    this.turnSeq,
+    this.held = false,
   });
 
   factory MatchPlayerState.fromJson(Map<String, dynamic> json) {
@@ -96,6 +107,8 @@ class MatchPlayerState {
       direction: _parseDirection(json['direction']),
       score: (json['score'] as num?)?.toInt() ?? 0,
       deathReason: json['death_reason']?.toString(),
+      turnSeq: (json['turn_seq'] as num?)?.toInt(),
+      held: json['held'] as bool? ?? false,
       body: (json['body'] as List? ?? [])
           .map(_parseCell)
           .whereType<Position>()

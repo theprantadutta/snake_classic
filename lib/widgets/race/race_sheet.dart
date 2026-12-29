@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
@@ -15,7 +16,7 @@ Future<bool> showRaceSheet(
   final l10n = AppLocalizations.of(context)!;
   final go = await showLBSheet<bool>(
     context: context,
-    title: l10n.raceTitle.toUpperCase(),
+    title: l10n.raceTitle.upper,
     subtitle: l10n.raceLine,
     builder: (_) => RaceSheet(boardWidth: boardWidth, boardHeight: boardHeight),
   );
@@ -96,7 +97,7 @@ class _RaceSheetState extends State<RaceSheet> {
         children: [
           const SizedBox(height: 14),
           LBSectionLabel(
-            l10n.raceCourse.toUpperCase(),
+            l10n.raceCourse.upper,
             trailing: '${widget.boardWidth}×${widget.boardHeight}',
           ),
           Row(
@@ -120,7 +121,7 @@ class _RaceSheetState extends State<RaceSheet> {
             ],
           ),
           const SizedBox(height: 14),
-          LBSectionLabel(l10n.raceRival.toUpperCase()),
+          LBSectionLabel(l10n.raceRival.upper),
           Row(
             children: [
               for (final last in const [false, true])
@@ -169,7 +170,7 @@ class _RaceSheetState extends State<RaceSheet> {
             alignment: Alignment.center,
             onTap: () => Navigator.of(context).pop(true),
             child: Text(
-              l10n.raceStart.toUpperCase(),
+              l10n.raceStart.upper,
               style: LBText.button(p, color: p.onLime, size: 16)
                   .copyWith(letterSpacing: 2),
             ),

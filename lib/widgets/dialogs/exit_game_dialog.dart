@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The exit-confirmation dialog UI. Pure presentation: resolves with `true`
 /// when the player confirms Exit, `false` on Cancel, and `null` if the route
@@ -51,7 +52,7 @@ Future<bool?> _showRunConfirmDialog(
                 Semantics(
                   header: true,
                   child: Text(
-                    title.toUpperCase(),
+                    title.upper,
                     style: LBText.button(p, color: p.head, size: 15).copyWith(letterSpacing: 2.2),
                   ),
                 ),
@@ -79,7 +80,7 @@ Future<bool?> _showRunConfirmDialog(
                         alignment: Alignment.center,
                         onTap: () => Navigator.of(dialogContext).pop(true),
                         child: Text(
-                          confirm.toUpperCase(),
+                          confirm.upper,
                           style: LBText.button(p, color: LB.bonk, size: 13).copyWith(letterSpacing: 2),
                         ),
                       ),

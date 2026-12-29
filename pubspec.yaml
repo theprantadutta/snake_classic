@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: 'none'
 
-version: 9.5.2+106
+version: 9.5.4+108
 
 environment:
   # Tracks the Dart SDK this project is developed/built with (Flutter
@@ -152,6 +152,7 @@ dependencies:
   # float back up on its own.
   sentry_flutter: ^9.30.0
   device_info_plus: ^13.3.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

@@ -11,6 +11,7 @@ import 'package:snake_classic/services/app_data_cache.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Statistics on the Living Board: the same numbers as before, in blocks and
 /// cells. Everything comes from Drift via [AppDataCache]; pull down to
@@ -297,7 +298,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   const LBPixelIcon(LBIcon.trophy, cell: 3.4, color: LB.gold),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(pct.toUpperCase(), style: LBText.button(p, color: LB.gold, size: 12.5)),
+                    child: Text(pct.upper, style: LBText.button(p, color: LB.gold, size: 12.5)),
                   ),
                   LBPixelIcon(LBIcon.next, cell: 2, color: LB.gold.withValues(alpha: .8)),
                 ],
@@ -460,7 +461,7 @@ class _BreakdownBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: LBText.label(p)),
+          Text(title.upper, maxLines: 1, overflow: TextOverflow.ellipsis, style: LBText.label(p)),
           const SizedBox(height: 6),
           Text(
             favorite,

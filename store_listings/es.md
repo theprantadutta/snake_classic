@@ -1,13 +1,13 @@
 # Spanish (es-419, also used for es-ES)
 
-> Translation of `en.md` (2026-09-30). Title mirrors the App Store es-MX name exactly.
+> Translation of `en.md` (2026-09-30). Title no longer mirrors the App Store es-MX name (keyword update 2026-12-29).
 > Mode / power-up / theme names match `lib/l10n/app_es.arb`.
 
 ## title (≤30)
-Vibora Snake Classic
+Snake Classic: La Viborita
 
 ## short (≤80)
-Juego de la serpiente offline: 8 modos, duelos 1v1 online, potenciadores, skins.
+Juego de la serpiente clásico, sin internet: 8 modos, duelos 1v1 online y skins.
 
 ## full (≤4000)
 Snake Classic es el juego de la serpiente retro con el que creciste, reconstruido como un juego arcade moderno. Gira, come, crece y no choques con tu propia cola. La siguiente partida siempre está a un deslizamiento de distancia. Juega sin conexión en cualquier lugar o lánzate a partidas 1v1 online.
@@ -53,7 +53,7 @@ JUEGA A TU MANERA
 • Juega como invitado o inicia sesión con Google para respaldar tu progreso y sincronizarlo entre dispositivos
 • Vuelve a ver tus mejores partidas con repeticiones cuadro por cuadro
 • Agrega amigos y mira quién está en línea
-• Disponible en 9 idiomas
+• Disponible en 20 idiomas
 
 HAZTE PRO
 Una suscripción opcional mensual o anual: sin anuncios, todos los temas, skins y estelas premium, la línea premium del Pase de Batalla, monedas dobles, una reaparición gratis en cada partida y entradas a torneos en cada ciclo de facturación.

@@ -1,0 +1,84 @@
+[
+ {
+  "src": "../../../ios_screenshots/01-home.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/01-home.png",
+  "head": [
+   "ЇЖ. РОСТИ."
+  ],
+  "sub": "Класична змійка. Один дотик — і граєш.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/02-gameplay-combo.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/02-combo.png",
+  "head": [
+   "ЗБИРАЙ КОМБО"
+  ],
+  "sub": "Укус за укусом. Запалюй. Жуй далі.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/03-controls.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/03-controls.png",
+  "head": [
+   "4 СПОСОБИ",
+   "КЕРУВАТИ"
+  ],
+  "sub": "Свайп, D-pad, поворот або джойстик.",
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/04-gameplay-space.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/04-themes.png",
+  "head": [
+   "11 ТЕМ"
+  ],
+  "sub": "Від космосу до морських глибин.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/05-gameplay-ocean-powerup.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/05-power-ups.png",
+  "head": [
+   "ПІДСИЛЕННЯ"
+  ],
+  "sub": "Сповільнення, подвійні очки та інше.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/06-versus-live.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/06-versus.png",
+  "head": [
+   "ДУЕЛІ 1V1"
+  ],
+  "sub": "Живий суперник. Одне яблуко на двох.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/07-game-over.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/07-uncoiled.png",
+  "head": [
+   "ЗАБІГ НА ДОЛОНІ"
+  ],
+  "sub": "Кожне з’їдене яблуко — на графіку.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ },
+ {
+  "src": "../../../ios_screenshots/08-store-skins.png",
+  "out": "../../../app_store_screenshots/iphone-6.5/uk/08-skins.png",
+  "head": [
+   "БІЛЬШЕ СТИЛЮ"
+  ],
+  "sub": "Відкривай скіни, сліди й теми.",
+  "ios_status_bar": false,
+  "lang": "uk"
+ }
+]

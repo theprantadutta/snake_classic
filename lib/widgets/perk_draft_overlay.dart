@@ -3,6 +3,7 @@ import 'package:snake_classic/game/perks/perk_draft.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/tap_arm_guard.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Level-up perk draft: the run is paused and the player picks one of
 /// three perks (rendered while [GameCubitState.perkChoices] is non-empty).
@@ -54,7 +55,7 @@ class PerkDraftOverlay extends StatelessWidget {
                     children: [
                       Center(
                         child: Text(
-                          l10n.perkLevelReached(level).toUpperCase(),
+                          l10n.perkLevelReached(level).upper,
                           style: LBText.label(p, color: LB.gold)
                               .copyWith(letterSpacing: 2.4),
                         ),
@@ -116,7 +117,7 @@ class _PerkCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name.toUpperCase(),
+                    name.upper,
                     style: LBText.button(p, color: perk.powerUp.color, size: 14)
                         .copyWith(letterSpacing: 1.8),
                   ),

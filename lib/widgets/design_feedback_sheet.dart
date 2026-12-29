@@ -8,6 +8,7 @@ import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Ask "How's the game feeling?" if this install is due the question
 /// (DesignFeedbackPolicy), and record the answer. Returns whether the sheet
@@ -162,7 +163,7 @@ class _DesignFeedbackSheetState extends State<DesignFeedbackSheet> {
             alignment: Alignment.center,
             onTap: () => Navigator.of(context).pop(),
             child: Text(
-              l10n.dfNotNow.toUpperCase(),
+              l10n.dfNotNow.upper,
               style: LBText.button(p, color: p.inkMuted, size: 12),
             ),
           ),

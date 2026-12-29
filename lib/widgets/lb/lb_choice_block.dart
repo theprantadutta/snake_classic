@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:snake_classic/widgets/lb/lb_fit.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
+import 'package:snake_classic/widgets/lb/lb_fit.dart';
 import 'package:snake_classic/widgets/lb/lb_grid_background.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// A selectable block: uppercase title + one-liner. Selected = lime fill.
 class LBChoiceBlock extends StatelessWidget {
@@ -44,17 +45,16 @@ class LBChoiceBlock extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
                 child: Text(
-                  title.toUpperCase(),
+                  title.upper,
                   maxLines: 1,
                   style: LBText.button(p, color: fg, size: 13).copyWith(letterSpacing: 1.8),
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              LBFitText(
                 line,
                 maxLines: 2,
                 textAlign: centered ? TextAlign.center : TextAlign.start,
-                overflow: TextOverflow.ellipsis,
                 style: LBText.body(p, color: fg.withValues(alpha: selected ? .75 : .6), size: 10.5)
                     .copyWith(height: 1.25),
               ),

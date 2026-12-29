@@ -3,6 +3,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Day 7 of the daily bonus lent [theme] for 24 hours: tell the player and
 /// let them choose. Resolves `true` for TRY IT, `false` for LATER, `null`
@@ -38,7 +39,7 @@ Future<bool?> showThemeUnlockedDialog(BuildContext context, GameTheme theme) {
                 Semantics(
                   header: true,
                   child: Text(
-                    l10n.tuTitle.toUpperCase(),
+                    l10n.tuTitle.upper,
                     style: LBText.button(p, color: LB.gold, size: 15)
                         .copyWith(letterSpacing: 2.2),
                   ),
@@ -77,7 +78,7 @@ Future<bool?> showThemeUnlockedDialog(BuildContext context, GameTheme theme) {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            l10n.tuTry.toUpperCase(),
+                            l10n.tuTry.upper,
                             maxLines: 1,
                             style: LBText.button(p, color: p.onLime, size: 13)
                                 .copyWith(letterSpacing: 2),
@@ -138,7 +139,7 @@ class _ThemeSwatch extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              name.toUpperCase(),
+              name.upper,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: LBText.button(p, color: theme.accentColor, size: 14)

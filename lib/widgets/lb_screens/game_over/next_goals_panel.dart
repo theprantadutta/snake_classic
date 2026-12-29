@@ -97,7 +97,8 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
           ),
           subtitle: next.localizedDescription(l10n),
           progress: next.progressPercentage,
-          trailing: '+${next.coinReward}¢',
+          // U+200E keeps the plus in front in Arabic and Persian.
+          trailing: '\u200E+${next.coinReward}¢',
           onTap: () => _open('daily'),
         ),
       );
@@ -113,7 +114,8 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
         _GoalRow(
           icon: LBIcon.star,
           title: l10n.goNextSeasonTier('${bp.currentTier}'),
-          subtitle: '${bp.currentXP} / ${bp.xpForNextTier} XP',
+          // The mark keeps "562 / 700 XP" in order in Arabic and Persian.
+          subtitle: '\u200E${bp.currentXP} / ${bp.xpForNextTier} XP',
           progress: bp.tierProgress,
           trailing: gained > 0 ? l10n.goNextSeasonXp('$gained') : null,
           onTap: () => _open('season'),
@@ -137,7 +139,17 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       }
       if (line != null) {
         goals.add('tomorrow');
-        rows.add(_GoalRow(icon: LBIcon.gift, title: line, gold: true));
+        // The coins go to the end of the row like the other goals: on one
+        // line the ready bonus was cut on most phones, English included.
+        final cut = line.lastIndexOf(' · ');
+        rows.add(
+          _GoalRow(
+            icon: LBIcon.gift,
+            title: cut < 0 ? line : line.substring(0, cut),
+            trailing: cut < 0 ? null : line.substring(cut + 3),
+            gold: true,
+          ),
+        );
       }
     }
 
@@ -219,7 +231,7 @@ class _GoalRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: subtitle == null && progress == null ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.label(p, color: fg).copyWith(fontSize: 11),
                 ),

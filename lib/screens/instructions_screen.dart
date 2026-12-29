@@ -5,6 +5,7 @@ import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/models/power_up.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// How to Play, on the Living Board.
 ///
@@ -192,7 +193,7 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: Text(label.toUpperCase(), style: LBText.label(context.lb, color: context.lb.lime)),
+        child: Text(label.upper, style: LBText.label(context.lb, color: context.lb.lime)),
       );
 }
 

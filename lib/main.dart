@@ -61,6 +61,8 @@ import 'package:snake_classic/utils/typography.dart';
 // import 'package:snake_classic/utils/performance_monitor.dart'; // temporarily disabled
 
 import 'firebase_options.dart';
+import 'package:snake_classic/utils/upper_case.dart';
+import 'package:snake_classic/utils/formatting.dart';
 
 /// Whether critical init succeeded. If false, show the recovery screen.
 bool _initSucceeded = false;
@@ -349,6 +351,7 @@ Future<void> _startApp() async {
 /// it — the frozen-splash case exactly.
 Future<void> _bootstrap() async {
   AppLogger.lifecycle('Snake Classic starting up...');
+  AppFormats.useLatinDigits();
 
   {
     // Steps that don't need each other run together. Everything after this
@@ -892,6 +895,8 @@ class _AppTextScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Every text below upper-cases by this language (Turkish i -> İ).
+    UpperCaseLanguage.code = Localizations.localeOf(context).languageCode;
     final mediaQuery = MediaQuery.of(context);
     final baseScale = context.responsive<double>(
       phone: 1.0,

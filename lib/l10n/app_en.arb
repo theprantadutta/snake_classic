@@ -385,9 +385,13 @@
   "storeAllThemesBundle": "All Themes Bundle",
   "storeAllThemesBundleSubtitle": "All 6 premium themes · save 33%",
   "storeRemoveAdsTitle": "Remove Ads",
-  "@storeRemoveAdsTitle": {"description": "One-time purchase that turns off banners and pop-up ads. Also the purchase dialog title."},
+  "@storeRemoveAdsTitle": {
+    "description": "One-time purchase that turns off banners and pop-up ads. Also the purchase dialog title."
+  },
   "storeRemoveAdsSubtitle": "One-time · no banners or pop-up ads. Bonus ads stay optional.",
-  "@storeRemoveAdsSubtitle": {"description": "Under Remove Ads. 'Bonus ads' = the optional watch-to-earn reward ads, which still exist."},
+  "@storeRemoveAdsSubtitle": {
+    "description": "Under Remove Ads. 'Bonus ads' = the optional watch-to-earn reward ads, which still exist."
+  },
   "storeRemoveAdsOwned": "ADS REMOVED",
   "storePillVerifying": "VERIFYING",
   "storePillOwned": "OWNED",
@@ -446,7 +450,9 @@
   "@promoSleightherBody": {
     "description": "One-time invitation sheet for the limited Sleighther winter theme. Keep the name Sleighther as is. date = month + day of its last day.",
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "storeThemeFreeUntil": "Free for everyone until {date}",
@@ -1714,7 +1720,9 @@
   "auTitle": "Sign up to make purchases",
   "auBody": "Guest accounts can play and save progress locally, but cannot buy items or subscribe. Link an account to unlock purchases — your existing coins, cosmetics, and high scores stay attached.",
   "auSignInTitle": "Save your progress",
-  "@auSignInTitle": {"description": "Title of the sign-in sheet opened from Settings / Profile (no purchase involved)."},
+  "@auSignInTitle": {
+    "description": "Title of the sign-in sheet opened from Settings / Profile (no purchase involved)."
+  },
   "auSignInBody": "Link an account to keep your coins, cosmetics and high scores safe and play on any device. Nothing you have now is lost.",
   "auApple": "Continue with Apple",
   "auAppleSub": "Sign in with your Apple ID. Your email can stay private.",
@@ -4326,13 +4334,21 @@
     "description": "Menu item subline"
   },
   "lbMenuFriendsSub": "Add rivals, see who's on",
-  "@lbMenuFriendsSub": {"description": "Home menu tile hint under Friends"},
+  "@lbMenuFriendsSub": {
+    "description": "Home menu tile hint under Friends"
+  },
   "lbMenuTrophiesSub": "Milestones to unlock",
   "lbLoadFailedTitle": "Couldn't load",
-  "@lbLoadFailedTitle": {"description": "Empty state when a list could not be fetched (offline / server unreachable). Not 'nothing here'."},
+  "@lbLoadFailedTitle": {
+    "description": "Empty state when a list could not be fetched (offline / server unreachable). Not 'nothing here'."
+  },
   "lbLoadFailedLine": "Check your connection, then try again. Your progress is safe on this phone.",
-  "@lbLoadFailedLine": {"description": "Line under lbLoadFailedTitle; a TRY AGAIN button follows."},
-  "@lbMenuTrophiesSub": {"description": "Home menu tile hint under Trophies"},
+  "@lbLoadFailedLine": {
+    "description": "Line under lbLoadFailedTitle; a TRY AGAIN button follows."
+  },
+  "@lbMenuTrophiesSub": {
+    "description": "Home menu tile hint under Trophies"
+  },
   "lbSetupLoadoutNone": "TAP ONE TO ARM",
   "@lbSetupLoadoutNone": {
     "description": "Aside next to the loadout label when nothing is armed; one power-up can be armed per run"
@@ -4553,39 +4569,81 @@
   "@lbPerYearPerMonth": {
     "description": "Store / Pro screen: line under the yearly plan price, with the yearly price spread over 12 months (store-formatted, e.g. $4.17)",
     "placeholders": {
-      "perMonth": {"type": "String"}
+      "perMonth": {
+        "type": "String"
+      }
     }
   },
   "storeSaleTitle": "PRO SALE: {percent}% OFF",
-  "@storeSaleTitle": {"description": "Strip over the Pro plans while a sale runs", "placeholders": {"percent": {"type": "int"}}},
+  "@storeSaleTitle": {
+    "description": "Strip over the Pro plans while a sale runs",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "storeSaleEnds": "Ends {date}. Your plan renews at the sale price.",
-  "@storeSaleEnds": {"description": "Under storeSaleTitle: when the sale ends (date is e.g. 'Jan 3, 9:00 PM', local time) and that renewals keep the sale price", "placeholders": {"date": {"type": "String"}}},
+  "@storeSaleEnds": {
+    "description": "Under storeSaleTitle: when the sale ends (date is e.g. 'Jan 3, 9:00 PM', local time) and that renewals keep the sale price",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "storeSaleChip": "{percent}% OFF",
-  "@storeSaleChip": {"description": "Small badge on each Pro plan during a sale; keep it very short", "placeholders": {"percent": {"type": "int"}}},
+  "@storeSaleChip": {
+    "description": "Small badge on each Pro plan during a sale; keep it very short",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "lbHomeStoreSale": "Pro is {percent}% off",
-  "@lbHomeStoreSale": {"description": "Subtitle of Home's Store tile during a Pro sale; about 22 characters", "placeholders": {"percent": {"type": "int"}}},
+  "@lbHomeStoreSale": {
+    "description": "Subtitle of Home's Store tile during a Pro sale; about 22 characters",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "storeSavePercent": "SAVE {percent}%",
   "@storeSavePercent": {
     "description": "Badge on the yearly plan: how much cheaper it is than 12 monthly payments, rounded down",
     "placeholders": {
-      "percent": {"type": "int"}
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "storePlanTermsTrial": "{days} days free, then {price}{period}. Cancel before the trial ends and you won't be charged.",
   "@storePlanTermsTrial": {
     "description": "Under the Start free trial button. period is storePerMonth / storePerYear (e.g. /year)",
     "placeholders": {
-      "days": {"type": "int"},
-      "price": {"type": "String"},
-      "period": {"type": "String"}
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
     }
   },
   "storePlanTermsRenew": "{price}{period}, renews automatically. Cancel anytime.",
   "@storePlanTermsRenew": {
     "description": "Under the GO PRO button. period is storePerMonth / storePerYear (e.g. /year)",
     "placeholders": {
-      "price": {"type": "String"},
-      "period": {"type": "String"}
+      "price": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
     }
   },
   "lbProAlsoIncluded": "ALSO INCLUDED",
@@ -4800,115 +4858,361 @@
     "description": "Button: keep the current theme; the lent one stays available for 24 hours"
   },
   "storeProOneTime": "Rather pay once? Remove Ads is a one-time purchase.",
-  "@storeProOneTime": {"description": "Pro tab FAQ line under the plans when the Remove Ads one-time purchase is on sale."},
+  "@storeProOneTime": {
+    "description": "Pro tab FAQ line under the plans when the Remove Ads one-time purchase is on sale."
+  },
   "storeProDownloads": "50,000+ downloads. Thank you!",
-  "@storeProDownloads": {"description": "Pro card on Android, under the Pro name: the game passed 50,000 downloads on Google Play"},
+  "@storeProDownloads": {
+    "description": "Pro card on Android, under the Pro name: the game passed 50,000 downloads on Google Play"
+  },
   "storeProRating": "{rating} ★ on Google Play",
-  "@storeProRating": {"description": "Pro tab social proof: the app's Google Play rating, e.g. \"4.6 ★ on Google Play\". Shown only when the rating is 4.3 or more.", "placeholders": {"rating": {"type": "String", "example": "4.6"}}},
+  "@storeProRating": {
+    "description": "Pro tab social proof: the app's Google Play rating, e.g. \"4.6 ★ on Google Play\". Shown only when the rating is 4.3 or more.",
+    "placeholders": {
+      "rating": {
+        "type": "String",
+        "example": "4.6"
+      }
+    }
+  },
   "lbPopShorter": "{count} SHORTER",
-  "@lbPopShorter": {"description": "Small badge on the board after a diet berry: the snake lost this many segments", "placeholders": {"count": {"type": "int"}}},
+  "@lbPopShorter": {
+    "description": "Small badge on the board after a diet berry: the snake lost this many segments",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hintBonus": "Gold food: 25 points",
-  "@hintBonus": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintBonus": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintSpecial": "Star: 50 points",
-  "@hintSpecial": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintSpecial": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintGolden": "Golden apple: 100 points!",
-  "@hintGolden": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintGolden": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintBerry": "Blue berry: you are 3 shorter",
-  "@hintBerry": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintBerry": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintSpeed": "Speed: faster, and double points",
-  "@hintSpeed": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintSpeed": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintShield": "Shield: pass through walls and yourself",
-  "@hintShield": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintShield": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintScore": "Double points for every bite",
-  "@hintScore": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintScore": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintSlow": "Slow-mo: time to steer",
-  "@hintSlow": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintSlow": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintMagnet": "Magnet: nearby food comes to you",
-  "@hintMagnet": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintMagnet": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "hintRewind": "Rewind: your next crash is undone",
-  "@hintRewind": {"description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"},
+  "@hintRewind": {
+    "description": "Under the board, the first few times this pickup is eaten: what it just did (keep it short)"
+  },
   "lbLevelGift": "LV {level} · BONUS POWER-UP",
-  "@lbLevelGift": {"description": "Under the board: level up, and a free power-up just appeared on the board", "placeholders": {"level": {"type": "String"}}},
+  "@lbLevelGift": {
+    "description": "Under the board: level up, and a free power-up just appeared on the board",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "lbPowerSpeedDouble": "SPEED · 2× · {secs}s",
-  "@lbPowerSpeedDouble": {"description": "Speed Boost chip while it also pays double points", "placeholders": {"secs": {"type": "String"}}},
+  "@lbPowerSpeedDouble": {
+    "description": "Speed Boost chip while it also pays double points",
+    "placeholders": {
+      "secs": {
+        "type": "String"
+      }
+    }
+  },
   "goTryMode": "TRY {mode}",
-  "@goTryMode": {"description": "Game over: suggestion to try another game mode (mode name is upper-cased)", "placeholders": {"mode": {"type": "String"}}},
+  "@goTryMode": {
+    "description": "Game over: suggestion to try another game mode (mode name is upper-cased)",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "pfTitle": "Tell us what's wrong",
-  "@pfTitle": {"description": "Title of the feedback form, its Settings row and its link on the pause screen"},
+  "@pfTitle": {
+    "description": "Title of the feedback form, its Settings row and its link on the pause screen"
+  },
   "pfRowSubtitle": "It goes straight to the developer",
-  "@pfRowSubtitle": {"description": "Settings row under the feedback title"},
+  "@pfRowSubtitle": {
+    "description": "Settings row under the feedback title"
+  },
   "pfControls": "Controls",
-  "@pfControls": {"description": "Feedback topic: how the game is steered"},
+  "@pfControls": {
+    "description": "Feedback topic: how the game is steered"
+  },
   "pfAds": "Ads",
-  "@pfAds": {"description": "Feedback topic: advertising"},
+  "@pfAds": {
+    "description": "Feedback topic: advertising"
+  },
   "pfPerformance": "Slow or glitchy",
-  "@pfPerformance": {"description": "Feedback topic: the game stutters or misbehaves"},
+  "@pfPerformance": {
+    "description": "Feedback topic: the game stutters or misbehaves"
+  },
   "pfOther": "Something else",
-  "@pfOther": {"description": "Feedback topic: anything else"},
+  "@pfOther": {
+    "description": "Feedback topic: anything else"
+  },
   "pfMessage": "What happened?",
-  "@pfMessage": {"description": "Label of the message field when a message is needed"},
+  "@pfMessage": {
+    "description": "Label of the message field when a message is needed"
+  },
   "pfMessageOptional": "What happened? (optional)",
-  "@pfMessageOptional": {"description": "Label of the message field when it can be left empty"},
+  "@pfMessageOptional": {
+    "description": "Label of the message field when it can be left empty"
+  },
   "pfSentWith": "Sent with your game version, phone model and control settings.",
-  "@pfSentWith": {"description": "Tells the player what is sent along with the message"},
+  "@pfSentWith": {
+    "description": "Tells the player what is sent along with the message"
+  },
   "pfFailed": "Couldn't save that. Please try again.",
-  "@pfFailed": {"description": "The message could not be saved"},
+  "@pfFailed": {
+    "description": "The message could not be saved"
+  },
   "ccQuestion": "How do the controls feel?",
-  "@ccQuestion": {"description": "Asked once on game over after an early game"},
+  "@ccQuestion": {
+    "description": "Asked once on game over after an early game"
+  },
   "ccGood": "Good",
-  "@ccGood": {"description": "Answer: the controls feel good"},
+  "@ccGood": {
+    "description": "Answer: the controls feel good"
+  },
   "ccNotGreat": "Not great",
-  "@ccNotGreat": {"description": "Answer: the controls do not feel good"},
+  "@ccNotGreat": {
+    "description": "Answer: the controls do not feel good"
+  },
   "ccPickTitle": "Find a better fit",
-  "@ccPickTitle": {"description": "Title of the controls picker opened by \"Not great\""},
+  "@ccPickTitle": {
+    "description": "Title of the controls picker opened by \"Not great\""
+  },
   "ccPickBody": "Tap a control to switch. It's saved right away.",
-  "@ccPickBody": {"description": "Text under that title"},
+  "@ccPickBody": {
+    "description": "Text under that title"
+  },
   "ccPickDone": "Done",
-  "@ccPickDone": {"description": "Button that closes the controls picker"},
+  "@ccPickDone": {
+    "description": "Button that closes the controls picker"
+  },
   "raceTitle": "Race Your Best",
-  "@raceTitle": {"description": "Race mode name: race a see-through replay of your own best run"},
+  "@raceTitle": {
+    "description": "Race mode name: race a see-through replay of your own best run"
+  },
   "raceLine": "Chase a see-through snake of your best run. Same food, no power-ups.",
-  "@raceLine": {"description": "Under the race mode name"},
+  "@raceLine": {
+    "description": "Under the race mode name"
+  },
   "raceSetPace": "SET THE PACE",
-  "@raceSetPace": {"description": "In-game readout of the first race, with no rival yet"},
+  "@raceSetPace": {
+    "description": "In-game readout of the first race, with no rival yet"
+  },
   "raceAhead": "{gap} AHEAD",
-  "@raceAhead": {"description": "In-game: points ahead of the rival", "placeholders": {"gap": {"type": "String"}}},
+  "@raceAhead": {
+    "description": "In-game: points ahead of the rival",
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
   "raceBehind": "{gap} BEHIND",
-  "@raceBehind": {"description": "In-game: points behind the rival", "placeholders": {"gap": {"type": "String"}}},
+  "@raceBehind": {
+    "description": "In-game: points behind the rival",
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
   "raceEven": "NECK AND NECK",
-  "@raceEven": {"description": "In-game: level with the rival"},
+  "@raceEven": {
+    "description": "In-game: level with the rival"
+  },
   "raceAgain": "Race again",
-  "@raceAgain": {"description": "Play the race again button"},
+  "@raceAgain": {
+    "description": "Play the race again button"
+  },
   "raceCourse": "Course",
-  "@raceCourse": {"description": "Heading: which of the three race courses"},
+  "@raceCourse": {
+    "description": "Heading: which of the three race courses"
+  },
   "raceRival": "Race against",
-  "@raceRival": {"description": "Heading: who to race against"},
+  "@raceRival": {
+    "description": "Heading: who to race against"
+  },
   "raceRivalBest": "Your best",
-  "@raceRivalBest": {"description": "Rival choice: your best race"},
+  "@raceRivalBest": {
+    "description": "Rival choice: your best race"
+  },
   "raceRivalLast": "Last race",
-  "@raceRivalLast": {"description": "Rival choice: your most recent race"},
+  "@raceRivalLast": {
+    "description": "Rival choice: your most recent race"
+  },
   "raceNoRun": "no race yet",
-  "@raceNoRun": {"description": "Under a course or rival that has no race yet, very short"},
+  "@raceNoRun": {
+    "description": "Under a course or rival that has no race yet, very short"
+  },
   "raceNewFood": "New food order for this course",
-  "@raceNewFood": {"description": "Link: replace this course's food order"},
+  "@raceNewFood": {
+    "description": "Link: replace this course's food order"
+  },
   "raceNewFoodConfirm": "This erases your best here. Tap again to do it.",
-  "@raceNewFoodConfirm": {"description": "Second tap warning: this erases the best on the course"},
+  "@raceNewFoodConfirm": {
+    "description": "Second tap warning: this erases the best on the course"
+  },
   "raceStart": "Race",
-  "@raceStart": {"description": "Button: start the race"},
+  "@raceStart": {
+    "description": "Button: start the race"
+  },
   "raceTookLead": "YOU TOOK THE LEAD",
-  "@raceTookLead": {"description": "In-race line: passed the rival"},
+  "@raceTookLead": {
+    "description": "In-race line: passed the rival"
+  },
   "raceRivalDone": "YOUR OLD RUN ENDED HERE",
-  "@raceRivalDone": {"description": "In-race line: the old run crashed here, you are still going"},
+  "@raceRivalDone": {
+    "description": "In-race line: the old run crashed here, you are still going"
+  },
   "raceNewBest": "NEW BEST! KEEP GOING",
-  "@raceNewBest": {"description": "In-race line: beat the course best"},
+  "@raceNewBest": {
+    "description": "In-race line: beat the course best"
+  },
   "raceWonBy": "YOU WON BY {n}",
-  "@raceWonBy": {"description": "Result: points ahead at the end", "placeholders": {"n": {"type": "String"}}},
+  "@raceWonBy": {
+    "description": "Result: points ahead at the end",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "raceLostBy": "YOU LOST BY {n}",
-  "@raceLostBy": {"description": "Result: points behind at the end", "placeholders": {"n": {"type": "String"}}},
+  "@raceLostBy": {
+    "description": "Result: points behind at the end",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "raceTied": "A TIE",
-  "@raceTied": {"description": "Result: same score"},
+  "@raceTied": {
+    "description": "Result: same score"
+  },
   "raceStreak": "WIN STREAK: {n}",
-  "@raceStreak": {"description": "Consecutive race wins", "placeholders": {"n": {"type": "String"}}},
+  "@raceStreak": {
+    "description": "Consecutive race wins",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "raceYou": "You",
-  "@raceYou": {"description": "Chart legend: the player's own line"}
+  "@raceYou": {
+    "description": "Chart legend: the player's own line"
+  },
+  "shareAppTitle": "Share Snake Classic",
+  "@shareAppTitle": {
+    "description": "Settings / About row that opens the share sheet"
+  },
+  "shareAppSub": "Send the game to a friend",
+  "@shareAppSub": {
+    "description": "Under that title"
+  },
+  "shareAppText": "I'm playing Snake Classic. Come and beat my score!",
+  "@shareAppText": {
+    "description": "Message sent to a friend; the link is added on the next line"
+  },
+  "shareScoreLabel": "Share my score",
+  "@shareScoreLabel": {
+    "description": "Screen reader label of the share button on game over"
+  },
+  "shareScoreText": "I scored {score} in Snake Classic. Can you beat it?",
+  "@shareScoreText": {
+    "description": "Message sent to a friend; the link is added on the next line",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRoomLabel": "Share the room code",
+  "@shareRoomLabel": {
+    "description": "Screen reader label of the share button in a Versus room"
+  },
+  "shareRoomText": "Play me in Snake Classic! My room code is {code}",
+  "@shareRoomText": {
+    "description": "Message sent to a friend; the link is added on the next line",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "updCheckTitle": "Check for updates",
+  "@updCheckTitle": {
+    "description": "Settings / About row that asks the store for a newer version"
+  },
+  "updCheckVersion": "Version {version}",
+  "@updCheckVersion": {
+    "description": "Under that title before a check",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updCheckChecking": "Checking…",
+  "@updCheckChecking": {
+    "description": "Under that title while asking the store"
+  },
+  "updCheckUpToDate": "You have the newest version",
+  "@updCheckUpToDate": {
+    "description": "Under that title when nothing newer exists"
+  },
+  "updCheckFailed": "Couldn't check. Try again later.",
+  "@updCheckFailed": {
+    "description": "Under that title when the store could not be asked"
+  },
+  "notifBlockedTitle": "Notifications are off",
+  "@notifBlockedTitle": {
+    "description": "Settings row shown when the phone blocks our notifications"
+  },
+  "notifBlockedSub": "Your phone is blocking them. Tap to turn them on.",
+  "@notifBlockedSub": {
+    "description": "Under that title; a tap opens the phone settings"
+  },
+  "updateFailedTitle": "The update didn't finish",
+  "@updateFailedTitle": {
+    "description": "Android dialog after an update that did not go in"
+  },
+  "updateFailedBody": "Your progress is safe and you can keep playing. Try again, or update from Google Play.",
+  "@updateFailedBody": {
+    "description": "Under that title. Buttons: Try again, Open Google Play, Later"
+  },
+  "updateOpenPlay": "Open Google Play",
+  "@updateOpenPlay": {
+    "description": "Button that opens the game page in the Google Play app"
+  }
 }

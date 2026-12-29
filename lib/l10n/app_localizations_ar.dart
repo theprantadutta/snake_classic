@@ -74,12 +74,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count عملة',
-      many: '+$count عملة',
-      few: '+$count عملات',
+      other: '‎+$count عملة',
+      many: '‎+$count عملة',
+      few: '‎+$count عملات',
       two: '+عملتان',
       one: '+عملة واحدة',
-      zero: '+$count عملة',
+      zero: '‎+$count عملة',
     );
     return '$_temp0';
   }
@@ -737,12 +737,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String goCoinsDoubled(Object count) {
-    return '🎉 تضاعفت العملات — +$count عملة إضافية!';
+    return '🎉 تضاعفت العملات — ‎+$count عملة إضافية!';
   }
 
   @override
   String goAdBonusCoins(Object count) {
-    return '🎉 +$count عملة إضافية للمشاهدة!';
+    return '🎉 ‎+$count عملة إضافية للمشاهدة!';
   }
 
   @override
@@ -761,7 +761,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String goAdNoticeRewarded(Object count) {
-    return 'إعلان قصير قبل لعبتك التالية · +$count عملة';
+    return 'إعلان قصير قبل لعبتك التالية · ‎+$count عملة';
   }
 
   @override
@@ -1172,7 +1172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dbItemSpeedBoost => 'تعزيز سرعة';
 
   @override
-  String get dbItemXpBoost => 'خبرة الموسم ×2 · 24 س';
+  String get dbItemXpBoost => 'خبرة الموسم ‎×2 · 24 س';
 
   @override
   String get dbItemThemeDay => 'سمة مميزة · يوم واحد';
@@ -1219,7 +1219,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bpXpBoostActive(int hours) {
-    return 'خبرة ×2 · بقي $hours س';
+    return 'خبرة ‎×2 · بقي $hours س';
   }
 
   @override
@@ -2288,7 +2288,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String acXpReward(Object xp) {
-    return '+$xp خبرة';
+    return '‎+$xp خبرة';
   }
 
   @override
@@ -2387,7 +2387,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bpLoading => 'جارٍ تحميل تذكرة المعركة...';
 
   @override
-  String get bpXpEarned => '+50 خبرة لتذكرة المعركة!';
+  String get bpXpEarned => '‎+50 خبرة لتذكرة المعركة!';
 
   @override
   String bpHoursLeft(Object hours) {
@@ -2510,13 +2510,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pbFeatLuckyDesc =>
-      '+50% فرصة ظهور الطعام الخاص النادر بقيمة 50 نقطة في كل جولة';
+      '‎+50% فرصة ظهور الطعام الخاص النادر بقيمة 50 نقطة في كل جولة';
 
   @override
   String get pbFeatPowerUps => 'تعزيزات أكثر داخل اللعبة';
 
   @override
-  String get pbFeatPowerUpsDesc => '+30% لمعدل ظهور التعزيزات على اللوحة';
+  String get pbFeatPowerUpsDesc => '‎+30% لمعدل ظهور التعزيزات على اللوحة';
 
   @override
   String get pbFeatTournament => 'البطولات';
@@ -2893,7 +2893,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String dcBonusCoins(Object count) {
-    return '+$count مكافأة';
+    return '‎+$count مكافأة';
   }
 
   @override
@@ -4052,7 +4052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String bpRewardTypeQty(Object type, Object quantity) {
-    return '$type ×$quantity';
+    return '$type ‎×$quantity';
   }
 
   @override
@@ -4165,7 +4165,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insTip4 =>
-      'تابع الأكل دون توقف: كومبو ×3 يضاعف كل طعام ثلاث مرات.';
+      'تابع الأكل دون توقف: كومبو ‎×3 يضاعف كل طعام ثلاث مرات.';
 
   @override
   String dchClaimedReward(Object coins, Object xp) {
@@ -4182,7 +4182,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String dchDoubledBonus(Object coins) {
-    return '🎉 تضاعفت! +$coins عملة مكافأة!';
+    return '🎉 تضاعفت! ‎+$coins عملة مكافأة!';
   }
 
   @override
@@ -4494,7 +4494,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tbWatchAd(Object seconds) {
-    return 'شاهد إعلانًا — +$seconds ث';
+    return 'شاهد إعلانًا — ‎+$seconds ث';
   }
 
   @override
@@ -4625,12 +4625,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rcCoinsAdded(Object coins) {
-    return '🎉 أُضيفت +$coins عملة إلى محفظتك!';
+    return '🎉 أُضيفت ‎+$coins عملة إلى محفظتك!';
   }
 
   @override
   String rcWatchAd(Object coins) {
-    return 'شاهد إعلانًا — +$coins عملة';
+    return 'شاهد إعلانًا — ‎+$coins عملة';
   }
 
   @override
@@ -4644,7 +4644,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String homeBonusDoubled(Object coins) {
-    return '🎉 تضاعفت المكافأة اليومية — +$coins عملة مكافأة!';
+    return '🎉 تضاعفت المكافأة اليومية — ‎+$coins عملة مكافأة!';
   }
 
   @override
@@ -4749,7 +4749,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wqClaimToast(Object coins, Object xp) {
-    return '+$coins عملة، +$xp خبرة تذكرة';
+    return '‎+$coins عملة، ‎+$xp خبرة تذكرة';
   }
 
   @override
@@ -4845,7 +4845,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbHomeDailySubShort(String time, String coins) {
-    return '$time · +$coins¢';
+    return '$time · ‎+$coins¢';
   }
 
   @override
@@ -5529,7 +5529,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insCombosBody =>
-      'واصل الأكل لتبني كومبو: 5 لقمات متتالية تساوي ×1.5، و10 ×2، و20 ×3. ست ثوانٍ بلا طعام تعيده للصفر (ليس في وضع الاسترخاء).';
+      'واصل الأكل لتبني كومبو: 5 لقمات متتالية تساوي ‎×1.5، و10 ‎×2، و20 ‎×3. ست ثوانٍ بلا طعام تعيده للصفر (ليس في وضع الاسترخاء).';
 
   @override
   String get insPowerUps => 'المعززات';
@@ -5622,7 +5622,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbHomeDailySub(String time, String coins) {
-    return 'تتجدد خلال $time · +$coins¢';
+    return 'تتجدد خلال $time · ‎+$coins¢';
   }
 
   @override
@@ -5769,17 +5769,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbComboWarm(String mult) {
-    return '×$mult دافئ';
+    return '‎×$mult دافئ';
   }
 
   @override
   String lbComboHot(String mult) {
-    return '×$mult ساخن · واصل الأكل';
+    return '‎×$mult ساخن · واصل الأكل';
   }
 
   @override
   String lbComboFire(String mult) {
-    return '×$mult مشتعل';
+    return '‎×$mult مشتعل';
   }
 
   @override
@@ -5860,7 +5860,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get perkDouble => 'نقاط مضاعفة';
 
   @override
-  String get perkDoubleDesc => 'نقاط ×2 لمدة 20 ثانية';
+  String get perkDoubleDesc => 'نقاط ‎×2 لمدة 20 ثانية';
 
   @override
   String get perkMagnetDesc => 'يجذب الطعام القريب إلى فمك لمدة 20 ثانية';
@@ -6030,7 +6030,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbGoBehind(String gap) {
-    return '−$gap';
+    return '‎−$gap';
   }
 
   @override
@@ -6052,7 +6052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbGoChartStats(String food, String combo) {
-    return 'الطعام $food · الذروة ×$combo';
+    return 'الطعام $food · الذروة ‎×$combo';
   }
 
   @override
@@ -6096,12 +6096,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbGoEarned(String coins) {
-    return '+$coins¢ مكتسبة';
+    return '‎+$coins¢ مكتسبة';
   }
 
   @override
   String lbGoRewardsLine(String ready, String coins, String xp) {
-    return 'يومية جاهزة: $ready · +$coins¢ · +$xp خبرة';
+    return 'يومية جاهزة: $ready · ‎+$coins¢ · ‎+$xp خبرة';
   }
 
   @override
@@ -6154,7 +6154,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lbClaimAll => 'استلم الكل';
 
   @override
-  String get lbClaimAllDouble => 'استلم الكل ×2';
+  String get lbClaimAllDouble => 'استلم الكل ‎×2';
 
   @override
   String get lbClaimAllDoubleLine => 'إعلان قصير، غنائم مضاعفة';
@@ -6214,7 +6214,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbCoinsReward(String coins) {
-    return '+$coins¢';
+    return '‎+$coins¢';
   }
 
   @override
@@ -6253,7 +6253,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbXpToTier(String xp, String need, String tier) {
-    return '$xp / $need خبرة للمستوى $tier';
+    return '‎$xp / $need‎ خبرة للمستوى $tier';
   }
 
   @override
@@ -6293,7 +6293,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbXpAd(String xp) {
-    return '+$xp خبرة · شاهد إعلانًا';
+    return '‎+$xp خبرة · شاهد إعلانًا';
   }
 
   @override
@@ -6498,7 +6498,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbFreeCoins(String coins) {
-    return '+$coins¢ مجانًا';
+    return '‎+$coins¢ مجانًا';
   }
 
   @override
@@ -6923,7 +6923,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbAdRewardWhenEnds(String coins) {
-    return '+$coins¢ عند انتهائه';
+    return '‎+$coins¢ عند انتهائه';
   }
 
   @override
@@ -7003,7 +7003,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lbOwnedCount(String count) {
-    return '×$count';
+    return '‎×$count';
   }
 
   @override
@@ -7269,17 +7269,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String goNextSeasonXp(Object xp) {
-    return '+$xp XP';
+    return '‎+$xp XP';
   }
 
   @override
   String goNextTomorrow(Object day, Object coins) {
-    return 'غدًا · اليوم $day · +$coins¢';
+    return 'غدًا · اليوم $day · ‎+$coins¢';
   }
 
   @override
   String goNextBonusReady(Object coins) {
-    return 'مكافأة اليوم بانتظارك في الرئيسية · +$coins¢';
+    return 'مكافأة اليوم بانتظارك في الرئيسية · ‎+$coins¢';
   }
 
   @override
@@ -7648,4 +7648,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get raceYou => 'أنت';
+
+  @override
+  String get shareAppTitle => 'شارك Snake Classic';
+
+  @override
+  String get shareAppSub => 'أرسل اللعبة إلى صديق';
+
+  @override
+  String get shareAppText => 'ألعب Snake Classic. تعال وتغلّب على نتيجتي!';
+
+  @override
+  String get shareScoreLabel => 'شارك نتيجتي';
+
+  @override
+  String shareScoreText(String score) {
+    return 'حققت $score نقطة في Snake Classic. هل يمكنك التغلب عليها؟';
+  }
+
+  @override
+  String get shareRoomLabel => 'شارك رمز الغرفة';
+
+  @override
+  String shareRoomText(String code) {
+    return 'العب ضدي في Snake Classic! رمز غرفتي هو $code';
+  }
+
+  @override
+  String get updCheckTitle => 'التحقق من التحديثات';
+
+  @override
+  String updCheckVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get updCheckChecking => 'جارٍ التحقق…';
+
+  @override
+  String get updCheckUpToDate => 'لديك أحدث إصدار';
+
+  @override
+  String get updCheckFailed => 'تعذّر التحقق. حاول لاحقًا.';
+
+  @override
+  String get notifBlockedTitle => 'الإشعارات متوقفة';
+
+  @override
+  String get notifBlockedSub => 'هاتفك يحظرها. اضغط لتفعيلها.';
+
+  @override
+  String get updateFailedTitle => 'لم يكتمل التحديث';
+
+  @override
+  String get updateFailedBody =>
+      'تقدّمك محفوظ ويمكنك متابعة اللعب. حاول مجددًا أو حدّث من Google Play.';
+
+  @override
+  String get updateOpenPlay => 'فتح Google Play';
 }

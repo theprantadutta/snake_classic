@@ -7,6 +7,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/snake_coins.dart' show DailyBonusItem;
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The localized name of a daily bonus item label (the reward templates
 /// carry English labels). Unknown labels are shown as they are.
@@ -459,7 +460,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
       child: Column(
         children: [
           Text(
-            l10n.dbTodaysReward.toUpperCase(),
+            l10n.dbTodaysReward.upper,
             style: LBText.label(p, color: LB.gold.withValues(alpha: .8)),
           ),
           const SizedBox(height: 12),
@@ -470,7 +471,8 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
               const SizedBox(width: 12),
               Flexible(
                 child: LBCellText(
-                  '+${reward.coins}',
+                  // U+200E keeps the plus in front in Arabic and Persian.
+                  '\u200E+${reward.coins}',
                   cell: 6,
                   color: LB.gold,
                   glow: true,
@@ -483,7 +485,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
             const SizedBox(height: 12),
             LBChip(
               icon: LBIcon.gift,
-              label: dailyBonusItemLabel(l10n, reward.bonusItem!).toUpperCase(),
+              label: dailyBonusItemLabel(l10n, reward.bonusItem!).upper,
             ),
           ],
         ],
@@ -532,7 +534,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    l10n.dbClaim.toUpperCase(),
+                    l10n.dbClaim.upper,
                     style: LBText.button(p, color: p.onLime, size: 14).copyWith(letterSpacing: 2),
                   ),
                 ),
@@ -604,7 +606,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
       alignment: Alignment.center,
       onTap: widget.onClose,
       child: Text(
-        AppLocalizations.of(context)!.commonClose.toUpperCase(),
+        AppLocalizations.of(context)!.commonClose.upper,
         style: LBText.button(p, color: p.inkMuted, size: 12),
       ),
     );

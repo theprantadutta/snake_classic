@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/widgets/lb/lb_glow_cache.dart';
 import 'package:snake_classic/design/lb_glyphs.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// One glyph run laid out on the 3x5 cell grid.
 ///
@@ -29,7 +30,7 @@ class LBCellLayout {
   /// The layout for [text] (upper-cased), or null if a character has no glyph —
   /// the caller then falls back to plain type (translated titles in hi/ar/ru).
   static LBCellLayout? of(String text) {
-    final key = text.toUpperCase();
+    final key = text.upper;
     if (_cache.containsKey(key)) return _cache[key];
     if (_cache.length > 512) _cache.clear();
     return _cache[key] = _build(key);
@@ -136,7 +137,7 @@ class LBCellText extends StatelessWidget {
   /// (and its `zero` feature a slash), which reads as a pill at hero sizes;
   /// its capital O is the same width and height with a clean counter, so
   /// display numbers draw zeros as O. Semantics keep the real text.
-  static String calmText(String text) => text.toUpperCase().replaceAll('0', 'O');
+  static String calmText(String text) => text.upper.replaceAll('0', 'O');
 
   /// Keeps the full line box even where the text's own metrics would trim
   /// it (first line ascent / last line descent).
@@ -181,7 +182,7 @@ class LBCellText extends StatelessWidget {
     final Widget body;
     if (layout == null) {
       body = Text(
-        text.toUpperCase(),
+        text.upper,
         maxLines: 1,
         softWrap: false,
         style: TextStyle(

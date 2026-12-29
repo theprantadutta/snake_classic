@@ -14,6 +14,7 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/ranks/lb_list_bits.dart';
 import 'package:snake_classic/widgets/lb_screens/season/season_widgets.dart';
 import 'package:snake_classic/widgets/xp_boost_chip.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Season (Living Board screen 11): the tier hero, NEXT UP, the rewarded
 /// +50 XP row, anything claimable right now, and the FREE / PRO tier table
@@ -264,7 +265,7 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
       onTap: () => setState(() => _showAllTiers = !_showAllTiers),
       child: Text(
         (_showAllTiers ? l10n.bpHideTiers : l10n.bpViewAllTiers(totalTiers))
-            .toUpperCase(),
+            .upper,
         style: LBText.button(p, color: p.head, size: 11.5),
       ),
     );

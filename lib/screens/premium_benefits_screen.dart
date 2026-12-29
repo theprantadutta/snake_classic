@@ -15,6 +15,7 @@ import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_parts.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_pro_parts.dart';
 import 'package:snake_classic/widgets/subscription_legal_footer.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// The dedicated Pro screen, on the Living Board and in step with the
 /// store's PRO tab (same card, perks, plan blocks and GO PRO button). The
@@ -206,7 +207,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
               Expanded(
                 child: Text(
                   (toYearly ? l10n.pbSwitchToYearly : l10n.pbSwitchToMonthly)
-                      .toUpperCase(),
+                      .upper,
                   style: LBText.button(p, color: accent, size: 13),
                 ),
               ),

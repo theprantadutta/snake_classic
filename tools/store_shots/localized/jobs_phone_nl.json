@@ -1,0 +1,100 @@
+[
+ {
+  "src": "../../../screenshots/nl/01-home.png",
+  "out": "../../../play_store_screenshots/nl/01-home.png",
+  "head": [
+   "EET. GROEI."
+  ],
+  "sub": "De klassieke slang. Eén tik en je speelt.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/02-gameplay-combo.png",
+  "out": "../../../play_store_screenshots/nl/02-combo.png",
+  "head": [
+   "HAP NA HAP"
+  ],
+  "sub": "Stapel combo's. Vat vlam. Blijf kauwen.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/03-controls.png",
+  "out": "../../../play_store_screenshots/nl/03-controls.png",
+  "head": [
+   "STUUR OP",
+   "4 MANIEREN"
+  ],
+  "sub": "Vegen, D-pad, draaiknoppen of stick.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "accent": 0,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/04-gameplay-space.png",
+  "out": "../../../play_store_screenshots/nl/04-themes.png",
+  "head": [
+   "11 THEMA'S"
+  ],
+  "sub": "Van de diepe ruimte tot de diepzee.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/05-gameplay-ocean-powerup.png",
+  "out": "../../../play_store_screenshots/nl/05-power-ups.png",
+  "head": [
+   "POWER-UPS"
+  ],
+  "sub": "Slow-mo, dubbele punten en meer.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/06-versus-live.png",
+  "out": "../../../play_store_screenshots/nl/06-versus.png",
+  "head": [
+   "LIVE 1V1"
+  ],
+  "sub": "Race tegen een echte speler om de appel.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/07-game-over.png",
+  "out": "../../../play_store_screenshots/nl/07-uncoiled.png",
+  "head": [
+   "JE POTJE UITGEROLD"
+  ],
+  "sub": "Elke appel die je at, op een rij.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ },
+ {
+  "src": "../../../screenshots/nl/08-store-skins.png",
+  "out": "../../../play_store_screenshots/nl/08-skins.png",
+  "head": [
+   "VEEL MEER STIJL"
+  ],
+  "sub": "Ontgrendel skins, sporen en thema's.",
+  "crop_top": 60,
+  "crop_bottom": 40,
+  "ios_status_bar": false,
+  "lang": "nl"
+ }
+]

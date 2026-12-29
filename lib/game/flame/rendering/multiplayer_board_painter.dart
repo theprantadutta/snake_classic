@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
+import 'package:snake_classic/design/scenes/theme_scene.dart';
 import 'package:snake_classic/game/multiplayer/snake_glide.dart';
 import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/models/position.dart';
@@ -24,23 +25,25 @@ const List<Color> multiplayerColors = [
   Color(0xFFE91E63), // Pink
 ];
 
-/// The Living Board playfield (DESIGN_SPEC §5): the palette's board colour
-/// and a hairline on every play cell, exactly as the single-player board
-/// draws it (see LegacyBoardComponent). Public so the Flame multiplayer
-/// renderer can reuse it (see lib/game/flame/multiplayer_flame_game.dart).
+/// The Versus playfield: the theme's painted scene (or its flat board colour)
+/// under a soft checkerboard. Squares rather than hairlines: they show the
+/// lanes without putting a line through two snakes. Public so the Flame
+/// multiplayer renderer can reuse it (lib/game/flame/multiplayer_flame_game.dart).
 class MultiplayerGridBackgroundPainter extends CustomPainter {
   final GameTheme theme;
   final int boardSize;
 
-  /// Grid stroke width in WORLD units. The world is `boardSize * cellSize`
-  /// units and the fixed-resolution camera fits it to the viewport, so a
-  /// hard-coded width renders thicker the larger the screen.
-  final double lineWidth;
+  /// Device pixels per world unit, so a painted scene is baked sharp.
+  final double pixelRatio;
+
+  /// Drives the scene's own motion (snow, stars); null keeps it still.
+  final double? seconds;
 
   MultiplayerGridBackgroundPainter(
     this.theme,
     this.boardSize, {
-    this.lineWidth = 0.5,
+    this.pixelRatio = 1,
+    this.seconds,
   });
 
   @override
@@ -48,35 +51,44 @@ class MultiplayerGridBackgroundPainter extends CustomPainter {
     final palette = LBPalette.of(theme);
     canvas.drawRect(Offset.zero & size, Paint()..color = palette.board);
 
+    final scene = ThemeScenes.of(theme);
+    if (scene != null) {
+      ThemeScenes.paint(
+        canvas,
+        size,
+        theme,
+        menu: false,
+        pixelRatio: pixelRatio,
+      );
+      final at = seconds;
+      if (scene.hasMotion && at != null) scene.paintMotion(canvas, size, at);
+    }
+
     final cellWidth = size.width / boardSize;
     final cellHeight = size.height / boardSize;
-    // A touch quieter than solo's .09: two snakes and two name tags
-    // already fill a Versus board (owner, 2026-12-14).
-    final paint = Paint()
-      ..color = palette.lime.withValues(alpha: .07)
-      ..strokeWidth = lineWidth;
-
-    for (int x = 0; x <= boardSize; x++) {
-      canvas.drawLine(
-        Offset(x * cellWidth, 0),
-        Offset(x * cellWidth, size.height),
-        paint,
-      );
+    final paint = Paint()..color = palette.lime.withValues(alpha: .045);
+    final squares = Path();
+    for (var x = 0; x < boardSize; x++) {
+      for (var y = x.isEven ? 1 : 0; y < boardSize; y += 2) {
+        squares.addRect(
+          Rect.fromLTWH(
+            x * cellWidth,
+            y * cellHeight,
+            cellWidth,
+            cellHeight,
+          ),
+        );
+      }
     }
-    for (int y = 0; y <= boardSize; y++) {
-      canvas.drawLine(
-        Offset(0, y * cellHeight),
-        Offset(size.width, y * cellHeight),
-        paint,
-      );
-    }
+    canvas.drawPath(squares, paint);
   }
 
   @override
   bool shouldRepaint(covariant MultiplayerGridBackgroundPainter oldDelegate) =>
       oldDelegate.theme != theme ||
       oldDelegate.boardSize != boardSize ||
-      oldDelegate.lineWidth != lineWidth;
+      oldDelegate.pixelRatio != pixelRatio ||
+      oldDelegate.seconds != seconds;
 }
 
 /// Main painter for all game content - snakes, food, name tags.
@@ -89,18 +101,21 @@ class MultiplayerGridBackgroundPainter extends CustomPainter {
 /// snapshot has it. [food] is where the food is shown, which trails the
 /// snapshot while the rival's playback has not yet reached the bite.
 ///
-/// Living Board look (render 19): every snake is a run of `cell − 2`
-/// rounded squares with opacity ramping 100% → 45% toward the tail and a
-/// glowing head with two eyes looking where it is going. You are the
-/// palette lime; rivals are [LB.rival] with an [LB.rivalHead] head. A
-/// crashed snake fades and its head turns red with a cross, as in
-/// single-player. Food sits in the gold reward glow.
+/// Every snake is one smooth, solid tube with a big round head looking where
+/// it is going: no gaps and no per-cell fade, which flickered once a long
+/// snake sped up. You are the theme's snake colour, the rival is
+/// [LBPalette.rival]. A crashed snake fades and its head turns red with a
+/// cross. The names live in the header; only YOU is painted, for the first
+/// moments, so you find yourself.
 class MultiplayerBoardPainter extends CustomPainter {
   final MatchSnapshot snapshot;
   final String currentUserId;
   final GameTheme theme;
   final Animation<double> pulseAnimation;
   final int boardSize;
+
+  /// How long YOU stays over your snake at the start of a match.
+  static const int youTagMs = 3500;
 
   /// Localized label drawn above the local player's snake. The painter has
   /// no BuildContext, so the widget layer threads the translation in.
@@ -112,6 +127,12 @@ class MultiplayerBoardPainter extends CustomPainter {
   /// Where the food is drawn; the snapshot's when null.
   final Position? food;
 
+  /// Eaten on screen, the next one not known yet: nothing to draw.
+  final bool foodHidden;
+
+  /// Clock for a theme's own food drawing.
+  final double seconds;
+
   MultiplayerBoardPainter({
     required this.snapshot,
     required this.currentUserId,
@@ -121,6 +142,8 @@ class MultiplayerBoardPainter extends CustomPainter {
     this.youLabel = 'You',
     this.poses = const {},
     this.food,
+    this.foodHidden = false,
+    this.seconds = 0,
   }) : super(repaint: pulseAnimation);
 
   static const Color _rivalInk = Color(0xFF2A0705);
@@ -132,7 +155,7 @@ class MultiplayerBoardPainter extends CustomPainter {
     final cellHeight = size.height / boardSize;
 
     // Draw food first (below snakes)
-    _drawFood(canvas, cellWidth, cellHeight);
+    if (!foodHidden) _drawFood(canvas, cellWidth, cellHeight);
 
     // Rivals first, you last: where the snakes overlap at a collision your
     // own head is the one that stays readable.
@@ -181,24 +204,16 @@ class MultiplayerBoardPainter extends CustomPainter {
       );
     }
 
-    // Name tags last, placed where no snake is: a tag painted over a body
-    // hides the very cells the player is reading.
-    final occupied = <Rect>[
-      for (final centers in pixels)
-        for (final c in centers)
-          Rect.fromCenter(center: c, width: cellWidth, height: cellHeight),
-    ];
+    if (snapshot.elapsedGameMs >= youTagMs) return;
     for (var i = 0; i < drawn.length; i++) {
-      final (player, _) = drawn[i];
-      final isCurrentPlayer = player.userId == currentUserId;
-      _drawNameTag(
+      if (drawn[i].$1.userId != currentUserId) continue;
+      _drawYouTag(
         canvas,
         pixels[i].first,
-        isCurrentPlayer ? youLabel : player.username,
-        isCurrentPlayer ? palette.lime : LB.rival,
+        drawn[i].$2.facing,
+        palette.lime,
         cellWidth,
         cellHeight,
-        occupied,
       );
     }
   }
@@ -210,6 +225,14 @@ class MultiplayerBoardPainter extends CustomPainter {
       foodPos.y * cellHeight + cellHeight / 2,
     );
     final cell = math.min(cellWidth, cellHeight);
+    final own = ThemeScenes.of(theme)?.paintFood(
+      canvas,
+      Rect.fromCenter(center: c, width: cell * 1.15, height: cell * 1.15),
+      0,
+      seconds,
+    );
+    if (own ?? false) return;
+
     // A gentle breath, a third of the legacy pulse's swing.
     final breath = 1 + (pulseAnimation.value - 1) * .35;
 
@@ -217,13 +240,13 @@ class MultiplayerBoardPainter extends CustomPainter {
     // as gold on every theme.
     canvas.drawCircle(
       c,
-      cell * .5,
+      cell * .68,
       Paint()
         ..color = LB.foodGlow.withValues(alpha: .35)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * .3),
     );
 
-    final radius = cell * .32 * breath;
+    final radius = cell * .5 * breath;
     canvas.drawCircle(
       c,
       radius,
@@ -252,47 +275,52 @@ class MultiplayerBoardPainter extends CustomPainter {
   }) {
     if (centers.isEmpty) return;
     final cell = math.min(cellWidth, cellHeight);
-    final n = centers.length;
 
-    // cell − 2 at the 20-unit reference cell, same as the single-player
-    // Living Board snake.
-    final side = cell * .9;
-    Rect rectAt(Offset c) =>
-        Rect.fromCenter(center: c, width: side, height: side);
-
-    var bodyColor = isCurrentPlayer ? palette.lime : LB.rival;
-    var headColor = isCurrentPlayer ? palette.head : LB.rivalHead;
+    var bodyColor = isCurrentPlayer ? palette.lime : palette.rival;
+    var headColor = isCurrentPlayer ? palette.head : palette.rivalHead;
     if (!isAlive) {
       // A crashed snake fades into the board; its head says why it stopped.
       bodyColor = Color.lerp(bodyColor, palette.board, .55)!;
       headColor = LB.bonk;
     }
 
-    final bodyPaint = Paint();
-    final bodyRadius = Radius.circular(cell * .15);
-    for (var i = n - 1; i >= 1; i--) {
-      final t = n <= 1 ? 0.0 : i / (n - 1);
-      bodyPaint.color = bodyColor.withValues(alpha: 1 - .55 * t);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rectAt(centers[i]), bodyRadius),
-        bodyPaint,
-      );
-    }
+    final tube = snakeTube(centers, cellWidth, cellHeight);
+    final body = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    // One stroke per colour, never one per segment: nothing overlaps, so
+    // nothing shimmers as the body slides through a bend.
+    canvas.drawPath(
+      tube,
+      body
+        ..strokeWidth = cell * .82
+        ..color = bodyColor,
+    );
+    canvas.drawPath(
+      tube,
+      body
+        ..strokeWidth = cell * .26
+        ..color = Color.lerp(bodyColor, Colors.white, isAlive ? .22 : .06)!,
+    );
 
-    final head = rectAt(centers.first);
+    final side = cell * 1.14;
+    final head = Rect.fromCenter(
+      center: centers.first,
+      width: side,
+      height: side,
+    );
     if (isAlive) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          head.inflate(cell * .12),
-          Radius.circular(cell * .3),
-        ),
+      canvas.drawCircle(
+        head.center,
+        cell * .72,
         Paint()
-          ..color = headColor.withValues(alpha: .45)
+          ..color = headColor.withValues(alpha: .4)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * .3),
       );
     }
     canvas.drawRRect(
-      RRect.fromRectAndRadius(head, Radius.circular(cell * .25)),
+      RRect.fromRectAndRadius(head, Radius.circular(cell * .42)),
       Paint()..color = headColor,
     );
 
@@ -307,7 +335,7 @@ class MultiplayerBoardPainter extends CustomPainter {
       canvas.drawLine(c + Offset(r, -r), c + Offset(-r, r), x);
     } else {
       final ink = Paint()..color = isCurrentPlayer ? palette.onLime : _rivalInk;
-      final eyeR = head.width * .085;
+      final eyeR = head.width * .115;
       final f = head.width * .2;
       final sp = head.width * .19;
       final c = head.center;
@@ -322,65 +350,76 @@ class MultiplayerBoardPainter extends CustomPainter {
     }
   }
 
-  /// The snake's name: small uppercase mono in the snake's colour, no
-  /// shadow (render 19). Tried above the head, then below, then beside it,
-  /// and placed at the first spot no snake covers.
-  void _drawNameTag(
+  /// The line down the middle of a snake, through every bend.
+  ///
+  /// While it glides, two neighbouring segments can sit on either side of a
+  /// corner; joined directly they would cut across it. The corner they are
+  /// passing is the one of the two candidates that lies on a cell centre.
+  @visibleForTesting
+  static Path snakeTube(List<Offset> centers, double cellW, double cellH) {
+    final path = Path()..moveTo(centers.first.dx, centers.first.dy);
+    double offCentre(Offset o) {
+      final x = o.dx / cellW - .5, y = o.dy / cellH - .5;
+      return (x - x.roundToDouble()).abs() + (y - y.roundToDouble()).abs();
+    }
+
+    for (var i = 1; i < centers.length; i++) {
+      final a = centers[i - 1], b = centers[i];
+      final dx = (a.dx - b.dx).abs() / cellW, dy = (a.dy - b.dy).abs() / cellH;
+      if (dx + dy > 2.5) {
+        path.moveTo(b.dx, b.dy); // a resync: two pieces, not a streak
+        continue;
+      }
+      if (dx > .02 && dy > .02) {
+        final p = Offset(b.dx, a.dy), q = Offset(a.dx, b.dy);
+        final corner = offCentre(p) <= offCentre(q) ? p : q;
+        path.lineTo(corner.dx, corner.dy);
+      }
+      path.lineTo(b.dx, b.dy);
+    }
+    // A one-cell snake still needs a mark for the round cap.
+    if (centers.length == 1) path.lineTo(centers.first.dx + .01, centers.first.dy);
+    return path;
+  }
+
+  /// YOU by your own head for the first moments: over it, or under it when
+  /// the snake heads down (its body is above) or is at the top edge.
+  void _drawYouTag(
     Canvas canvas,
     Offset head,
-    String name,
+    Direction facing,
     Color color,
     double cellWidth,
     double cellHeight,
-    List<Rect> occupied,
   ) {
-    final textPainter = TextPainter(
+    final text = TextPainter(
       text: TextSpan(
-        text: name.toUpperCase(),
+        text: youLabel,
         style: TextStyle(
           fontFamily: LB.font,
           fontFamilyFallback: LB.fontFallback,
-          color: color.withValues(alpha: .7),
-          fontSize: cellWidth * .5,
+          color: color,
+          fontSize: cellWidth * .95,
           fontWeight: FontWeight.w800,
-          letterSpacing: cellWidth * .08,
         ),
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
-      ellipsis: '…',
-    );
-    // Cap the label at ~7 cells so long usernames ellipsize instead of
-    // spilling across the board.
-    textPainter.layout(maxWidth: cellWidth * 7);
-
+    )..layout();
     final board = cellWidth * boardSize;
-    final w = textPainter.width;
-    final h = textPainter.height;
-    final gap = cellHeight * .3;
-
-    // Clamped inside the board so edge/corner snakes keep readable labels.
-    Offset clampIn(Offset o) => Offset(
-      o.dx.clamp(2.0, math.max(2.0, board - w - 2.0)).toDouble(),
-      o.dy.clamp(2.0, math.max(2.0, board - h - 2.0)).toDouble(),
+    final above = head.dy - cellHeight * .8 - text.height;
+    final below = head.dy + cellHeight * .8;
+    final under = below + text.height < board &&
+        (facing == Direction.down || above < 2);
+    final x = (head.dx - text.width / 2).clamp(
+      2.0,
+      math.max(2.0, board - text.width - 2),
     );
-
-    final candidates = [
-      Offset(head.dx - w / 2, head.dy - cellHeight / 2 - gap - h),
-      Offset(head.dx - w / 2, head.dy + cellHeight / 2 + gap),
-      Offset(head.dx + cellWidth / 2 + gap, head.dy - h / 2),
-      Offset(head.dx - cellWidth / 2 - gap - w, head.dy - h / 2),
-    ].map(clampIn).toList();
-
-    var at = candidates.first;
-    for (final c in candidates) {
-      final r = (c & Size(w, h)).deflate(1);
-      if (!occupied.any(r.overlaps)) {
-        at = c;
-        break;
-      }
-    }
-    textPainter.paint(canvas, at);
+    text.paint(
+      canvas,
+      Offset(x.toDouble(), under ? below : above),
+    );
+    text.dispose();
   }
 
   @override
@@ -388,6 +427,8 @@ class MultiplayerBoardPainter extends CustomPainter {
     return oldDelegate.snapshot != snapshot ||
         oldDelegate.poses != poses ||
         oldDelegate.food != food ||
+        oldDelegate.foodHidden != foodHidden ||
+        oldDelegate.seconds != seconds ||
         oldDelegate.theme != theme ||
         oldDelegate.currentUserId != currentUserId;
   }

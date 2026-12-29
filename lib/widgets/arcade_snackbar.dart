@@ -4,6 +4,7 @@ import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/overlays/lb_overlay_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// What a snack bar is telling you, which is the only thing a caller should
 /// have to decide. Everything else — colour, icon, contrast — follows.
@@ -243,7 +244,7 @@ class _ArcadeSnackPanel extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    actionLabel!.toUpperCase(),
+                    actionLabel!.upper,
                     style: LBText.button(p, color: accent, size: 11.5),
                   ),
                 ),

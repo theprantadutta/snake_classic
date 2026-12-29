@@ -8,6 +8,7 @@ import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/screens/run_setup_screen.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// One-shot "which mode do you want to play?" sheet.
 ///
@@ -127,7 +128,7 @@ class GameModePickerSheetState extends State<GameModePickerSheet> {
             alignment: Alignment.center,
             onTap: () => Navigator.of(context).pop(_selected),
             child: Text(
-              l10n.homeStartPlaying.toUpperCase(),
+              l10n.homeStartPlaying.upper,
               style: LBText.button(p, color: p.onLime, size: 15).copyWith(letterSpacing: 3),
             ),
           ),

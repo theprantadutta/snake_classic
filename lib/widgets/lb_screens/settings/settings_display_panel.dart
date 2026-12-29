@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/presentation/bloc/display/display_cubit.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// `59.94` and `120` should both read like a refresh rate, not like a
 /// float — panels report awkward real numbers and `120.0 Hz` looks broken.
@@ -100,7 +101,7 @@ class SettingsDisplayPanel extends StatelessWidget {
           // is just the number above it again.
           if (rates.length > 1) ...[
             const SizedBox(height: 14),
-            Text(l10n.settingsDisplaySupportedTitle.toUpperCase(), style: LBText.label(p)),
+            Text(l10n.settingsDisplaySupportedTitle.upper, style: LBText.label(p)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,

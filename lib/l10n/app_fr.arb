@@ -2229,5 +2229,22 @@
   "raceLostBy": "PERDU DE {n}",
   "raceTied": "ÉGALITÉ",
   "raceStreak": "VICTOIRES D'AFFILÉE : {n}",
-  "raceYou": "Toi"
+  "raceYou": "Toi",
+  "shareAppTitle": "Partager Snake Classic",
+  "shareAppSub": "Envoie le jeu à un ami",
+  "shareAppText": "Je joue à Snake Classic. Viens battre mon score !",
+  "shareScoreLabel": "Partager mon score",
+  "shareScoreText": "J'ai fait {score} points à Snake Classic. Tu peux faire mieux ?",
+  "shareRoomLabel": "Partager le code du salon",
+  "shareRoomText": "Affronte-moi sur Snake Classic ! Mon code de salon : {code}",
+  "updCheckTitle": "Rechercher une mise à jour",
+  "updCheckVersion": "Version {version}",
+  "updCheckChecking": "Recherche…",
+  "updCheckUpToDate": "Tu as la dernière version",
+  "updCheckFailed": "Vérification impossible. Réessaie plus tard.",
+  "notifBlockedTitle": "Notifications désactivées",
+  "notifBlockedSub": "Ton téléphone les bloque. Touche ici pour les activer.",
+  "updateFailedTitle": "La mise à jour n’est pas terminée",
+  "updateFailedBody": "Ta progression est conservée et tu peux continuer à jouer. Réessaie, ou mets à jour depuis Google Play.",
+  "updateOpenPlay": "Ouvrir Google Play"
 }

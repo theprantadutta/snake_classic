@@ -5,6 +5,7 @@ import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/services/achievement_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/daily/lb_daily_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Trophies (Living Board screen 10): ALL / UNLOCKED / LOCKED filter blocks,
 /// a cells progress bar with the summary line, and one row per achievement
@@ -264,7 +265,7 @@ class _TrophyRow extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: a.localizedTitle(l10n).toUpperCase(),
+                              text: a.localizedTitle(l10n).upper,
                               style: LBText.button(
                                 p,
                                 color: unlocked ? p.ink : p.inkMuted,
@@ -273,7 +274,7 @@ class _TrophyRow extends StatelessWidget {
                             ),
                             const TextSpan(text: '  '),
                             TextSpan(
-                              text: a.localizedRarityName(l10n).toUpperCase(),
+                              text: a.localizedRarityName(l10n).upper,
                               style: LBText.label(p, color: rarity).copyWith(fontSize: 8.5),
                             ),
                           ],

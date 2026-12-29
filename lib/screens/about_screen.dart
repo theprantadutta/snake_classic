@@ -9,10 +9,13 @@ import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/screens/legal_document_screen.dart';
 import 'package:snake_classic/services/cross_promo.dart';
 import 'package:snake_classic/services/review_service.dart';
+import 'package:snake_classic/services/share_service.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/lb_screens/settings/app_rows.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/settings_rows.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// About: a full screen for the game and the person who makes it (owner,
 /// Nov 2026: "a whole screen, dedicated to the game and me", replacing the
@@ -251,6 +254,8 @@ class _AboutScreenState extends State<AboutScreen> {
         leading: const LBPixelIcon(LBIcon.star, cell: 3.4),
         onTap: () => getIt<ReviewService>().openStoreListing(),
       ),
+      const ShareAppRow(source: ShareSource.about),
+      CheckForUpdatesRow(version: _version?.$1),
       if (hasMoreGames)
         SettingsValueRow(
           title: l10n.moreGamesTitle,
@@ -337,7 +342,7 @@ class _Stat extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(label.toUpperCase(), style: LBText.label(p)),
+            Text(label.upper, style: LBText.label(p)),
           ],
         ),
       ),

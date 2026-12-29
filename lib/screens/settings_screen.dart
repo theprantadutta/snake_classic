@@ -30,12 +30,15 @@ import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/player_feedback_sheet.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/services/share_service.dart';
+import 'package:snake_classic/widgets/lb_screens/settings/app_rows.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/more_games_section.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/settings_display_panel.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/settings_rows.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/settings_theme_strip.dart';
 import 'package:snake_classic/widgets/lb_screens/store/store_pro_parts.dart';
 import 'package:snake_classic/widgets/pause_overlay.dart' show LBControlChoice;
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Settings (Living Board screen 16).
 ///
@@ -59,7 +62,8 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
   late final AnalyticsFacade _analytics;
 
   // Notification preferences. Mirrored from NotificationService at init
@@ -72,6 +76,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _notifSocial = true;
   bool _notifSpecialEvent = true;
 
+  /// The phone itself blocks our notifications, so the switches below it do
+  /// nothing until that is changed.
+  bool _notifBlocked = false;
+
   /// For the footer. Null until the platform answers.
   String? _version;
 
@@ -79,7 +87,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _analytics = getIt<AnalyticsFacade>();
+    WidgetsBinding.instance.addObserver(this);
     _loadNotificationPreferences();
+    _checkNotificationsBlocked();
     _loadVersion();
     // Pull fresh user data so the account row shows the live username
     // (handles the case where the local UnifiedUser was cached
@@ -94,6 +104,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // (battery saver may have kicked in since).
       context.read<DisplayCubit>().refreshInfo();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back from the phone's settings, maybe with notifications turned on.
+    if (state == AppLifecycleState.resumed) _checkNotificationsBlocked();
+  }
+
+  Future<void> _checkNotificationsBlocked() async {
+    final blocked = !await _notificationService.areNotificationsEnabled();
+    if (mounted && blocked != _notifBlocked) {
+      setState(() => _notifBlocked = blocked);
+    }
   }
 
   Future<void> _loadVersion() async {
@@ -404,7 +433,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SettingsSection(
       label: l10n.lbTheme,
       aside: l10n.lbThemeAside(
-        themeState.currentTheme.localizedName(l10n).toUpperCase(),
+        themeState.currentTheme.localizedName(l10n).upper,
         context.formatInt(freeCount),
         context.formatInt(premiumCount),
       ),
@@ -622,6 +651,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SettingsSection(
       label: l10n.settingsSectionNotifications,
       children: [
+        if (_notifBlocked)
+          SettingsValueRow(
+            title: l10n.notifBlockedTitle,
+            subtitle: l10n.notifBlockedSub,
+            kind: LBBlockKind.gold,
+            leading: const LBPixelIcon(LBIcon.x, cell: 3.4, color: LB.gold),
+            onTap: _notificationService.openSystemNotificationSettings,
+          ),
         SettingsToggleRow(
           title: l10n.settingsNotifDailyReminder,
           value: _notifDailyReminder,
@@ -708,7 +745,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.settingsUsername.toUpperCase(),
+                      l10n.settingsUsername.upper,
                       style: LBText.label(p),
                     ),
                     const SizedBox(height: 4),
@@ -751,7 +788,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.accountNotBackedUpTitle.toUpperCase(),
+                        l10n.accountNotBackedUpTitle.upper,
                         style: LBText.button(p, color: LB.bonk, size: 12.5),
                       ),
                       const SizedBox(height: 4),
@@ -909,6 +946,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           leading: const LBPixelIcon(LBIcon.star, cell: 3.4),
           onTap: () => getIt<ReviewService>().openStoreListing(),
         ),
+        const ShareAppRow(source: ShareSource.settings),
+        const CheckForUpdatesRow(),
         // Re-opens Google's UMP privacy options form so users can change
         // their personalized-ad consent. Free users with ads only.
         if (showAdPrivacy)
@@ -982,7 +1021,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             alignment: Alignment.center,
             onTap: () => Navigator.of(sheetContext).pop(),
             child: Text(
-              l10n.commonCancel.toUpperCase(),
+              l10n.commonCancel.upper,
               style: LBText.button(
                 sheetContext.lb,
                 color: sheetContext.lb.inkMuted,
@@ -1076,7 +1115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Text(
                       (pro ? l10n.settingsProTitle : l10n.settingsPremiumStatus)
-                          .toUpperCase(),
+                          .upper,
                       style: LBText.button(
                         p,
                         color: pro ? LB.gold : p.head,
@@ -1128,7 +1167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
-                      l10n.settingsUpgradeToPro.toUpperCase(),
+                      l10n.settingsUpgradeToPro.upper,
                       textAlign: TextAlign.center,
                       style: LBText.button(
                         p,
@@ -1140,6 +1179,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
+          ),
+        if (premiumState.activeSubscriptionId != null)
+          SettingsValueRow(
+            title: l10n.pbManageSubscription,
+            leading: const LBPixelIcon(LBIcon.gear, cell: 3.4),
+            onTap: () => context.read<PremiumCubit>().openManageSubscription(),
           ),
         SettingsValueRow(
           title: l10n.settingsRestorePurchases,
@@ -1198,7 +1243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 alignment: Alignment.center,
                 onTap: () => Navigator.of(dialogContext).pop(),
                 child: Text(
-                  l10n.settingsClose.toUpperCase(),
+                  l10n.settingsClose.upper,
                   style: LBText.button(p, color: p.inkMuted, size: 12),
                 ),
               ),
@@ -1515,7 +1560,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         )
                       : Text(
-                          l10n.settingsUpdate.toUpperCase(),
+                          l10n.settingsUpdate.upper,
                           style: LBText.button(p, color: p.onLime, size: 13),
                         ),
                 ),
@@ -1527,7 +1572,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? null
                       : () => Navigator.of(dialogContext).pop(),
                   child: Text(
-                    l10n.commonCancel.toUpperCase(),
+                    l10n.commonCancel.upper,
                     style: LBText.button(p, color: p.inkMuted, size: 12),
                   ),
                 ),
@@ -1831,7 +1876,7 @@ class _LBDialogFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                title.toUpperCase(),
+                title.upper,
                 style: LBText.button(p, color: p.head, size: 14),
               ),
               const SizedBox(height: 12),

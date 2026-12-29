@@ -17,9 +17,11 @@ import 'package:snake_classic/services/tournament_service.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/lb_screens/daily/lb_daily_parts.dart' show lbResetCountdown;
 import 'package:snake_classic/widgets/lb_screens/ranks/lb_list_bits.dart';
 import 'package:snake_classic/widgets/lb_screens/ranks/ranks_widgets.dart';
 import 'package:snake_classic/widgets/lb_screens/tournaments/tournament_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Tournament detail on the Living Board: the info block (status, mode,
 /// countdown in the cell font, your rank in gold), OVERVIEW / LEADERBOARD /
@@ -294,7 +296,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
             runSpacing: 6,
             children: [
               TournamentStatusChip(status: tournament.status),
-              LBChip(label: tournament.gameMode.localizedName(l10n).toUpperCase()),
+              LBChip(label: tournament.gameMode.localizedName(l10n).upper),
             ],
           ),
           const SizedBox(height: 12),
@@ -332,7 +334,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.tnParticipating.toUpperCase(),
+                        l10n.tnParticipating.upper,
                         style: LBText.button(p, color: p.lime, size: 11.5),
                       ),
                       if (tournament.userBestScore != null &&
@@ -429,7 +431,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                             children: [
                               Text(
                                 localizedTournamentRewardName(entry.value.name, l10n)
-                                    .toUpperCase(),
+                                    .upper,
                                 style: LBText.button(p, color: p.ink, size: 11.5),
                               ),
                               if (entry.value.coins > 0)
@@ -579,7 +581,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
-                  label.toUpperCase(),
+                  label.upper,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: fg, size: 14).copyWith(letterSpacing: 2),
@@ -644,7 +646,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
             const SizedBox(height: 8),
             Center(
               child: LBChip(
-                label: l10n.tnStarts(tournament.timeRemainingFormatted),
+                label: l10n.tnStarts(lbResetCountdown(l10n, tournament.timeRemaining)),
                 icon: LBIcon.hourglass,
               ),
             ),
@@ -834,7 +836,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            l10n.tnEntryRequired.toUpperCase(),
+                            l10n.tnEntryRequired.upper,
                             style: LBText.button(p, color: LB.gold, size: 14),
                           ),
                         ),
@@ -912,7 +914,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                             const SizedBox(width: 10),
                             Flexible(
                               child: Text(
-                                l10n.tnFreeEntryAd.toUpperCase(),
+                                l10n.tnFreeEntryAd.upper,
                                 style: LBText.button(
                                   p,
                                   color: LBBlock.foregroundOf(LBBlockKind.fill, p),
@@ -954,7 +956,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                       alignment: Alignment.center,
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
-                        l10n.commonCancel.toUpperCase(),
+                        l10n.commonCancel.upper,
                         style: LBText.button(p, color: p.inkMuted, size: 12),
                       ),
                     ),

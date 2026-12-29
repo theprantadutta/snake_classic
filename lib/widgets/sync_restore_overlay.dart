@@ -7,6 +7,7 @@ import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/sync/sync_engine.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Modal overlay shown during the first-sign-in flow. Subscribes to
 /// [SyncEngine.firstSignInStateStream] and renders a full-screen
@@ -174,7 +175,7 @@ class _SyncRestoreOverlayState extends State<SyncRestoreOverlay> {
                         Semantics(
                           liveRegion: true,
                           child: Text(
-                            copy.title.toUpperCase(),
+                            copy.title.upper,
                             textAlign: TextAlign.center,
                             style: LBText.button(
                               p,
@@ -204,7 +205,7 @@ class _SyncRestoreOverlayState extends State<SyncRestoreOverlay> {
                                 SyncEngine().dismissFirstSignInOverlay(),
                             child: Text(
                               (l10n?.sroContinueAnyway ?? 'Continue Anyway')
-                                  .toUpperCase(),
+                                  .upper,
                               textAlign: TextAlign.center,
                               style: LBText.button(p, color: p.inkMuted, size: 12),
                             ),

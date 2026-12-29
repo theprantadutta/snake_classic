@@ -13,9 +13,9 @@
   "src": "../../../ios_tablet_screenshots/02-gameplay-combo.png",
   "out": "../../../app_store_screenshots/ipad-13/tr/02-combo.png",
   "head": [
-   "ZİNCİRLEME KOMBO"
+   "ART ARDA YE"
   ],
-  "sub": "Kombo yap. Durmadan ye.",
+  "sub": "Kombo yap. Alev al. Yemeye devam et.",
   "ios_status_bar": false,
   "lang": "tr"
  },
@@ -26,7 +26,7 @@
    "4 FARKLI",
    "KONTROL"
   ],
-  "sub": "Kaydır, yön tuşu, dönüş ya da joystick.",
+  "sub": "Kaydırma, yön tuşu, dönüş ya da joystick.",
   "ios_status_bar": false,
   "accent": 0,
   "lang": "tr"
@@ -47,7 +47,7 @@
   "head": [
    "GÜÇLENDİRMELER"
   ],
-  "sub": "Ağır çekim, çift puan ve fazlası.",
+  "sub": "Ağır çekim, çift puan ve daha fazlası.",
   "ios_status_bar": false,
   "lang": "tr"
  },
@@ -65,9 +65,10 @@
   "src": "../../../ios_tablet_screenshots/07-game-over.png",
   "out": "../../../app_store_screenshots/ipad-13/tr/07-uncoiled.png",
   "head": [
-   "YILANI UZAT"
+   "TURUN,",
+   "BOYDAN BOYA"
   ],
-  "sub": "Yediğin her elma, art arda dizili.",
+  "sub": "Yediğin her elma, yan yana dizildi.",
   "ios_status_bar": false,
   "lang": "tr"
  },
@@ -75,9 +76,9 @@
   "src": "../../../ios_tablet_screenshots/08-store-skins.png",
   "out": "../../../app_store_screenshots/ipad-13/tr/08-skins.png",
   "head": [
-   "DAHA FAZLA TARZ"
+   "TARZINI KONUŞTUR"
   ],
-  "sub": "Kostümler, izler ve açılacak temalar.",
+  "sub": "Açılacak kostümler, izler ve temalar.",
   "ios_status_bar": false,
   "lang": "tr"
  }

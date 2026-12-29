@@ -5,6 +5,7 @@ import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/overlays/lb_overlay_parts.dart';
 import 'package:snake_classic/widgets/walkthrough/walkthrough_step.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// How a tutorial run ended.
 ///
@@ -476,7 +477,7 @@ class WalkthroughOverlayWidget extends StatelessWidget {
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    step.title.toUpperCase(),
+                    step.title.upper,
                     textAlign: TextAlign.center,
                     style: LBText.button(p, color: LB.gold, size: 15).copyWith(letterSpacing: 1.8),
                   ),
@@ -491,7 +492,7 @@ class WalkthroughOverlayWidget extends StatelessWidget {
             TextButton(
               onPressed: onSkip,
               style: lbTextButtonStyle(p),
-              child: Text(l10n.wtSkipTutorial.toUpperCase()),
+              child: Text(l10n.wtSkipTutorial.upper),
             ),
           ],
         ),
@@ -577,7 +578,7 @@ class WalkthroughOverlayWidget extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             Text(
-              step.title.toUpperCase(),
+              step.title.upper,
               style: LBText.button(p, color: p.head, size: 15).copyWith(letterSpacing: 1.8),
               textAlign: TextAlign.center,
             ),
@@ -647,7 +648,7 @@ class WalkthroughOverlayWidget extends StatelessWidget {
             onPressed: onSkip,
             style: lbTextButtonStyle(p),
             child: Text(
-              l10n.wtSkipTutorial.toUpperCase(),
+              l10n.wtSkipTutorial.upper,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -666,7 +667,7 @@ class WalkthroughOverlayWidget extends StatelessWidget {
                 child: Text(
                   (step.actionLabel ??
                           (currentStepIndex == totalSteps - 1 ? l10n.wtGotIt : l10n.wtNext))
-                      .toUpperCase(),
+                      .upper,
                   maxLines: 1,
                   style: LBText.button(p, color: p.onLime, size: 12.5).copyWith(letterSpacing: 1.8),
                 ),

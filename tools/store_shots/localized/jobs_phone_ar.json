@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../screenshots/01-home.png",
+  "src": "../../../screenshots/ar/01-home.png",
   "out": "../../../play_store_screenshots/ar/01-home.png",
   "head": [
    "كُل. اكبر."
@@ -12,7 +12,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/02-gameplay-combo.png",
+  "src": "../../../screenshots/ar/02-gameplay-combo.png",
   "out": "../../../play_store_screenshots/ar/02-combo.png",
   "head": [
    "كومبو متتالي"
@@ -24,7 +24,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/03-controls.png",
+  "src": "../../../screenshots/ar/03-controls.png",
   "out": "../../../play_store_screenshots/ar/03-controls.png",
   "head": [
    "4 طرق",
@@ -38,7 +38,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/04-gameplay-space.png",
+  "src": "../../../screenshots/ar/04-gameplay-space.png",
   "out": "../../../play_store_screenshots/ar/04-themes.png",
   "head": [
    "11 ثيمًا"
@@ -50,7 +50,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../screenshots/ar/05-gameplay-ocean-powerup.png",
   "out": "../../../play_store_screenshots/ar/05-power-ups.png",
   "head": [
    "معززات القوة"
@@ -62,7 +62,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/06-versus-live.png",
+  "src": "../../../screenshots/ar/06-versus-live.png",
   "out": "../../../play_store_screenshots/ar/06-versus.png",
   "head": [
    "1 ضد 1 مباشر"
@@ -74,7 +74,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/07-game-over.png",
+  "src": "../../../screenshots/ar/07-game-over.png",
   "out": "../../../play_store_screenshots/ar/07-uncoiled.png",
   "head": [
    "الثعبان بطوله"
@@ -86,7 +86,7 @@
   "lang": "ar"
  },
  {
-  "src": "../../../screenshots/08-store-skins.png",
+  "src": "../../../screenshots/ar/08-store-skins.png",
   "out": "../../../play_store_screenshots/ar/08-skins.png",
   "head": [
    "أناقة أكثر"

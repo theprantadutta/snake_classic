@@ -4,10 +4,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/models/game_replay.dart';
 import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/profile/lb_profile_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 class ReplayViewerScreen extends StatefulWidget {
   /// The replay ID for deep link support.
@@ -138,7 +140,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
             height: cell * 2.4,
             alignment: Alignment.center,
             onTap: () => Navigator.of(context).pop(),
-            child: Text(l10n.rvGoBack.toUpperCase(), style: LBText.button(context.lb, size: 12.5)),
+            child: Text(l10n.rvGoBack.upper, style: LBText.button(context.lb, size: 12.5)),
           ),
         ),
       );
@@ -204,7 +206,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label.toUpperCase(), maxLines: 1, style: LBText.label(p).copyWith(fontSize: 8.5)),
+                Text(label.upper, maxLines: 1, style: LBText.label(p).copyWith(fontSize: 8.5)),
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -390,7 +392,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: Text(
-                l10n.rvSpeedLabel.trim().replaceAll(RegExp(r'[:：]$'), '').toUpperCase(),
+                l10n.rvSpeedLabel.trim().replaceAll(RegExp(r'[:：]$'), '').upper,
                 style: LBText.label(p),
               ),
             ),
@@ -521,13 +523,16 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
           null => l10n.rvAteFoodUnknown,
           'goldenApple' => l10n.rvAteGoldenApple,
           'dietBerry' => l10n.rvAteDietBerry,
-          _ => l10n.rvAteFood(foodType),
+          // The food's own translated name: the raw type is an English id.
+          'bonus' => '🍎 ${l10n.insBonusFood}',
+          'special' => '🍎 ${l10n.insSpecialFood}',
+          _ => l10n.rvAteFoodUnknown,
         };
       case 'power_up_collected':
         final powerUpType = event['powerUpType'];
         return powerUpType == null
             ? l10n.rvCollectedPowerUpUnknown
-            : l10n.rvCollectedPowerUp(powerUpType);
+            : '⚡ ${localizedPowerUpStatName('$powerUpType', l10n)}';
       default:
         // Unknown or malformed event: show nothing rather than dumping a raw
         // map over the board. The caller hides the chip on an empty string.

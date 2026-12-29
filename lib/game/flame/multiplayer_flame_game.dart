@@ -13,6 +13,7 @@ import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/direction.dart';
+import 'package:snake_classic/design/scenes/theme_scene.dart' show ThemeScenes;
 import 'package:snake_classic/game/flame/rendering/particles.dart'
     show ParticleConfig;
 import 'package:snake_classic/game/flame/rendering/multiplayer_board_painter.dart'
@@ -87,6 +88,12 @@ class MultiplayerFlameGame extends FlameGame {
   /// it has not been shown yet.
   Position displayedFood;
 
+  /// Your snake has been drawn eating the food, and the snapshot that says so
+  /// is still on its way: the food is gone, and nobody knows yet where the
+  /// next one is.
+  bool foodHidden = false;
+  int? _drawnBiteTick;
+
   final String currentUserId;
   final int boardSize;
   GameTheme theme;
@@ -104,7 +111,7 @@ class MultiplayerFlameGame extends FlameGame {
 
   /// How many confirmed local bodies are kept, to draw from when the clock
   /// is a little behind the newest snapshot (after a burst).
-  static const int _localHistoryTicks = 4;
+  static const int _localHistoryTicks = 8;
 
   /// A snapshot tick this far below the newest one is a new match.
   static const int _resetTickGap = 20;
@@ -132,7 +139,20 @@ class MultiplayerFlameGame extends FlameGame {
   static const double _decisionMargin = .05;
 
   static double _lagFor(LocalPrediction? p) =>
-      (p?.decisionLag ?? 0) + _decisionMargin;
+      (p?.decisionLag ?? 0) + ((p?.scheduled ?? false) ? 0 : _decisionMargin);
+
+  /// How far past the newest snapshot the local snake may be drawn now:
+  /// [maxLocalLead], further still when scheduled turns put it ahead.
+  ///
+  /// With scheduled turns the steps ahead are what the server will do, so a
+  /// late snapshot is run through ([_quietTicks]) instead of waited for.
+  double get _maxLead =>
+      (prediction?.scheduled ?? false)
+          ? 1 + _quietTicks + math.max(0.0, -_localLag)
+          : maxLocalLead;
+
+  /// How many ticks of silence your own snake runs on through.
+  static const double _quietTicks = 2;
   final List<_FoodEvent> _foodEvents = [];
 
   double _elapsed = 0;
@@ -156,6 +176,9 @@ class MultiplayerFlameGame extends FlameGame {
   /// so the first frames match the board painted over it.
   @override
   Color backgroundColor() => LBPalette.of(theme).board;
+
+  /// The phone's reduce-motion setting: the theme's scene stays still.
+  bool reducedMotion = false;
 
   /// Pulse in [0.9, 1.1] over a 2s period (matches the legacy pulse tween).
   double get pulse {
@@ -301,6 +324,8 @@ class MultiplayerFlameGame extends FlameGame {
       _localHistory.clear();
       _foodEvents.clear();
       displayedFood = next.food;
+      foodHidden = false;
+      _drawnBiteTick = null;
       _localBlend.cancel();
     }
     snapshot = next;
@@ -320,6 +345,8 @@ class MultiplayerFlameGame extends FlameGame {
     _localHistory.clear();
     _foodEvents.clear();
     displayedFood = first.food;
+    foodHidden = false;
+    _drawnBiteTick = null;
     _localBlend.cancel();
     _drawnLocalPath = null;
     _seenResyncs = 0;
@@ -404,7 +431,7 @@ class MultiplayerFlameGame extends FlameGame {
   /// any change of path.
   void _updateLocalSnake(double dt) {
     final path = _localPath;
-    final lead = snapshot.tick + maxLocalLead;
+    final lead = snapshot.tick + _maxLead;
     final limit = path == null ? lead : math.min(lead, path.last.toDouble());
 
     // The clock runs even while nothing is predicted, so it is still in
@@ -459,6 +486,7 @@ class MultiplayerFlameGame extends FlameGame {
 
   /// Show every bite whose snapshot the eater's clock has reached.
   void _releaseFoodEvents() {
+    _drawOwnBite();
     if (_foodEvents.isEmpty) return;
     var last = -1;
     for (var i = 0; i < _foodEvents.length; i++) {
@@ -470,6 +498,32 @@ class MultiplayerFlameGame extends FlameGame {
       _showBite(_foodEvents[i]);
     }
     if (last >= 0) _foodEvents.removeRange(0, last + 1);
+  }
+
+  /// Drawn ahead of the server, your snake reaches the food before the
+  /// snapshot with the bite does. Show the bite there and then; the snapshot
+  /// only brings the next food.
+  void _drawOwnBite() {
+    final drawn = _drawnBiteTick;
+    if (drawn != null) {
+      // Not eaten after all (the rival was first, or the turn came late).
+      if (snapshot.tick >= drawn && !_foodEvents.any((e) => e.mine)) {
+        _drawnBiteTick = null;
+        foodHidden = false;
+      }
+      return;
+    }
+    final bite = prediction?.scheduled == true ? prediction!.biteTick : null;
+    if (bite == null || localCells == null) return;
+    if (_localClock.position + 1e-6 < bite) return;
+    // The food it eats is the newest one; catch up if the rival's last bite
+    // has not been played back yet.
+    _foodEvents.clear();
+    displayedFood = snapshot.food;
+    _drawnBiteTick = bite;
+    foodHidden = true;
+    _burst(snapshot.food, mine: true);
+    onLocalFoodEaten?.call();
   }
 
   bool _isShown(_FoodEvent bite) {
@@ -484,19 +538,28 @@ class MultiplayerFlameGame extends FlameGame {
 
   void _showBite(_FoodEvent bite) {
     displayedFood = bite.food;
+    if (_drawnBiteTick != null) {
+      _drawnBiteTick = null;
+      foodHidden = false;
+      if (bite.mine) return; // already shown (see [_drawOwnBite])
+    }
+    _burst(bite.eatenAt, mine: bite.mine);
+    if (bite.mine) onLocalFoodEaten?.call();
+  }
+
+  void _burst(Position at, {required bool mine}) {
     // Burst wherever the food was eaten, WHOEVER ate it. An opponent eating
     // silently reads as the game losing track of the apple rather than as
     // losing the race to it.
     _particles?.emitAt(
       Offset(
-        bite.eatenAt.x * GameConstants.cellSize + GameConstants.cellSize / 2,
-        bite.eatenAt.y * GameConstants.cellSize + GameConstants.cellSize / 2,
+        at.x * GameConstants.cellSize + GameConstants.cellSize / 2,
+        at.y * GameConstants.cellSize + GameConstants.cellSize / 2,
       ),
       // The opponent's is smaller and shorter: legible, but never louder
       // than the player's own pickup.
-      bite.mine ? ParticleConfig.appleFoodExplosion : ParticleConfig.snakeTrail,
+      mine ? ParticleConfig.appleFoodExplosion : ParticleConfig.snakeTrail,
     );
-    if (bite.mine) onLocalFoodEaten?.call();
   }
 
   /// Every snake's pose for the painter, by player index. A player without
@@ -581,11 +644,12 @@ class _MultiplayerBoardComponent extends Component
     final scale = game.size.x <= 0 || game.size.y <= 0
         ? 1.0
         : math.min(game.size.x / size.width, game.size.y / size.height);
-    final hairline = scale <= 0 ? 0.5 : (1.0 / scale).clamp(0.5, 1.5);
+    final seconds = DateTime.now().millisecondsSinceEpoch / 1000.0;
     MultiplayerGridBackgroundPainter(
       game.theme,
       game.boardSize,
-      lineWidth: hairline,
+      pixelRatio: scale * ThemeScenes.devicePixelRatio,
+      seconds: game.reducedMotion ? null : seconds,
     ).paint(canvas, size);
     MultiplayerBoardPainter(
       snapshot: game.snapshot,
@@ -596,6 +660,8 @@ class _MultiplayerBoardComponent extends Component
       youLabel: game.youLabel,
       poses: game.poses,
       food: game.displayedFood,
+      foodHidden: game.foodHidden,
+      seconds: game.reducedMotion ? 0 : seconds,
     ).paint(canvas, size);
   }
 }

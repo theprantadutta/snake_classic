@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// "How do the controls feel?" GOOD / NOT GREAT, in NEXT UP's place on the
 /// game-over screen. Once answered it says thanks and keeps its size, so
@@ -41,7 +42,7 @@ class _ControlsCheckRowState extends State<ControlsCheckRow> {
             semanticLabel: label,
             onTap: () => _answer(onTap),
             child: Text(
-              label.toUpperCase(),
+              label.upper,
               textAlign: TextAlign.center,
               style: LBText.button(p, color: color, size: 12),
             ),

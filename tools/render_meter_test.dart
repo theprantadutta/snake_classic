@@ -58,8 +58,6 @@ void main() {
             ),
           ),
         ),
-      for (final s in [.5, .25, .8])
-        ('versus ${(s * 100).round()}%', LBSnakeMeterPainter.split(palette: p, share: s, wave: 1, leftFlash: s > .7 ? .8 : 0)),
     ];
 
     final recorder = ui.PictureRecorder();

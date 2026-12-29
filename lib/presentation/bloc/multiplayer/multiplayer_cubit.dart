@@ -229,9 +229,7 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
     ) {
       // Only the settlement for the match currently on screen. An older one
       // being repaired in the background must not relabel this result.
-      if (_settlingGameId != null && settlement.gameId != _settlingGameId) {
-        return;
-      }
+      if (!_isSettlementForShownMatch(settlement)) return;
       emit(
         state.copyWith(
           settlementStatus: SettlementStatus.applied,
@@ -239,6 +237,19 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
         ),
       );
     });
+  }
+
+  /// Rewards carry the match's short code. A quick match is known here by
+  /// that same code, but a private room by the server's row id (a GUID), so
+  /// for a room the two can't be compared: before 9.5.4 the card waited for a
+  /// match that never came and said "processing" for good. For a room, the
+  /// latest reward wins while the card is still waiting (rows come oldest
+  /// first, so this match's own is the last one).
+  bool _isSettlementForShownMatch(MultiplayerSettlement settlement) {
+    final shown = _settlingGameId;
+    if (shown == null || settlement.gameId == shown) return true;
+    final isRoom = shown.contains('-');
+    return isRoom && state.status == MultiplayerStatus.finished;
   }
 
   void _startErrorListener() {
@@ -629,6 +640,15 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
     return turn.applyTo(heading);
   }
 
+  /// The board on screen says where it is drawing the local snake, so a turn
+  /// can be sent for the very cell the player sees it at.
+  void attachBoard(double Function() drawnTick) =>
+      _predictor.drawnTick = drawnTick;
+
+  void detachBoard(double Function() drawnTick) {
+    if (_predictor.drawnTick == drawnTick) _predictor.drawnTick = null;
+  }
+
   InputResult changeDirection(Direction direction) {
     final steerable = canSteer;
     final me = steerable
@@ -652,10 +672,25 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
         return result;
       case InputResult.accepted:
         _feedback.play(result);
-        _predictor.recordInput(direction, sentAt: _predictionClock.elapsed);
+        final scheduled = _predictor.scheduled;
+        final input = _predictor.recordInput(
+          direction,
+          sentAt: _predictionClock.elapsed,
+        );
+        final sent = scheduled && input != null
+            ? _multiplayerService.sendTurn(
+                direction,
+                tick: input.etaTick,
+                seq: input.seq,
+              )
+            : _multiplayerService.sendInput(direction);
         unawaited(
-          _multiplayerService.sendInput(direction).then((roundTrip) {
-            if (roundTrip != null) _predictor.recordRoundTrip(roundTrip);
+          sent.then((roundTrip) {
+            if (roundTrip != null) {
+              _predictor.recordRoundTrip(roundTrip);
+            } else if (scheduled && input != null) {
+              _predictor.forget(input);
+            }
           }),
         );
         // The predicted snake answers on this frame: its head looks the new
@@ -1819,6 +1854,9 @@ class MultiplayerCubit extends Cubit<MultiplayerState> {
         final seconds =
             (action.data['countdown_seconds'] as num?)?.toInt() ?? 3;
         emit(state.copyWith(countdownSeconds: seconds));
+        unawaited(
+          _multiplayerService.measureLink(_predictor.recordRoundTrip),
+        );
         break;
 
       // The socket dropped and the transport is retrying on its own. The

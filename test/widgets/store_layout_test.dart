@@ -117,6 +117,7 @@ void main() {
       (tester) async {
     for (final locale in const [
       'en', 'ar', 'es', 'fr', 'hi', 'it', 'pl', 'pt', 'ru', //
+      'de', 'tr', 'nl', 'id', 'ro', 'hu', 'uk', 'vi', 'cs', 'uz', 'fa', //
     ]) {
       await useScreen(tester, const Size(360, 640));
       await tester.pumpWidget(

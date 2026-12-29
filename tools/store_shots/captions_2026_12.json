@@ -62,13 +62,13 @@
   ],
   "tr": [
     {"head": ["YE. BÜYÜ."], "sub": "Klasik yılan. Tek dokunuşla oyna."},
-    {"head": ["ZİNCİRLEME KOMBO"], "sub": "Kombo yap. Durmadan ye."},
-    {"head": ["4 FARKLI", "KONTROL"], "accent": 0, "sub": "Kaydır, yön tuşu, dönüş ya da joystick."},
+    {"head": ["ART ARDA YE"], "sub": "Kombo yap. Alev al. Yemeye devam et."},
+    {"head": ["4 FARKLI", "KONTROL"], "accent": 0, "sub": "Kaydırma, yön tuşu, dönüş ya da joystick."},
     {"head": ["11 TEMA"], "sub": "Uzayın derinliklerinden denizin dibine."},
-    {"head": ["GÜÇLENDİRMELER"], "sub": "Ağır çekim, çift puan ve fazlası."},
+    {"head": ["GÜÇLENDİRMELER"], "sub": "Ağır çekim, çift puan ve daha fazlası."},
     {"head": ["CANLI 1V1"], "sub": "Elma için gerçek bir oyuncuyla yarış."},
-    {"head": ["YILANI UZAT"], "sub": "Yediğin her elma, art arda dizili."},
-    {"head": ["DAHA FAZLA TARZ"], "sub": "Kostümler, izler ve açılacak temalar."}
+    {"head": ["TURUN,", "BOYDAN BOYA"], "sub": "Yediğin her elma, yan yana dizildi."},
+    {"head": ["TARZINI KONUŞTUR"], "sub": "Açılacak kostümler, izler ve temalar."}
   ],
   "ar": [
     {"head": ["كُل. اكبر."], "sub": "لعبة الثعبان الكلاسيكية. لمسة واحدة وتبدأ."},
@@ -89,5 +89,105 @@
     {"head": ["लाइव 1V1"], "sub": "सेब के लिए असली खिलाड़ी से मुकाबला."},
     {"head": ["पूरा साँप सीधा"], "sub": "हर खाया सेब, एक कतार में."},
     {"head": ["और भी स्टाइल"], "sub": "स्किन, ट्रेल और थीम अनलॉक करें."}
+  ],
+  "de": [
+    {"head": ["FRISS. WACHSE."], "sub": "Snake wie früher. Einmal tippen, los."},
+    {"head": ["HAPPEN", "FÜR HAPPEN"], "sub": "Kombos stapeln. Feuer fangen. Weiterkauen."},
+    {"head": ["LENK, WIE", "DU WILLST"], "accent": 0, "sub": "Wischen, D-Pad, Lenktasten oder Stick."},
+    {"head": ["11 THEMES"], "sub": "Vom Weltall bis in die Tiefsee."},
+    {"head": ["POWER-UPS"], "sub": "Zeitlupe, doppelte Punkte und mehr."},
+    {"head": ["LIVE 1V1"], "sub": "Schnapp echten Gegnern den Apfel weg."},
+    {"head": ["RUNDE, ENTROLLT"], "sub": "Jeder gefressene Apfel, schön gestapelt."},
+    {"head": ["MEHR STYLE"], "sub": "Skins, Spuren und Themes freischalten."}
+  ],
+  "nl": [
+    {"head": ["EET. GROEI."], "sub": "De klassieke slang. Eén tik en je speelt."},
+    {"head": ["HAP NA HAP"], "sub": "Stapel combo's. Vat vlam. Blijf kauwen."},
+    {"head": ["STUUR OP", "4 MANIEREN"], "accent": 0, "sub": "Vegen, D-pad, draaiknoppen of stick."},
+    {"head": ["11 THEMA'S"], "sub": "Van de diepe ruimte tot de diepzee."},
+    {"head": ["POWER-UPS"], "sub": "Slow-mo, dubbele punten en meer."},
+    {"head": ["LIVE 1V1"], "sub": "Race tegen een echte speler om de appel."},
+    {"head": ["JE POTJE UITGEROLD"], "sub": "Elke appel die je at, op een rij."},
+    {"head": ["VEEL MEER STIJL"], "sub": "Ontgrendel skins, sporen en thema's."}
+  ],
+  "id": [
+    {"head": ["MAKAN. TUMBUH."], "sub": "Game ular klasik. Sekali ketuk, main."},
+    {"head": ["GIGIT BERUNTUN"], "sub": "Tumpuk kombo. Membara. Terus kunyah."},
+    {"head": ["4 CARA", "KENDALIKAN ULAR"], "accent": 0, "sub": "Geser, D-pad, tombol belok, atau stik."},
+    {"head": ["11 TEMA"], "sub": "Dari angkasa luas sampai laut dalam."},
+    {"head": ["POWER-UP"], "sub": "Gerak lambat, poin ganda, dan lainnya."},
+    {"head": ["1V1 LIVE"], "sub": "Rebutan apel lawan pemain sungguhan."},
+    {"head": ["BEDAH RONDEMU"], "sub": "Semua apel yang kamu santap, berjajar."},
+    {"head": ["MAKIN KECE"], "sub": "Buka skin, jejak, dan tema baru."}
+  ],
+  "ro": [
+    {"head": ["MĂNÂNCĂ. CREȘTI."], "sub": "Șarpele clasic. O atingere și joci."},
+    {"head": ["LEAGĂ COMBOURI"], "sub": "Mușcă, ia foc, mestecă mai departe."},
+    {"head": ["4 FELURI", "DE A VIRA"], "accent": 0, "sub": "Glisare, D-Pad, viraj sau stick."},
+    {"head": ["11 TEME"], "sub": "Din spațiu până în adâncul mării."},
+    {"head": ["PUTERI"], "sub": "Încetinire, puncte duble și altele."},
+    {"head": ["1V1 LIVE"], "sub": "Întrece un jucător real la măr."},
+    {"head": ["PARTIDA", "DESFĂȘURATĂ"], "sub": "Fiecare măr mâncat, pus în grafic."},
+    {"head": ["STIL DIN PLIN"], "sub": "Skinuri, dâre și teme de deblocat."}
+  ],
+  "hu": [
+    {"head": ["EGYÉL. NŐJ."], "sub": "Klasszikus kígyó. Egy koppintás, és megy."},
+    {"head": ["FALAT FALAT UTÁN"], "sub": "Építs kombót. Lángolj. Rágj tovább."},
+    {"head": ["4-FÉLE", "IRÁNYÍTÁS"], "accent": 0, "sub": "Húzás, D-pad, fordulógomb vagy joystick."},
+    {"head": ["11 TÉMA"], "sub": "A világűrtől a mélytengerig."},
+    {"head": ["ERŐSÍTŐK"], "sub": "Lassítás, dupla pont és még több."},
+    {"head": ["ÉLŐ 1V1"], "sub": "Előzz meg egy igazi játékost az almáért."},
+    {"head": ["KITEKEREDETT KÖR"], "sub": "Minden megevett almád, egymásra rakva."},
+    {"head": ["ÖLTÖZZ MENŐBEN"], "sub": "Feloldható kinézetek, csóvák és témák."}
+  ],
+  "uk": [
+    {"head": ["ЇЖ. РОСТИ."], "sub": "Класична змійка. Один дотик — і граєш."},
+    {"head": ["ЗБИРАЙ КОМБО"], "sub": "Укус за укусом. Запалюй. Жуй далі."},
+    {"head": ["4 СПОСОБИ", "КЕРУВАТИ"], "accent": 0, "sub": "Свайп, D-pad, поворот або джойстик."},
+    {"head": ["11 ТЕМ"], "sub": "Від космосу до морських глибин."},
+    {"head": ["ПІДСИЛЕННЯ"], "sub": "Сповільнення, подвійні очки та інше."},
+    {"head": ["ДУЕЛІ 1V1"], "sub": "Живий суперник. Одне яблуко на двох."},
+    {"head": ["ЗАБІГ НА ДОЛОНІ"], "sub": "Кожне з’їдене яблуко — на графіку."},
+    {"head": ["БІЛЬШЕ СТИЛЮ"], "sub": "Відкривай скіни, сліди й теми."}
+  ],
+  "vi": [
+    {"head": ["ĂN VÀ LỚN."], "sub": "Rắn săn mồi cổ điển. Chạm là chơi."},
+    {"head": ["ĂN LIÊN TỤC"], "sub": "Dồn combo. Bốc cháy. Nhai tiếp."},
+    {"head": ["4 CÁCH", "ĐIỀU KHIỂN"], "accent": 0, "sub": "Vuốt, D-Pad, nút rẽ hoặc cần gạt."},
+    {"head": ["11 CHỦ ĐỀ"], "sub": "Từ vũ trụ xa xăm đến đáy biển sâu."},
+    {"head": ["BỔ TRỢ"], "sub": "Làm chậm, gấp đôi điểm và hơn thế."},
+    {"head": ["SO TÀI 1V1"], "sub": "Tranh táo với người chơi thật."},
+    {"head": ["VÁN DUỖI THẲNG"], "sub": "Từng quả táo đã ăn, xếp thành cột."},
+    {"head": ["CHẤT HƠN HẲN"], "sub": "Skin, vệt sáng và chủ đề để mở khóa."}
+  ],
+  "cs": [
+    {"head": ["JEZ. ROSŤ."], "sub": "Klasický had. Klepneš a hraješ."},
+    {"head": ["SOUSTO ZA SOUSTEM"], "sub": "Skládej komba. Rozpal se. Žvýkej dál."},
+    {"head": ["4 ZPŮSOBY", "ŘÍZENÍ"], "accent": 0, "sub": "Tahy, D-pad, tlačítka nebo páčka."},
+    {"head": ["11 MOTIVŮ"], "sub": "Z vesmíru až do mořských hlubin."},
+    {"head": ["VYLEPŠENÍ"], "sub": "Zpomalení, dvojité body a další."},
+    {"head": ["ŽIVĚ 1V1"], "sub": "O jablko se skutečným hráčem."},
+    {"head": ["HRA V GRAFU"], "sub": "Každé snědené jablko, sloupec po sloupci."},
+    {"head": ["MNOHEM VÍC STYLU"], "sub": "Odemykej skiny, stopy a motivy."}
+  ],
+  "uz": [
+    {"head": ["YENG. O‘SING."], "sub": "Klassik ilon. Bir bosishda o‘yindasiz."},
+    {"head": ["TO‘XTAMAY YENG"], "sub": "Kombo yig‘ing. Olov bo‘ling. Yeyavering."},
+    {"head": ["4 XIL", "BOSHQARUV"], "accent": 0, "sub": "Surish, D-pad, tugmalar yoki joystik."},
+    {"head": ["11 TA MAVZU"], "sub": "Koinot qa’ridan dengiz tubigacha."},
+    {"head": ["BUSTERLAR"], "sub": "Sekinlashuv, ikki baravar ball va boshqa."},
+    {"head": ["JONLI 1V1"], "sub": "Olma uchun haqiqiy o‘yinchi bilan poyga."},
+    {"head": ["O‘YIN YOYILMASI"], "sub": "Yegan har bir olmangiz ustma-ust."},
+    {"head": ["ILONNI YASANTIRING"], "sub": "Skinlar, izlar va mavzularni oching."}
+  ],
+  "fa": [
+    {"head": ["بخورید. رشد کنید."], "sub": "مار کلاسیک. با یک لمس شروع کنید."},
+    {"head": ["پشت سر هم بخورید"], "sub": "کمبو بسازید. آتش بگیرید. باز هم بخورید."},
+    {"head": ["4 روش", "برای هدایت مار"], "accent": 0, "sub": "کشیدن، دکمه جهت، پیچیدن یا استیک."},
+    {"head": ["11 تم"], "sub": "از دل فضا تا اعماق دریا."},
+    {"head": ["قدرت‌ها"], "sub": "اسلوموشن، امتیاز دوبرابر و بیشتر."},
+    {"head": ["دوئل 1V1 زنده"], "sub": "با یک بازیکن واقعی سر سیب بجنگید."},
+    {"head": ["دور شما در یک نگاه"], "sub": "همه سیب‌هایی که خوردید، کنار هم."},
+    {"head": ["کلی تیپ خفن"], "sub": "اسکین، دنباله و تم برای باز کردن."}
   ]
 }

@@ -11,9 +11,7 @@ import 'package:snake_classic/utils/responsive.dart';
 /// as an apple with the level's number on it. Reaching it is the level-up:
 /// the snake eats the apple. It replaced a row of one cell per column whose
 /// level-up lit each cell in turn, which the owner found heavy and read as
-/// a whiplash. Versus uses the same lane as a tug-of-war: your snake from
-/// the left, the rival's from the right, their heads meeting where the
-/// scores split ([LBSnakeMeterPainter.split]).
+/// a whiplash.
 ///
 /// No line under the lane: the board has its own full border (BoardFrame),
 /// and a second line above it read as a stray dash (owner, Dec 2026).
@@ -78,28 +76,9 @@ class LBSnakeMeterPainter extends CustomPainter {
     this.beat = LBMeterBeat.rest,
     this.oldProgress = 1,
     this.levelUp = false,
-  }) : split = false,
-       value = progress.clamp(0.0, 1.0),
-       leftFlash = 0,
-       rightFlash = 0;
-
-  /// Versus: your snake from the left with [share] of the lane, the
-  /// rival's from the right with the rest.
-  LBSnakeMeterPainter.split({
-    required this.palette,
-    required double share,
-    this.wave = 0,
-    this.leftFlash = 0,
-    this.rightFlash = 0,
-  }) : split = true,
-       value = share.clamp(0.0, 1.0),
-       level = 0,
-       beat = LBMeterBeat.rest,
-       oldProgress = 1,
-       levelUp = false;
+  }) : value = progress.clamp(0.0, 1.0);
 
   final LBPalette palette;
-  final bool split;
   final double value;
   final int level;
 
@@ -113,10 +92,6 @@ class LBSnakeMeterPainter extends CustomPainter {
   /// Solo, during a level-up: the old snake's length (it runs on to 1).
   final double oldProgress;
 
-  /// Versus: a side just scored.
-  final double leftFlash;
-  final double rightFlash;
-
   static const Color _apple = LB.apple;
 
   @override
@@ -124,11 +99,7 @@ class LBSnakeMeterPainter extends CustomPainter {
     final h = size.height - LBMeter.gapDp - 1;
     if (h <= 0 || size.width <= h * 4) return;
 
-    if (split) {
-      _paintSplit(canvas, size, h);
-    } else {
-      _paintLevel(canvas, size, h);
-    }
+    _paintLevel(canvas, size, h);
   }
 
   // ── Geometry ────────────────────────────────────────────────────────────
@@ -478,47 +449,6 @@ class LBSnakeMeterPainter extends CustomPainter {
       maxLines: 1,
     )..layout();
     tp.paint(canvas, centre - Offset(tp.width / 2, tp.height / 2));
-  }
-
-  // ── Versus ──────────────────────────────────────────────────────────────
-
-  void _paintSplit(Canvas canvas, Size size, double h) {
-    _paintLane(canvas, 0, size.width, h);
-    final meet = size.width * value;
-    const gap = 3.0;
-    _paintSnake(
-      canvas,
-      back: 0,
-      front: math.max(_seg(h) * 1.1, meet - gap),
-      h: h,
-      facingRight: true,
-      body: palette.lime,
-      head: Color.lerp(palette.head, Colors.white, leftFlash * .5)!,
-      ink: palette.onLime,
-      glow: leftFlash * .6,
-    );
-    _paintSnake(
-      canvas,
-      back: size.width,
-      front: math.min(size.width - _seg(h) * 1.1, meet + gap),
-      h: h,
-      facingRight: false,
-      body: LB.rival,
-      head: Color.lerp(LB.rivalHead, Colors.white, rightFlash * .5)!,
-      ink: const Color(0xFF2A0D0A),
-      glow: 0,
-    );
-    if (rightFlash > 0) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(meet, 0, size.width, h).inflate(h * .2),
-          Radius.circular(h),
-        ),
-        Paint()
-          ..color = LB.rival.withValues(alpha: .35 * rightFlash)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * .6),
-      );
-    }
   }
 
   @override

@@ -7,7 +7,7 @@
 Serpente Snake Classic
 
 ## short (≤80)
-Gioco del serpente offline: 8 modalità, sfide 1v1 online, power-up, skin e temi.
+Gioco del serpente classico e retrò: offline o sfide 1v1 online. 8 modalità.
 
 ## full (≤4000)
 Snake Classic è il gioco del serpente retrò della tua infanzia, ricostruito come un moderno gioco arcade. Gira, mangia, cresci e non toccare la tua coda. La prossima partita è sempre a uno swipe di distanza. Gioca offline ovunque o buttati nelle partite 1v1 online.
@@ -53,7 +53,7 @@ GIOCA COME VUOI
 • Gioca come ospite o accedi con Google per salvare i progressi e sincronizzarli tra i dispositivi
 • Rivedi le tue partite migliori con replay fotogramma per fotogramma
 • Aggiungi amici e guarda chi è online
-• Disponibile in 9 lingue
+• Disponibile in 20 lingue
 
 PASSA A PRO
 Un abbonamento mensile o annuale facoltativo: niente pubblicità, tutti i temi, le skin e le scie premium, il percorso premium del Pass Battaglia, monete doppie, una rinascita gratuita in ogni partita e ingressi ai tornei a ogni ciclo di fatturazione.

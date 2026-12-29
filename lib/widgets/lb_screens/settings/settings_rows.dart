@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Building blocks of the Living Board Settings screen (screen 16). Only the
 /// Settings screen uses these; they live here so the screen file stays about
@@ -25,7 +26,7 @@ class _RowText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          title.toUpperCase(),
+          title.upper,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: LBText.button(p, color: color ?? p.head, size: 13).copyWith(letterSpacing: 1.8),
@@ -96,7 +97,7 @@ class SettingsValueRow extends StatelessWidget {
                   maxWidth: MediaQuery.sizeOf(context).width * .42,
                 ),
                 child: Text(
-                  value!.toUpperCase(),
+                  value!.upper,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
@@ -205,7 +206,7 @@ class SettingsOptionStrip<T> extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    labelOf(o).toUpperCase(),
+                    labelOf(o).upper,
                     maxLines: 1,
                     style: LBText.button(
                       p,
@@ -380,7 +381,7 @@ class _AsideLabel extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LBText.label(p),
@@ -389,7 +390,7 @@ class _AsideLabel extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                aside.toUpperCase(),
+                aside.upper,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
@@ -433,7 +434,7 @@ class SettingsFooterLinks extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 2),
-            child: Text(label.toUpperCase(), style: style.copyWith(color: p.inkMuted)),
+            child: Text(label.upper, style: style.copyWith(color: p.inkMuted)),
           ),
         ),
       ));

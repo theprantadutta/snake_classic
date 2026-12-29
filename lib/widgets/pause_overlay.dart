@@ -20,6 +20,7 @@ import 'package:snake_classic/widgets/control_layout_preview.dart';
 import 'package:snake_classic/widgets/control_tuning.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/player_feedback_sheet.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Pause (Living Board screen 06): PAUSED in snake cells over the dimmed
 /// board, RESUME (a 3·2·1 countdown, then go), RESTART, SETTINGS (an
@@ -166,7 +167,7 @@ class _PauseOverlayState extends State<PauseOverlay>
             time: _elapsed(gs),
             scoreLabel: l10n.lbScoreLabel,
             lengthLabel: l10n.lbLength,
-            timeLabel: l10n.rvTime.toUpperCase(),
+            timeLabel: l10n.rvTime.upper,
           ),
         ],
       ];
@@ -706,7 +707,7 @@ class _TextLink extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         child: Text(
-          label.toUpperCase(),
+          label.upper,
           style: LBText.label(context.lb, color: color ?? context.lb.inkMuted)
               .copyWith(
                 fontSize: 10,
@@ -857,7 +858,7 @@ class _ControlTag extends StatelessWidget {
             border: Border.all(color: fill.withValues(alpha: .5)),
           ),
           child: Text(
-            text.toUpperCase(),
+            text.upper,
             maxLines: 1,
             style: LBText.button(
               p,
@@ -881,7 +882,7 @@ class _ControlTag extends StatelessWidget {
           ),
         ),
         child: Text(
-          text.toUpperCase(),
+          text.upper,
           maxLines: 1,
           style: LBText.button(
             p,

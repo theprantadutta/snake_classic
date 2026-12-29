@@ -5,6 +5,7 @@ import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/models/daily_challenge.dart' show ChallengeDifficulty;
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Shared Living Board pieces for the Daily (09), Weekly and Trophies (10)
 /// screens and their popups. Private to those surfaces — the general
@@ -117,7 +118,7 @@ class LBDifficultyLabel extends StatelessWidget {
       ChallengeDifficulty.hard => LB.bonk,
     };
     return Text(
-      difficulty.localizedName(AppLocalizations.of(context)!).toUpperCase(),
+      difficulty.localizedName(AppLocalizations.of(context)!).upper,
       style: LBText.label(p, color: color).copyWith(fontSize: 9.5),
     );
   }
@@ -203,7 +204,7 @@ class LBQuestBlock extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  title.toUpperCase(),
+                  title.upper,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: LBText.button(p, color: titleColor, size: 13.5).copyWith(letterSpacing: 1.6),
@@ -319,7 +320,7 @@ class _PlayLink extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Text(
-              '${label.toUpperCase()} →',
+              '${label.upper} ${lbOpenArrow(context)}',
               style: LBText.button(p, color: p.lime, size: 12.5).copyWith(letterSpacing: 1.8),
             ),
           ),
@@ -459,7 +460,7 @@ class LBEmptyBlock extends StatelessWidget {
               const SizedBox(height: 16),
             ],
             Text(
-              title.toUpperCase(),
+              title.upper,
               textAlign: TextAlign.center,
               style: LBText.button(p, color: p.inkMuted, size: 14).copyWith(letterSpacing: 2),
             ),
@@ -489,7 +490,7 @@ class LBEmptyBlock extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title.toUpperCase(), style: LBText.button(p, color: p.inkMuted, size: 12.5)),
+                Text(title.upper, style: LBText.button(p, color: p.inkMuted, size: 12.5)),
                 if (line != null) ...[
                   const SizedBox(height: 4),
                   Text(line!, style: LBText.body(p, size: 11)),

@@ -5,6 +5,7 @@ import 'package:snake_classic/widgets/lb/lb_block.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/widgets/lb/lb_feedback.dart';
 import 'package:snake_classic/widgets/lb/lb_pixel_icon.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Two-cell switch (DESIGN_SPEC §3): off = `[lit grey][off]`,
 /// on = `[off][lit lime]`.
@@ -209,11 +210,14 @@ class LBChip extends StatelessWidget {
             const SizedBox(width: 7),
           ],
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LBText.label(p, color: fg).copyWith(fontSize: 10, letterSpacing: 1.6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: LBText.label(p, color: fg)
+                    .copyWith(fontSize: 10, letterSpacing: 1.6),
+              ),
             ),
           ),
         ],
@@ -245,23 +249,28 @@ class LBSectionLabel extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              text.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LBText.label(p, color: color),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                text.upper,
+                maxLines: 1,
+                style: LBText.label(p, color: color),
+              ),
             ),
           ),
           // Expanded, not Flexible: a loose child sits at the start of its
           // half, so the aside never reached the right edge.
           if (trailing != null)
             Expanded(
-              child: Text(
-                trailing!.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: LBText.label(p, color: p.inkDim),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  trailing!.upper,
+                  maxLines: 1,
+                  style: LBText.label(p, color: p.inkDim),
+                ),
               ),
             ),
         ],

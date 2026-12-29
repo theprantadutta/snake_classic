@@ -5,6 +5,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/tap_arm_guard.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Time-Attack "out of time" offer shown over the frozen board when the clock
 /// hits zero with a rewarded extension still available. Counts down, then
@@ -216,7 +217,7 @@ class _TimeBonusOverlayState extends State<TimeBonusOverlay> {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                               child: Text(
-                                l10n.tbEndRun.toUpperCase(),
+                                l10n.tbEndRun.upper,
                                 style: LBText.button(p, color: p.inkMuted, size: 12).copyWith(
                                   decoration: TextDecoration.underline,
                                   decorationColor: p.inkDim,

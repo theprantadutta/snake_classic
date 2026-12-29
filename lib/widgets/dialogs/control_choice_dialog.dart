@@ -9,6 +9,7 @@ import 'package:snake_classic/widgets/control_layout_preview.dart';
 import 'package:snake_classic/widgets/control_tuning.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/pause_overlay.dart' show LBControlChoice;
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// "Pick your controls": the four control styles side by side with live
 /// previews, the tuning for the chosen one, and a note that all of it can be
@@ -136,7 +137,7 @@ class ControlsIntroDialog extends StatelessWidget {
                       header: true,
                       child: Text(
                         (fix ? l10n.ccPickTitle : l10n.ctrlIntroTitle)
-                            .toUpperCase(),
+                            .upper,
                         textAlign: TextAlign.center,
                         style: LBText.button(
                           p,
@@ -195,7 +196,7 @@ class ControlsIntroDialog extends StatelessWidget {
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
                         (fix ? l10n.ccPickDone : l10n.ctrlIntroPlay)
-                            .toUpperCase(),
+                            .upper,
                         style: LBText.button(p, color: p.onLime, size: 13),
                       ),
                     ),
@@ -207,7 +208,7 @@ class ControlsIntroDialog extends StatelessWidget {
                         semanticLabel: l10n.pfTitle,
                         onTap: () => Navigator.of(context).pop(true),
                         child: Text(
-                          l10n.pfTitle.toUpperCase(),
+                          l10n.pfTitle.upper,
                           textAlign: TextAlign.center,
                           style: LBText.button(
                             p,

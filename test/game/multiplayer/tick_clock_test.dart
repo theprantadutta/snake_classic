@@ -76,18 +76,43 @@ void main() {
     expect(clock.position, closeTo(2, .02));
   });
 
-  test('jumps outright beyond the resync threshold, and when told to', () {
+  test('jumps outright when far behind, ahead, or told to', () {
     final clock = TickClock()..onArrival(10, tickMs: 300);
-    expect(clock.onArrival(12, tickMs: 300), isTrue);
-    expect(clock.position, 12);
+    expect(clock.onArrival(20, tickMs: 300), isTrue);
+    expect(clock.position, 20);
     expect(clock.resyncs, 1);
 
-    expect(clock.onArrival(13, tickMs: 300, resync: true), isTrue);
-    expect(clock.position, 13);
+    expect(clock.onArrival(21, tickMs: 300, resync: true), isTrue);
+    expect(clock.position, 21);
     expect(clock.resyncs, 2);
 
+    expect(clock.onArrival(17, tickMs: 300), isTrue);
+    expect(clock.position, 17);
+
     run(clock, .1);
-    expect(clock.onArrival(14, tickMs: 300), isFalse);
+    expect(clock.onArrival(18, tickMs: 300), isFalse);
+  });
+
+  test('runs through a few missed ticks instead of jumping over them', () {
+    final clock = TickClock()..onArrival(10, tickMs: 300);
+    for (var tick = 11; tick <= 14; tick++) {
+      expect(clock.onArrival(tick, tickMs: 300), isFalse);
+    }
+    expect(clock.position, 10);
+    expect(clock.rushing, isTrue);
+
+    var last = clock.position;
+    var worst = 0.0;
+    for (var i = 0; i < 30; i++) {
+      clock.advance(1 / 60, limit: 99);
+      worst = worst > clock.position - last ? worst : clock.position - last;
+      last = clock.position;
+    }
+    // Half a second later it is where the server is, with no big step.
+    expect(clock.position, closeTo(14 + .5 / .3, .3));
+    expect(clock.rushing, isFalse);
+    expect(worst, lessThan(.4));
+    expect(clock.resyncs, 0);
   });
 
   test('slows into its limit instead of hitting it, and does reach it', () {

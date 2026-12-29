@@ -189,6 +189,8 @@ class _ScorePopupState extends State<ScorePopup>
         text,
         maxLines: 1,
         softWrap: false,
+        // Arabic and Persian drew "+20 x2" as "x2 20+".
+        textDirection: TextDirection.ltr,
         textScaler: TextScaler.noScaling,
         style: TextStyle(
           color: Colors.white,

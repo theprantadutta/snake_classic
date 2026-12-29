@@ -21,6 +21,17 @@ void main() {
     'pl',
     'ar',
     'it',
+    'de',
+    'tr',
+    'nl',
+    'id',
+    'ro',
+    'hu',
+    'uk',
+    'vi',
+    'cs',
+    'uz',
+    'fa',
   ];
 
   File arbFile(String code) => File('lib/l10n/app_$code.arb');

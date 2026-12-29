@@ -4,6 +4,7 @@ import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/overlays/lb_overlay_parts.dart';
 import 'package:snake_classic/widgets/walkthrough/walkthrough_step.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Styled tooltip widget for walkthrough steps
 class WalkthroughTooltip extends StatelessWidget {
@@ -63,7 +64,7 @@ class WalkthroughTooltip extends StatelessWidget {
               ],
               Expanded(
                 child: Text(
-                  step.title.toUpperCase(),
+                  step.title.upper,
                   style: LBText.button(p, color: p.head, size: 14).copyWith(letterSpacing: 1.8),
                 ),
               ),
@@ -98,7 +99,7 @@ class WalkthroughTooltip extends StatelessWidget {
                           style: lbTextButtonStyle(p),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(l10n.wtSkip.toUpperCase(), maxLines: 1),
+                            child: Text(l10n.wtSkip.upper, maxLines: 1),
                           ),
                         ),
                       )
@@ -128,7 +129,7 @@ class WalkthroughTooltip extends StatelessWidget {
               const LBCellSpinner(count: 3, cell: 6, color: LB.gold),
               const SizedBox(width: 10),
               Text(
-                l10n.wtWaiting.toUpperCase(),
+                l10n.wtWaiting.upper,
                 style: LBText.button(p, color: LB.gold, size: 12),
               ),
             ],
@@ -151,7 +152,7 @@ class WalkthroughTooltip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              buttonText.toUpperCase(),
+              buttonText.upper,
               style: LBText.button(p, color: p.onLime, size: 12.5).copyWith(letterSpacing: 1.8),
             ),
             if (!isLastStep) ...[

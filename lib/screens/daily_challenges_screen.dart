@@ -25,6 +25,7 @@ import 'package:snake_classic/widgets/ads/reward_toast.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/daily/lb_daily_parts.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Daily (Living Board screen 09): progress with streak and reset, one block
 /// per challenge, CLAIM ALL ×2 (the existing `challenge_2x` rewarded double)
@@ -383,7 +384,10 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
                   ),
             titleColor: p.head,
             subtitle: l10n.lbWeeklyTeaserLine,
-            trailing: Text('→', style: LBText.button(p, color: p.lime, size: 14)),
+            trailing: Text(
+              lbOpenArrow(context),
+              style: LBText.button(p, color: p.lime, size: 14),
+            ),
             onTap: () => context.push(AppRoutes.weeklyQuests),
           );
         },
@@ -476,7 +480,7 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
       action = const LBQuestClaimed();
     } else if (mode != null && !c.isCompleted) {
       action = LBQuestPlay(
-        l10n.lbPlayMode(mode.localizedName(l10n).toUpperCase()),
+        l10n.lbPlayMode(mode.localizedName(l10n).upper),
         () {
           context.read<GameSettingsCubit>().setGameMode(mode);
           context.push(AppRoutes.runSetup);

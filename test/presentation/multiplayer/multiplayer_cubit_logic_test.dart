@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snake_classic/models/multiplayer_game.dart';
 import 'package:snake_classic/presentation/bloc/multiplayer/multiplayer_cubit.dart';
+import 'package:snake_classic/services/multiplayer/multiplayer_settlement.dart';
 import 'package:snake_classic/services/multiplayer_service.dart';
 
 import 'fake_multiplayer.dart';
@@ -355,6 +356,44 @@ void main() {
         expect(s.settlementStatus, SettlementStatus.none);
         expect(s.errorCode, MultiplayerError.generic);
       });
+    });
+  });
+
+  group('reward line after a match', () {
+    // Rewards always carry the short match code.
+    MultiplayerSettlement reward(String gameId) =>
+        MultiplayerSettlement.fromJson({
+          'id': 's-$gameId',
+          'game_id': gameId,
+          'result': 'Win',
+          'coins_awarded': 20,
+        })!;
+
+    SettlementStatus afterReward(String matchId, String rewardGameId) {
+      late SettlementStatus status;
+      fakeAsync((async) {
+        final h = liveMatch(async);
+        h.service.gameId = matchId;
+        h.service.matchEnds.add(rivalWins());
+        async.flushMicrotasks();
+        expect(h.cubit.state.settlementStatus, SettlementStatus.processing);
+        h.settlement.applied.add(reward(rewardGameId));
+        async.flushMicrotasks();
+        status = h.cubit.state.settlementStatus;
+      });
+      return status;
+    }
+
+    test('a private room, known by its GUID, stops saying "processing"', () {
+      expect(
+        afterReward('0b8f2c1e-6a55-4c0e-9d1f-3f2a7c9e1b44', 'A1B2C3D4'),
+        SettlementStatus.applied,
+      );
+    });
+
+    test('a quick match takes only its own reward', () {
+      expect(afterReward('A1B2C3D4', 'A1B2C3D4'), SettlementStatus.applied);
+      expect(afterReward('A1B2C3D4', 'FFFF0000'), SettlementStatus.processing);
     });
   });
 

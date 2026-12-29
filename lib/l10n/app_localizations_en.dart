@@ -7629,4 +7629,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raceYou => 'You';
+
+  @override
+  String get shareAppTitle => 'Share Snake Classic';
+
+  @override
+  String get shareAppSub => 'Send the game to a friend';
+
+  @override
+  String get shareAppText =>
+      'I\'m playing Snake Classic. Come and beat my score!';
+
+  @override
+  String get shareScoreLabel => 'Share my score';
+
+  @override
+  String shareScoreText(String score) {
+    return 'I scored $score in Snake Classic. Can you beat it?';
+  }
+
+  @override
+  String get shareRoomLabel => 'Share the room code';
+
+  @override
+  String shareRoomText(String code) {
+    return 'Play me in Snake Classic! My room code is $code';
+  }
+
+  @override
+  String get updCheckTitle => 'Check for updates';
+
+  @override
+  String updCheckVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get updCheckChecking => 'Checking…';
+
+  @override
+  String get updCheckUpToDate => 'You have the newest version';
+
+  @override
+  String get updCheckFailed => 'Couldn\'t check. Try again later.';
+
+  @override
+  String get notifBlockedTitle => 'Notifications are off';
+
+  @override
+  String get notifBlockedSub =>
+      'Your phone is blocking them. Tap to turn them on.';
+
+  @override
+  String get updateFailedTitle => 'The update didn\'t finish';
+
+  @override
+  String get updateFailedBody =>
+      'Your progress is safe and you can keep playing. Try again, or update from Google Play.';
+
+  @override
+  String get updateOpenPlay => 'Open Google Play';
 }

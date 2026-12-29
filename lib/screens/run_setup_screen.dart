@@ -19,6 +19,7 @@ import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/race/race_sheet.dart';
+import 'package:snake_classic/utils/upper_case.dart';
 
 /// Run setup (Living Board screen 03): mode, board, difficulty and loadout
 /// on one page, then PLAY. Opened from Home (PLAY long-press, the mode row)
@@ -87,7 +88,7 @@ class RunSetupScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.raceTitle.toUpperCase(),
+                            l10n.raceTitle.upper,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LBText.button(p, color: LB.gold, size: 13)
@@ -189,7 +190,7 @@ class RunSetupScreen extends StatelessWidget {
                     l10n.lbSetupLoadout,
                     trailing: armed == null
                         ? l10n.lbSetupLoadoutNone
-                        : l10n.lbSetupLoadoutArmedOne(loadoutLabelFor(l10n, armed).toUpperCase()),
+                        : l10n.lbSetupLoadoutArmedOne(loadoutLabelFor(l10n, armed).upper),
                   ),
                   Row(
                     children: [
@@ -241,7 +242,7 @@ class RunSetupScreen extends StatelessWidget {
                     flex: 3,
                     child: Text(
                       l10n.lbModeBoard(
-                        settings.gameMode.localizedName(l10n).toUpperCase(),
+                        settings.gameMode.localizedName(l10n).upper,
                         settings.boardSize.id.replaceAll('x', '×'),
                       ),
                       maxLines: 2,
@@ -371,7 +372,7 @@ class _LoadoutSlot extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                label.toUpperCase(),
+                label.upper,
                 maxLines: 1,
                 style: LBText.button(p, color: fg, size: 10).copyWith(letterSpacing: .6),
               ),

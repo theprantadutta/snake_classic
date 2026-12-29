@@ -1,6 +1,6 @@
 [
  {
-  "src": "../../../screenshots/01-home.png",
+  "src": "../../../screenshots/pl/01-home.png",
   "out": "../../../play_store_screenshots/pl/01-home.png",
   "head": [
    "JEDZ. ROŚNIJ."
@@ -12,7 +12,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/02-gameplay-combo.png",
+  "src": "../../../screenshots/pl/02-gameplay-combo.png",
   "out": "../../../play_store_screenshots/pl/02-combo.png",
   "head": [
    "COMBO ZA COMBO"
@@ -24,7 +24,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/03-controls.png",
+  "src": "../../../screenshots/pl/03-controls.png",
   "out": "../../../play_store_screenshots/pl/03-controls.png",
   "head": [
    "4 SPOSOBY",
@@ -38,7 +38,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/04-gameplay-space.png",
+  "src": "../../../screenshots/pl/04-gameplay-space.png",
   "out": "../../../play_store_screenshots/pl/04-themes.png",
   "head": [
    "11 MOTYWÓW"
@@ -50,7 +50,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/05-gameplay-ocean-powerup.png",
+  "src": "../../../screenshots/pl/05-gameplay-ocean-powerup.png",
   "out": "../../../play_store_screenshots/pl/05-power-ups.png",
   "head": [
    "BONUSY"
@@ -62,7 +62,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/06-versus-live.png",
+  "src": "../../../screenshots/pl/06-versus-live.png",
   "out": "../../../play_store_screenshots/pl/06-versus.png",
   "head": [
    "1V1 NA ŻYWO"
@@ -74,7 +74,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/07-game-over.png",
+  "src": "../../../screenshots/pl/07-game-over.png",
   "out": "../../../play_store_screenshots/pl/07-uncoiled.png",
   "head": [
    "CAŁA PARTIA W LINII"
@@ -86,7 +86,7 @@
   "lang": "pl"
  },
  {
-  "src": "../../../screenshots/08-store-skins.png",
+  "src": "../../../screenshots/pl/08-store-skins.png",
   "out": "../../../play_store_screenshots/pl/08-skins.png",
   "head": [
    "WIĘCEJ STYLU"
