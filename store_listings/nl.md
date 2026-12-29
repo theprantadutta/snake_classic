@@ -7,7 +7,7 @@
 Snake Classic: slangenspel
 
 ## short (≤80)
-Klassiek slangenspel: speel offline of online 1v1. 8 modi, power-ups en skins.
+Klassiek retro slangenspel: offline of online 1v1. 8 modi, power-ups en skins.
 
 ## full (≤4000)
 Snake Classic is het klassieke slangenspel waarmee je bent opgegroeid, opnieuw gemaakt als moderne retro-arcadegame. Stuur, eet, groei en raak je eigen staart niet. Nog een potje is altijd maar één veeg verwijderd. Speel overal offline, zonder internet, of spring in online 1v1-multiplayermatches.

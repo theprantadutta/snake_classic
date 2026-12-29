@@ -1,10 +1,10 @@
 # Polish (pl-PL)
 
-> Translation of `en.md` (2026-09-30). Title mirrors the App Store pl name exactly.
+> Translation of `en.md` (2026-09-30). Title no longer mirrors the App Store pl name (keyword update 2026-12-29).
 > Mode / power-up / theme names match `lib/l10n/app_pl.arb`.
 
 ## title (≤30)
-Snake Classic: Wąż Retro
+Snake Classic: Gra Wąż Retro
 
 ## short (≤80)
 Gra w węża offline: 8 trybów, pojedynki 1v1 online, wzmocnienia, skórki i motywy

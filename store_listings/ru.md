@@ -1,14 +1,14 @@
 # Russian (ru-RU)
 
 > Translation of `en.md` (2026-09-30). The App Store has no ru localization, so Russian
-> users there see the en-US name — the Play title mirrors it for parity.
+> users there see the en-US name — the Play title has its own Russian words since 2026-12-29.
 > Mode / power-up / theme names match `lib/l10n/app_ru.arb`.
 
 ## title (≤30)
-Snake Classic: Retro Arcade
+Snake Classic: игра Змейка
 
 ## short (≤80)
-Змейка без интернета: 8 режимов, дуэли 1v1 онлайн, усиления, скины и темы.
+Старая добрая классическая змейка без интернета: 8 режимов, дуэли 1v1 онлайн.
 
 ## full (≤4000)
 Snake Classic — та самая ретро-змейка из детства, переосмысленная как современная аркада. Поворачивайте, ешьте, растите и не врезайтесь в собственный хвост. Следующий забег всегда на расстоянии одного свайпа. Играйте без интернета где угодно или сражайтесь в онлайн-матчах 1v1.

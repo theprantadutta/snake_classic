@@ -7,7 +7,7 @@
 Snake Classic - Yılan Oyunu
 
 ## short (≤80)
-Klasik yılan oyunu: çevrimdışı ya da online 1v1. 8 mod, güçlendirme, kostüm.
+Eski usul klasik yılan oyunu: internetsiz ya da online 1v1. 8 mod, kostümler.
 
 ## full (≤4000)
 Snake Classic, birlikte büyüdüğün klasik yılan oyununun modern bir retro arcade oyunu olarak yeniden yapılmış hâli. Yön ver, ye, büyü ve kendi kuyruğuna çarpma. Bir tur daha her zaman bir kaydırma uzağında. İnternet olmadan her yerde çevrimdışı oyna ya da online 1v1 çok oyunculu maçlara katıl.

@@ -7,7 +7,7 @@
 Serpent Snake Classic
 
 ## short (≤80)
-Jeu du serpent hors ligne : 8 modes, duels 1v1 en ligne, power-ups et skins
+Jeu du serpent rétro, sans connexion ou en duel 1v1 en ligne. 8 modes et skins.
 
 ## full (≤4000)
 Snake Classic, c'est le jeu du serpent rétro de votre enfance, repensé comme un jeu d'arcade moderne. Tournez, mangez, grandissez et ne touchez pas votre propre queue. La partie suivante n'est jamais qu'à un glissement de doigt. Jouez hors ligne partout, ou lancez-vous dans des matchs 1v1 en ligne.

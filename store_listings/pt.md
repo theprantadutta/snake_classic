@@ -1,13 +1,13 @@
 # Portuguese (pt-BR)
 
-> Translation of `en.md` (2026-09-30). Title mirrors the App Store pt-BR name exactly.
+> Translation of `en.md` (2026-09-30). Title no longer mirrors the App Store pt-BR name (keyword update 2026-12-29).
 > Mode / power-up / theme names match `lib/l10n/app_pt.arb`.
 
 ## title (≤30)
-Snake Classic: Jogo da Cobra
+Jogo da Cobrinha Snake Classic
 
 ## short (≤80)
-Jogo da cobrinha offline: 8 modos, duelos 1v1 online, power-ups, skins e temas.
+O jogo da cobra antigo e clássico, sem internet: 8 modos e duelos 1v1 online.
 
 ## full (≤4000)
 Snake Classic é o jogo da cobrinha retrô que marcou a sua infância, reconstruído como um jogo de arcade moderno. Mude de direção, coma, cresça e não bata no próprio rabo. A próxima partida está sempre a um deslizar de dedo. Jogue offline em qualquer lugar ou entre em partidas 1v1 online.

@@ -4,7 +4,7 @@
 > language. Not reviewed by a native speaker.
 
 ## title (≤30)
-Snake Classic: Game Ular Retro
+Snake Classic: Game Ular Jadul
 
 ## short (≤80)
 Game ular klasik: main offline atau online 1v1. 8 mode, power-up, dan skin.

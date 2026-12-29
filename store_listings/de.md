@@ -7,7 +7,7 @@
 Snake Classic: Schlangenspiel
 
 ## short (≤80)
-Snake-Klassiker: offline oder online 1v1. 8 Modi, Power-ups und Skins.
+Retro-Schlangenspiel: Snake offline oder online 1v1. 8 Modi, Power-ups, Skins.
 
 ## full (≤4000)
 Snake Classic ist das klassische Schlangenspiel, mit dem du groß geworden bist, neu gebaut als modernes Retro-Arcade-Spiel. Lenken, fressen, wachsen und bloß nicht in den eigenen Schwanz beißen. Die nächste Runde ist immer nur einen Wisch entfernt. Spiel überall offline, ganz ohne Internet, oder tritt online in 1v1-Matches gegen andere an.
