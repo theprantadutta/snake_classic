@@ -174,6 +174,9 @@ Added 2026-11-13 after the November audit found AdMob Network was the only bidde
 - **Console side:** each network needs the app and one placement per format in its own dashboard, then AdMob → Mediation → Bidding sources → (network) → Ad unit mapping for every Snake Classic ad unit (Android and iOS), then the network added as a bidding source in each mediation group, and its lines in the website's `app-ads.txt`. Verify with AdMob Ad Inspector on a registered test device; watch AdMob → Reports → Mediation for a week.
 - **Current state:** see `docs/AD_MEDIATION_PARTNERS.md` (IDs, what is live, what is pending). It starts with a quick-status table covering every partner: the SDK networks, the no-SDK Open Bidding exchanges (Index Exchange applied and Magnite filled in on 2026-11-16, more queued), the app inventory those sign-up forms need, and the plan for Meta / Mintegral / Pangle. Keep that table current whenever a partner's status changes. Android ships the adapters from 7.6.0+74. iOS was built and checked on macOS on 2026-11-13 (steps 1–4 below); the real-device Ad Inspector and consent checks (steps 5–6) are still open.
 
+#### macOS session: the toolkit (written 2026-12-29, Windows)
+**`docs/MACOS_TOOLKIT.md`**: autopilot and every test switch, seeding a test account, App Store screenshots in each language, and how to choose keywords. Read it before any screenshot, video or App Store text work.
+
 #### macOS session: READ FIRST — Race Your Best (written 2026-12-26, Windows)
 **This repo is public.** The steps are in the private backend repo: pull `snake-classic-backend` and follow `docs/private/MACOS_RACE_YOUR_BEST.md`. Put plans, dates, account details and money figures there, not here.
 
