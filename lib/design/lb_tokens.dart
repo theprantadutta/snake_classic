@@ -155,6 +155,17 @@ class LBPalette extends ThemeExtension<LBPalette> {
   /// the cells (Dec 2026).
   Color get wall => lime.withValues(alpha: .30);
 
+  /// The rival in Versus: red, or blue on a theme whose own snake is close to
+  /// red, so the two can never be mixed up.
+  bool get _redSnake {
+    final h = HSLColor.fromColor(lime);
+    final d = (h.hue - HSLColor.fromColor(LB.rival).hue).abs();
+    return h.saturation > .3 && (d > 180 ? 360 - d : d) < 50;
+  }
+
+  Color get rival => _redSnake ? const Color(0xFF4DB4FF) : LB.rival;
+  Color get rivalHead => _redSnake ? const Color(0xFF9AD4FF) : LB.rivalHead;
+
   /// Text on a lime-filled block. Dark board tone keeps contrast on every theme.
   Color get onLime => Color.lerp(board, Colors.black, .4)!;
 

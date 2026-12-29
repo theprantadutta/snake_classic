@@ -37,6 +37,7 @@ class GameBottomBar extends StatelessWidget {
     this.dPadPosition = DPadPosition.bottomCenter,
     this.controlLayout = ControlLayout.dPad,
     this.controlSize = ControlSize.normal,
+    this.capBoost = 1,
     this.onRelativeTurn,
     this.canSteerOverride,
     this.height,
@@ -66,6 +67,9 @@ class GameBottomBar extends StatelessWidget {
 
   /// Player's size choice for the d-pad and turn buttons (scales the cap).
   final ControlSize controlSize;
+
+  /// Lets a screen with room to spare draw bigger controls (Versus).
+  final double capBoost;
   final void Function(RelativeTurn)? onRelativeTurn;
 
   /// The d-pad's size cap before [ControlSize] (dp, phone).
@@ -132,7 +136,7 @@ class GameBottomBar extends StatelessWidget {
         child: SteerableTurnButtons(
           onTurn: onRelativeTurn!,
           theme: theme,
-          height: math.min(inner, turnCap * controlSize.factor * scale),
+          height: math.min(inner, turnCap * controlSize.factor * capBoost * scale),
           canSteer: isInteractive,
         ),
       );
@@ -156,7 +160,7 @@ class GameBottomBar extends StatelessWidget {
           final size = math.max(
             0.0,
             math.min(
-              math.min(inner, dPadCap * controlSize.factor * scale),
+              math.min(inner, dPadCap * controlSize.factor * capBoost * scale),
               math.min(
                 MediaQuery.sizeOf(context).width - 48 * scale,
                 box.maxWidth - 16,

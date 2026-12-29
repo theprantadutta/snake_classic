@@ -523,6 +523,12 @@ class _FakeMultiplayerCubit extends Cubit<MultiplayerState>
 
   int leaveCalls = 0;
 
+  @override
+  void attachBoard(double Function() drawnTick) {}
+
+  @override
+  void detachBoard(double Function() drawnTick) {}
+
   void push(MultiplayerState s) => emit(s);
 
   @override

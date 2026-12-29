@@ -429,6 +429,43 @@ class MultiplayerService {
     }
   }
 
+  /// Send a turn for the server tick it is meant for ([MatchPlayerState]'s
+  /// `turnSeq` says the server takes them). Same timing as [sendInput].
+  Future<Duration?> sendTurn(
+    Direction direction, {
+    required int tick,
+    required int seq,
+  }) async {
+    final roomCode = _currentRoomCode;
+    final hub = _liveHub;
+    if (roomCode == null || hub == null) return null;
+    final clock = Stopwatch()..start();
+    try {
+      await hub.invoke('SendTurn', args: [roomCode, direction.name, tick, seq]);
+      return clock.elapsed;
+    } catch (e) {
+      AppLogger.error('Error sending turn', e);
+      return null;
+    }
+  }
+
+  /// Time a few round trips, a beat apart, and report each: the countdown
+  /// before a match uses it, so the first turn already knows the link.
+  Future<void> measureLink(void Function(Duration roundTrip) onSample) async {
+    for (var i = 0; i < 6; i++) {
+      final hub = _liveHub;
+      if (hub == null) return;
+      final clock = Stopwatch()..start();
+      try {
+        await hub.invoke('Ping');
+      } catch (_) {
+        return; // the heartbeat owns reporting a dead link
+      }
+      onSample(clock.elapsed);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+  }
+
   // =============================================
   // MATCHMAKING
   // =============================================

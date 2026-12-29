@@ -1,10 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:snake_classic/models/match_snapshot.dart';
 import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/utils/direction.dart';
 
 /// One steering input that has been sent and not yet seen applied.
 class PendingInput {
-  const PendingInput(this.direction, this.etaTick);
+  const PendingInput(this.direction, this.etaTick, {this.seq = 0, int? asked})
+    : askedTick = asked ?? etaTick;
+
+  /// Its number, for a scheduled turn: the server says which it has used up.
+  final int seq;
+
+  /// The tick a scheduled turn was first sent for. [etaTick] moves on from
+  /// it if the turn turns out to be late.
+  final int askedTick;
 
   final Direction direction;
 
@@ -60,7 +70,18 @@ class LocalPrediction {
     required this.stalled,
     this.steps = const [],
     this.decisionLag = 0,
+    this.scheduled = false,
+    this.biteTick,
   });
+
+  /// The server takes turns by tick number, so the steps here are not a
+  /// guess at when a turn will land: they are what was asked for.
+  /// [decisionLag] is then exact, and negative when the snake is drawn
+  /// AHEAD of the newest snapshot.
+  final bool scheduled;
+
+  /// The predicted tick on which the head reaches the food, if any step does.
+  final int? biteTick;
 
   /// How far, in ticks, the board must draw the local snake behind the
   /// newest snapshot so that a glide only ever heads into a cell an input
@@ -181,6 +202,32 @@ class LocalSnakePredictor {
   String _userId = '';
   final List<PendingInput> _pending = [];
   double? _rttMs;
+  double _rttDevMs = 0;
+  int _lastSeq = 0;
+
+  /// Where the board is drawing the local snake on the server's tick axis,
+  /// set by the board while it is up. A scheduled turn is for the first
+  /// step the board has not started drawing yet, so it bends the snake
+  /// exactly where the player sees its head.
+  double Function()? drawnTick;
+
+  /// Steps predicted with scheduled turns: the snake is drawn up to a round
+  /// trip and a bit ahead, more than [lookahead] on a slow link.
+  static const int scheduledLookahead = 6;
+
+  /// Slack on the round trip, so a turn that travels slower than usual still
+  /// arrives before its tick. It costs no steering delay (the turn is where
+  /// the player sees the head either way), only a slightly older rival.
+  static const double _minMarginMs = 40;
+  static const double _maxMarginMs = 220;
+
+  /// A turn still unused this many ticks after it was asked for is lost.
+  static const int scheduledExpiryTicks = 6;
+
+  /// Whether turns are sent for a named tick: the server says so by sending
+  /// `turn_seq`. A bot match on the phone has no delay to hide.
+  bool get scheduled =>
+      !localClock && _base?.playerByUserId(_userId)?.turnSeq != null;
   LocalPrediction? _prediction;
 
   int _checked = 0;
@@ -226,6 +273,7 @@ class LocalSnakePredictor {
     _prediction = null;
     _checked = 0;
     _mispredicted = 0;
+    _lastSeq = 0;
     // The round trip is a property of the connection, not of the match, so
     // it survives — the next match's first input benefits from it.
   }
@@ -234,7 +282,14 @@ class LocalSnakePredictor {
   void recordRoundTrip(Duration sample) {
     final ms = sample.inMicroseconds / 1000.0;
     if (ms <= 0 || ms > 5000) return;
-    _rttMs = _rttMs == null ? ms : _rttMs! + (ms - _rttMs!) * _rttSmoothing;
+    final before = _rttMs;
+    if (before == null) {
+      _rttMs = ms;
+      _rttDevMs = 15;
+      return;
+    }
+    _rttDevMs += ((ms - before).abs() - _rttDevMs) * _rttSmoothing;
+    _rttMs = before + (ms - before) * _rttSmoothing;
   }
 
   /// The first tick an input sent at [sentAt] can arrive in time for.
@@ -253,12 +308,73 @@ class LocalSnakePredictor {
     return base.tick + ((elapsed + rttMs) / tickMs).floor() + 1;
   }
 
-  /// Record an input the client accepted and sent at [sentAt].
-  void recordInput(Direction direction, {required Duration sentAt}) {
-    if (_base == null) return;
-    if (_pending.length >= maxPending) _pending.removeAt(0);
-    _pending.add(PendingInput(direction, etaFor(sentAt)));
+  /// Record an input the client accepted and sends at [sentAt]. Returns it,
+  /// so a scheduled turn can be sent with its tick and number.
+  PendingInput? recordInput(Direction direction, {required Duration sentAt}) {
+    if (_base == null) return null;
+    final PendingInput input;
+    if (scheduled) {
+      input = PendingInput(direction, _turnTick(sentAt), seq: ++_lastSeq);
+    } else {
+      if (_pending.length >= maxPending) _pending.removeAt(0);
+      input = PendingInput(direction, etaFor(sentAt));
+    }
+    _pending.add(input);
     _repredict();
+    return input;
+  }
+
+  /// A scheduled turn could not be sent at all.
+  void forget(PendingInput input) {
+    final before = _pending.length;
+    _pending.removeWhere((p) => p.seq == input.seq);
+    if (_pending.length != before) _repredict();
+  }
+
+  /// The tick a turn made now is for: the step after the one the board is
+  /// gliding through, or that very step while it has hardly begun; never
+  /// one the turn cannot reach, and one turn per tick.
+  int _turnTick(Duration sentAt) {
+    var tick = etaFor(sentAt);
+    final drawn = drawnTick?.call();
+    if (drawn != null) {
+      final cell = (drawn + 1e-6).floor();
+      final started = drawn - cell > .03;
+      tick = math.max(tick, cell + (started ? 2 : 1));
+    }
+    if (_pending.isNotEmpty) {
+      tick = math.max(tick, _pending.last.etaTick + 1);
+    }
+    return tick;
+  }
+
+  /// Drop the scheduled turns the server has used up, and move on any it
+  /// should have used by now but has not received.
+  void _settleTurns(MatchSnapshot after) {
+    final me = after.playerByUserId(_userId);
+    if (me == null || !me.alive) {
+      _pending.clear();
+      return;
+    }
+    final used = me.turnSeq ?? 0;
+    _lastSeq = math.max(_lastSeq, used);
+    _pending.removeWhere(
+      (p) =>
+          p.seq <= used || p.askedTick + scheduledExpiryTicks < after.tick,
+    );
+    var free = after.tick + 1;
+    for (var i = 0; i < _pending.length; i++) {
+      final p = _pending[i];
+      if (p.etaTick < free) {
+        _pending[i] = PendingInput(
+          p.direction,
+          free,
+          seq: p.seq,
+          asked: p.askedTick,
+        );
+      }
+      free = _pending[i].etaTick + 1;
+    }
   }
 
   /// Fold in an authoritative snapshot received at [receivedAt].
@@ -286,7 +402,11 @@ class LocalSnakePredictor {
     } else if (snapshot.tick == base.tick + 1) {
       fit = SnapshotFit.advanced;
       _scorePrediction(snapshot);
-      _reconcile(base, snapshot);
+      if (snapshot.playerByUserId(_userId)?.turnSeq != null && !localClock) {
+        _settleTurns(snapshot);
+      } else {
+        _reconcile(base, snapshot);
+      }
     } else {
       fit = SnapshotFit.resynced;
       _pending.clear();
@@ -294,6 +414,11 @@ class LocalSnakePredictor {
 
     if (fit != SnapshotFit.duplicate) _baseReceivedAt = receivedAt;
     _base = snapshot;
+    // A phone that lost its place (restart, reconnect) numbers on from there.
+    _lastSeq = math.max(
+      _lastSeq,
+      snapshot.playerByUserId(_userId)?.turnSeq ?? 0,
+    );
     _repredict();
     return fit;
   }
@@ -348,6 +473,11 @@ class LocalSnakePredictor {
       return;
     }
 
+    if (scheduled) {
+      _repredictScheduled(base, me);
+      return;
+    }
+
     final directions = planDirections(
       me.direction,
       _pending,
@@ -390,6 +520,74 @@ class LocalSnakePredictor {
       facing: lastPendingDirection ?? heading,
       stalled: steps.isEmpty,
       steps: List.unmodifiable(steps),
+    );
+  }
+
+  /// The server's own next few ticks for this snake: `MatchRoom.AdvanceTick`
+  /// with the turns it has been sent, each on the tick it names. Includes
+  /// the late-turn hold (one tick against anything fatal), so the snake is
+  /// drawn waiting at the wall exactly as long as the server lets it.
+  void _repredictScheduled(MatchSnapshot base, MatchPlayerState me) {
+    final turns = List.of(_pending);
+    final steps = <List<Position>>[];
+    var body = me.body;
+    var direction = me.direction;
+    var held = me.held;
+    var food = base.food;
+    int? biteTick;
+    var heading = direction;
+
+    for (var i = 1; i <= scheduledLookahead; i++) {
+      final tick = base.tick + i;
+      while (turns.isNotEmpty && turns.first.etaTick <= tick) {
+        final turn = turns.removeAt(0).direction;
+        final back = (_movedDirection(body) ?? direction).opposite;
+        if (turn == back || turn == direction) continue;
+        direction = turn;
+        break;
+      }
+      if (i == 1) heading = direction;
+      final next = stepBody(
+        body: body,
+        direction: direction,
+        food: food,
+        boardSize: _boardSize,
+        // The rival's tail moves on a cell a tick.
+        rivals: [
+          for (final p in base.players)
+            if (p.userId != _userId && p.alive && p.body.length >= i)
+              p.body.sublist(0, p.body.length - i + 1),
+        ],
+      );
+      if (next == null) {
+        if (held) break;
+        held = true;
+        steps.add(body);
+        continue;
+      }
+      held = false;
+      if (next.first == food) {
+        biteTick ??= tick;
+        food = _noFood;
+      }
+      steps.add(next);
+      body = next;
+    }
+
+    final tickMs = base.tickMs > 0 ? base.tickMs : 300;
+    final margin = (30 + 3 * _rttDevMs).clamp(_minMarginMs, _maxMarginMs);
+    final rttMs = roundTrip.inMicroseconds / 1000.0;
+    _prediction = LocalPrediction(
+      decisionLag: (1 - (rttMs + margin) / tickMs).clamp(-3.0, 1.0),
+      baseTick: base.tick,
+      from: me.body,
+      to: steps.isEmpty ? me.body : steps.first,
+      heading: heading,
+      facing: lastPendingDirection ?? heading,
+      stalled: steps.isEmpty,
+      steps: List.unmodifiable(steps),
+      scheduled: true,
+      biteTick: biteTick,
     );
   }
 

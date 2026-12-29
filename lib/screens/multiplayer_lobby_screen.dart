@@ -407,47 +407,92 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
         // Header with room info
         _buildGameHeader(game),
 
-        // Game info and players, actions pinned to the bottom when there
-        // is room and scrolled to when there is not.
         Expanded(
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(g, cell * .9, g, cell * .6),
-                sliver: SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (game.roomCode != null) ...[
-                        VersusCodeCells(code: game.roomCode!),
-                        SizedBox(height: cell * .9),
-                        const Spacer(),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final actions = _buildLobbyActions(
+                context,
+                multiplayerState,
+                game,
+                authState,
+              );
+              // READY and START are on a clock, so they stay in view below
+              // the scrolling part (a tablet on its side used to hide START
+              // under the fold). Only a very short window scrolls to them.
+              final pinned = box.maxHeight >= 400;
+              // On its side there is width to spare and little height: the
+              // room beside the players, so both stay above the buttons.
+              final size = MediaQuery.sizeOf(context);
+              final wide = pinned && size.width > size.height * 1.25;
+              final roomInfo = [
+                if (game.roomCode != null) ...[
+                  VersusCodeCells(code: game.roomCode!),
+                  SizedBox(height: cell * .9),
+                  if (!wide) const Spacer(),
+                ],
+                _buildGameModeCard(game),
+              ];
+              final players = _buildPlayersSection(game, authState);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            g,
+                            wide ? cell * .2 : cell * .9,
+                            g,
+                            pinned ? 0 : cell * .6,
+                          ),
+                          sliver: SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (wide)
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: roomInfo,
+                                        ),
+                                      ),
+                                      SizedBox(width: cell),
+                                      Expanded(child: players),
+                                    ],
+                                  )
+                                else ...[
+                                  ...roomInfo,
+                                  SizedBox(height: cell * .9),
+                                  players,
+                                ],
+
+                                SizedBox(height: cell),
+                                const Spacer(flex: 2),
+
+                                if (!pinned) actions,
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
-
-                      // Game mode info
-                      _buildGameModeCard(game),
-
-                      SizedBox(height: cell * .9),
-
-                      // Players list
-                      _buildPlayersSection(game, authState),
-
-                      SizedBox(height: cell),
-                      const Spacer(flex: 2),
-
-                      // Ready/Leave buttons
-                      _buildLobbyActions(
-                        context,
-                        multiplayerState,
-                        game,
-                        authState,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
+                  if (pinned)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(g, 0, g, cell * .6),
+                      child: actions,
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],

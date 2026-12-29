@@ -20,7 +20,12 @@ import 'dart:math' as math;
 ///   the clock runs up to [maxRateAdjust] faster or slower until it has made
 ///   it up. One early or late packet barely moves it; a sustained shift (a
 ///   speed-ramp step, a change of route) is absorbed over a few ticks.
-/// * a divergence beyond [resyncThreshold] ticks — a reconnect, a new
+/// * falling more than [resyncThreshold] ticks behind, up to [rushLimit] —
+///   the network went silent for a second and then delivered everything at
+///   once — is made up by a rush: the clock runs several times faster until
+///   it is back in phase, so the snake runs through the cells it missed
+///   instead of appearing further on.
+/// * any other divergence beyond [resyncThreshold] — a reconnect, a new
 ///   match, the app returning from the background — is not worth gliding
 ///   out: the clock jumps to the target.
 /// * a `limit` caps it (the newest tick there is anything to draw for). It
@@ -45,6 +50,7 @@ class TickClock {
     this.minSoftRate = .25,
     this.initialJitter = .12,
     this.catchUpBoost = .25,
+    this.rushLimit = 6,
   }) : _jitter = initialJitter;
 
   /// The most the clock ever runs faster or slower than the server, as a
@@ -80,11 +86,19 @@ class TickClock {
   /// [maxRateAdjust]: slowing down never needs to be quicker.
   final double catchUpBoost;
 
+  /// The furthest behind, in ticks, that is still made up by a rush rather
+  /// than a jump. Whoever draws from the clock must keep this many ticks.
+  final double rushLimit;
+
+  /// A rush ends this close to the target; ordinary steering does the rest.
+  static const double _rushDone = .25;
+
   double _position = 0;
   double _offset = 0;
   double _jitter;
   double _tickMs = 300;
   bool _started = false;
+  bool _rushing = false;
   int _resyncs = 0;
 
   /// Whether the clock has seen its first arrival.
@@ -105,6 +119,9 @@ class TickClock {
   /// The tick length the clock currently runs at.
   double get tickMs => _tickMs;
 
+  /// Whether the clock is running through ticks it missed.
+  bool get rushing => _rushing;
+
   /// How many arrivals have moved the clock outright since [reset].
   int get resyncs => _resyncs;
 
@@ -114,6 +131,7 @@ class TickClock {
     _offset = 0;
     _jitter = initialJitter;
     _started = false;
+    _rushing = false;
     _resyncs = 0;
   }
 
@@ -134,7 +152,12 @@ class TickClock {
       return true;
     }
     final error = target - _position;
-    if (error.abs() > resyncThreshold) {
+    if (_rushing || error.abs() > resyncThreshold) {
+      if (error > 0 && error <= rushLimit) {
+        _rushing = true;
+        _offset = error;
+        return false;
+      }
       _resyncs++;
       _jump(target);
       return true;
@@ -148,6 +171,7 @@ class TickClock {
   void _jump(double target) {
     _position = target;
     _offset = 0;
+    _rushing = false;
     _started = true;
   }
 
@@ -165,12 +189,14 @@ class TickClock {
     if (!_started || dtSeconds <= 0) return;
     final nominal = dtSeconds * 1000 / _tickMs;
     final behind = (_offset - 1).clamp(0.0, 1.0);
-    final rate =
-        1 +
-        (_offset * gain).clamp(
-          -maxRateAdjust,
-          maxRateAdjust + catchUpBoost * behind,
-        );
+    // A rush makes up whatever is missing in about one tick.
+    final rate = _rushing
+        ? 1 + 1.2 * math.max(2.0, _offset)
+        : 1 +
+              (_offset * gain).clamp(
+                -maxRateAdjust,
+                maxRateAdjust + catchUpBoost * behind,
+              );
     var step = nominal * rate;
 
     final room = limit - _position;
@@ -187,6 +213,8 @@ class TickClock {
     // The target moved on at the nominal rate; whatever the clock did not
     // keep up with (or ran ahead by) is now owed.
     _offset += nominal - step;
+    if (_rushing && _offset > _rushDone) return;
+    _rushing = false;
     _offset = _offset.clamp(-2 * resyncThreshold, 2 * resyncThreshold);
   }
 }

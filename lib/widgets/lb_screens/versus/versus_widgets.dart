@@ -458,7 +458,7 @@ class VersusPlayerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
-    final swatch = isYou ? p.lime : LB.rival;
+    final swatch = isYou ? p.lime : p.rival;
     final kind = ready && !isYou ? LBBlockKind.gold : LBBlockKind.outline;
     final statusColor = ready ? (isYou ? p.lime : LB.gold) : p.inkMuted;
     return LBBlock(
