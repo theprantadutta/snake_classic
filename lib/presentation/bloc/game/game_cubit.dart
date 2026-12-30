@@ -2156,10 +2156,12 @@ class GameCubit extends Cubit<GameCubitState> {
   }
 
   /// Finalize game over after crash feedback - transitions from crashed to gameOver
-  Future<void> _gameOver() async {
+  ///
+  /// [quiet]: the app is on its way out, so no buzz for a player who left.
+  Future<void> _gameOver({bool quiet = false}) async {
     debugPrint('🎮 [GameCubit] _gameOver called');
 
-    _hapticService.gameOver();
+    if (!quiet) _hapticService.gameOver();
     unawaited(_audioService.stopGameplayMusic());
 
     final gameState = state.gameState;
@@ -2311,7 +2313,7 @@ class GameCubit extends Cubit<GameCubitState> {
         unawaited(finalizeGameOver(trigger: 'timer'));
       });
     } else {
-      await finalizeGameOver(trigger: 'no_offer');
+      await finalizeGameOver(trigger: quiet ? 'background' : 'no_offer');
     }
   }
 
@@ -2359,6 +2361,51 @@ class GameCubit extends Cubit<GameCubitState> {
   /// what sends the app to the background.
   Future<void> finalizeOnAppBackground() async {
     if (_pendingFinalization == null || _continueHeld) return;
+    await finalizeGameOver(trigger: 'background');
+  }
+
+  /// True while the player is paying for a revive or +30 s. The rewarded ad
+  /// sends the app to the background itself, so [settleRunOnAppBackground]
+  /// must leave the run alone.
+  bool _offerHeld = false;
+
+  /// Run [pay] (the offer's ad) with the stopped run kept open.
+  Future<T> holdOfferWhile<T>(Future<T> Function() pay) async {
+    _offerHeld = true;
+    try {
+      return await pay();
+    } finally {
+      _offerHeld = false;
+    }
+  }
+
+  /// Back button on a run that already ended. On an offer it means "no
+  /// thanks", which leads to the score; quitting from there lost the run.
+  /// Returns false when the run is still on and the quit dialog applies.
+  bool handleBackAfterRunEnd() {
+    final ended =
+        state.status == GamePlayStatus.crashed || state.offeringTimeBonus;
+    if (!ended) return false;
+    if (!_offerHeld) {
+      if (state.offeringRevive) unawaited(declineRevive());
+      if (state.offeringTimeBonus) unawaited(declineTimeBonus());
+    }
+    return true;
+  }
+
+  /// The app left the foreground on a run that ended without a game over yet:
+  /// the death animation, the crash message, the revive or +30 s offer is up.
+  /// Closing the app there threw the whole run away (no high score, coins,
+  /// XP, stats or `game_over`), and right after dying is when players leave.
+  /// So the run ends now. Coming back shows its game-over screen.
+  Future<void> settleRunOnAppBackground() async {
+    final ended =
+        state.status == GamePlayStatus.crashed || state.offeringTimeBonus;
+    if (!ended || _offerHeld) return;
+    _reviveOfferTimer?.cancel();
+    emit(state.copyWith(offeringRevive: false, offeringTimeBonus: false));
+    // Everything up to the pending finalization runs before the first await.
+    unawaited(_gameOver(quiet: true));
     await finalizeGameOver(trigger: 'background');
   }
 

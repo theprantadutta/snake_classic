@@ -37,11 +37,11 @@ class ReviewService {
 
   /// New installs need a baseline of play before being prompted.
   ///
-  /// Android: 5 lifetime games and a day since first play. Android used
-  /// 8 games / 3 days until 8.3. With D1 retention ~14% and D7 ~3.5% almost
-  /// nobody reached that gate: Play got 0–4 ratings a day and the store
-  /// rating (3.58, Nov 2026) was set by the few unhappy players who rate
-  /// unprompted.
+  /// Android: 5 lifetime games, no wait (9.5.5). It was 8 games / 3 days
+  /// until 8.3, then 5 games / 1 day. Most new players never come back for a
+  /// second day, so only ~15% could ever be asked, and Google Play shows no
+  /// rating at all in a country with too few of them. Five games is enough
+  /// to judge the game, which is all Google asks for.
   ///
   /// iOS: 3 games, no wait (9.1.1, Dec 2026). With ~20 installs a week and
   /// the day-long wait, only ~3 D1 returners a week could ever be asked, and
@@ -56,10 +56,6 @@ class ReviewService {
   static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
   static int get _minLifetimeGames => _isIOS ? 3 : 5;
-
-  /// Don't prompt anyone who installed less than this ago.
-  static Duration get _minDaysSinceFirstPlay =>
-      _isIOS ? Duration.zero : const Duration(days: 1);
 
   /// How long a good moment stays worth asking about.
   static const Duration _momentLifetime = Duration(days: 3);
@@ -179,17 +175,6 @@ class ReviewService {
       AppLogger.info(
         '$_kEligibilityTag skip ($trigger): only ${stats.totalGamesPlayed} '
         'games played, need $_minLifetimeGames',
-      );
-      return false;
-    }
-
-    final firstPlayed = stats.firstPlayedDate;
-    if (firstPlayed != null &&
-        DateTime.now().difference(firstPlayed) < _minDaysSinceFirstPlay) {
-      AppLogger.info(
-        '$_kEligibilityTag skip ($trigger): first played '
-        '${DateTime.now().difference(firstPlayed).inHours}h ago, need '
-        '${_minDaysSinceFirstPlay.inDays}d',
       );
       return false;
     }

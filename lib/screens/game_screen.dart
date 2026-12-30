@@ -340,6 +340,7 @@ class _GameScreenState extends State<GameScreen>
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       gameCubit.noteAppBackgrounded();
+      unawaited(gameCubit.settleRunOnAppBackground());
     }
 
     if (state == AppLifecycleState.paused ||
@@ -576,6 +577,7 @@ class _GameScreenState extends State<GameScreen>
   void _showExitConfirmation(BuildContext context) {
     if (_exitDialogOpen) return;
     final gameCubit = context.read<GameCubit>();
+    if (gameCubit.handleBackAfterRunEnd()) return;
     final theme = context.read<ThemeCubit>().state.currentTheme;
 
     // Remember whether we paused on entry so Cancel only resumes a game we
@@ -1489,12 +1491,14 @@ class _GameScreenState extends State<GameScreen>
                                               final gc = context
                                                   .read<GameCubit>();
                                               final outcome =
-                                                  await getIt<AdService>()
-                                                      .showRewardedOrWait(
-                                                        onReward: () =>
-                                                            gc.revive(),
-                                                        placement: 'revive',
-                                                      );
+                                                  await gc.holdOfferWhile(
+                                                    () => getIt<AdService>()
+                                                        .showRewardedOrWait(
+                                                          onReward: () =>
+                                                              gc.revive(),
+                                                          placement: 'revive',
+                                                        ),
+                                                  );
                                               return outcome !=
                                                   RewardedOutcome.unavailable;
                                             },
@@ -1528,12 +1532,15 @@ class _GameScreenState extends State<GameScreen>
                                               final gc = context
                                                   .read<GameCubit>();
                                               final outcome =
-                                                  await getIt<AdService>()
-                                                      .showRewardedOrWait(
-                                                        onReward:
-                                                            gc.grantTimeBonus,
-                                                        placement: 'time_bonus',
-                                                      );
+                                                  await gc.holdOfferWhile(
+                                                    () => getIt<AdService>()
+                                                        .showRewardedOrWait(
+                                                          onReward:
+                                                              gc.grantTimeBonus,
+                                                          placement:
+                                                              'time_bonus',
+                                                        ),
+                                                  );
                                               return outcome !=
                                                   RewardedOutcome.unavailable;
                                             },

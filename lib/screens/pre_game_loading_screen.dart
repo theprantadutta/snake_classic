@@ -16,6 +16,7 @@ import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/progression_service.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/upper_case.dart';
 
 /// The beat between PLAY and the board: what you are about to play, your
@@ -189,7 +190,13 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                         LBChip(label: '${board.width}×${board.height}', icon: LBIcon.grid),
                         LBChip(label: settings.difficulty.localizedLabel(l10n).upper, icon: LBIcon.bolt),
                         LBChip(
-                          label: (settings.dPadEnabled ? l10n.pgDPadControls : l10n.pgSwipeControls).upper,
+                          label: !settings.dPadEnabled
+                              ? l10n.pgSwipeControls.upper
+                              : switch (settings.controlLayout) {
+                                  ControlLayout.dPad => l10n.pgDPadControls.upper,
+                                  ControlLayout.turnButtons => l10n.lbCtrlTurn,
+                                  ControlLayout.joystick => l10n.lbCtrlStick,
+                                },
                           icon: LBIcon.target,
                         ),
                       ],
