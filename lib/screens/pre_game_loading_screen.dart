@@ -195,7 +195,13 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                         LBChip(label: '${board.width}×${board.height}', icon: LBIcon.grid),
                         LBChip(label: (race ? Difficulty.normal : settings.difficulty).localizedLabel(l10n).upper, icon: LBIcon.bolt),
                         LBChip(
-                          label: (settings.dPadEnabled ? l10n.pgDPadControls : l10n.pgSwipeControls).upper,
+                          label: !settings.dPadEnabled
+                              ? l10n.pgSwipeControls.upper
+                              : switch (settings.controlLayout) {
+                                  ControlLayout.dPad => l10n.pgDPadControls.upper,
+                                  ControlLayout.turnButtons => l10n.lbCtrlTurn,
+                                  ControlLayout.joystick => l10n.lbCtrlStick,
+                                },
                           icon: LBIcon.target,
                         ),
                       ],
