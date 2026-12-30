@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 /// steering, the ad intro lands on the second half of a double-tap. Without
 /// this a tap aimed at the board or the previous button is taken as a choice —
 /// and when that choice is "watch an ad", Google counts what follows as an
-/// accidental click. The September 2026 AdMob audit found interstitial CTR at
-/// 53% in August, which is that failure at scale.
+/// accidental click. The September 2026 AdMob audit found that failure
+/// at scale.
 ///
 /// Absorbs rather than ignores, so the stray tap doesn't fall through to
 /// whatever is underneath either.

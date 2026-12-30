@@ -5,8 +5,8 @@ import 'package:snake_classic/utils/logger.dart';
 /// one `ad_load_stats` event per format when the app goes to the background.
 ///
 /// It exists to explain the banner match rate. AdMob's console shows that
-/// banners fill only ~21% of requests (October 2026: 250K requests, 43K
-/// impressions in 30 days, on every app version) but never says why, and the
+/// most banner requests come back empty (October 2026, on every app
+/// version) but never says why, and the
 /// app's logs don't reach Sentry. The failure codes tell the causes apart:
 ///  * 3 (no fill): the network had nothing for us. Inventory/demand, not code.
 ///  * 1 (invalid request) / 0 (internal): something in how we ask.

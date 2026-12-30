@@ -105,12 +105,12 @@ The caps above were retuned after a dashboard audit found the app was earning
   so at 5 minutes one revive watch blocked the next interstitial for the rest of
   a typical session no matter what `_interstitialMinGap` said. Lowering the
   interstitial gap alone changes nothing; lower this one with it.
-- **App Open produced 25 impressions a WEEK** across the entire user base at
+- **App Open was almost never shown** across the entire user base at
   15-min / 3-min. Most of that was the `inactive` lifecycle bug (see main.dart),
   not the thresholds. It was cut to 4-min / 45-s, then raised again to
   30-min / 30-min after the September audit below.
 - **Rewarded buttons must never gate on `isRewardedReady`.** Rewarded is the
-  highest-eCPM format in the app by ~48× over banner, and at real fill rates the
+  best-paying format in the app by far, and the
   pool is empty a large share of the time — so gating hid the offer exactly when
   it was worth the most, and the tap that would have kicked a load never
   happened. Use `showRewardedOrWait`, which waits out a short load window and
@@ -119,14 +119,19 @@ The caps above were retuned after a dashboard audit found the app was earning
 
 ## Ad UX / policy audit  (Sep 28, 2026)
 
+> Keep ad performance numbers (click rates, eCPM, match rate, requests,
+> impressions) out of this public file: Google's publisher terms treat them as
+> confidential. The exact figures are in the private backend repo's
+> `docs/private/`.
+
 Read against the AdMob console and every AdMob email up to that date. Snake
 Classic had **no Policy Center issues**, but the data showed where it was
 heading:
 
 - **The rewarded interstitial had no intro screen**, so it did not meet Google's
   requirements for the format (see §4). Fixed with a skippable intro.
-- **Accidental clicks.** Interstitial CTR ran 12.8% (Jun) → 19.3% (Jul) →
-  **53.2% (Aug)**; rewarded 8% → 26% (Jun → Sep); App Open 17–30%. Full-screen
+- **Accidental clicks.** Click rates climbed month after month on every
+  full-screen format, far above what real interest explains. Full-screen
   ads opened in the same instant as the tap that triggered them, and new
   buttons (game over bar, revive, +30s) were live the moment they appeared under
   a moving thumb. Fixes: `TapArmGuard` on those surfaces, a double-press guard
@@ -136,16 +141,16 @@ heading:
 - **Banners next to controls.** In gameplay the banner sat 6 px under the
   d-pad; on game over, ~10 px under Play Again. Google's placement policy names
   both. See the Banner row above.
-- **Over-requesting.** Sep: interstitial 19.7K requests / 155 impressions
-  (1% show rate), App Open 21.7K / 448, rewarded 42K / 2.6K. Each wasted request
+- **Over-requesting.** Most requested ads were never shown: the plain
+  interstitial almost never, App Open and rewarded rarely. Each wasted request
   spends a player's data and battery. Fixes: interstitial only as a fallback,
   one rewarded ad kept warm, and expired App Open ads replaced.
 - **Consent:** `canRequestAds()` failures now fail closed (they used to allow ads).
 - The loading screen held players up to 8 s waiting for a rewarded fill; now 2 s.
 
-Console-side (no code): the GDPR message is published for 6 apps with a 60%
-consent rate, but only in **English** while the app ships 9 locales. Add those
-languages in *Privacy & messaging → European regulations*. app-ads.txt was 99%
+Console-side (no code): the GDPR message is published for 6 apps,
+but only in **English** while the app ships 9 locales. Add those
+languages in *Privacy & messaging → European regulations*. app-ads.txt was
 authorized. The app has no location permission, so the GMA SDK's upcoming
 coarse-location collection does not apply.
 
@@ -180,7 +185,7 @@ When it's time (Android — the GMA SDK auto-discovers adapters, no Dart changes
    **A partnership showing "Active" is not enough** — check
    *Bidding sources → <network> → Ad unit mapping* actually lists Snake Classic
    with a non-zero mapping count. An active partnership with zero mappings
-   contributes no demand at all, which is what a 34% match rate looks like.
+   contributes no demand at all, which shows up as a low match rate.
 3. **AppLovin only:** add its **SDK key** as `<meta-data android:name="applovin.sdk.key" …>`
    in `AndroidManifest.xml`. Other adapters need no manifest key.
 4. **iOS:** not wired (iOS uses Swift Package Manager, and the app is

@@ -22,7 +22,7 @@ never by an agent.
 |---|---|---|---|
 | AdMob Network | Google | Live everywhere | — |
 | Unity Ads | SDK bidding | **Live** Snake Android; iOS set up | `gma_mediation_unity` |
-| Liftoff Monetize | SDK bidding | **Removed from Snake 2026-11-30** (owner): ~$1/week at a $0.50 eCPM vs AdMob $1.36. Paused in all 8 Snake mediation groups (Android + iOS banner, interstitial, rewarded, app open; reversible: Enable), both Snake apps **archived** on publisher.vungle.com (Cosmo Strike's Liftoff apps untouched), adapter dropped from pubspec (ships in the next release; older builds still carry it but get no bids). Balance stays in the Liftoff account. app-ads.txt line left in place (harmless) | was `gma_mediation_liftoffmonetize` |
+| Liftoff Monetize | SDK bidding | **Removed from Snake 2026-11-30** (owner): it earned too little to keep. Paused in all 8 Snake mediation groups (Android + iOS banner, interstitial, rewarded, app open; reversible: Enable), both Snake apps **archived** on publisher.vungle.com (Cosmo Strike's Liftoff apps untouched), adapter dropped from pubspec (ships in the next release; older builds still carry it but get no bids). Balance stays in the Liftoff account. app-ads.txt line left in place (harmless) | was `gma_mediation_liftoffmonetize` |
 | AppLovin | SDK bidding | **Closed**: account disabled, reactivation refused 2026-11-16 | don't add |
 | Index Exchange | Open Bidding (no SDK) | **Rejected 2026-11-16** ("did not meet our Exchange Quality standards", no detail) | — |
 | Magnite DV+ | Open Bidding (no SDK) | **Rejected** (AdMob shows "Rejected / Retry" on 2026-11-18; no email yet) | — |
@@ -49,13 +49,9 @@ revenue check. Unity and Liftoff adapters already ship in Snake Classic 7.6.x.
 **Check on 2026-11-21** (AdMob → Mediation → Bidding sources; Gmail since 11-18):
 PubMatic, Unity, Liftoff Active. Equativ, OpenX, InMobi Exchange, Smaato, Verve Group
 and Index Exchange still **Pending partnership**; no new emails from any of them
-(Equativ re-sent its app-ads lines on 11-19, already on all sites). Last-7-day
-mediation report (to 11-20, Snake): Unity banner 937 imps / $0.18, rewarded 406 /
-$14.57, interstitial 110 / $6.12 (≈ $6.80, 28% of revenue); Liftoff banner 1,370 /
-$0.15, rewarded 14 / $18.89, App Open 3, interstitial 3 (≈ $0.60); PubMatic banner
-108 / $0.08, interstitial 2 (≈ $0.01). Totals vs the 2026-11-12 audit baseline:
-revenue $24.10 (was $20.23), match rate 59.11% (56.38%), eCPM $1.54 ($1.09),
-requests 65.5K (79K), impressions 15.7K (18.5K). Next check ~2026-11-27.
+(Equativ re-sent its app-ads lines on 11-19, already on all sites). The week's figures per network
+are in the private backend repo (`docs/private/AD_NUMBERS_FROM_APP_REPO.md`): Unity
+was the only partner that mattered. Next check ~2026-11-27.
 
 **AdMob statuses on 2026-11-18** (Add bidding ad source dialog): PubMatic Active;
 OpenX, Verve Group, Smaato, InMobi Exchange, Index Exchange Pending (IX shows Pending
@@ -128,12 +124,12 @@ Pending (they send lines on approval): Verve, Smaato. InMobi's line is already i
 
 ## Why this exists
 
-The November 2026 monetization audit (`reports/2026-11-12-monetization-audit/`)
+The November 2026 monetization audit (private backend
+repo, `docs/private/2026-11-12-monetization-audit/`)
 found AdMob Network was the **only bidder** in every mediation group. AppLovin,
 Unity Ads and Liftoff showed "Active partnership" under AdMob → Mediation →
 Bidding sources, but each had **0 ad-unit mappings for all 18 apps**, so none of
-them could bid. With one buyer, ~41–44% of requests came back empty (AdMob match
-rate 56–59%). More bidders is the standard fix for no-fill and price.
+them could bid. With one buyer, a large share of requests came back empty. More bidders is the standard fix for no-fill and price.
 
 ## Status per partner
 
@@ -322,24 +318,24 @@ is shared, one approval covers every app listed in the application.
 
 ### App inventory for these forms (2026-11-16)
 
-Monthly requests = AdMob requests over the 30 days to 2026-11-16.
+The forms also ask for monthly requests per app: read them fresh from AdMob (above).
 
-| App | Platform | Store ID | Monthly requests |
-|---|---|---|---|
-| Snake Classic: Retro Arcade | Android | com.pranta.snakeclassic | 370,592 |
-| Snake Classic: Retro Arcade | iOS | 6779621362 | 4,025 |
-| AI Persona: Character Chat | Android | com.pranta.aipersona | 635 |
-| Cosmo Strike | Android | com.pranta.cosmostrike | 4 |
-| Cosmo Strike | iOS | 6824382793 | 60 |
-| Gridwell: Nonogram Puzzles | iOS | 6834377123 | 3 |
-| Odyssey Trip Planner & Journal | Android | com.pranta.odyssey | 13 |
-| Odyssey: Travel Journal | iOS | 6789549164 | 0 |
-| Pourfect: Ball Sort Puzzle | Android | com.pranta.pourfect | 258 |
-| Pourfect: Ball Sort Puzzle | iOS | 6824137375 | 94 |
-| Screw Out | Android | com.pranta.screwout | 1,730 |
-| Sunstone: Maya Temple Runner | Android | com.pranta.sunstone | 344 |
-| The Accountant: Money Manager | Android | com.pranta.theaccountant | 1 |
-| The Accountant: Money Manager | iOS | 6794265000 | 0 |
+| App | Platform | Store ID |
+|---|---|---|
+| Snake Classic: Retro Arcade | Android | com.pranta.snakeclassic |
+| Snake Classic: Retro Arcade | iOS | 6779621362 |
+| AI Persona: Character Chat | Android | com.pranta.aipersona |
+| Cosmo Strike | Android | com.pranta.cosmostrike |
+| Cosmo Strike | iOS | 6824382793 |
+| Gridwell: Nonogram Puzzles | iOS | 6834377123 |
+| Odyssey Trip Planner & Journal | Android | com.pranta.odyssey |
+| Odyssey: Travel Journal | iOS | 6789549164 |
+| Pourfect: Ball Sort Puzzle | Android | com.pranta.pourfect |
+| Pourfect: Ball Sort Puzzle | iOS | 6824137375 |
+| Screw Out | Android | com.pranta.screwout |
+| Sunstone: Maya Temple Runner | Android | com.pranta.sunstone |
+| The Accountant: Money Manager | Android | com.pranta.theaccountant |
+| The Accountant: Money Manager | iOS | 6794265000 |
 
 Left out because AdMob shows them "Requires review" with no store linked: AI Persona
 iOS, Gridwell Android, Jadewell Android + iOS, Screw Out iOS, SunStone iOS. Add
@@ -357,7 +353,7 @@ them to each exchange once they are live in their stores.
   View & sign opened equativ.com/ob-onlineonboarding with the form visible this time and the
   Google Publisher ID **pre-filled and read-only** (the sign that the AdMob link is intact;
   the first attempt didn't have it). Filled inside that page (Pardot iframe, so real clicks
-  and typing), 14 bundles, 10 app-ads URLs, ~380K requests/month worldwide. The RTB +
+  and typing), 14 bundles, 10 app-ads URLs, monthly requests worldwide. The RTB +
   Services Agreement box appeared pre-ticked; the owner reviewed, ticked privacy, submitted
   and acknowledged the bidding agreement in AdMob. AdMob then listed Equativ as Pending and it
   was added to the 6 groups.
@@ -521,5 +517,5 @@ the bottom) before adding SDK networks, so their effect is measurable.
 
 ## Baseline to measure against (AdMob, 7 days to 2026-11-12)
 
-Revenue $20.23 · match rate 56.38% · eCPM $1.09 (peers $2.17) · banner eCPM
-$0.20–0.22.
+In the private backend repo: `docs/private/AD_NUMBERS_FROM_APP_REPO.md`. Ad
+performance numbers don't belong in this public repo.

@@ -1,6 +1,6 @@
 # Store privacy forms (2026-12-26)
 
-**Status: Google Play form filled in from this page and sent for review 2026-12-26 (owner OK). App Store answers still a draft, nothing changed there.**
+**Status: Google Play form filled in from this page and sent for review 2026-12-26 (owner OK). App Store answers changed and live since 2026-12-29 (owner OK): both rows below added; Name and Email no longer used for advertising or tracking.**
 
 ## What was wrong
 
