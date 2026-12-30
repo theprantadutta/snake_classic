@@ -44,9 +44,9 @@ enum _DoubleState { offered, loading, unavailable, notFinished, doubled }
 class _LevelUpPopupState extends State<LevelUpPopup> {
   /// Decided once when the dialog opens: Pro (or no consent / SDK) never
   /// sees the offer. Remove Ads owners do, like every other opt-in 2× ad.
-  /// Nor does a player whose daily earning cap can't take the whole bonus:
-  /// `earnCoins` would pay nothing (or part), and an ad watched for nothing
-  /// is worse than no offer (seen on the tablet, 2026-12-14).
+  /// Nor does a player at the daily earning cap: the level's own coins were
+  /// refused, so there is nothing to double. (The ad bonus itself skips the
+  /// cap, like every rewarded ad.)
   late final bool _offerDouble =
       getIt.isRegistered<AdService>() &&
       getIt<AdService>().adsEnabled &&
@@ -75,9 +75,7 @@ class _LevelUpPopupState extends State<LevelUpPopup> {
         metadata: {'doubled': true, 'level': widget.level},
       ),
     );
-    // "Doubled" only once the coins are really credited: earnCoins returns
-    // false when the daily cap refused them (another run's coins can fill
-    // it while the dialog is open).
+    // "Doubled" only once the coins are really credited.
     if (paid != null && await paid!) {
       if (mounted) setState(() => _double = _DoubleState.doubled);
       return;

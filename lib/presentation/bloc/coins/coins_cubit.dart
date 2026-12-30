@@ -681,11 +681,13 @@ class CoinsCubit extends Cubit<CoinsState> {
 
       // Cap-exempt sources: purchases (paid IAP, never grindable), the
       // daily login bonus (a once-per-day engagement claim, not a grind
-      // vector), and server-declared multiplayer rewards (the server
-      // decides the number; matches are rate-limited by matchmaking).
+      // vector), server-declared multiplayer rewards (the server
+      // decides the number; matches are rate-limited by matchmaking), and
+      // rewarded ads: the player was promised those coins for watching.
       final bypassesCap =
           source == CoinEarningSource.purchase ||
           source == CoinEarningSource.dailyLogin ||
+          source == CoinEarningSource.watchedAd ||
           isServerDeclared;
       if (!bypassesCap && _wouldExceedDailyCap(multipliedAmount)) {
         final cappedAmount = state.remainingDailyEarnings;
@@ -756,7 +758,8 @@ class CoinsCubit extends Cubit<CoinsState> {
     // count toward the cap (consistent with the bypass check above).
     final countsTowardCap =
         source != CoinEarningSource.purchase &&
-        source != CoinEarningSource.dailyLogin;
+        source != CoinEarningSource.dailyLogin &&
+        source != CoinEarningSource.watchedAd;
     if (countsTowardCap) {
       emit(state.copyWith(dailyEarnings: state.dailyEarnings + amount));
       await _saveDailyCapData();

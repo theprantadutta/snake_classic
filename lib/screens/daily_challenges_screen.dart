@@ -158,8 +158,9 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
             final outcome = await ads!.showRewardedOrWait(
               placement: 'challenge_2x',
               onReward: () {
+                // Paid by the ad, so the daily earning cap can't refuse it.
                 coins.earnCoins(
-                  CoinEarningSource.dailyChallenge,
+                  CoinEarningSource.watchedAd,
                   customAmount: bonus,
                   itemName: 'Daily Challenges 2x',
                   metadata: const {'doubled': true},
