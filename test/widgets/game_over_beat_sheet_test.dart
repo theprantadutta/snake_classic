@@ -130,6 +130,21 @@ void main() {
     expect(_againOpacity(tester), 1);
   });
 
+  testWidgets('the full reveal lets AGAIN be pressed while it still plays', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(_app(h.sheet()));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(h.reveal!.actionsLive, isFalse);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(h.reveal!.actionsLive, isTrue);
+    expect(h.reveal!.clock.value, lessThan(1));
+    await tester.tap(find.byKey(const Key('again')));
+    expect(h.againPresses, 1);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a tap before the end skips to it without pressing AGAIN', (
     tester,
   ) async {

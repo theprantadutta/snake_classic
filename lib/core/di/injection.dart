@@ -354,6 +354,7 @@ Future<void> configureDependencies() async {
       analytics: getIt<AnalyticsFacade>(),
       temporaryGrants: getIt<TemporaryGrantsService>(),
       coinCatalogCache: CoinCatalogCache(),
+      statistics: getIt<StatisticsService>(),
     ),
   );
 

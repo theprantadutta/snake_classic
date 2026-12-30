@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:snake_classic/widgets/step_mode_entry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,9 +15,11 @@ import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/screens/home_screen.dart' show loadoutLabelFor;
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/screens/mazes_screen.dart' show MazeEntryBlock;
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
+import 'package:snake_classic/widgets/dialogs/continue_run_dialog.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/race/race_sheet.dart';
 import 'package:snake_classic/utils/upper_case.dart';
@@ -49,6 +52,8 @@ class RunSetupScreen extends StatelessWidget {
             l10n.lbSetupMode,
             trailing: l10n.lbSetupModesAside('${GameMode.values.length}'),
           ),
+          const StepEntryBlock(),
+          const MazeEntryBlock(),
           _TwoColumn(
             children: [
               for (final mode in GameMode.values)
@@ -277,16 +282,22 @@ class RunSetupScreen extends StatelessWidget {
       boardHeight: board.height,
     );
     if (!go || !context.mounted) return;
+    if (!await offerSavedRun(context, startingNew: true)) return;
+    if (!context.mounted) return;
     await context.read<GameCubit>().stageRace();
     if (context.mounted) unawaited(context.push(AppRoutes.playLoading));
   }
 
-  void _play(BuildContext context) {
-    context.read<GameCubit>().leaveRace();
+  Future<void> _play(BuildContext context) async {
     unawaited(LegalAcceptance.recordAccepted());
     HapticService().mediumImpact();
     context.read<GameSettingsCubit>().markGameModePrompted();
-    context.push(AppRoutes.playLoading);
+    if (!await offerSavedRun(context, startingNew: true)) return;
+    if (!context.mounted) return;
+    context.read<GameCubit>()
+      ..leaveRace()
+      ..leaveMaze();
+    unawaited(context.push(AppRoutes.playLoading));
   }
 
   /// The Living Board one-liner for a mode (COPY.md "Mode one-liners").

@@ -98,7 +98,8 @@ class GameEndPipeline {
     final specialUnlocks = _achievementService.checkSpecialAchievements(
       level: summary.level,
       hitWall: summary.hitWall,
-      hitSelf: summary.hitSelf,
+      // Nothing can be hit in Step mode, so it proves nothing there.
+      hitSelf: summary.gameMode == 'step' ? null : summary.hitSelf,
       foodTypesEaten: summary.foodTypesEaten,
       noWallGames: summary.consecutiveGamesWithoutWallHits,
       maxCombo: summary.maxCombo,

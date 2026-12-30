@@ -188,7 +188,21 @@ class _GameScreenState extends State<GameScreen>
         if (!mounted) return;
       }
       debugPrint('[GameScreen] Starting game...');
+      if (widget.startTutorial) gameCubit.leaveMaze();
       gameCubit.startGame();
+      final maze = gameCubit.state.gameState?.maze;
+      if (maze != null && mounted) {
+        _showCallout(
+          AppLocalizations.of(context)!.mazeGoal('${maze.target}'),
+          time: const Duration(seconds: 4),
+        );
+      }
+      if (mounted && _isStep) {
+        _showCallout(
+          AppLocalizations.of(context)!.stepStart,
+          time: const Duration(seconds: 4),
+        );
+      }
       debugPrint(
         '[GameScreen] startGame() called, new status: ${gameCubit.state.status}',
       );
@@ -343,6 +357,7 @@ class _GameScreenState extends State<GameScreen>
         state == AppLifecycleState.paused) {
       gameCubit.noteAppBackgrounded();
       unawaited(gameCubit.settleRunOnAppBackground());
+      gameCubit.saveRunOnAppBackground();
     }
 
     if (state == AppLifecycleState.paused ||
@@ -437,10 +452,14 @@ class _GameScreenState extends State<GameScreen>
     child: child,
   );
 
+  bool get _isStep =>
+      context.read<GameCubit>().state.gameState?.isStep ?? false;
+
   /// Stick players only: a tap on the board turns the snake toward it. The
   /// d-pad and turn buttons show exactly what to press, and a swipe player's
-  /// taps stay harmless.
+  /// taps stay harmless. In Step mode a tap is a move for everyone.
   ValueChanged<Offset>? _boardTap() {
+    if (_isStep) return _onBoardTap;
     final controls = context.read<GameSettingsCubit>().state;
     if (!controls.dPadEnabled ||
         controls.controlLayout != ControlLayout.joystick) {
@@ -455,6 +474,17 @@ class _GameScreenState extends State<GameScreen>
     // The badge layer covers exactly the board.
     final board = _scorePopupLayerKey.currentContext?.size;
     if (gameState == null || board == null) return;
+    if (gameState.isStep) {
+      final step = tapStep(
+        tap: at,
+        board: board,
+        columns: gameState.boardWidth,
+        rows: gameState.boardHeight,
+        head: gameState.snake.head,
+      );
+      if (step != null) _handleSwipe(step);
+      return;
+    }
     final direction = tapSteer(
       tap: at,
       board: board,
@@ -479,6 +509,7 @@ class _GameScreenState extends State<GameScreen>
           if (prev == null || curr == null) return true;
           return prev.score != curr.score ||
               prev.level != curr.level ||
+              prev.movesLeft != curr.movesLeft ||
               prev.currentCombo != curr.currentCombo ||
               prev.activePowerUps.length != curr.activePowerUps.length ||
               prev.status != curr.status ||
@@ -524,6 +555,7 @@ class _GameScreenState extends State<GameScreen>
             onRelativeTurn: _handleRelativeTurn,
             onDirection: _handleSwipe,
             swipeZone: _swipeZone(zone.maxHeight),
+            steps: _isStep,
             // The tutorial pauses the game and then asks for a turn.
             // Without this the control it is teaching would be dimmed
             // and inert, and the player could not finish the practice.
@@ -541,6 +573,7 @@ class _GameScreenState extends State<GameScreen>
     height: height,
     onDirection: _handleSwipe,
     cue: _swipeCue,
+    steps: _isStep,
   );
 
   /// The strip under the board (power-ups, clock, lives, length, speed).
@@ -793,6 +826,10 @@ class _GameScreenState extends State<GameScreen>
       _showCallout(l10n.lbLifeLost('${current.livesRemaining}'));
     }
 
+    if (current.mazeCleared && !previous.mazeCleared) {
+      _showCallout(l10n.mazeCleared);
+    }
+
     // Time Attack: crossing into the last ten seconds, once.
     if (current.gameMode.timeLimit != null &&
         current.status == GameStatus.playing &&
@@ -813,7 +850,8 @@ class _GameScreenState extends State<GameScreen>
 
     // Game over effects
     if (current.status == GameStatus.gameOver &&
-        previous.status != GameStatus.gameOver) {
+        previous.status != GameStatus.gameOver &&
+        !current.mazeCleared) {
       _juiceController.gameOver();
     }
   }
@@ -1242,6 +1280,7 @@ class _GameScreenState extends State<GameScreen>
                                                                                 BlocBuilder<GameCubit, GameCubitState>(
                                                                                   buildWhen: (a, b) =>
                                                                                       a.gameState?.level != b.gameState?.level ||
+                                                                                      a.gameState?.maze != b.gameState?.maze || a.gameState?.movesLeft != b.gameState?.movesLeft ||
                                                                                       a.gameState?.score != b.gameState?.score,
                                                                                   builder: (context, wallState) => LBLevelWall(
                                                                                     gameState: wallState.gameState ?? gameState,
@@ -1257,7 +1296,7 @@ class _GameScreenState extends State<GameScreen>
                                                                                     columns: gameState.boardWidth,
                                                                                     child: SwipeDetector(
                                                                                     onSwipe: _handleSwipe,
-                                                                                    onTapAt: _boardTap(),
+                                                                                    onTapAt: _boardTap(), steps: _isStep,
                                                                                     child: _boardWithPopups(
                                                                                       FlameGameBoard(gameState: gameState, isTournamentMode: gameCubitState.isTournamentMode),
                                                                                     ),
@@ -1308,6 +1347,7 @@ class _GameScreenState extends State<GameScreen>
                                                                         >(
                                                                           buildWhen: (a, b) =>
                                                                               a.gameState?.level != b.gameState?.level ||
+                                                                              a.gameState?.maze != b.gameState?.maze || a.gameState?.movesLeft != b.gameState?.movesLeft ||
                                                                               a.gameState?.score != b.gameState?.score,
                                                                           builder: (context, wallState) => LBLevelWall(
                                                                             gameState:
@@ -1333,7 +1373,7 @@ class _GameScreenState extends State<GameScreen>
                                                                             child: SwipeDetector(
                                                                             onSwipe:
                                                                                 _handleSwipe,
-                                                                            onTapAt: _boardTap(),
+                                                                            onTapAt: _boardTap(), steps: _isStep,
                                                                             child: _boardWithPopups(
                                                                               FlameGameBoard(
                                                                                 gameState: gameState,

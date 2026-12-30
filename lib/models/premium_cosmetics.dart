@@ -12,7 +12,11 @@ enum SnakeSkinType {
   shadow,
   neon,
   crystal,
-  cosmic;
+  cosmic,
+
+  /// Earned by finishing the first goals (`FirstGoals`), never sold and not
+  /// part of Pro.
+  sprout;
 
   String get id => name;
 
@@ -42,6 +46,8 @@ enum SnakeSkinType {
         return 'Crystal Snake';
       case SnakeSkinType.cosmic:
         return 'Cosmic Snake';
+      case SnakeSkinType.sprout:
+        return 'Sprout Snake';
     }
   }
 
@@ -71,16 +77,19 @@ enum SnakeSkinType {
         return 'Translucent crystal snake with prismatic effects';
       case SnakeSkinType.cosmic:
         return 'Snake made of stardust and cosmic matter';
+      case SnakeSkinType.sprout:
+        return 'A young green snake with two leaves on its head';
     }
   }
 
   bool get isPremium {
-    return this != SnakeSkinType.classic;
+    return this != SnakeSkinType.classic && this != SnakeSkinType.sprout;
   }
 
   double get price {
     switch (this) {
       case SnakeSkinType.classic:
+      case SnakeSkinType.sprout:
         return 0.0;
       case SnakeSkinType.golden:
       case SnakeSkinType.fire:
@@ -184,6 +193,12 @@ enum SnakeSkinType {
           const Color(0xFF8A2BE2),
           const Color(0xFFDA70D6),
         ];
+      case SnakeSkinType.sprout:
+        return [
+          const Color(0xFFA8E05F),
+          const Color(0xFF4CAF6A),
+          const Color(0xFFA8E05F),
+        ];
     }
   }
 
@@ -213,6 +228,8 @@ enum SnakeSkinType {
         return '💎';
       case SnakeSkinType.cosmic:
         return '🌟';
+      case SnakeSkinType.sprout:
+        return '🌱';
     }
   }
 }

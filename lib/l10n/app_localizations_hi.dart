@@ -7491,6 +7491,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'सुझाव: जिस तरफ़ मुड़ना है, बोर्ड पर उसी तरफ़ टैप करें।';
+
+  @override
+  String get goTipWall => 'सुझाव: दीवार से कुछ खाने पहले ही मुड़ें।';
+
+  @override
+  String get goTipTail => 'सुझाव: सिर और पूँछ के बीच थोड़ी जगह रखें।';
+
+  @override
   String goTryMode(String mode) {
     return '$mode आज़माएँ';
   }
@@ -7684,4 +7694,163 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play खोलें';
+
+  @override
+  String get continueRunTitle => 'अपना गेम जारी रखें?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'स्कोर $score, लेवल $level. आपका साँप वहीं है जहाँ आपने छोड़ा था।';
+  }
+
+  @override
+  String get continueRunNew => 'नया गेम';
+
+  @override
+  String get mazesTitle => 'भूलभुलैया';
+
+  @override
+  String get mazesHow =>
+      '20 भूलभुलैया, हर एक में 3 जान। तीनों बचाएँ और 3 सितारे पाएँ।';
+
+  @override
+  String mazeName(String n) {
+    return 'भूलभुलैया $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'पार करने के लिए $n खाएँ';
+  }
+
+  @override
+  String get mazeCleared => 'भूलभुलैया पार';
+
+  @override
+  String get mazeNext => 'अगली';
+
+  @override
+  String get mazeAll => 'सभी भूलभुलैया';
+
+  @override
+  String mazeStars(String n) {
+    return '3 में से $n सितारे';
+  }
+
+  @override
+  String get mazeLocked => 'पहले पिछली भूलभुलैया पार करें';
+
+  @override
+  String get stepTitle => 'स्टेप मोड';
+
+  @override
+  String get stepHow =>
+      'साँप तभी चलता है जब आप चलाते हैं। चालें ख़त्म होने से पहले सेब तक पहुँचें।';
+
+  @override
+  String get stepStart => 'एक स्वाइप या टैप = एक चाल';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n चालें',
+      one: '$n चाल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'चालें ख़त्म';
+
+  @override
+  String get stepOutLine => 'चालें ख़त्म। सेब इंतज़ार करता रहा।';
+
+  @override
+  String get stepBoxedTitle => 'फँस गए';
+
+  @override
+  String get stepBoxedLine => 'हर तरफ़ साँप। पूरा आपका ही।';
+
+  @override
+  String get goalsTitle => 'पहले लक्ष्य';
+
+  @override
+  String goalEat(int n) {
+    return '$n सेब खाएँ';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'एक गेम में $n अंक बनाएँ';
+  }
+
+  @override
+  String get goalPowerUp => 'एक पावर-अप पकड़ें';
+
+  @override
+  String goalPlay(int n) {
+    return '$n गेम खेलें';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n और बाकी',
+      one: 'आख़िरी लक्ष्य',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'लक्ष्य पूरा! $n और बाकी',
+      one: 'लक्ष्य पूरा! बस आख़िरी बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'सभी 6 पहले लक्ष्य पूरे करें और अंकुर साँप पाएँ';
+
+  @override
+  String get goalsAllDone => 'सभी पहले लक्ष्य पूरे';
+
+  @override
+  String get goalsEarned => 'अंकुर साँप आपका हुआ';
+
+  @override
+  String get skinSprout => 'अंकुर साँप';
+
+  @override
+  String get skinSproutDesc => 'सिर पर दो पत्तियों वाला छोटा हरा साँप';
+
+  @override
+  String get streakForgiven => 'एक दिन छूटे तो कोई बात नहीं';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'नया रिकॉर्ड! अब $mode आज़माएँ';
+  }
+
+  @override
+  String get practiceTitle => 'वही पल फिर आज़माएँ';
+
+  @override
+  String get practiceHow => 'अभ्यास। यहाँ कुछ नहीं गिना जाता।';
+
+  @override
+  String get practiceMadeIt => 'कर दिखाया';
+
+  @override
+  String get practiceAgain => 'फिर आज़माएँ';
+
+  @override
+  String get practiceBack => 'वापस';
 }

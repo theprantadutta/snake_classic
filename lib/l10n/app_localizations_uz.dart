@@ -7518,6 +7518,17 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Maslahat: burilmoqchi bo‘lgan tomondagi maydonga teging.';
+
+  @override
+  String get goTipWall =>
+      'Maslahat: devorga bir necha katak qolganda buriling.';
+
+  @override
+  String get goTipTail => 'Maslahat: bosh va dum orasida biroz joy qoldiring.';
+
+  @override
   String goTryMode(String mode) {
     return 'SINANG: $mode';
   }
@@ -7712,4 +7723,163 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play’ni ochish';
+
+  @override
+  String get continueRunTitle => 'O‘yinni davom ettirasizmi?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Hisob $score, daraja $level. Ilon siz qoldirgan joyda turibdi.';
+  }
+
+  @override
+  String get continueRunNew => 'YANGI O‘YIN';
+
+  @override
+  String get mazesTitle => 'Labirintlar';
+
+  @override
+  String get mazesHow =>
+      '20 ta labirint, har birida 3 jon. Uchalasini saqlang va 3 yulduz oling.';
+
+  @override
+  String mazeName(String n) {
+    return '$n-LABIRINT';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'O\'TISH UCHUN $n TA YENG';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRINT O\'TILDI';
+
+  @override
+  String get mazeNext => 'KEYINGI';
+
+  @override
+  String get mazeAll => 'LABIRINTLAR';
+
+  @override
+  String mazeStars(String n) {
+    return '3 yulduzdan $n tasi';
+  }
+
+  @override
+  String get mazeLocked => 'Avval oldingi labirintdan o\'ting';
+
+  @override
+  String get stepTitle => 'Qadam rejimi';
+
+  @override
+  String get stepHow =>
+      'Ilon faqat siz yurganda harakatlanadi. Yurishlar tugamasdan olmaga yeting.';
+
+  @override
+  String get stepStart => 'BIR SURISH YOKI TEGISH = BIR YURISH';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n YURISH',
+      one: '$n YURISH',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'YURISH TUGADI';
+
+  @override
+  String get stepOutLine => 'Yurishlar tugadi. Olma kutib turdi.';
+
+  @override
+  String get stepBoxedTitle => 'QAMALDINGIZ';
+
+  @override
+  String get stepBoxedLine => 'Har tomonda ilon. Hammasi sizniki.';
+
+  @override
+  String get goalsTitle => 'BIRINCHI MAQSADLAR';
+
+  @override
+  String goalEat(int n) {
+    return '$n ta olma yeng';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Bir o‘yinda $n ochko to‘plang';
+  }
+
+  @override
+  String get goalPowerUp => 'Bitta kuchaytirgich oling';
+
+  @override
+  String goalPlay(int n) {
+    return '$n ta o‘yin o‘ynang';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Yana $n ta',
+      one: 'Oxirgisi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Maqsad bajarildi! Yana $n ta',
+      one: 'Maqsad bajarildi! Bittasi qoldi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Nihol ilon uchun 6 ta birinchi maqsadni bajaring';
+
+  @override
+  String get goalsAllDone => 'Birinchi maqsadlar bajarildi';
+
+  @override
+  String get goalsEarned => 'Nihol ilon sizniki';
+
+  @override
+  String get skinSprout => 'Nihol ilon';
+
+  @override
+  String get skinSproutDesc => 'Boshida ikki bargi bor yosh yashil ilon';
+
+  @override
+  String get streakForgiven => 'O‘tkazilgan bir kun kechiriladi';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Yangi rekord! Endi sinang: $mode';
+  }
+
+  @override
+  String get practiceTitle => 'SHU LAHZANI QAYTA SINANG';
+
+  @override
+  String get practiceHow => 'Mashq. Bu yerda hech narsa hisoblanmaydi.';
+
+  @override
+  String get practiceMadeIt => 'UDDALADINGIZ';
+
+  @override
+  String get practiceAgain => 'YANA SINASH';
+
+  @override
+  String get practiceBack => 'ORQAGA';
 }

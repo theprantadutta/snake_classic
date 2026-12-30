@@ -7496,6 +7496,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'Tip: tap the board on the side you want to turn to.';
+
+  @override
+  String get goTipWall => 'Tip: turn a few squares before the wall.';
+
+  @override
+  String get goTipTail =>
+      'Tip: leave some room between your head and your tail.';
+
+  @override
   String goTryMode(String mode) {
     return 'TRY $mode';
   }
@@ -7689,4 +7699,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Open Google Play';
+
+  @override
+  String get continueRunTitle => 'Continue your game?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Score $score, level $level. Your snake is right where you left it.';
+  }
+
+  @override
+  String get continueRunNew => 'NEW GAME';
+
+  @override
+  String get mazesTitle => 'Mazes';
+
+  @override
+  String get mazesHow => '20 mazes, 3 lives each. Keep all 3 for 3 stars.';
+
+  @override
+  String mazeName(String n) {
+    return 'MAZE $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'EAT $n TO CLEAR IT';
+  }
+
+  @override
+  String get mazeCleared => 'MAZE CLEARED';
+
+  @override
+  String get mazeNext => 'NEXT';
+
+  @override
+  String get mazeAll => 'ALL MAZES';
+
+  @override
+  String mazeStars(String n) {
+    return '$n of 3 stars';
+  }
+
+  @override
+  String get mazeLocked => 'Clear the maze before it first';
+
+  @override
+  String get stepTitle => 'Step Mode';
+
+  @override
+  String get stepHow =>
+      'The snake moves only when you do. Reach the apple before your moves run out.';
+
+  @override
+  String get stepStart => 'ONE SWIPE OR TAP = ONE MOVE';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n MOVES',
+      one: '1 MOVE',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'NO MOVES';
+
+  @override
+  String get stepOutLine => 'Out of moves. The apple waited.';
+
+  @override
+  String get stepBoxedTitle => 'STUCK';
+
+  @override
+  String get stepBoxedLine => 'Snake on every side. All of it yours.';
+
+  @override
+  String get goalsTitle => 'FIRST GOALS';
+
+  @override
+  String goalEat(int n) {
+    return 'Eat $n apples';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Score $n in one game';
+  }
+
+  @override
+  String get goalPowerUp => 'Grab a power-up';
+
+  @override
+  String goalPlay(int n) {
+    return 'Play $n games';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n to go',
+      one: 'Last one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Goal done! $n to go',
+      one: 'Goal done! Last one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Finish all 6 first goals for the Sprout snake';
+
+  @override
+  String get goalsAllDone => 'All first goals done';
+
+  @override
+  String get goalsEarned => 'The Sprout snake is yours';
+
+  @override
+  String get skinSprout => 'Sprout Snake';
+
+  @override
+  String get skinSproutDesc =>
+      'A young green snake with two leaves on its head';
+
+  @override
+  String get streakForgiven => 'One missed day is forgiven';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'New best! Now try $mode';
+  }
+
+  @override
+  String get practiceTitle => 'TRY THAT AGAIN';
+
+  @override
+  String get practiceHow => 'Practice. Nothing counts here.';
+
+  @override
+  String get practiceMadeIt => 'YOU MADE IT';
+
+  @override
+  String get practiceAgain => 'TRY AGAIN';
+
+  @override
+  String get practiceBack => 'BACK';
 }

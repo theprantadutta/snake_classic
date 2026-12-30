@@ -78,6 +78,8 @@ const List<String> kStatsMonotonicMapFields = [
   // playing different modes overwrote each other's counts and the
   // mode_explorer / all_mode_player achievements could un-earn themselves.
   'gameModeCount',
+  // Best stars per maze.
+  'mazeStars',
 ];
 
 /// Fold [cloudJson] into [localJson]. Local wins ties, matching the

@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:snake_classic/game/step/step_rules.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/models/game_state.dart';
 import 'package:snake_classic/utils/constants.dart';
 
 /// Why a run ended, as the copy deck names it (COPY.md "Crash headlines").
-enum LBEndReason { wall, self, timeout, stepped, quit }
+enum LBEndReason { wall, self, timeout, stepped, outOfMoves, boxedIn, quit }
 
 /// The cell-font title, the plain line under it, and an optional tagline.
 class LBCrashCopy {
@@ -20,6 +21,14 @@ class LBCrashCopy {
     if (state.crashReason == CrashReason.wallCollision) return LBEndReason.wall;
     if (state.crashReason == CrashReason.selfCollision) {
       return state.gameMode.enforcesNoRevisit ? LBEndReason.stepped : LBEndReason.self;
+    }
+    switch (StepRules.endOf(state)) {
+      case StepEnd.outOfMoves:
+        return LBEndReason.outOfMoves;
+      case StepEnd.boxedIn:
+        return LBEndReason.boxedIn;
+      case null:
+        break;
     }
     if (state.gameMode == GameMode.timeAttack) return LBEndReason.timeout;
     return LBEndReason.quit;
@@ -47,6 +56,10 @@ class LBCrashCopy {
         return LBCrashCopy(l10n.lbCrashTimeTitle, lines[r.nextInt(lines.length)]);
       case LBEndReason.stepped:
         return LBCrashCopy(l10n.lbCrashStepTitle, l10n.lbCrashStep1);
+      case LBEndReason.outOfMoves:
+        return LBCrashCopy(l10n.stepOutTitle, l10n.stepOutLine);
+      case LBEndReason.boxedIn:
+        return LBCrashCopy(l10n.stepBoxedTitle, l10n.stepBoxedLine);
       case LBEndReason.quit:
         return LBCrashCopy(l10n.lbCrashQuitTitle, l10n.lbCrashQuit1);
     }

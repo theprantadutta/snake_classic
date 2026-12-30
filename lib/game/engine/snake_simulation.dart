@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:snake_classic/game/engine/tick_result.dart';
 import 'package:snake_classic/game/race/race_food_order.dart';
+import 'package:snake_classic/game/step/step_rules.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/game_state.dart' as model;
 import 'package:snake_classic/models/position.dart';
@@ -36,6 +37,13 @@ class SnakeSimulation {
 
   /// Race Your Best: the course's fixed food order. Null = random food.
   RaceFoodOrder? raceFood;
+
+  /// A maze's walls, where food can't be placed. Empty on an open board.
+  Set<Position> blockedCells = const {};
+
+  /// Step mode: plain apples only. The others run out on the clock, and
+  /// Step mode has none.
+  bool plainFood = false;
 
   /// Whether Magnet and Rewind can spawn this run. Set once per run (off
   /// in tournaments, onboarding runs and PerfectGame); false keeps the
@@ -240,10 +248,11 @@ class SnakeSimulation {
 
     final wallCollision = !hasImmunity &&
         previousState.gameMode.hasWalls &&
-        snake.checkWallCollision(
-          previousState.boardWidth,
-          previousState.boardHeight,
-        );
+        (snake.checkWallCollision(
+              previousState.boardWidth,
+              previousState.boardHeight,
+            ) ||
+            (previousState.maze?.walls.contains(snake.head) ?? false));
     final selfCollision = !hasImmunity && snake.checkSelfCollision();
 
     if (wallCollision || selfCollision) {
@@ -299,9 +308,12 @@ class SnakeSimulation {
           willEatPrimaryFood ? currentFood : extraFoods[eatenExtraIndex];
 
       newComboIdleMs = 0;
-      newCombo++;
-      newMaxCombo = max(newMaxCombo, newCombo);
-      newComboMultiplier = model.GameState.calculateComboMultiplier(newCombo);
+      // A streak against the clock means nothing in Step mode.
+      if (!previousState.isStep) {
+        newCombo++;
+        newMaxCombo = max(newMaxCombo, newCombo);
+        newComboMultiplier = model.GameState.calculateComboMultiplier(newCombo);
+      }
       final comboTierIncreased =
           newComboMultiplier > previousState.comboMultiplier;
 
@@ -325,7 +337,10 @@ class SnakeSimulation {
       // Level up (unlimited levels). Loop so a high-combo bite can cross
       // multiple thresholds in one tick.
       final previousLevel = newLevel;
-      while (newScore >= model.GameState.getTargetScoreForLevel(newLevel + 1)) {
+      // A maze has no levels: its meter counts food instead. Step mode's
+      // counts moves.
+      while (!previousState.isOffRecord &&
+          newScore >= model.GameState.getTargetScoreForLevel(newLevel + 1)) {
         newLevel++;
       }
 
@@ -409,9 +424,38 @@ class SnakeSimulation {
         ? Set<Position>.of(visitedCells)
         : const <Position>{};
 
+    final maze = previousState.maze;
+    final mazeEaten = maze != null && willEatFood
+        ? previousState.mazeEaten + 1
+        : previousState.mazeEaten;
+
+    final stepEaten = previousState.stepEaten + (willEatFood ? 1 : 0);
+    int? movesLeft;
+    var stepBudget = previousState.stepBudget;
+    if (previousState.movesLeft case final left?) {
+      if (willEatFood) {
+        stepBudget = StepRules.movesFor(
+          snake,
+          currentFood!.position,
+          eaten: stepEaten,
+          width: previousState.boardWidth,
+          height: previousState.boardHeight,
+        );
+        movesLeft = stepBudget;
+      } else {
+        movesLeft = left - 1;
+      }
+    }
+
     final nextState = previousState.copyWith(
       snake: snake,
       food: currentFood,
+      // The last bite of a maze leaves the board empty.
+      clearFood: maze != null && mazeEaten >= maze.target,
+      mazeEaten: mazeEaten,
+      movesLeft: movesLeft,
+      stepBudget: stepBudget,
+      stepEaten: previousState.isStep ? stepEaten : null,
       foods: extraFoods,
       powerUp: currentPowerUp,
       clearPowerUp: shouldClearPowerUp,
@@ -446,6 +490,25 @@ class SnakeSimulation {
     };
   }
 
+  Food _newFood(int boardWidth, int boardHeight, Snake snake) => plainFood
+      ? Food(
+          position: Food.generateRandomPosition(
+            boardWidth,
+            boardHeight,
+            snake,
+            blocked: blockedCells,
+          ),
+        )
+      : Food.generateRandom(
+          boardWidth,
+          boardHeight,
+          snake,
+          isPremium: isPro,
+          goldenAppleChance: goldenAppleChance,
+          dietBerryChance: dietBerryChance,
+          blocked: blockedCells,
+        );
+
   /// Generate the initial food (and MultiFood extras) for a fresh snake. Used
   /// by game start and Survival respawn.
   ({Food primary, List<Food> extras}) generateInitialFoods(
@@ -461,14 +524,7 @@ class SnakeSimulation {
         extras: const [],
       );
     }
-    final primary = Food.generateRandom(
-      boardWidth,
-      boardHeight,
-      snake,
-      isPremium: isPro,
-      goldenAppleChance: goldenAppleChance,
-      dietBerryChance: dietBerryChance,
-    );
+    final primary = _newFood(boardWidth, boardHeight, snake);
     final extras = <Food>[];
     if (mode.hasMultipleFood) {
       for (var i = 0; i < 2; i++) {
@@ -501,26 +557,12 @@ class SnakeSimulation {
       ?powerUpPosition,
     };
     for (var attempt = 0; attempt < 32; attempt++) {
-      final candidate = Food.generateRandom(
-        boardWidth,
-        boardHeight,
-        snake,
-        isPremium: isPro,
-        goldenAppleChance: goldenAppleChance,
-        dietBerryChance: dietBerryChance,
-      );
+      final candidate = _newFood(boardWidth, boardHeight, snake);
       if (!taken.contains(candidate.position)) {
         return candidate;
       }
     }
-    return Food.generateRandom(
-      boardWidth,
-      boardHeight,
-      snake,
-      isPremium: isPro,
-      goldenAppleChance: goldenAppleChance,
-      dietBerryChance: dietBerryChance,
-    );
+    return _newFood(boardWidth, boardHeight, snake);
   }
 
   /// Roll the in-game power-up spawn. Returns a new on-board power-up to place,

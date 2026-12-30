@@ -1,3 +1,5 @@
+import 'package:snake_classic/game/maze/maze_levels.dart';
+import 'package:snake_classic/game/step/step_rules.dart';
 import 'package:snake_classic/models/food.dart';
 import 'package:snake_classic/models/snake.dart';
 import 'package:snake_classic/models/position.dart';
@@ -114,6 +116,17 @@ class GameState {
   /// `speed_boost_double_points`; false in tournaments).
   final bool speedPaysDouble;
 
+  /// The maze this run is played in (null = an open board), and the food
+  /// eaten of its target.
+  final MazeLevel? maze;
+  final int mazeEaten;
+
+  /// Step mode: the moves left to reach the next apple (null = any other
+  /// run), out of how many, and the apples eaten.
+  final int? movesLeft;
+  final int stepBudget;
+  final int stepEaten;
+
   GameState({
     required this.snake,
     this.food,
@@ -146,6 +159,11 @@ class GameState {
     this.visitedCells = const {},
     this.rewindReady = false,
     this.speedPaysDouble = false,
+    this.maze,
+    this.mazeEaten = 0,
+    this.movesLeft,
+    this.stepBudget = 0,
+    this.stepEaten = 0,
   });
 
   factory GameState.initial() {
@@ -190,6 +208,8 @@ class GameState {
   static const double _lengthSpeedFloor = 0.60;
 
   int get gameSpeed {
+    // Moves when the player does; this is only how long one step glides.
+    if (isStep) return StepRules.glideMs;
     // Speed increases with level (lower milliseconds = faster).
     // Base tick comes from the player's difficulty preset (Normal is the
     // historical 300ms), unless this run carries an explicit override — see
@@ -264,7 +284,12 @@ class GameState {
   int get pointsForCurrentLevel => targetScore - levelStartScore;
 
   /// Progress within current level (0.0 to 1.0)
+  /// In a maze: the food eaten of its target. In Step mode: the moves left.
   double get levelProgress {
+    if (maze != null) return (mazeEaten / maze!.target).clamp(0.0, 1.0);
+    if (isStep) {
+      return stepBudget <= 0 ? 0 : (movesLeft! / stepBudget).clamp(0.0, 1.0);
+    }
     if (pointsForCurrentLevel <= 0) return 0.0;
     final pointsInLevel = score - levelStartScore;
     return (pointsInLevel / pointsForCurrentLevel).clamp(0.0, 1.0);
@@ -379,6 +404,11 @@ class GameState {
     Set<Position>? visitedCells,
     bool? rewindReady,
     bool? speedPaysDouble,
+    MazeLevel? maze,
+    int? mazeEaten,
+    int? movesLeft,
+    int? stepBudget,
+    int? stepEaten,
     bool clearPausedAt = false,
     bool clearFood = false,
   }) {
@@ -417,8 +447,23 @@ class GameState {
       visitedCells: visitedCells ?? this.visitedCells,
       rewindReady: rewindReady ?? this.rewindReady,
       speedPaysDouble: speedPaysDouble ?? this.speedPaysDouble,
+      maze: maze ?? this.maze,
+      mazeEaten: mazeEaten ?? this.mazeEaten,
+      movesLeft: movesLeft ?? this.movesLeft,
+      stepBudget: stepBudget ?? this.stepBudget,
+      stepEaten: stepEaten ?? this.stepEaten,
     );
   }
+
+  bool get isStep => movesLeft != null;
+
+  /// A maze or a Step run: no levels, no power-ups, and never a high score.
+  bool get isOffRecord => maze != null || isStep;
+
+  bool get mazeCleared => maze != null && mazeEaten >= maze!.target;
+
+  /// One star per life left when the maze was cleared; 0 when it wasn't.
+  int get mazeStars => mazeCleared ? livesRemaining : 0;
 
   /// Seconds remaining in TimeAttack mode (0 if not a timed mode). Uses
   /// pausedAt as the effective "now" so the chip freezes mid-pause.

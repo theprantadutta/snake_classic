@@ -47,6 +47,10 @@ class DailyBonusReward {
 class DailyBonusStatus {
   final bool canClaim;
   final int currentStreak;
+
+  /// Days played in a row, the count game over and Daily show. The day of
+  /// the bonus week ([currentStreak]) is not a streak: it wraps after 7.
+  final int playStreak;
   final DateTime? lastClaimDate;
   final DailyBonusReward? todayReward;
   final List<DailyBonusReward> weekRewards;
@@ -54,6 +58,7 @@ class DailyBonusStatus {
   const DailyBonusStatus({
     required this.canClaim,
     required this.currentStreak,
+    this.playStreak = 0,
     this.lastClaimDate,
     this.todayReward,
     required this.weekRewards,
@@ -353,14 +358,14 @@ class _DailyBonusPopupState extends State<DailyBonusPopup>
           widget.status.canClaim ? l10n.dbClaimToday : l10n.dbComeBack,
           style: LBText.body(p, size: 12),
         ),
-        if (widget.status.currentStreak > 1) ...[
+        if (widget.status.playStreak > 1) ...[
           const SizedBox(height: 10),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LBChip(
               kind: LBChipKind.gold,
               icon: LBIcon.flame,
-              label: l10n.lbBonusStreak(widget.status.currentStreak),
+              label: l10n.lbBonusStreak(widget.status.playStreak),
             ),
           ),
         ],

@@ -13229,6 +13229,24 @@ abstract class AppLocalizations {
   /// **'SPEED · 2× · {secs}s'**
   String lbPowerSpeedDouble(String secs);
 
+  /// Game over tip after a short early run: stick players can tap the board to turn
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: tap the board on the side you want to turn to.'**
+  String get goTipTap;
+
+  /// Game over tip after a short early run: the run ended at a wall
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: turn a few squares before the wall.'**
+  String get goTipWall;
+
+  /// Game over tip after a short early run: the snake hit itself
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: leave some room between your head and your tail.'**
+  String get goTipTail;
+
   /// Game over: suggestion to try another game mode (mode name is upper-cased)
   ///
   /// In en, this message translates to:
@@ -13570,6 +13588,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Google Play'**
   String get updateOpenPlay;
+
+  /// No description provided for @continueRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your game?'**
+  String get continueRunTitle;
+
+  /// No description provided for @continueRunBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}, level {level}. Your snake is right where you left it.'**
+  String continueRunBody(String score, String level);
+
+  /// No description provided for @continueRunNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW GAME'**
+  String get continueRunNew;
+
+  /// Maze mode name and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Mazes'**
+  String get mazesTitle;
+
+  /// One line under the title: the rules
+  ///
+  /// In en, this message translates to:
+  /// **'20 mazes, 3 lives each. Keep all 3 for 3 stars.'**
+  String get mazesHow;
+
+  /// A maze by its number
+  ///
+  /// In en, this message translates to:
+  /// **'MAZE {n}'**
+  String mazeName(String n);
+
+  /// Shown as a maze starts: how much food clears it
+  ///
+  /// In en, this message translates to:
+  /// **'EAT {n} TO CLEAR IT'**
+  String mazeGoal(String n);
+
+  /// Shown when the last food is eaten
+  ///
+  /// In en, this message translates to:
+  /// **'MAZE CLEARED'**
+  String get mazeCleared;
+
+  /// Game over button after a cleared maze: play the next one
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get mazeNext;
+
+  /// Game over link to the maze list
+  ///
+  /// In en, this message translates to:
+  /// **'ALL MAZES'**
+  String get mazeAll;
+
+  /// Screen reader: stars earned in a maze
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 3 stars'**
+  String mazeStars(String n);
+
+  /// Screen reader: a maze that is not open yet
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the maze before it first'**
+  String get mazeLocked;
+
+  /// Mode name: the snake moves one square per swipe, like a puzzle
+  ///
+  /// In en, this message translates to:
+  /// **'Step Mode'**
+  String get stepTitle;
+
+  /// One line under the title: the rules
+  ///
+  /// In en, this message translates to:
+  /// **'The snake moves only when you do. Reach the apple before your moves run out.'**
+  String get stepHow;
+
+  /// Shown as a Step Mode game starts
+  ///
+  /// In en, this message translates to:
+  /// **'ONE SWIPE OR TAP = ONE MOVE'**
+  String get stepStart;
+
+  /// Moves left to reach the apple; top corner of the game, keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 MOVE} other{{n} MOVES}}'**
+  String stepMoves(int n);
+
+  /// Big game over word: the moves ran out
+  ///
+  /// In en, this message translates to:
+  /// **'NO MOVES'**
+  String get stepOutTitle;
+
+  /// Under that word
+  ///
+  /// In en, this message translates to:
+  /// **'Out of moves. The apple waited.'**
+  String get stepOutLine;
+
+  /// Big game over word: the snake has no free square around its head
+  ///
+  /// In en, this message translates to:
+  /// **'STUCK'**
+  String get stepBoxedTitle;
+
+  /// Under that word
+  ///
+  /// In en, this message translates to:
+  /// **'Snake on every side. All of it yours.'**
+  String get stepBoxedLine;
+
+  /// Label on game over: a new player's first small goals
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST GOALS'**
+  String get goalsTitle;
+
+  /// A goal, across all runs
+  ///
+  /// In en, this message translates to:
+  /// **'Eat {n} apples'**
+  String goalEat(int n);
+
+  /// A goal
+  ///
+  /// In en, this message translates to:
+  /// **'Score {n} in one game'**
+  String goalScore(int n);
+
+  /// A goal
+  ///
+  /// In en, this message translates to:
+  /// **'Grab a power-up'**
+  String get goalPowerUp;
+
+  /// A goal
+  ///
+  /// In en, this message translates to:
+  /// **'Play {n} games'**
+  String goalPlay(int n);
+
+  /// Goals not done yet, counting the one shown
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Last one} other{{n} to go}}'**
+  String goalsLeft(int n);
+
+  /// The run just finished a goal; this is the next one
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Goal done! Last one} other{Goal done! {n} to go}}'**
+  String goalDoneNext(int n);
+
+  /// What the first goals pay; also in the store under that skin
+  ///
+  /// In en, this message translates to:
+  /// **'Finish all 6 first goals for the Sprout snake'**
+  String get goalsReward;
+
+  /// Title once the last one is finished
+  ///
+  /// In en, this message translates to:
+  /// **'All first goals done'**
+  String get goalsAllDone;
+
+  /// Under that title
+  ///
+  /// In en, this message translates to:
+  /// **'The Sprout snake is yours'**
+  String get goalsEarned;
+
+  /// Skin name: a young green snake with two leaves
+  ///
+  /// In en, this message translates to:
+  /// **'Sprout Snake'**
+  String get skinSprout;
+
+  /// Skin description
+  ///
+  /// In en, this message translates to:
+  /// **'A young green snake with two leaves on its head'**
+  String get skinSproutDesc;
+
+  /// After the number of days played in a row
+  ///
+  /// In en, this message translates to:
+  /// **'One missed day is forgiven'**
+  String get streakForgiven;
+
+  /// On game over after a new best; mode is a game mode name in capitals
+  ///
+  /// In en, this message translates to:
+  /// **'New best! Now try {mode}'**
+  String goBestThenMode(String mode);
+
+  /// Button on game over and screen title: replay the last seconds before the crash as practice
+  ///
+  /// In en, this message translates to:
+  /// **'TRY THAT AGAIN'**
+  String get practiceTitle;
+
+  /// Under that title
+  ///
+  /// In en, this message translates to:
+  /// **'Practice. Nothing counts here.'**
+  String get practiceHow;
+
+  /// Big word: the player got past the crash
+  ///
+  /// In en, this message translates to:
+  /// **'YOU MADE IT'**
+  String get practiceMadeIt;
+
+  /// Button: the same seconds once more
+  ///
+  /// In en, this message translates to:
+  /// **'TRY AGAIN'**
+  String get practiceAgain;
+
+  /// Button: back to the game over screen
+  ///
+  /// In en, this message translates to:
+  /// **'BACK'**
+  String get practiceBack;
 }
 
 class _AppLocalizationsDelegate

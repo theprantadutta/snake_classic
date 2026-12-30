@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:snake_classic/models/coin_cosmetic.dart';
+import 'package:snake_classic/models/first_goals.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/models/season_cosmetics.dart';
 import 'package:snake_classic/models/sleighther_window.dart';
@@ -178,6 +179,10 @@ class PremiumState extends Equatable {
   /// server's owned lists don't know these claims and would strip them.
   final SeasonCosmetics seasonCosmetics;
 
+  /// All first goals are done, which earns the Sprout skin. Derived from the
+  /// statistics on this device; never stored or sent upward.
+  final bool firstGoalsDone;
+
   /// The saved tier and owned bundles have been read from Drift. Until then
   /// [tier] is the default free, so a Pro / Remove Ads player would look
   /// like a free one: the banner slot waits on this (no reserve-then-collapse
@@ -232,6 +237,7 @@ class PremiumState extends Equatable {
     this.temporaryUnlocks = const {},
     this.coinCosmetics = const [],
     this.seasonCosmetics = SeasonCosmetics.none,
+    this.firstGoalsDone = false,
     this.entitlementsKnown = false,
   });
 
@@ -266,6 +272,7 @@ class PremiumState extends Equatable {
     Map<String, DateTime>? temporaryUnlocks,
     List<CoinCosmeticOffer>? coinCosmetics,
     SeasonCosmetics? seasonCosmetics,
+    bool? firstGoalsDone,
     bool? entitlementsKnown,
   }) {
     return PremiumState(
@@ -298,6 +305,7 @@ class PremiumState extends Equatable {
       temporaryUnlocks: temporaryUnlocks ?? this.temporaryUnlocks,
       coinCosmetics: coinCosmetics ?? this.coinCosmetics,
       seasonCosmetics: seasonCosmetics ?? this.seasonCosmetics,
+      firstGoalsDone: firstGoalsDone ?? this.firstGoalsDone,
       entitlementsKnown: entitlementsKnown ?? this.entitlementsKnown,
     );
   }
@@ -422,7 +430,9 @@ class PremiumState extends Equatable {
   /// status and of temporary unlocks; the purchase-pending reconciler
   /// (`_isProductOwned`) relies on that.
   bool isSkinOwned(String skinId) =>
-      ownedSkins.contains(skinId) || seasonCosmetics.skins.contains(skinId);
+      ownedSkins.contains(skinId) ||
+      seasonCosmetics.skins.contains(skinId) ||
+      (firstGoalsDone && skinId == FirstGoals.rewardSkinId);
 
   /// Check if a trail is owned. Same semantics as [isSkinOwned].
   bool isTrailOwned(String trailId) =>
@@ -433,8 +443,8 @@ class PremiumState extends Equatable {
   /// subscription (Pro bundles all premium cosmetics, mirroring the theme
   /// fast-path). Use this in UI gating (store equip buttons, paint logic).
   bool isSkinUnlocked(SnakeSkinType skin) =>
-      !skin.isPremium ||
-      hasPremium ||
+      (!skin.isPremium && skin != SnakeSkinType.sprout) ||
+      (skin.isPremium && hasPremium) ||
       isSkinOwned(skin.id) ||
       hasTemporaryUnlock(TemporaryGrantKind.skin, skin.id);
 
@@ -505,6 +515,7 @@ class PremiumState extends Equatable {
     temporaryUnlocks,
     coinCosmetics,
     seasonCosmetics,
+    firstGoalsDone,
     entitlementsKnown,
   ];
 }

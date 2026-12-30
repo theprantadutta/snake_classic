@@ -27,6 +27,7 @@ class LBScaffold extends StatelessWidget {
     this.onBack,
     this.showBack = true,
     this.spacing = 0,
+    this.gutter,
   }) : assert(children != null || body != null);
 
   final String title;
@@ -45,9 +46,13 @@ class LBScaffold extends StatelessWidget {
   /// Vertical gap inserted between [children].
   final double spacing;
 
+  /// Side margin when the body doesn't use the usual one, so the header
+  /// lines up with it. Defaults to `context.lbGutter`.
+  final double? gutter;
+
   @override
   Widget build(BuildContext context) {
-    final g = context.lbGutter;
+    final g = gutter ?? context.lbGutter;
     Widget content;
     if (body != null) {
       content = body!;
@@ -90,6 +95,7 @@ class LBScaffold extends StatelessWidget {
                   trailing: trailing,
                   onBack: onBack,
                   showBack: showBack,
+                  gutter: gutter,
                 ),
               ),
               // Content scrolling up under the header is clipped at the

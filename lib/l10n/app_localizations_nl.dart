@@ -7532,6 +7532,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'Tip: tik op het bord aan de kant waar je heen wilt.';
+
+  @override
+  String get goTipWall => 'Tip: draai een paar vakjes vóór de muur.';
+
+  @override
+  String get goTipTail => 'Tip: laat wat ruimte tussen je kop en je staart.';
+
+  @override
   String goTryMode(String mode) {
     return 'PROBEER $mode';
   }
@@ -7725,4 +7734,164 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play openen';
+
+  @override
+  String get continueRunTitle => 'Verder met je spel?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Score $score, level $level. Je slang is precies waar je hem achterliet.';
+  }
+
+  @override
+  String get continueRunNew => 'NIEUW SPEL';
+
+  @override
+  String get mazesTitle => 'Doolhoven';
+
+  @override
+  String get mazesHow =>
+      '20 doolhoven met elk 3 levens. Houd ze alle 3 voor 3 sterren.';
+
+  @override
+  String mazeName(String n) {
+    return 'DOOLHOF $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'EET ER $n OM TE WINNEN';
+  }
+
+  @override
+  String get mazeCleared => 'DOOLHOF GEHAALD';
+
+  @override
+  String get mazeNext => 'VOLGENDE';
+
+  @override
+  String get mazeAll => 'ALLE DOOLHOVEN';
+
+  @override
+  String mazeStars(String n) {
+    return '$n van 3 sterren';
+  }
+
+  @override
+  String get mazeLocked => 'Haal eerst het vorige doolhof';
+
+  @override
+  String get stepTitle => 'Stappenmodus';
+
+  @override
+  String get stepHow =>
+      'De slang beweegt alleen als jij dat doet. Bereik de appel voordat je zetten op zijn.';
+
+  @override
+  String get stepStart => 'ÉÉN VEEG OF TIK = ÉÉN ZET';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ZETTEN',
+      one: '$n ZET',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'GEEN ZETTEN';
+
+  @override
+  String get stepOutLine => 'Geen zetten meer. De appel wachtte.';
+
+  @override
+  String get stepBoxedTitle => 'VAST';
+
+  @override
+  String get stepBoxedLine => 'Slang aan alle kanten. Allemaal van jou.';
+
+  @override
+  String get goalsTitle => 'EERSTE DOELEN';
+
+  @override
+  String goalEat(int n) {
+    return 'Eet $n appels';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Haal $n punten in één spel';
+  }
+
+  @override
+  String get goalPowerUp => 'Pak een power-up';
+
+  @override
+  String goalPlay(int n) {
+    return 'Speel $n spellen';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nog $n te gaan',
+      one: 'De laatste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Doel gehaald! Nog $n te gaan',
+      one: 'Doel gehaald! Nog één',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Haal alle 6 eerste doelen voor de Spruitslang';
+
+  @override
+  String get goalsAllDone => 'Alle eerste doelen gehaald';
+
+  @override
+  String get goalsEarned => 'De Spruitslang is van jou';
+
+  @override
+  String get skinSprout => 'Spruitslang';
+
+  @override
+  String get skinSproutDesc =>
+      'Een jonge groene slang met twee blaadjes op zijn kop';
+
+  @override
+  String get streakForgiven => 'Eén gemiste dag is vergeven';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Nieuw record! Probeer nu $mode';
+  }
+
+  @override
+  String get practiceTitle => 'PROBEER DAT OPNIEUW';
+
+  @override
+  String get practiceHow => 'Oefening. Hier telt niets.';
+
+  @override
+  String get practiceMadeIt => 'GELUKT';
+
+  @override
+  String get practiceAgain => 'OPNIEUW';
+
+  @override
+  String get practiceBack => 'TERUG';
 }

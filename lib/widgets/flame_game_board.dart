@@ -23,7 +23,11 @@ class FlameGameBoard extends StatefulWidget {
     required this.gameState,
     this.cellSize = GameConstants.cellSize,
     this.isTournamentMode = false,
+    this.source,
   });
+
+  /// What the board draws instead of the app's own game (practice).
+  final Cubit<GameCubitState>? source;
 
   final GameState gameState;
   final double cellSize;
@@ -35,13 +39,15 @@ class FlameGameBoard extends StatefulWidget {
 
 class _FlameGameBoardState extends State<FlameGameBoard> {
   late SnakeFlameGame _game;
+  late final Cubit<GameCubitState> _source =
+      widget.source ?? context.read<GameCubit>();
 
   @override
   void initState() {
     super.initState();
     final themeState = context.read<ThemeCubit>().state;
     _game = SnakeFlameGame(
-      initialCubitState: context.read<GameCubit>().state,
+      initialCubitState: _source.state,
       initialTheme: themeState.currentTheme,
       initialPremiumState: context.read<PremiumCubit>().state,
       initialTrailSystemEnabled: themeState.isTrailSystemEnabled,
@@ -76,7 +82,8 @@ class _FlameGameBoardState extends State<FlameGameBoard> {
               prev.ownedSkins != next.ownedSkins ||
               prev.ownedTrails != next.ownedTrails,
           builder: (context, premiumState) {
-            return BlocBuilder<GameCubit, GameCubitState>(
+            return BlocBuilder<Cubit<GameCubitState>, GameCubitState>(
+              bloc: _source,
               // Rebuild only when the committed tick state changes (not on the
               // intra-tick interpolation, which the game advances itself).
               // Accepted-input stamps also sync, so the turn animation

@@ -38,3 +38,20 @@ Direction? tapSteer({
   if (horizontal) return side > 0 ? Direction.down : Direction.up;
   return side > 0 ? Direction.right : Direction.left;
 }
+
+/// Step mode: a tap on the board is one move toward it, whichever way is
+/// further. Null on the head itself.
+Direction? tapStep({
+  required Offset tap,
+  required Size board,
+  required int columns,
+  required int rows,
+  required Position head,
+}) {
+  if (board.isEmpty || columns <= 0 || rows <= 0) return null;
+  final dx = tap.dx / board.width * columns - (head.x + .5);
+  final dy = tap.dy / board.height * rows - (head.y + .5);
+  if (dx.abs() <= .5 && dy.abs() <= .5) return null;
+  if (dx.abs() >= dy.abs()) return dx > 0 ? Direction.right : Direction.left;
+  return dy > 0 ? Direction.down : Direction.up;
+}

@@ -7,6 +7,8 @@ import 'package:snake_classic/game/effects/effect_curves.dart';
 import 'package:snake_classic/design/scenes/scenes.dart';
 import 'package:snake_classic/widgets/lb/lb_cell_text.dart';
 import 'package:snake_classic/game/flame/snake_flame_game.dart';
+import 'package:snake_classic/game/maze/maze_levels.dart';
+import 'package:snake_classic/game/maze/maze_wall_painter.dart';
 import 'package:snake_classic/models/snake.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/game/flame/rendering/game_board_painter.dart';
@@ -79,7 +81,13 @@ class LegacyBoardComponent extends Component
     // small boards on tablets don't get a heavy line.
     final hairline = scale <= 0 ? 1.0 : (1.0 / scale).clamp(0.5, 1.5);
     _drawGrid(canvas, size, palette, hairline);
-    _drawGhostScore(canvas, size, palette, gs.score, scale);
+    // Walls and a big faint score behind them don't mix, and a maze isn't
+    // about the score.
+    if (gs.maze case final maze?) {
+      _drawMaze(canvas, size, palette, maze);
+    } else {
+      _drawGhostScore(canvas, size, palette, gs.score, scale);
+    }
     final race = game.cubitState.race;
     if (race != null) {
       _rival.paint(
@@ -198,6 +206,11 @@ class LegacyBoardComponent extends Component
       canvas.drawLine(Offset(0, y * ch), Offset(size.width, y * ch), _gridPaint);
     }
   }
+
+  final MazeWallPainter _mazeWalls = MazeWallPainter();
+
+  void _drawMaze(Canvas canvas, Size size, LBPalette palette, MazeLevel maze) =>
+      _mazeWalls.paint(canvas, size, palette, maze);
 
   /// The score in the cell font, faint, behind the snake (DESIGN_SPEC §5).
   /// One glyph cell is one board cell, enlarged on dense boards so the

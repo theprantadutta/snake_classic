@@ -108,5 +108,12 @@ class GameRunSummary {
   /// Original spec: no wall/self hits and lasted at least 30 seconds.
   /// Must stay in lockstep with GameStatistics.updateWithGameResult so the
   /// perfect-game counter and the coin bonus agree.
-  bool get isPerfectGame => !hitWall && !hitSelf && durationSeconds >= 30;
+  /// Never a maze, which can be played again and again for the bonus, nor
+  /// Step mode, where nothing can be hit.
+  bool get isPerfectGame =>
+      !hitWall &&
+      !hitSelf &&
+      durationSeconds >= 30 &&
+      gameMode != 'maze' &&
+      gameMode != 'step';
 }

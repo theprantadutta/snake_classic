@@ -93,6 +93,7 @@ extension SnakeSkinTypeL10n on SnakeSkinType {
         SnakeSkinType.neon => l10n.skinNeon,
         SnakeSkinType.crystal => l10n.skinCrystal,
         SnakeSkinType.cosmic => l10n.skinCosmic,
+        SnakeSkinType.sprout => l10n.skinSprout,
       };
 
   String localizedDescription(AppLocalizations l10n) => switch (this) {
@@ -108,6 +109,7 @@ extension SnakeSkinTypeL10n on SnakeSkinType {
         SnakeSkinType.neon => l10n.skinNeonDesc,
         SnakeSkinType.crystal => l10n.skinCrystalDesc,
         SnakeSkinType.cosmic => l10n.skinCosmicDesc,
+        SnakeSkinType.sprout => l10n.skinSproutDesc,
       };
 }
 

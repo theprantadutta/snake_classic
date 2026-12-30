@@ -7556,6 +7556,16 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Sfat: atinge tabla pe partea spre care vrei să cotești.';
+
+  @override
+  String get goTipWall => 'Sfat: cotește cu câteva pătrate înainte de perete.';
+
+  @override
+  String get goTipTail => 'Sfat: lasă puțin loc între cap și coadă.';
+
+  @override
   String goTryMode(String mode) {
     return 'ÎNCEARCĂ $mode';
   }
@@ -7749,4 +7759,187 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Deschide Google Play';
+
+  @override
+  String get continueRunTitle => 'Continui jocul?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Scor $score, nivelul $level. Șarpele tău e exact unde l-ai lăsat.';
+  }
+
+  @override
+  String get continueRunNew => 'JOC NOU';
+
+  @override
+  String get mazesTitle => 'Labirinturi';
+
+  @override
+  String get mazesHow =>
+      '20 de labirinturi, câte 3 vieți. Păstrează-le pe toate pentru 3 stele.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABIRINTUL $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'MĂNÂNCĂ $n CA SĂ-L TERMINI';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRINT TERMINAT';
+
+  @override
+  String get mazeNext => 'URMĂTORUL';
+
+  @override
+  String get mazeAll => 'LABIRINTURI';
+
+  @override
+  String mazeStars(String n) {
+    return 'Stele: $n din 3';
+  }
+
+  @override
+  String get mazeLocked => 'Termină mai întâi labirintul anterior';
+
+  @override
+  String get stepTitle => 'Modul Pași';
+
+  @override
+  String get stepHow =>
+      'Șarpele se mișcă doar când te miști tu. Ajungi la măr înainte să rămâi fără mutări.';
+
+  @override
+  String get stepStart => 'O GLISARE SAU O ATINGERE = O MUTARE';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n DE MUTĂRI',
+      few: '$n MUTĂRI',
+      one: '$n MUTARE',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'FĂRĂ MUTĂRI';
+
+  @override
+  String get stepOutLine => 'Fără mutări. Mărul a așteptat.';
+
+  @override
+  String get stepBoxedTitle => 'BLOCAT';
+
+  @override
+  String get stepBoxedLine => 'Șarpe în toate părțile. Tot al tău.';
+
+  @override
+  String get goalsTitle => 'PRIMELE OBIECTIVE';
+
+  @override
+  String goalEat(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Mănâncă $n de mere',
+      few: 'Mănâncă $n mere',
+      one: 'Mănâncă $n măr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalScore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Fă $n de puncte într-un joc',
+      few: 'Fă $n puncte într-un joc',
+      one: 'Fă $n punct într-un joc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPowerUp => 'Prinde un power-up';
+
+  @override
+  String goalPlay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Joacă $n de jocuri',
+      few: 'Joacă $n jocuri',
+      one: 'Joacă $n joc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Încă $n',
+      few: 'Încă $n',
+      one: 'Ultimul',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Obiectiv atins! Încă $n',
+      few: 'Obiectiv atins! Încă $n',
+      one: 'Obiectiv atins! Mai e unul',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Termină cele 6 obiective pentru șarpele Vlăstar';
+
+  @override
+  String get goalsAllDone => 'Primele obiective sunt gata';
+
+  @override
+  String get goalsEarned => 'Șarpele Vlăstar e al tău';
+
+  @override
+  String get skinSprout => 'Șarpele Vlăstar';
+
+  @override
+  String get skinSproutDesc => 'Un șarpe verde tânăr cu două frunze pe cap';
+
+  @override
+  String get streakForgiven => 'O zi ratată se iartă';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Record nou! Acum încearcă $mode';
+  }
+
+  @override
+  String get practiceTitle => 'ÎNCEARCĂ DIN NOU MOMENTUL';
+
+  @override
+  String get practiceHow => 'Antrenament. Aici nu contează nimic.';
+
+  @override
+  String get practiceMadeIt => 'AI REUȘIT';
+
+  @override
+  String get practiceAgain => 'DIN NOU';
+
+  @override
+  String get practiceBack => 'ÎNAPOI';
 }

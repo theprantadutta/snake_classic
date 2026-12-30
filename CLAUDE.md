@@ -655,6 +655,60 @@ Controls were the most common complaint in Play reviews (d-pad too small, swipes
 - Back on an offer means "no thanks" and leads to the score (`handleBackAfterRunEnd`), not to the quit dialog.
 - Tests: `test/presentation/game/crash_background_test.dart` (a real `GameCubit` with stand-in services; reuse it for other run-flow tests).
 
+### Early games and low scorers (9.5.5, Dec 2026)
+Players who stop after one game leave within seconds of game over, and easier starts did not bring anyone back (`assist_v1` and `onboarding_pace_v1` were flat). So:
+- **AGAIN can be pressed about 0.9 s after game over in the first three games too** (it was 2.65 s). The full reveal keeps playing above it. The 900 ms tap guard stays: AGAIN can start an ad.
+- **`RunTip`** (`lib/services/run_tip.dart`): one line where the chart caption goes, after a run under 100 points in the first ten games. Stick players learn that they can tap the board.
+- **Zen is suggested after Classic games 4 and 8** when a wall ended the run and the best score is under 300 (`ModeSuggestion`).
+- Judge it on the dashboard's Retention page by first app version: games on day one, then D1.
+
+### Continue your game later (Dec 2026) (LOAD-BEARING)
+- A run is saved to the phone when the app leaves the screen (`SavedRunStore`, `lib/game/session/saved_run.dart`; SharedPreferences, never synced) and offered at the next launch and before a new run starts (`offerSavedRun`). It opens paused, with every clock where it stopped.
+- Not saved: a run with no food yet, tournaments, races, and a run that has already crashed (that one is ended and saved, see above).
+- **Every new way to start a run must call `offerSavedRun(context, startingNew: true)` first**, and every new field of `GameState` that matters mid-run must go into `SavedRun` (written and read there), or it is lost on the way back. NEW GAME counts the old run as abandoned.
+- Tests: `test/presentation/game/saved_run_test.dart`.
+
+### Mazes (Dec 2026) (LOAD-BEARING)
+20 hand-made levels on a 15x15 board: eat the target, 3 lives, one star per life left. Offline and free. Code: `lib/game/maze/`, `lib/screens/mazes_screen.dart` (`/mazes`); reached from the last stop of Home's mode row and from Run Setup.
+- **Stars are saved by maze number** (`GameStatistics.mazeStars`, synced, the higher count wins on both sides: `statistics_merge.dart` and the backend's `MonotonicMapFields`, one shared fixture). Never renumber or reorder; new mazes go at the end.
+- A maze is Classic at its own steady pace: no levels, speed-up, power-ups, gifts, perks, golden apple, diet berry, revive, continue or replay. It never sets the high score or feeds the assist. Coins, XP and statistics count; ads as after any game.
+- `GameCubit.stageMaze()` makes the next run a maze and it stays on for AGAIN; every other way of starting a run must call `leaveMaze()`. A race and a maze are never on together (`stageRace` / `stageMaze` switch the other off). It is not a `GameMode`: on analytics it is `game_mode` = `maze`, plus `maze_result` (`maze`, `result`, `stars`, `first_clear`, `eaten`; `maze` and `first_clear` need GA4 definitions).
+- **A new or changed maze must pass `test/game/maze/maze_levels_test.dart`**: no dead ends, no single-square doorway, and a careful test player clears it. Corridors two squares high and shut at one end are traps.
+- Look without a device: `flutter test tools/render_mazes_test.dart` (`build/mazes_*.png`).
+
+### Step mode (Dec 2026) (LOAD-BEARING)
+The snake moves one cell per swipe, tap, stick push or button, never on its own. Each apple brings a limited number of moves (shortest way + 8 to spare, down to 3). Code: `lib/game/step/`, `lib/widgets/step_mode_entry.dart`; last stop of Home's mode row and Run Setup.
+- No clock: `_startGameLoop` arms nothing and `GameCubit._takeStep` plays each move. A blocked move is refused and costs nothing, so a run only ends out of moves or boxed in. An ordinary swipe or push is always one move; only a drag held past 250 ms repeats.
+- Its own 10x10 board, only plain food. No high score, leaderboard, assist, power-ups, revive, continue, replay or practice. Best score is device-only (`StepBest`). Coins, XP and statistics count; ads as after any game.
+- `GameCubit.stageStep()` turns it on and it stays on for AGAIN; `leaveMaze()` turns it off too. `stageRace`, `stageMaze` and `stageStep` switch each other off. On analytics it is `game_mode` = `step`, plus `step_result`.
+- `GameState.isOffRecord` = maze or step: check it before anything that ranks or records a best.
+
+### Try that again: practice (Dec 2026) (LOAD-BEARING)
+Game over offers the last ~5 s before a crash as practice, as often as the player likes. Code: `lib/game/practice/`, `lib/screens/practice_screen.dart`.
+- **Nothing in there counts**: no score, coins, statistics, saved run, run events or ads. It has its own `PracticeCubit` and never touches `GameCubit`, so the finished run behind it can't change.
+- The button keeps its place but stays hidden while CONTINUE is open: it must never compete with the revive ad.
+- Not in the first three games, tournaments, races, mazes or Step mode, nor after a run that ended without a crash.
+- `PracticeRecorder` holds the snapshots in memory only and starts over whenever the snake is put somewhere else (revive, Rewind, new life).
+- `FlameGameBoard(source:)` draws any `Cubit<GameCubitState>`; without it, the app's own game.
+- Event `practice` (`result`: `started` / `crashed` / `made_it`, `tries`).
+
+### First goals and the Sprout skin (Dec 2026) (LOAD-BEARING)
+Six small goals for new players, one at a time, in NEXT UP's place on game over (`lib/models/first_goals.dart`, `first_goals_panel.dart`).
+- **Behind game tuning `first_goals_enabled`, default off.** Turn it on with an experiment for new installs. To see it: debug build with `--dart-define=LB_FIRST_GOALS=true`.
+- Read from lifetime statistics: nothing new is stored or synced. Game over opens before the run is written down, so `GameCubit.firstGoals` adds the run itself until it is.
+- The run that finishes them always shows the panel, ahead of the reminder row, mode tips and the controls check.
+- Finishing all six owns the Sprout skin (`PremiumState.firstGoalsDone`), worked out on the device like the Season cosmetics: **never send it upward**. It can't be bought and is not part of Pro.
+- Event `first_goals` (`done`, `finished_now`, `goal`).
+
+### Days in a row (Dec 2026)
+`PlayStreak` (`lib/models/play_streak.dart`) counts days with a finished game from `dailyPlayTime`; one missed day in a row is forgiven. Shown on Daily, the daily bonus popup and once a day on game over (from 2 days). The daily bonus's own day (1 to 7) is not a streak. Event `play_streak` (`streak`).
+
+### After a new best (Dec 2026)
+Once a day, a new best is followed by a different mode under AGAIN (`ModeSuggestion.afterNewBest`: Time Attack, Power-Up Madness, Multi Food in turn), only after the reminder row has had its say. `mode_tip` stage `shown_best`.
+
+### How fast the snake moves
+`GameState.gameSpeed` (ms per square): the difficulty's start (380 / 300 / 220), minus 10 a level (15 Speed Challenge, 20 Time Attack), then up to 40% faster as it grows (0.8% a segment). Speed Boost halves it, Slow Motion is 1.5x, never under 50 ms. `test/presentation/game/snake_speed_test.dart` times the running game against it.
+
 ### Text that must fit in 20 languages (9.5.4)
 - `LBFitText` (`lib/widgets/lb/lb_fit.dart`) shrinks a name until no word breaks in the middle. It uses a `LayoutBuilder`, so never put it under `IntrinsicHeight`; use a `FittedBox` there (`LBSectionLabel`, `LBChip`).
 - **Arabic and Persian flip numbers joined by spaces, plus signs and x**: "562 / 700" came out as "700 / 562" and "+20 x2" as "x2 20+". Put a left-to-right mark (`\u200E`) first, or set `textDirection: TextDirection.ltr` on a text that is only numbers. `{a}/{b}` without spaces is fine.

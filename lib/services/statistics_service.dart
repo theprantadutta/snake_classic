@@ -58,6 +58,9 @@ class StatisticsService extends ChangeNotifier {
       // bug for the full timeout window.
       _initialized = true;
 
+      // The saved numbers are in: anyone who read the empty ones catches up.
+      notifyListeners();
+
       // Cloud sync runs in the background. Local data is already usable;
       // any server-side aggregates land later and mutate _currentStatistics
       // in place. Listeners that need a refresh can call
@@ -244,6 +247,7 @@ class StatisticsService extends ChangeNotifier {
       firstPlayedDate: local.firstPlayedDate,
       recentScores: local.recentScores,
       dailyPlayTime: local.dailyPlayTime,
+      mazeStars: local.mazeStars,
       achievementsUnlocked: local.achievementsUnlocked,
       totalAchievements: local.totalAchievements,
       achievementProgress: local.achievementProgress,
@@ -360,6 +364,7 @@ class StatisticsService extends ChangeNotifier {
       firstPlayedDate: firstPlayedDate,
       recentScores: recentScores,
       dailyPlayTime: dailyPlayTime,
+      mazeStars: _mergeMaps(a.mazeStars, b.mazeStars),
       achievementsUnlocked: achievementsUnlocked,
       totalAchievements: totalAchievements,
       achievementProgress: achievementProgress,
@@ -395,6 +400,16 @@ class StatisticsService extends ChangeNotifier {
   /// short-circuited through the default-true sync case, producing
   /// misleading "Synced: statistics" log noise on every game-end.
   Future<void> _uploadToCloud() async {}
+
+  /// Best stars for a cleared maze. In memory at once, so the next maze is
+  /// open the moment game over shows; synced with the other statistics.
+  Future<void> recordMazeStars(int maze, int stars) async {
+    if (!_initialized) await initialize();
+    final updated = _currentStatistics.withMazeStars(maze, stars);
+    if (identical(updated, _currentStatistics)) return;
+    _currentStatistics = updated;
+    await _persistToDrift();
+  }
 
   Future<void> recordGameResult({
     required int score,

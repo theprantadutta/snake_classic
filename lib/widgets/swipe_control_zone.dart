@@ -21,7 +21,11 @@ class SwipeControlZone extends StatefulWidget {
     required this.height,
     required this.onDirection,
     required this.cue,
+    this.steps = false,
   });
+
+  /// Step mode (see [SwipeDetector.steps]).
+  final bool steps;
 
   final double height;
   final ValueChanged<Direction> onDirection;
@@ -56,6 +60,7 @@ class _SwipeControlZoneState extends State<SwipeControlZone> {
           deadZone: size / 6,
         );
         return SwipeDetector(
+          steps: widget.steps,
           onSwipe: (d) {
             // A swipe takes over from the press highlight.
             _pressed.value = null;

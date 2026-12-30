@@ -7457,6 +7457,15 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'Mẹo: chạm vào bàn chơi ở phía bạn muốn rẽ.';
+
+  @override
+  String get goTipWall => 'Mẹo: rẽ trước tường vài ô.';
+
+  @override
+  String get goTipTail => 'Mẹo: chừa khoảng trống giữa đầu và đuôi.';
+
+  @override
   String goTryMode(String mode) {
     return 'THỬ $mode';
   }
@@ -7649,4 +7658,162 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Mở Google Play';
+
+  @override
+  String get continueRunTitle => 'Tiếp tục ván chơi?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Điểm $score, cấp $level. Rắn của bạn vẫn ở đúng chỗ cũ.';
+  }
+
+  @override
+  String get continueRunNew => 'VÁN MỚI';
+
+  @override
+  String get mazesTitle => 'Mê cung';
+
+  @override
+  String get mazesHow =>
+      '20 mê cung, mỗi mê cung 3 mạng. Giữ đủ 3 mạng để được 3 sao.';
+
+  @override
+  String mazeName(String n) {
+    return 'MÊ CUNG $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'ĂN $n MIẾNG ĐỂ QUA';
+  }
+
+  @override
+  String get mazeCleared => 'ĐÃ QUA MÊ CUNG';
+
+  @override
+  String get mazeNext => 'TIẾP';
+
+  @override
+  String get mazeAll => 'TẤT CẢ MÊ CUNG';
+
+  @override
+  String mazeStars(String n) {
+    return '$n trên 3 sao';
+  }
+
+  @override
+  String get mazeLocked => 'Hãy qua mê cung trước đó đã';
+
+  @override
+  String get stepTitle => 'Chế độ từng bước';
+
+  @override
+  String get stepHow =>
+      'Rắn chỉ di chuyển khi bạn di chuyển. Đến chỗ quả táo trước khi hết lượt.';
+
+  @override
+  String get stepStart => 'MỘT LẦN VUỐT HOẶC CHẠM = MỘT BƯỚC';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n BƯỚC',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'HẾT BƯỚC';
+
+  @override
+  String get stepOutLine => 'Hết bước rồi. Quả táo vẫn chờ.';
+
+  @override
+  String get stepBoxedTitle => 'MẮC KẸT';
+
+  @override
+  String get stepBoxedLine => 'Bốn bề là rắn. Toàn là của bạn.';
+
+  @override
+  String get goalsTitle => 'MỤC TIÊU ĐẦU TIÊN';
+
+  @override
+  String goalEat(int n) {
+    return 'Ăn $n quả táo';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Đạt $n điểm trong một ván';
+  }
+
+  @override
+  String get goalPowerUp => 'Nhặt một vật phẩm hỗ trợ';
+
+  @override
+  String goalPlay(int n) {
+    return 'Chơi $n ván';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Còn $n mục tiêu',
+      one: 'Mục tiêu cuối',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Xong mục tiêu! Còn $n nữa',
+      one: 'Xong mục tiêu! Còn một nữa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Hoàn thành 6 mục tiêu đầu tiên để nhận Rắn Mầm';
+
+  @override
+  String get goalsAllDone => 'Đã xong mọi mục tiêu đầu tiên';
+
+  @override
+  String get goalsEarned => 'Rắn Mầm là của bạn';
+
+  @override
+  String get skinSprout => 'Rắn Mầm';
+
+  @override
+  String get skinSproutDesc => 'Chú rắn xanh non với hai chiếc lá trên đầu';
+
+  @override
+  String get streakForgiven => 'Lỡ một ngày vẫn được bỏ qua';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Kỷ lục mới! Giờ hãy thử $mode';
+  }
+
+  @override
+  String get practiceTitle => 'THỬ LẠI KHOẢNH KHẮC ĐÓ';
+
+  @override
+  String get practiceHow => 'Luyện tập. Ở đây không tính gì cả.';
+
+  @override
+  String get practiceMadeIt => 'BẠN LÀM ĐƯỢC RỒI';
+
+  @override
+  String get practiceAgain => 'THỬ LẠI';
+
+  @override
+  String get practiceBack => 'QUAY LẠI';
 }

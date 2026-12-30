@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/models/first_goals.dart';
+import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -2163,6 +2165,7 @@ class _StoreScreenState extends State<StoreScreen>
         SnakeSkinType.neon => l10n.lbSkinTagNeon,
         SnakeSkinType.crystal => l10n.lbSkinTagCrystal,
         SnakeSkinType.cosmic => l10n.lbSkinTagCosmic,
+        SnakeSkinType.sprout => l10n.goalsReward,
       };
 
   void _equipSkin(SnakeSkinType skin) {
@@ -2185,6 +2188,9 @@ class _StoreScreenState extends State<StoreScreen>
           skin.price,
           localeTag: Localizations.localeOf(context).toLanguageTag(),
         )
+      // Not sold: how many of the first goals are done.
+      : skin == SnakeSkinType.sprout
+      ? '${FirstGoals(StatisticsService().statistics).done}/${FirstGoal.values.length}'
       : l10n.storePillFree;
 
   Widget _buildSkinsTab(GameTheme theme, PremiumState premiumState) {
@@ -2197,7 +2203,7 @@ class _StoreScreenState extends State<StoreScreen>
         skins.firstWhere(
           // Pro subscription unlocks all premium skins (mirrors theme
           // bundling), so for Pro this falls through to the equipped skin.
-          (s) => !premiumState.isSkinUnlocked(s),
+          (s) => s.isPremium && !premiumState.isSkinUnlocked(s),
           orElse: () => skins.firstWhere(
             (s) => s.id == premiumState.selectedSkinId,
             orElse: () => skins.first,
@@ -2308,6 +2314,11 @@ class _StoreScreenState extends State<StoreScreen>
         label: l10n.lbEquip,
         onTap: () => _equipSkin(skin),
       );
+    } else if (skin == SnakeSkinType.sprout) {
+      action = StoreActionBlock(
+        label: _skinPrice(skin, l10n),
+        kind: LBBlockKind.muted,
+      );
     } else {
       action = buyAction;
     }
@@ -2356,7 +2367,7 @@ class _StoreScreenState extends State<StoreScreen>
               skin.id,
               permanentlyOwned: false,
             )
-          : !isUnlocked && !premiumState.hasPremium
+          : !isUnlocked && skin.isPremium && !premiumState.hasPremium
           ? l10n.lbOrFreeWithPro
           : null,
     ),

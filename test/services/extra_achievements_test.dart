@@ -43,6 +43,13 @@ void main() {
     expect(row('versus_human_win').isUnlocked, isFalse);
   });
 
+  test('Step mode, where nothing can be hit, is no perfect game', () {
+    service.checkSpecialAchievements(hitWall: false, hitSelf: null);
+    expect(row('perfectionist').isUnlocked, isFalse);
+    service.checkSpecialAchievements(hitWall: false, hitSelf: false);
+    expect(row('perfectionist').isUnlocked, isTrue);
+  });
+
   test('a loss counts nothing', () {
     service.checkExtraAchievements(
         versusWon: false, versusBotSkill: 'expert', versusWinMargin: -80);
