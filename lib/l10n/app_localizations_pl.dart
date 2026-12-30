@@ -7563,6 +7563,28 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Wskazówka: dotknij planszy po stronie, w którą chcesz skręcić.';
+
+  @override
+  String get goTipWall => 'Wskazówka: skręć kilka pól przed ścianą.';
+
+  @override
+  String get goTipTail =>
+      'Wskazówka: zostaw trochę miejsca między głową a ogonem.';
+
+  @override
+  String get continueRunTitle => 'Kontynuować grę?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Wynik $score, poziom $level. Twój wąż jest dokładnie tam, gdzie był.';
+  }
+
+  @override
+  String get continueRunNew => 'NOWA GRA';
+
+  @override
   String goTryMode(String mode) {
     return 'ZAGRAJ W $mode';
   }
@@ -7673,4 +7695,159 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Otwórz Google Play';
+
+  @override
+  String get mazesTitle => 'Labirynty';
+
+  @override
+  String get mazesHow =>
+      '20 labiryntów, w każdym 3 życia. Zachowaj wszystkie, a masz 3 gwiazdki.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABIRYNT $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'DO ZJEDZENIA: $n';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRYNT UKOŃCZONY';
+
+  @override
+  String get mazeNext => 'DALEJ';
+
+  @override
+  String get mazeAll => 'LABIRYNTY';
+
+  @override
+  String mazeStars(String n) {
+    return 'Gwiazdki: $n z 3';
+  }
+
+  @override
+  String get mazeLocked => 'Najpierw ukończ poprzedni labirynt';
+
+  @override
+  String get stepTitle => 'Tryb Kroków';
+
+  @override
+  String get stepHow =>
+      'Wąż rusza się tylko wtedy, gdy ty. Dotrzyj do jabłka, zanim skończą się ruchy.';
+
+  @override
+  String get stepStart => 'JEDNO PRZESUNIĘCIE LUB DOTKNIĘCIE = JEDEN RUCH';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n RUCHU',
+      many: '$n RUCHÓW',
+      few: '$n RUCHY',
+      one: '$n RUCH',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'BRAK RUCHÓW';
+
+  @override
+  String get stepOutLine => 'Koniec ruchów. Jabłko czekało.';
+
+  @override
+  String get stepBoxedTitle => 'UTKNĄŁ';
+
+  @override
+  String get stepBoxedLine => 'Wąż z każdej strony. Cały twój.';
+
+  @override
+  String get goalsTitle => 'PIERWSZE CELE';
+
+  @override
+  String goalEat(int n) {
+    return 'Zjedz $n jabłek';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Zdobądź $n punktów w jednej grze';
+  }
+
+  @override
+  String get goalPowerUp => 'Złap wzmocnienie';
+
+  @override
+  String goalPlay(int n) {
+    return 'Zagraj $n razy';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Jeszcze $n',
+      many: 'Jeszcze $n',
+      few: 'Jeszcze $n',
+      one: 'Ostatni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cel osiągnięty! Jeszcze $n',
+      many: 'Cel osiągnięty! Jeszcze $n',
+      few: 'Cel osiągnięty! Jeszcze $n',
+      one: 'Cel osiągnięty! Został ostatni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward =>
+      'Ukończ 6 pierwszych celów, a zdobędziesz węża Kiełek';
+
+  @override
+  String get goalsAllDone => 'Wszystkie pierwsze cele ukończone';
+
+  @override
+  String get goalsEarned => 'Wąż Kiełek jest twój';
+
+  @override
+  String get skinSprout => 'Wąż Kiełek';
+
+  @override
+  String get skinSproutDesc => 'Młody zielony wąż z dwoma listkami na głowie';
+
+  @override
+  String get streakForgiven => 'Jeden opuszczony dzień wybaczamy';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Nowy rekord! Teraz zagraj w $mode';
+  }
+
+  @override
+  String get practiceTitle => 'SPRÓBUJ TEGO JESZCZE RAZ';
+
+  @override
+  String get practiceHow => 'Trening. Tu nic się nie liczy.';
+
+  @override
+  String get practiceMadeIt => 'UDAŁO SIĘ';
+
+  @override
+  String get practiceAgain => 'JESZCZE RAZ';
+
+  @override
+  String get practiceBack => 'WSTECZ';
 }

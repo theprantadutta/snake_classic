@@ -62,6 +62,9 @@ abstract class AppRoutes {
   /// Run setup: mode, board, difficulty, loadout (Living Board screen 03).
   static const String runSetup = '/setup';
 
+  /// The maze picker.
+  static const String mazes = '/mazes';
+
   /// Debug-only gallery of every Living Board component.
   static const String lbGallery = '/debug/lb-gallery';
 

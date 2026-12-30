@@ -119,6 +119,9 @@ class Snake {
     }
   }
 
+  /// The direction of its last move, without any queued turn.
+  Direction get committedDirection => _lastCommittedDirection;
+
   /// The direction the snake will be travelling once every buffered turn
   /// has applied — the heading a relative "turn left / turn right" input
   /// must be measured against, so that two quick relative presses compose

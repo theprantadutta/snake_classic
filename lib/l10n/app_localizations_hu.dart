@@ -7521,6 +7521,28 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Tipp: koppints a pályára azon az oldalon, amerre fordulnál.';
+
+  @override
+  String get goTipWall => 'Tipp: fordulj el néhány mezővel a fal előtt.';
+
+  @override
+  String get goTipTail =>
+      'Tipp: hagyj egy kis helyet a fejed és a farkad között.';
+
+  @override
+  String get continueRunTitle => 'Folytatod a játékot?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Pontszám: $score, szint: $level. A kígyód pontosan ott van, ahol hagytad.';
+  }
+
+  @override
+  String get continueRunNew => 'ÚJ JÁTÉK';
+
+  @override
   String goTryMode(String mode) {
     return 'PRÓBA: $mode';
   }
@@ -7634,4 +7656,152 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play megnyitása';
+
+  @override
+  String get mazesTitle => 'Labirintusok';
+
+  @override
+  String get mazesHow =>
+      '20 labirintus, mindegyikben 3 élet. Őrizd meg mindet a 3 csillagért.';
+
+  @override
+  String mazeName(String n) {
+    return '$n. LABIRINTUS';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'EGYÉL MEG $n FALATOT';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRINTUS KÉSZ';
+
+  @override
+  String get mazeNext => 'TOVÁBB';
+
+  @override
+  String get mazeAll => 'LABIRINTUSOK';
+
+  @override
+  String mazeStars(String n) {
+    return 'Csillagok: $n a 3-ból';
+  }
+
+  @override
+  String get mazeLocked => 'Előbb teljesítsd az előző labirintust';
+
+  @override
+  String get stepTitle => 'Lépés mód';
+
+  @override
+  String get stepHow =>
+      'A kígyó csak akkor mozdul, ha te is. Érd el az almát, mielőtt elfogynak a lépéseid.';
+
+  @override
+  String get stepStart => 'EGY HÚZÁS VAGY KOPPINTÁS = EGY LÉPÉS';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n LÉPÉS',
+      one: '$n LÉPÉS',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'NINCS LÉPÉS';
+
+  @override
+  String get stepOutLine => 'Elfogytak a lépések. Az alma várt.';
+
+  @override
+  String get stepBoxedTitle => 'BESZORULT';
+
+  @override
+  String get stepBoxedLine => 'Kígyó minden oldalon. Mind a tiéd.';
+
+  @override
+  String get goalsTitle => 'ELSŐ CÉLOK';
+
+  @override
+  String goalEat(int n) {
+    return 'Egyél meg $n almát';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Szerezz $n pontot egy játékban';
+  }
+
+  @override
+  String get goalPowerUp => 'Szerezz egy bónuszt';
+
+  @override
+  String goalPlay(int n) {
+    return 'Játssz $n játékot';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Még $n van hátra',
+      one: 'Az utolsó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cél teljesítve! Még $n van hátra',
+      one: 'Cél teljesítve! Már csak egy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Teljesítsd mind a 6 első célt a Hajtás kígyóért';
+
+  @override
+  String get goalsAllDone => 'Minden első cél teljesítve';
+
+  @override
+  String get goalsEarned => 'A Hajtás kígyó a tiéd';
+
+  @override
+  String get skinSprout => 'Hajtás kígyó';
+
+  @override
+  String get skinSproutDesc => 'Fiatal zöld kígyó két levéllel a fején';
+
+  @override
+  String get streakForgiven => 'Egy kihagyott nap belefér';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Új rekord! Most próbáld ki: $mode';
+  }
+
+  @override
+  String get practiceTitle => 'PRÓBÁLD ÚJRA';
+
+  @override
+  String get practiceHow => 'Gyakorlás. Itt semmi sem számít.';
+
+  @override
+  String get practiceMadeIt => 'SIKERÜLT';
+
+  @override
+  String get practiceAgain => 'ÚJRA';
+
+  @override
+  String get practiceBack => 'VISSZA';
 }

@@ -30,7 +30,7 @@
     "Dart:  lib/services/sync/statistics_merge.dart",
     "C#:    Features/Sync/Commands/SyncStatistics/SyncStatisticsCommandHandler.cs"
   ],
-  "version": 2,
+  "version": 3,
   "monotonicLongFields": [
     "totalGamesPlayed",
     "totalScore",
@@ -58,6 +58,7 @@
     "foodTypeCount",
     "powerUpTypeCount",
     "dailyPlayTime",
-    "gameModeCount"
+    "gameModeCount",
+    "mazeStars"
   ]
 }

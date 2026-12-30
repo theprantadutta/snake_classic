@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/data/database/app_database.dart' as db;
+import 'package:snake_classic/models/first_goals.dart';
 import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
@@ -12,6 +13,7 @@ import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/api_service.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/storage_service.dart';
 import 'package:snake_classic/models/premium_cosmetics.dart';
 import 'package:snake_classic/models/premium_power_up.dart';
@@ -57,6 +59,9 @@ class PremiumCubit extends Cubit<PremiumState> {
   /// builds that don't wire it: coin prices then exist only once fetched.
   final CoinCatalogCache? _coinCatalogCache;
 
+  /// For the skin the first goals unlock. Null in tests that don't need it.
+  final StatisticsService? _statistics;
+
   PremiumCubit({
     required this._purchaseService,
     required this._storageService,
@@ -64,7 +69,21 @@ class PremiumCubit extends Cubit<PremiumState> {
     required this._analytics,
     this._temporaryGrants,
     this._coinCatalogCache,
-  }) : super(PremiumState.initial());
+    this._statistics,
+  }) : super(PremiumState.initial()) {
+    _statistics?.addListener(_onStatistics);
+    _onStatistics();
+  }
+
+  /// Finishing the first goals earns the Sprout skin.
+  void _onStatistics() {
+    final statistics = _statistics;
+    if (isClosed || statistics == null) return;
+    final done = FirstGoals(statistics.statistics).complete;
+    if (done != state.firstGoalsDone) {
+      emit(state.copyWith(firstGoalsDone: done));
+    }
+  }
 
   /// Initialize premium status
   Future<void> initialize() async {
@@ -482,7 +501,9 @@ class PremiumCubit extends Cubit<PremiumState> {
     _analytics.trackCosmeticEquipped(cosmeticType: 'skin', cosmeticId: skinId);
     // A skin worn on a temporary unlock is not the account's to restore
     // on another device, so the backend keeps the last owned pick.
-    if (skinId == 'classic' || state.isSkinOwned(skinId)) {
+    // Nor is Sprout: the server doesn't know it.
+    if (skinId == 'classic' ||
+        (state.isSkinOwned(skinId) && skinId != FirstGoals.rewardSkinId)) {
       unawaited(ApiService().setEquippedCosmetics(skinId: skinId));
     }
   }
@@ -974,7 +995,10 @@ class PremiumCubit extends Cubit<PremiumState> {
     // Temporary unlocks and Season claims count: neither is in the
     // server's owned sets, so a strict check would strip a trial skin on
     // every sync.
+    // Sprout comes from the statistics, which may not have loaded yet, and
+    // no server can take it back.
     if (state.selectedSkinId != 'classic' &&
+        state.selectedSkinId != FirstGoals.rewardSkinId &&
         !state.isSkinUsable(state.selectedSkinId)) {
       AppLogger.info(
           'Equipped skin "${state.selectedSkinId}" no longer owned — falling back to classic');
@@ -1378,6 +1402,7 @@ class PremiumCubit extends Cubit<PremiumState> {
 
   @override
   Future<void> close() {
+    _statistics?.removeListener(_onStatistics);
     _purchaseStatusSubscription?.cancel();
     _premiumStatusWatch?.cancel();
     _grantChangesSub?.cancel();

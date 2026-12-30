@@ -42,7 +42,12 @@ class GameBottomBar extends StatelessWidget {
     this.canSteerOverride,
     this.height,
     this.swipeZone,
+    this.steps = false,
   });
+
+  /// Step mode: one push, one move. Turn buttons can't ask for "straight
+  /// on", so the d-pad stands in for them.
+  final bool steps;
 
   /// Decides whether the control is live (it is while playing). Versus has
   /// no solo game state and passes [canSteerOverride] instead.
@@ -128,7 +133,8 @@ class GameBottomBar extends StatelessWidget {
     final Widget control;
     if (!dPadEnabled) {
       control = swipeZone ?? const SizedBox.shrink();
-    } else if (controlLayout == ControlLayout.turnButtons &&
+    } else if (!steps &&
+        controlLayout == ControlLayout.turnButtons &&
         onRelativeTurn != null) {
       // Taller is easier to hit blind, up to a point: past ~1.5 d-pads a
       // button stops being a target and becomes a wall.
@@ -148,6 +154,7 @@ class GameBottomBar extends StatelessWidget {
         theme: theme,
         height: inner,
         canSteer: isInteractive,
+        steps: steps,
       );
     } else {
       // Grows with the zone, capped so a thumb can still cross it, and

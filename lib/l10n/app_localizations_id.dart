@@ -7475,6 +7475,26 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'Tips: ketuk papan di sisi arah belokmu.';
+
+  @override
+  String get goTipWall => 'Tips: belok beberapa kotak sebelum dinding.';
+
+  @override
+  String get goTipTail => 'Tips: beri jarak antara kepala dan ekormu.';
+
+  @override
+  String get continueRunTitle => 'Lanjutkan permainanmu?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Skor $score, level $level. Ularmu masih di tempat terakhir.';
+  }
+
+  @override
+  String get continueRunNew => 'GAME BARU';
+
+  @override
   String goTryMode(String mode) {
     return 'COBA $mode';
   }
@@ -7586,4 +7606,151 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Buka Google Play';
+
+  @override
+  String get mazesTitle => 'Labirin';
+
+  @override
+  String get mazesHow =>
+      '20 labirin, masing-masing 3 nyawa. Jaga ketiganya untuk 3 bintang.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABIRIN $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'MAKAN $n UNTUK MENANG';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRIN SELESAI';
+
+  @override
+  String get mazeNext => 'LANJUT';
+
+  @override
+  String get mazeAll => 'SEMUA LABIRIN';
+
+  @override
+  String mazeStars(String n) {
+    return '$n dari 3 bintang';
+  }
+
+  @override
+  String get mazeLocked => 'Selesaikan labirin sebelumnya dulu';
+
+  @override
+  String get stepTitle => 'Mode Langkah';
+
+  @override
+  String get stepHow =>
+      'Ular hanya bergerak saat kamu bergerak. Capai apel sebelum langkahmu habis.';
+
+  @override
+  String get stepStart => 'SATU USAPAN ATAU KETUKAN = SATU LANGKAH';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n LANGKAH',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'LANGKAH HABIS';
+
+  @override
+  String get stepOutLine => 'Langkah habis. Apelnya menunggu.';
+
+  @override
+  String get stepBoxedTitle => 'TERJEBAK';
+
+  @override
+  String get stepBoxedLine => 'Ular di semua sisi. Semuanya milikmu.';
+
+  @override
+  String get goalsTitle => 'TARGET PERTAMA';
+
+  @override
+  String goalEat(int n) {
+    return 'Makan $n apel';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Raih $n poin dalam satu permainan';
+  }
+
+  @override
+  String get goalPowerUp => 'Ambil satu power-up';
+
+  @override
+  String goalPlay(int n) {
+    return 'Main $n kali';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n lagi',
+      one: 'Yang terakhir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Target tercapai! $n lagi',
+      one: 'Target tercapai! Tinggal satu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Selesaikan 6 target pertama untuk Ular Tunas';
+
+  @override
+  String get goalsAllDone => 'Semua target pertama selesai';
+
+  @override
+  String get goalsEarned => 'Ular Tunas jadi milikmu';
+
+  @override
+  String get skinSprout => 'Ular Tunas';
+
+  @override
+  String get skinSproutDesc => 'Ular hijau muda dengan dua daun di kepalanya';
+
+  @override
+  String get streakForgiven => 'Bolong satu hari dimaafkan';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Rekor baru! Sekarang coba $mode';
+  }
+
+  @override
+  String get practiceTitle => 'COBA LAGI MOMEN ITU';
+
+  @override
+  String get practiceHow => 'Latihan. Tidak ada yang dihitung di sini.';
+
+  @override
+  String get practiceMadeIt => 'BERHASIL';
+
+  @override
+  String get practiceAgain => 'COBA LAGI';
+
+  @override
+  String get practiceBack => 'KEMBALI';
 }

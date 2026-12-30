@@ -24,6 +24,7 @@ void main() {
     VoidCallback? onTap,
     Widget? child,
     SwipeSensitivity? sensitivity,
+    bool steps = false,
   }) async {
     swipes = [];
     await tester.pumpWidget(
@@ -34,6 +35,7 @@ void main() {
           onSwipe: swipes.add,
           onTap: onTap,
           sensitivity: sensitivity,
+          steps: steps,
           child:
               child ??
               Container(width: 300, height: 300, color: const Color(0xFF000000)),
@@ -67,6 +69,72 @@ void main() {
       await tester.pump();
 
       expect(swipes, [Direction.right]);
+    });
+  });
+
+  group('step mode', () {
+    Future<void> swipeTwice(WidgetTester tester) async {
+      for (var i = 0; i < 2; i++) {
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byType(SwipeDetector)),
+        );
+        await gesture.moveBy(const Offset(20, 0));
+        await gesture.up();
+        await tester.pump();
+        // The guards read the wall clock.
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+      }
+    }
+
+    testWidgets('the same swipe twice, quickly, is two moves', (
+      tester,
+    ) async {
+      await pumpDetector(tester, steps: true);
+      await swipeTwice(tester);
+      expect(swipes, [Direction.right, Direction.right]);
+    });
+
+    testWidgets('one drag gives one move a direction', (tester) async {
+      await pumpDetector(tester, steps: true);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(SwipeDetector)),
+      );
+      await gesture.moveBy(const Offset(20, 0));
+      await gesture.moveBy(const Offset(4, 0));
+      await gesture.up();
+      await tester.pump();
+      expect(swipes, [Direction.right]);
+    });
+
+    Future<void> drag(WidgetTester tester, {required int msPerMove}) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(SwipeDetector)),
+      );
+      for (var i = 1; i <= 10; i++) {
+        await gesture.moveBy(
+          const Offset(12, 0),
+          timeStamp: Duration(milliseconds: msPerMove * i),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 12)),
+        );
+      }
+      await gesture.up();
+      await tester.pump();
+    }
+
+    testWidgets('a long quick swipe is still one move', (tester) async {
+      await pumpDetector(tester, steps: true);
+      await drag(tester, msPerMove: 15);
+      expect(swipes, [Direction.right]);
+    });
+
+    testWidgets('a slow drag keeps stepping', (tester) async {
+      await pumpDetector(tester, steps: true);
+      await drag(tester, msPerMove: 100);
+      expect(swipes.length, greaterThan(1));
     });
   });
 

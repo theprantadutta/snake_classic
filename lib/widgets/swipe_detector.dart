@@ -45,6 +45,15 @@ class SwipeDetector extends StatefulWidget {
   /// [GameSettingsState.swipeSensitivity] when a GameSettingsCubit is above.
   final SwipeSensitivity? sensitivity;
 
+  /// Step mode: every swipe is a move, so the same way again counts, and a
+  /// drag that keeps going sends another one each [stepTravel]. Only once it
+  /// has lasted [stepRepeatAfter], so an ordinary swipe is always one move.
+  final bool steps;
+
+  /// Finger travel (dp, phone) for one more step the same way in one drag.
+  static const double stepTravel = 38;
+  static const Duration stepRepeatAfter = Duration(milliseconds: 250);
+
   const SwipeDetector({
     super.key,
     required this.child,
@@ -53,6 +62,7 @@ class SwipeDetector extends StatefulWidget {
     this.onTapAt,
     this.onPress,
     this.sensitivity,
+    this.steps = false,
   });
 
   @override
@@ -80,6 +90,9 @@ class _SwipeDetectorState extends State<SwipeDetector> {
   // re-firing continuously while the finger keeps moving that way.
   Direction? _lastGestureDirection;
 
+  /// When this drag last sent a direction (event time).
+  Duration _triggeredAt = Duration.zero;
+
   double _minDistance = SwipeSensitivity.normal.distance;
   double _scale = 1;
 
@@ -94,7 +107,8 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     }
 
     // If same direction within short time, ignore
-    if (_lastSwipeDirection == direction &&
+    if (!widget.steps &&
+        _lastSwipeDirection == direction &&
         _lastSwipeTime != null &&
         now.difference(_lastSwipeTime!).inMilliseconds <
             GameConstants.swipeSameDirectionThresholdMs) {
@@ -155,6 +169,24 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     final direction = _getSwipeDirection(_cumulativeDelta);
     if (direction == null) return;
 
+    // Step mode, still going the same way: one more step per stretch.
+    if (widget.steps && direction == _lastGestureDirection) {
+      if (event.timeStamp - _triggeredAt < SwipeDetector.stepRepeatAfter) {
+        // The rest of the same swipe.
+        _cumulativeDelta = Offset.zero;
+        return;
+      }
+      final along = math.max(
+        _cumulativeDelta.dx.abs(),
+        _cumulativeDelta.dy.abs(),
+      );
+      if (along < SwipeDetector.stepTravel * _scale) return;
+      _cumulativeDelta = Offset.zero;
+      _triggeredAt = event.timeStamp;
+      _processSwipe(direction);
+      return;
+    }
+
     // Restart accumulation from here: after a trigger so a follow-up turn is
     // measured fresh, and while continuing the same way so built-up distance
     // can't drown out a later turn in the same drag.
@@ -163,6 +195,7 @@ class _SwipeDetectorState extends State<SwipeDetector> {
     if (direction != _lastGestureDirection) {
       _hasTriggeredThisGesture = true;
       _lastGestureDirection = direction;
+      _triggeredAt = event.timeStamp;
       _processSwipe(direction);
     }
   }

@@ -57,6 +57,18 @@ class LBGameTopBar extends StatelessWidget {
     final p = context.lb;
     final cell = context.lbCell;
     final playing = gameState.status == GameStatus.playing;
+    final maze = gameState.maze;
+    // What stands where the level does: a maze's name, or Step mode's moves.
+    final special = maze != null
+        ? l10n.mazeName('${maze.number}')
+        : gameState.movesLeft != null
+        ? l10n.stepMoves(gameState.movesLeft!)
+        : null;
+    final levelStyle = LBText.button(
+      p,
+      color: (gameState.movesLeft ?? 9) <= 3 ? LB.bonk : p.lime,
+      size: 14,
+    ).copyWith(letterSpacing: 2);
     return SizedBox(
       height: cell * 2.4,
       child: MediaQuery.withClampedTextScaling(
@@ -72,17 +84,18 @@ class LBGameTopBar extends StatelessWidget {
                 child: Semantics(
                   liveRegion: true,
                   label:
-                      '${l10n.lbLevelShort('${gameState.level}')}, '
+                      '${special ?? l10n.lbLevelShort('${gameState.level}')}, '
                       '${l10n.lbScoreLabel} ${gameState.score}',
                   excludeSemantics: true,
-                  child: LBLevelLabel(
-                    level: gameState.level,
-                    style: LBText.button(
-                      p,
-                      color: p.lime,
-                      size: 14,
-                    ).copyWith(letterSpacing: 2),
-                  ),
+                  child: special == null
+                      ? LBLevelLabel(level: gameState.level, style: levelStyle)
+                      : _FitLine(
+                          child: Text(
+                            special,
+                            maxLines: 1,
+                            style: levelStyle,
+                          ),
+                        ),
                 ),
               ),
               Expanded(
@@ -377,9 +390,13 @@ class _LBLevelWallState extends State<LBLevelWall>
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
+    final gs = widget.gameState;
     return Semantics(
-      label: AppLocalizations.of(context)!
-          .lbLevelShort('${widget.gameState.level}'),
+      label: gs.maze != null
+          ? '${gs.mazeEaten}/${gs.maze!.target}'
+          : gs.isStep
+          ? AppLocalizations.of(context)!.stepMoves(gs.movesLeft!)
+          : AppLocalizations.of(context)!.lbLevelShort('${gs.level}'),
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.width,
@@ -393,7 +410,13 @@ class _LBLevelWallState extends State<LBLevelWall>
                 return CustomPaint(
                   painter: LBSnakeMeterPainter.level(
                     palette: p,
-                    level: widget.gameState.level,
+                    // Step mode counts its apples; the meter runs down.
+                    level: gs.isStep
+                        ? gs.stepEaten
+                        : gs.maze == null
+                        ? gs.level
+                        : gs.mazeEaten,
+                    goal: gs.maze?.target,
                     progress: _length.value,
                     wave: wave,
                   ),
@@ -604,6 +627,15 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                   ),
                 );
               }
+              if (gs.maze case final maze?) {
+                left.add(
+                  _Readout(
+                    text: '${gs.mazeEaten}/${maze.target}',
+                    color: p.lime,
+                    icon: LBIcon.apple,
+                  ),
+                );
+              }
               final active = gs.activePowerUps
                   .where((x) => !x.isExpired)
                   .toList();
@@ -649,7 +681,9 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                 children: left,
               );
               final lengthAndSpeed = Text(
-                '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).upper}',
+                gs.isStep
+                    ? l10n.lbHudLen('${gs.snake.length}')
+                    : '${l10n.lbHudLen('${gs.snake.length}')} · ${speedLabel(l10n, gs.gameSpeed).upper}',
                 maxLines: 1,
                 style: LBText.label(
                   p,

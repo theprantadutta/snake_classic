@@ -7565,6 +7565,27 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Dica: toque no tabuleiro do lado para onde quer virar.';
+
+  @override
+  String get goTipWall => 'Dica: vire alguns quadrados antes da parede.';
+
+  @override
+  String get goTipTail => 'Dica: deixe espaço entre a cabeça e a cauda.';
+
+  @override
+  String get continueRunTitle => 'Continuar sua partida?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Pontuação $score, nível $level. Sua cobra está onde você a deixou.';
+  }
+
+  @override
+  String get continueRunNew => 'NOVO JOGO';
+
+  @override
   String goTryMode(String mode) {
     return 'EXPERIMENTE $mode';
   }
@@ -7677,4 +7698,153 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Abrir o Google Play';
+
+  @override
+  String get mazesTitle => 'Labirintos';
+
+  @override
+  String get mazesHow =>
+      '20 labirintos, 3 vidas em cada um. Guarde as 3 e ganhe 3 estrelas.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABIRINTO $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'COMA $n PARA VENCER';
+  }
+
+  @override
+  String get mazeCleared => 'LABIRINTO VENCIDO';
+
+  @override
+  String get mazeNext => 'PRÓXIMO';
+
+  @override
+  String get mazeAll => 'LABIRINTOS';
+
+  @override
+  String mazeStars(String n) {
+    return '$n de 3 estrelas';
+  }
+
+  @override
+  String get mazeLocked => 'Vença antes o labirinto anterior';
+
+  @override
+  String get stepTitle => 'Modo Passos';
+
+  @override
+  String get stepHow =>
+      'A cobra só se move quando você se move. Chegue à maçã antes de ficar sem movimentos.';
+
+  @override
+  String get stepStart => 'UM DESLIZE OU TOQUE = UM MOVIMENTO';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n MOVIMENTOS',
+      one: '$n MOVIMENTO',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'SEM MOVIMENTOS';
+
+  @override
+  String get stepOutLine => 'Sem movimentos. A maçã esperou.';
+
+  @override
+  String get stepBoxedTitle => 'SEM SAÍDA';
+
+  @override
+  String get stepBoxedLine => 'Cobra por todos os lados. Toda sua.';
+
+  @override
+  String get goalsTitle => 'PRIMEIRAS METAS';
+
+  @override
+  String goalEat(int n) {
+    return 'Coma $n maçãs';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Faça $n pontos em uma partida';
+  }
+
+  @override
+  String get goalPowerUp => 'Pegue um power-up';
+
+  @override
+  String goalPlay(int n) {
+    return 'Jogue $n partidas';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltam $n',
+      one: 'A última',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Meta cumprida! Faltam $n',
+      one: 'Meta cumprida! Falta a última',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Cumpra as 6 primeiras metas e ganhe a cobra Broto';
+
+  @override
+  String get goalsAllDone => 'Primeiras metas cumpridas';
+
+  @override
+  String get goalsEarned => 'A cobra Broto é sua';
+
+  @override
+  String get skinSprout => 'Cobra Broto';
+
+  @override
+  String get skinSproutDesc =>
+      'Uma cobra verde jovem com duas folhas na cabeça';
+
+  @override
+  String get streakForgiven => 'Um dia perdido é perdoado';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Novo recorde! Agora experimente $mode';
+  }
+
+  @override
+  String get practiceTitle => 'TENTAR DE NOVO';
+
+  @override
+  String get practiceHow => 'Treino. Nada conta aqui.';
+
+  @override
+  String get practiceMadeIt => 'CONSEGUIU!';
+
+  @override
+  String get practiceAgain => 'DE NOVO';
+
+  @override
+  String get practiceBack => 'VOLTAR';
 }

@@ -1,6 +1,9 @@
 import 'package:snake_classic/design/lb_motion.dart';
+import 'package:snake_classic/game/practice/practice_clip.dart';
+import 'package:snake_classic/screens/practice_screen.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb/lb_crash_copy.dart';
+import 'package:snake_classic/widgets/lb_screens/game_over/first_goals_panel.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/game_over_beat_sheet.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/next_goals_panel.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/reminder_ask_row.dart';
@@ -27,6 +30,8 @@ import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/achievement_l10n.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/game/maze/maze_levels.dart';
+import 'package:snake_classic/game/step/step_best.dart';
 import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/models/daily_challenge.dart';
 import 'package:snake_classic/models/game_state.dart';
@@ -37,6 +42,7 @@ import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/providers/daily_challenges_provider.dart';
 import 'package:snake_classic/router/routes.dart';
+import 'package:snake_classic/screens/mazes_screen.dart' show MazeStars;
 import 'package:snake_classic/services/achievement_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
@@ -48,6 +54,7 @@ import 'package:snake_classic/services/share_service.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/controls_check.dart';
 import 'package:snake_classic/services/mode_suggestion.dart';
+import 'package:snake_classic/services/run_tip.dart';
 import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/widgets/dialogs/control_choice_dialog.dart';
@@ -163,6 +170,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   /// game over.
   bool _signInPromptChecked = false;
 
+  /// The first goals take NEXT UP's place. Decided once per game over: the
+  /// run that finishes the last one still shows it.
+  late final bool _showFirstGoals;
+
   /// One-shot guard for the Day-1 reminder, for the same reason as
   /// [_signInPromptChecked] — build() runs repeatedly per game over.
   bool _dayOneReminderArmed = false;
@@ -171,7 +182,16 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _runNumber = context.read<GameCubit>().runNumber;
+    final cubit = context.read<GameCubit>();
+    _runNumber = cubit.runNumber;
+    _showFirstGoals =
+        (TuningService.instance.current.firstGoalsEnabled ||
+            (kDebugMode && const bool.fromEnvironment('LB_FIRST_GOALS'))) &&
+        !cubit.state.isTournamentMode &&
+        !cubit.firstGoalsBefore.complete;
+    if (cubit.streakReached case final days?) {
+      unawaited(getIt<AnalyticsFacade>().trackPlayStreak(days: days));
+    }
     _pastOnboarding = !context.read<GameCubit>().isOnboardingRun &&
         FirstRunService().hasCompletedOnboarding;
 
@@ -378,8 +398,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
     final p = context.lb;
     final authState = context.watch<AuthCubit>().state;
     final displayHighScore = math.max(gameState.highScore, authState.highScore);
-    final isHighScore =
-        gameState.score == displayHighScore && gameState.score > 0;
+    final maze = gameState.maze;
+    final isHighScore = !gameState.isOffRecord &&
+        gameState.score == displayHighScore &&
+        gameState.score > 0;
 
     // Guests who just beat their own record get the sign-in offer here —
     // the moment their progress is demonstrably worth keeping.
@@ -429,6 +451,13 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
       food: bites.length,
       seed: _seed,
     );
+    final tip = RunTip.forRun(
+      runNumber: _runNumber,
+      score: gameState.score,
+      reason: reason,
+      controlScheme: context.read<GameCubit>().controlSchemeName,
+      tournament: gameCubitState.isTournamentMode,
+    );
     final cell = context.lbCell;
     final g = context.lbGutter;
 
@@ -469,14 +498,16 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.lbGameOverHeadline(
-                              crashCopy.line.upper,
-                            ),
+                            gameState.mazeCleared
+                                ? l10n.mazeCleared
+                                : l10n.lbGameOverHeadline(
+                                    crashCopy.line.upper,
+                                  ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: LBText.button(
                               p,
-                              color: LB.bonk,
+                              color: gameState.mazeCleared ? p.lime : LB.bonk,
                               size: 12.5,
                             ).copyWith(letterSpacing: 1.6),
                           ),
@@ -514,12 +545,21 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                   ],
                   SizedBox(height: cell),
                   _BlockAligned(
-                    child: _ScoreRow(
-                      score: gameState.score,
-                      best: displayHighScore,
-                      isNewBest: isHighScore,
-                      reveal: reveal,
-                    ),
+                    child: maze != null
+                        ? _MazeResult(gameState: gameState, reveal: reveal)
+                        : _ScoreRow(
+                            score: gameState.score,
+                            best: gameState.isStep
+                                ? math.max(
+                                    StepBest.instance.value,
+                                    gameState.score,
+                                  )
+                                : displayHighScore,
+                            isNewBest: gameState.isStep
+                                ? cubit.stepNewBest
+                                : isHighScore,
+                            reveal: reveal,
+                          ),
                   ),
                   // One rhythm: a cell between sections, the blocks' own
                   // space (8 dp) between rows inside a section.
@@ -531,7 +571,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       color: p.lime,
                       trailing: l10n.lbGoChartStats(
                         context.formatInt(bites.length),
-                        '${gameState.maxCombo}',
+                        // Step mode keeps no combo: one bite is still ×1.
+                        '${math.max(bites.isEmpty ? 0 : 1, gameState.maxCombo)}',
                       ),
                     ),
                   ),
@@ -570,7 +611,20 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             ),
                     ),
                   ),
-                  if (bites.isNotEmpty) ...[
+                  // A short early run gets a tip where the caption goes.
+                  if (tip != null) ...[
+                    const SizedBox(height: 8),
+                    BeatIn(
+                      animation: reveal.chartLabel,
+                      rise: 0,
+                      child: _BlockAligned(
+                        child: Text(
+                          tip.text(l10n),
+                          style: LBText.body(p, color: p.lime, size: 13),
+                        ),
+                      ),
+                    ),
+                  ] else if (bites.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     BeatIn(
                       animation: reveal.chartCaption,
@@ -596,7 +650,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                       children: [
                         _GameOverActions(
                           onModeTip: _onModeTip,
+                          goalsDone:
+                              _showFirstGoals && cubit.firstGoals.complete,
                           isNewBest: isHighScore,
+                          reminderAsking: _reminderAsking,
                           reveal: reveal,
                           theme: theme,
                           gameState: gameState,
@@ -688,7 +745,10 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         ],
                         // A new best is the moment a "beat it tomorrow"
                         // reminder means something (retention plan D1).
-                        if (isHighScore) ...[
+                        // Finished first goals go before it, just once.
+                        if (isHighScore &&
+                            !(_showFirstGoals &&
+                                cubit.firstGoals.complete)) ...[
                           const SizedBox(height: 4),
                           BeatIn(
                             animation: reveal.action(
@@ -712,7 +772,34 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // One panel at a time: on a new best NEXT UP waits
                         // until the reminder row has decided, and stays
                         // away for this game over if it asks.
-                        if (_runNumber >= 2 &&
+                        if (cubit.streakReached case final days?) ...[
+                          const SizedBox(height: 4),
+                          BeatIn(
+                            animation: reveal.action(
+                              _GameOverActions.trophyRow,
+                            ),
+                            child: PlayStreakLine(days: days),
+                          ),
+                        ],
+                        // A new player's own goals come before NEXT UP.
+                        // Finishing the last one always shows: it is
+                        // often a new best too, and happens only once.
+                        if (_showFirstGoals &&
+                            (cubit.firstGoals.complete ||
+                                (!_modeTipShown &&
+                                    (!isHighScore ||
+                                        _reminderAsking == false)))) ...[
+                          SizedBox(height: cell * .5),
+                          BeatIn(
+                            animation: reveal.action(
+                              _GameOverActions.trophyRow,
+                            ),
+                            child: FirstGoalsPanel(
+                              goals: cubit.firstGoals,
+                              before: cubit.firstGoalsBefore.done,
+                            ),
+                          ),
+                        ] else if (_runNumber >= 2 &&
                             !_modeTipShown &&
                             (!isHighScore || _reminderAsking == false)) ...[
                           SizedBox(height: cell * .5),
@@ -905,6 +992,70 @@ class _BlockAligned extends StatelessWidget {
   );
 }
 
+/// A maze's result in the score's place: its number, its stars, and how
+/// much was eaten when it wasn't cleared.
+class _MazeResult extends StatelessWidget {
+  const _MazeResult({required this.gameState, required this.reveal});
+
+  final GameState gameState;
+  final GameOverReveal reveal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = context.lb;
+    final maze = gameState.maze!;
+    final cleared = gameState.mazeCleared;
+    return BeatIn(
+      animation: reveal.headline,
+      child: SizedBox(
+        height: context.lbCell * 4,
+        child: Row(
+          children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: LBCellText(
+                  l10n.mazeName('${maze.number}'),
+                  cell: 7 * context.uiScale,
+                  color: cleared ? LB.gold : p.lime,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Semantics(
+                  label: l10n.mazeStars('${gameState.mazeStars}'),
+                  child: MazeStars(
+                    stars: gameState.mazeStars,
+                    cell: 5.5 * context.uiScale,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LBPixelIcon(LBIcon.apple, cell: 2.6, color: p.inkMuted),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${gameState.mazeEaten}/${maze.target}',
+                      style: LBText.button(p, color: p.inkMuted, size: 13),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ScoreRow extends StatelessWidget {
   const _ScoreRow({
     required this.score,
@@ -1074,19 +1225,30 @@ typedef GameOverScoreRowForTest = _ScoreRow;
 
 /// One line under AGAIN: a mode the player has not tried.
 class _ModeTipRow extends StatelessWidget {
-  const _ModeTipRow({required this.mode, required this.onTap});
+  const _ModeTipRow({
+    required this.mode,
+    required this.onTap,
+    this.afterBest = false,
+  });
 
   final GameMode mode;
+
+  /// Says why now: the run was a new best.
+  final bool afterBest;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
-    final title = l10n.goTryMode(mode.localizedName(l10n).upper);
-    final line = mode == GameMode.multiFood
-        ? l10n.lbModeLineMultiFood
-        : l10n.lbModeLinePowerUp;
+    final name = mode.localizedName(l10n).upper;
+    final title = afterBest ? l10n.goBestThenMode(name) : l10n.goTryMode(name);
+    final line = switch (mode) {
+      GameMode.multiFood => l10n.lbModeLineMultiFood,
+      GameMode.zen => l10n.lbModeLineZen,
+      GameMode.timeAttack => l10n.lbModeLineTimeAttack,
+      _ => l10n.lbModeLinePowerUp,
+    };
     return LBBlock(
       kind: LBBlockKind.outline,
       onTap: onTap,
@@ -1127,11 +1289,21 @@ class _GameOverActions extends StatefulWidget {
     required this.onClaimAll,
     required this.doubleCoins,
     required this.onModeTip,
+    required this.goalsDone,
     required this.isNewBest,
+    required this.reminderAsking,
   });
+
+  /// Whether the "remind me tomorrow" row is asking (new best only); null
+  /// while it decides.
+  final bool? reminderAsking;
 
   /// The mode suggestion or the controls check is on screen.
   final VoidCallback onModeTip;
+
+  /// This run finished the first goals: their reward has the floor, so no
+  /// tip and no question this time.
+  final bool goalsDone;
   final bool isNewBest;
 
   final GameTheme theme;
@@ -1190,10 +1362,57 @@ class _GameOverActionsState extends State<_GameOverActions> {
     });
   }
 
+  /// The suggestion on screen follows a new best.
+  bool _tipAfterBest = false;
+
+  @override
+  void didUpdateWidget(_GameOverActions old) {
+    super.didUpdateWidget(old);
+    if (old.reminderAsking == null && widget.reminderAsking == false) {
+      unawaited(_followNewBest());
+    }
+  }
+
+  /// A new best, and nothing else is asking for attention: offer a
+  /// different game next. AGAIN stays the button above it.
+  Future<void> _followNewBest() async {
+    final cubit = context.read<GameCubit>();
+    if (!widget.isNewBest ||
+        widget.goalsDone ||
+        cubit.isOnboardingRun ||
+        cubit.state.isTournamentMode ||
+        widget.gameState.isOffRecord ||
+        _controlsCheck ||
+        _modeTip != null) {
+      return;
+    }
+    final mode = await ModeSuggestion.afterNewBest(
+      widget.gameState.gameMode,
+      DateTime.now(),
+    );
+    if (mode == null || !mounted || _controlsCheck || _modeTip != null) return;
+    setState(() {
+      _modeTip = mode;
+      _tipAfterBest = true;
+    });
+    widget.onModeTip();
+    unawaited(getIt<AnalyticsFacade>()
+        .trackModeTip(stage: 'shown_best', mode: mode.name));
+  }
+
+  /// The last seconds before the crash, to try again. Nothing in there
+  /// counts, and the run here is already closed.
+  Future<void> _tryThatAgain(BuildContext context, PracticeClip clip) =>
+      _press(() async {
+        await context.read<GameCubit>().finalizeGameOver(trigger: 'practice');
+        if (!context.mounted) return;
+        await PracticeScreen.open(context, clip);
+      });
+
   /// The controls check or the mode suggestion, never both.
   Future<void> _pickPanel() async {
     final cubit = context.read<GameCubit>();
-    if (cubit.state.isTournamentMode) return;
+    if (cubit.state.isTournamentMode || widget.gameState.isOffRecord) return;
     final checkDue = ControlsCheck.isDue(
       enabled: TuningService.instance.current.controlsCheckEnabled,
       runNumber: cubit.runNumber,
@@ -1201,8 +1420,14 @@ class _GameOverActionsState extends State<_GameOverActions> {
       newBest: widget.isNewBest,
     );
     // Counts the run either way.
-    final mode = await ModeSuggestion.onRunFinished(widget.gameState.gameMode);
-    if (!mounted) return;
+    final run = widget.gameState;
+    final mode = await ModeSuggestion.onRunFinished(
+      run.gameMode,
+      wallTrouble:
+          run.crashReason == CrashReason.wallCollision &&
+          math.max(run.highScore, run.score) < ModeSuggestion.wallTroubleBest,
+    );
+    if (!mounted || widget.goalsDone) return;
     if (checkDue && await ControlsCheck.claim()) {
       if (!mounted) return;
       setState(() => _controlsCheck = true);
@@ -1210,7 +1435,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
       _trackControlsCheck('shown');
       return;
     }
-    if (mode == null || !mounted) return;
+    if (mode == null || !mounted || _modeTip != null) return;
     setState(() => _modeTip = mode);
     widget.onModeTip();
     unawaited(getIt<AnalyticsFacade>()
@@ -1325,6 +1550,23 @@ class _GameOverActionsState extends State<_GameOverActions> {
     }
   }
 
+  /// The maze a cleared one opens; null when it wasn't, or was the last.
+  MazeLevel? get _nextMaze => widget.gameState.mazeCleared
+      ? MazeLevels.byNumber(widget.gameState.maze!.number + 1)
+      : null;
+
+  /// Back to the maze picker, with Home under it. No ad, like HOME.
+  Future<void> _allMazes(BuildContext context) => _press(() async {
+    final cubit = context.read<GameCubit>();
+    await cubit.finalizeGameOver(trigger: 'mazes');
+    if (!context.mounted) return;
+    await getIt<AdService>().recordGameOverWithoutAd();
+    if (!context.mounted) return;
+    cubit.backToMenu();
+    final router = GoRouter.of(context)..go(AppRoutes.home);
+    unawaited(router.push(AppRoutes.mazes));
+  });
+
   /// AGAIN, or the suggested mode when [tryMode] is given: same path, same
   /// announced ad, then the run starts in that mode.
   Future<void> _again(
@@ -1335,6 +1577,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
       _press(() async {
         final cubit = context.read<GameCubit>();
         final settings = context.read<GameSettingsCubit>();
+        final maze = widget.gameState.maze;
         if (tryMode != null) {
           unawaited(getIt<AnalyticsFacade>()
               .trackModeTip(stage: 'picked', mode: tryMode.name));
@@ -1347,7 +1590,12 @@ class _GameOverActionsState extends State<_GameOverActions> {
         if (!context.mounted) return;
         // Strictly AFTER the ad — the picker is a modal sheet and would
         // otherwise be raced by (or buried under) a full-screen ad.
-        if (tryMode != null) {
+        if (maze != null) {
+          // AGAIN stays in the maze; a cleared one leads to the next.
+          cubit.stageMaze(_nextMaze ?? maze);
+        } else if (widget.gameState.isStep) {
+          cubit.stageStep();
+        } else if (tryMode != null) {
           await settings.setGameMode(tryMode);
           await settings.markGameModePrompted();
         } else {
@@ -1434,17 +1682,21 @@ class _GameOverActionsState extends State<_GameOverActions> {
     final claimXp = widget.claimable.fold<int>(0, (s, c) => s + c.xpReward);
     final reveal = widget.reveal;
 
+    final maze = widget.gameState.maze;
+    final nextMaze = _nextMaze;
+    final againLabel = nextMaze == null ? l10n.lbAgain : l10n.mazeNext;
+
     final again = LBBlock(
       kind: LBBlockKind.fill,
       height: cell * 5,
       alignment: Alignment.center,
-      semanticLabel: l10n.lbAgain,
+      semanticLabel: againLabel,
       onTap: () => _again(context, announced),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           LBCellText(
-            l10n.lbAgain,
+            againLabel,
             cell: 6.5 * context.uiScale,
             color: p.onLime,
           ),
@@ -1454,10 +1706,14 @@ class _GameOverActionsState extends State<_GameOverActions> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              l10n.lbModeBoard(
-                widget.gameState.gameMode.localizedName(l10n).upper,
-                settings.boardSize.id.replaceAll('x', '×'),
-              ),
+              maze != null
+                  ? l10n.mazeName('${(nextMaze ?? maze).number}')
+                  : widget.gameState.isStep
+                  ? l10n.stepTitle.upper
+                  : l10n.lbModeBoard(
+                      widget.gameState.gameMode.localizedName(l10n).upper,
+                      settings.boardSize.id.replaceAll('x', '×'),
+                    ),
               style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),
             ),
           ),
@@ -1746,6 +2002,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
               animation: reveal.action(_GameOverActions.againRow),
               child: _ModeTipRow(
                 mode: tip,
+                afterBest: _tipAfterBest,
                 onTap: () => _again(context, announced, tryMode: tip),
               ),
             ),
@@ -1907,6 +2164,29 @@ class _GameOverActionsState extends State<_GameOverActions> {
               ),
             ),
           ),
+          // Its place is kept while CONTINUE is open, so nothing moves when
+          // it arrives and it never competes with the revive.
+          if (cubit.practiceClip case final clip?)
+            BeatIn(
+              animation: reveal.action(_GameOverActions.homeRow),
+              child: IgnorePointer(
+                ignoring: canContinue,
+                child: ExcludeSemantics(
+                  excluding: canContinue,
+                  child: AnimatedOpacity(
+                    opacity: canContinue ? 0 : 1,
+                    duration: LBMotion.base,
+                    child: LBTextAction(
+                      icon: LBIcon.restart,
+                      label: l10n.practiceTitle,
+                      color: p.lime,
+                      size: 13.5,
+                      onTap: () => _tryThatAgain(context, clip),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           // The way out: plain text, no boxes. AGAIN and REVIVE are the
           // blocks that matter on this screen.
           SizedBox(height: cell * .2),
@@ -1914,18 +2194,23 @@ class _GameOverActionsState extends State<_GameOverActions> {
             animation: reveal.action(_GameOverActions.homeRow),
             child: Row(
               children: [
-                // Replay's label is the longest in every language.
+                // Replay's label is the longest in every language. Step mode
+                // has no replay.
+                if (!widget.gameState.isStep) ...[
                 Expanded(
                   flex: 4,
                   child: LBTextAction(
-                    icon: LBIcon.film,
-                    label: l10n.lbGoWatchReplay,
+                    // Maze runs have no replay; the maps take its place.
+                    icon: maze != null ? LBIcon.grid : LBIcon.film,
+                    label: maze != null ? l10n.mazeAll : l10n.lbGoWatchReplay,
                     color: p.head,
                     size: 13.5,
-                    onTap: () => _replay(context),
+                    onTap: () =>
+                        maze != null ? _allMazes(context) : _replay(context),
                   ),
                 ),
                 Container(width: 1, height: 18, color: p.inkDim.withValues(alpha: .4)),
+                ],
                 // Icon only, so the two labels keep their room.
                 Builder(
                   builder: (context) => Semantics(

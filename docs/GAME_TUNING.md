@@ -96,6 +96,7 @@ AdService reads interstitial cadence; revive price reads revive_coin_cost
 | `beginner_wall_hold_ms` | 160 (450 up to 9.5.3) | 0–800 (wait at a wall in the first 5 games; 0 = normal hold) |
 | `perk_draft_first_level` | 5 | 2–5 (5 = 5/10/15, 3 = 3/6/10/15; use a NEW experiment, never perk_draft_v1) |
 | `controls_check_enabled` | false | bool (asks "How do the controls feel?" once on game over, runs 3 to 8; builds after 9.5.1. Turn it on through an experiment, after the running new-player tests are read) |
+| `first_goals_enabled` | false | bool (shows the six first goals on game over, in NEXT UP's place, until they are done; the Sprout skin they earn does not depend on it. Turn it on through a 50/50 experiment on new players) |
 | `versus_local_bot` | true | bool (SERVER reads it) |
 | `versus_rookie_pct` | 0 | 0–100 (SERVER reads it) |
 | `versus_rookie_matches` | 10 | 1–50 (SERVER reads it) |

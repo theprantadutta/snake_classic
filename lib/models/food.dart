@@ -85,8 +85,9 @@ class Food {
   static Position generateRandomPosition(
     int boardWidth,
     int boardHeight,
-    Snake snake,
-  ) {
+    Snake snake, {
+    Set<Position> blocked = const {},
+  }) {
     final random = Random();
     // Bounded retry mirrors PowerUp.generateRandom — on a near-full late-game
     // board the random walk could theoretically spin forever; cap attempts
@@ -96,14 +97,14 @@ class Food {
         random.nextInt(boardWidth),
         random.nextInt(boardHeight),
       );
-      if (!snake.occupiesPosition(candidate)) {
+      if (!snake.occupiesPosition(candidate) && !blocked.contains(candidate)) {
         return candidate;
       }
     }
     for (var x = 0; x < boardWidth; x++) {
       for (var y = 0; y < boardHeight; y++) {
         final fallback = Position(x, y);
-        if (!snake.occupiesPosition(fallback)) {
+        if (!snake.occupiesPosition(fallback) && !blocked.contains(fallback)) {
           return fallback;
         }
       }
@@ -134,9 +135,15 @@ class Food {
     bool isPremium = false,
     double goldenAppleChance = 0,
     double dietBerryChance = 0,
+    Set<Position> blocked = const {},
     Random? random,
   }) {
-    final position = generateRandomPosition(boardWidth, boardHeight, snake);
+    final position = generateRandomPosition(
+      boardWidth,
+      boardHeight,
+      snake,
+      blocked: blocked,
+    );
     random ??= Random();
 
     // The Dec 2026 foods roll first, on their own die, so the original

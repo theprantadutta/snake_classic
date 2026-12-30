@@ -8,15 +8,18 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
-import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
+import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/screens/home_screen.dart' show loadoutLabelFor;
+import 'package:snake_classic/screens/mazes_screen.dart' show MazeEntryBlock;
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
+import 'package:snake_classic/widgets/dialogs/continue_run_dialog.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/utils/upper_case.dart';
+import 'package:snake_classic/widgets/step_mode_entry.dart';
 
 /// Run setup (Living Board screen 03): mode, board, difficulty and loadout
 /// on one page, then PLAY. Opened from Home (PLAY long-press, the mode row)
@@ -46,6 +49,8 @@ class RunSetupScreen extends StatelessWidget {
             l10n.lbSetupMode,
             trailing: l10n.lbSetupModesAside('${GameMode.values.length}'),
           ),
+          const StepEntryBlock(),
+          const MazeEntryBlock(),
           _TwoColumn(
             children: [
               for (final mode in GameMode.values)
@@ -221,11 +226,14 @@ class RunSetupScreen extends StatelessWidget {
     );
   }
 
-  void _play(BuildContext context) {
+  Future<void> _play(BuildContext context) async {
     unawaited(LegalAcceptance.recordAccepted());
     HapticService().mediumImpact();
     context.read<GameSettingsCubit>().markGameModePrompted();
-    context.push(AppRoutes.playLoading);
+    if (!await offerSavedRun(context, startingNew: true)) return;
+    if (!context.mounted) return;
+    context.read<GameCubit>().leaveMaze();
+    unawaited(context.push(AppRoutes.playLoading));
   }
 
   /// The Living Board one-liner for a mode (COPY.md "Mode one-liners").

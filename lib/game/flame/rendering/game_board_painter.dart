@@ -3047,6 +3047,39 @@ class OptimizedGameBoardPainter extends CustomPainter {
             radiusMul: 1.2);
         _drawStarSpecks(canvas, rect, seed: segmentIndex * 7, count: 2);
         break;
+
+      case SnakeSkinType.sprout:
+        if (isHead) _drawLeaves(canvas, rect);
+        break;
+    }
+  }
+
+  /// Sprout's two leaves, growing back from the head so the face stays clear.
+  void _drawLeaves(Canvas canvas, Rect rect) {
+    final back = switch (_glideDirection()) {
+      Direction.right => math.pi,
+      Direction.left => 0.0,
+      Direction.down => -math.pi / 2,
+      Direction.up => math.pi / 2,
+    };
+    final w = rect.width;
+    final leaf = Path()
+      ..moveTo(0, 0)
+      ..quadraticBezierTo(w * .26, -w * .24, w * .56, 0)
+      ..quadraticBezierTo(w * .26, w * .16, 0, 0)
+      ..close();
+    final fill = Paint()..color = const Color(0xFF2E8B4F);
+    final vein = Paint()
+      ..color = const Color(0xFFD4F5A0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(.6, w * .045);
+    for (final side in const [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(rect.center.dx, rect.center.dy);
+      canvas.rotate(back + side * .62);
+      canvas.drawPath(leaf, fill);
+      canvas.drawLine(Offset(w * .08, 0), Offset(w * .44, 0), vein);
+      canvas.restore();
     }
   }
 

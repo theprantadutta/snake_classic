@@ -125,6 +125,12 @@ void main() {
     });
 
     test('the controls check is off unless the server says true', () {
+      expect(GameTuning.defaults.firstGoalsEnabled, isFalse);
+      expect(
+        GameTuning.fromValues(const {'first_goals_enabled': true})
+            .firstGoalsEnabled,
+        isTrue,
+      );
       expect(GameTuning.defaults.controlsCheckEnabled, isFalse);
       expect(GameTuning.knownKeys, contains('controls_check_enabled'));
       final on = GameTuning.fromValues(const {'controls_check_enabled': true});

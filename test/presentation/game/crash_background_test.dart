@@ -203,6 +203,9 @@ class _Storage with _Quiet implements StorageService {
 class _Settings with _Quiet implements GameSettingsCubit {
   @override
   GameSettingsState get state => GameSettingsState.initial();
+  // The snake may eat on its way to the wall and set a best score.
+  @override
+  Future<bool> updateHighScore(int newScore) async => true;
 }
 
 class _Coins with _Quiet implements CoinsCubit {

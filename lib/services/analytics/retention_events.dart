@@ -134,6 +134,70 @@ extension RetentionEvents on AnalyticsClient {
   Future<void> trackShare({required String source, required String result}) =>
       trackEvent('share', {'source': source, 'result': result});
 
+  /// The run Android closed mid-game and we kept. [stage]: `offered`, then
+  /// `continued`, `later` (kept) or `dropped` (NEW GAME instead).
+  Future<void> trackSavedRun({
+    required String stage,
+    required int runNumber,
+    required int score,
+    required int awayMinutes,
+  }) =>
+      trackEvent('saved_run', {
+        'stage': stage,
+        'run_number': '$runNumber',
+        'score': score,
+        'away_minutes': awayMinutes,
+      });
+
+  /// A maze run ended. [stars] 0 = not cleared.
+  Future<void> trackMazeResult({
+    required int maze,
+    required int stars,
+    required bool firstClear,
+    required int eaten,
+  }) =>
+      trackEvent('maze_result', {
+        'maze': '$maze',
+        'result': stars > 0 ? 'cleared' : 'failed',
+        'stars': stars,
+        'first_clear': firstClear ? '1' : '0',
+        'eaten': eaten,
+      });
+
+  /// A Step mode run ended ([result]: `out_of_moves` / `boxed_in` / `left`).
+  Future<void> trackStepResult({
+    required String result,
+    required int eaten,
+    required bool newBest,
+  }) =>
+      trackEvent('step_result', {
+        'result': result,
+        'eaten': eaten,
+        'new_best': newBest ? '1' : '0',
+      });
+
+  /// The first goals on a game over ([done] of six; [finishedNow] by this
+  /// run; [current] is the one shown, none once all are done).
+  Future<void> trackFirstGoals({
+    required int done,
+    required int finishedNow,
+    String? current,
+  }) =>
+      trackEvent('first_goals', {
+        'done': '$done',
+        'finished_now': finishedNow,
+        'goal': current ?? 'all_done',
+      });
+
+  /// Days played in a row, on the first finished game of a day.
+  Future<void> trackPlayStreak({required int days}) =>
+      trackEvent('play_streak', {'streak': days});
+
+  /// TRY THAT AGAIN on game over. [result]: `started` once per visit, then
+  /// `crashed` or `made_it` per try.
+  Future<void> trackPractice({required String result, required int tries}) =>
+      trackEvent('practice', {'result': result, 'tries': tries});
+
   // ---- User properties ----
 
   /// `1` once the first three games have been started.

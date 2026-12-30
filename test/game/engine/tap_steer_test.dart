@@ -57,4 +57,19 @@ void main() {
       Direction.right,
     );
   });
+
+  test('step mode: one move toward the tap, whichever way is further', () {
+    Direction? tap(double x, double y) => tapStep(
+      tap: Offset(x, y),
+      board: const Size(100, 100),
+      columns: 10,
+      rows: 10,
+      head: Position(5, 5),
+    );
+    expect(tap(95, 60), Direction.right);
+    expect(tap(5, 40), Direction.left);
+    expect(tap(60, 5), Direction.up);
+    expect(tap(45, 95), Direction.down);
+    expect(tap(55, 55), isNull, reason: 'on the head itself');
+  });
 }

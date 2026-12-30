@@ -5,9 +5,11 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/utils/direction.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
+import 'package:snake_classic/widgets/swipe_detector.dart';
 import 'package:snake_classic/utils/upper_case.dart';
 
-/// Turns thumb movement into four-way steering. Pure; no widgets, no time.
+/// Turns thumb movement into four-way steering. Pure; no widgets, no
+/// clock of its own.
 ///
 /// A FLOATING stick: wherever the thumb lands becomes the centre, so there
 /// is nothing to aim at. Push past [deadRadius] and the push resolves to the
@@ -25,6 +27,7 @@ class JoystickTracker {
   JoystickTracker({
     this.deadRadius = 12.0,
     this.sectorHalfAngle = 35.0,
+    this.stepTravel,
   }) : assert(sectorHalfAngle > 0 && sectorHalfAngle <= 45);
 
   /// Distance the thumb must travel from the centre before anything counts.
@@ -34,8 +37,14 @@ class JoystickTracker {
   /// make every push resolve; smaller leaves a dead band on the diagonals.
   final double sectorHalfAngle;
 
+  /// Step mode: pushing on this far the same way gives that direction again.
+  /// Null: only a new direction registers. Not before
+  /// [SwipeDetector.stepRepeatAfter], so one push is one move.
+  final double? stepTravel;
+
   Offset? _origin;
   Direction? _current;
+  Duration _registeredAt = Duration.zero;
 
   /// Where the stick is centred right now (null between touches).
   Offset? get origin => _origin;
@@ -52,7 +61,8 @@ class JoystickTracker {
   }
 
   /// Thumb moved. Returns a direction only when a NEW one registers.
-  Direction? update(Offset at) {
+  /// [time] is the touch event's own clock.
+  Direction? update(Offset at, [Duration time = Duration.zero]) {
     final origin = _origin;
     if (origin == null) return null;
 
@@ -66,7 +76,18 @@ class JoystickTracker {
       _origin = at;
       return null;
     }
-    if (candidate == _current) return null;
+    if (candidate == _current) {
+      if (stepTravel == null) return null;
+      if (time - _registeredAt < SwipeDetector.stepRepeatAfter) {
+        // The rest of the same push.
+        _origin = at;
+        return null;
+      }
+      if (push.distance < stepTravel!) return null;
+      _origin = at;
+      _registeredAt = time;
+      return candidate;
+    }
 
     // Must be committed to the sector, not sitting on a diagonal.
     final axis = _axisVector(candidate);
@@ -77,6 +98,7 @@ class JoystickTracker {
     if (degreesOffAxis > sectorHalfAngle) return null;
 
     _current = candidate;
+    _registeredAt = time;
     _origin = at;
     return candidate;
   }
@@ -120,7 +142,11 @@ class FloatingJoystick extends StatefulWidget {
     required this.theme,
     this.opacity = 0.8,
     this.knobTravel = 34.0,
+    this.steps = false,
   });
+
+  /// Step mode: a push that keeps going steps again.
+  final bool steps;
 
   final void Function(Direction) onDirection;
   final GameTheme theme;
@@ -135,7 +161,9 @@ class FloatingJoystick extends StatefulWidget {
 }
 
 class _FloatingJoystickState extends State<FloatingJoystick> {
-  final JoystickTracker _tracker = JoystickTracker();
+  late final JoystickTracker _tracker = JoystickTracker(
+    stepTravel: widget.steps ? SwipeDetector.stepTravel : null,
+  );
   int? _activePointer;
   Offset? _thumb;
 
@@ -151,7 +179,7 @@ class _FloatingJoystickState extends State<FloatingJoystick> {
   // of errors per held drag in 7.3.0 (Sentry FLUTTER-16/17).
   void _move(PointerMoveEvent e) {
     if (!mounted || e.pointer != _activePointer) return;
-    final direction = _tracker.update(e.localPosition);
+    final direction = _tracker.update(e.localPosition, e.timeStamp);
     setState(() => _thumb = e.localPosition);
     if (direction != null) widget.onDirection(direction);
   }
@@ -312,12 +340,14 @@ class SteerableJoystick extends StatelessWidget {
     required this.theme,
     required this.height,
     required this.canSteer,
+    this.steps = false,
   });
 
   final void Function(Direction) onDirection;
   final GameTheme theme;
   final double height;
   final bool canSteer;
+  final bool steps;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +361,11 @@ class SteerableJoystick extends StatelessWidget {
             container: true,
             label: AppLocalizations.of(context)!.gameJoystick,
             enabled: canSteer,
-            child: FloatingJoystick(onDirection: onDirection, theme: theme),
+            child: FloatingJoystick(
+              onDirection: onDirection,
+              theme: theme,
+              steps: steps,
+            ),
           ),
         ),
       ),

@@ -7494,6 +7494,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'İpucu: Dönmek istediğin tarafta tahtaya dokun.';
+
+  @override
+  String get goTipWall => 'İpucu: Duvardan birkaç kare önce dön.';
+
+  @override
+  String get goTipTail =>
+      'İpucu: Başınla kuyruğun arasında biraz boşluk bırak.';
+
+  @override
+  String get continueRunTitle => 'Oyununa devam edecek misin?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Skor $score, seviye $level. Yılanın tam bıraktığın yerde.';
+  }
+
+  @override
+  String get continueRunNew => 'YENİ OYUN';
+
+  @override
   String goTryMode(String mode) {
     return 'DENE: $mode';
   }
@@ -7605,4 +7626,152 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play\'i aç';
+
+  @override
+  String get mazesTitle => 'Labirentler';
+
+  @override
+  String get mazesHow =>
+      '20 labirent, her birinde 3 can. 3 yıldız için hepsini koru.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABİRENT $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'GEÇMEK İÇİN $n YEM YE';
+  }
+
+  @override
+  String get mazeCleared => 'LABİRENT TAMAM';
+
+  @override
+  String get mazeNext => 'SONRAKİ';
+
+  @override
+  String get mazeAll => 'LABİRENTLER';
+
+  @override
+  String mazeStars(String n) {
+    return '3 yıldızdan $n';
+  }
+
+  @override
+  String get mazeLocked => 'Önce bir önceki labirenti geç';
+
+  @override
+  String get stepTitle => 'Adım Modu';
+
+  @override
+  String get stepHow =>
+      'Yılan yalnızca sen hareket edince ilerler. Hamlelerin bitmeden elmaya ulaş.';
+
+  @override
+  String get stepStart => 'BİR KAYDIRMA YA DA DOKUNUŞ = BİR HAMLE';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n HAMLE',
+      one: '$n HAMLE',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'HAMLE BİTTİ';
+
+  @override
+  String get stepOutLine => 'Hamleler bitti. Elma bekledi.';
+
+  @override
+  String get stepBoxedTitle => 'SIKIŞTIN';
+
+  @override
+  String get stepBoxedLine => 'Her yanda yılan var. Hepsi senin.';
+
+  @override
+  String get goalsTitle => 'İLK HEDEFLER';
+
+  @override
+  String goalEat(int n) {
+    return '$n elma ye';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Bir oyunda $n puan yap';
+  }
+
+  @override
+  String get goalPowerUp => 'Bir güçlendirme kap';
+
+  @override
+  String goalPlay(int n) {
+    return '$n oyun oyna';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hedef kaldı',
+      one: 'Sonuncusu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Hedef tamam! $n hedef kaldı',
+      one: 'Hedef tamam! Son bir tane kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Filiz Yılan için ilk 6 hedefi tamamla';
+
+  @override
+  String get goalsAllDone => 'İlk hedeflerin hepsi tamam';
+
+  @override
+  String get goalsEarned => 'Filiz Yılan senin';
+
+  @override
+  String get skinSprout => 'Filiz Yılan';
+
+  @override
+  String get skinSproutDesc => 'Başında iki yaprak olan genç yeşil bir yılan';
+
+  @override
+  String get streakForgiven => 'Kaçırılan bir gün affedilir';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Yeni rekor! Şimdi dene: $mode';
+  }
+
+  @override
+  String get practiceTitle => 'O ANI TEKRAR DENE';
+
+  @override
+  String get practiceHow => 'Alıştırma. Burada hiçbir şey sayılmaz.';
+
+  @override
+  String get practiceMadeIt => 'BAŞARDIN';
+
+  @override
+  String get practiceAgain => 'TEKRAR DENE';
+
+  @override
+  String get practiceBack => 'GERİ';
 }

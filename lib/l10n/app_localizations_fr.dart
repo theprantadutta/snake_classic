@@ -7595,6 +7595,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Astuce : touchez le plateau du côté où vous voulez tourner.';
+
+  @override
+  String get goTipWall => 'Astuce : tournez quelques cases avant le mur.';
+
+  @override
+  String get goTipTail =>
+      'Astuce : laissez de l\'espace entre la tête et la queue.';
+
+  @override
+  String get continueRunTitle => 'Reprendre votre partie ?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Score $score, niveau $level. Votre serpent est là où vous l\'avez laissé.';
+  }
+
+  @override
+  String get continueRunNew => 'NOUVELLE PARTIE';
+
+  @override
   String goTryMode(String mode) {
     return 'ESSAIE $mode';
   }
@@ -7708,4 +7730,154 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Ouvrir Google Play';
+
+  @override
+  String get mazesTitle => 'Labyrinthes';
+
+  @override
+  String get mazesHow =>
+      '20 labyrinthes, 3 vies à chaque fois. Gardez les 3 pour 3 étoiles.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABYRINTHE $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'MANGEZ $n FRUITS POUR GAGNER';
+  }
+
+  @override
+  String get mazeCleared => 'LABYRINTHE RÉUSSI';
+
+  @override
+  String get mazeNext => 'SUIVANT';
+
+  @override
+  String get mazeAll => 'LABYRINTHES';
+
+  @override
+  String mazeStars(String n) {
+    return '$n étoile(s) sur 3';
+  }
+
+  @override
+  String get mazeLocked => 'Réussissez d\'abord le labyrinthe précédent';
+
+  @override
+  String get stepTitle => 'Mode Pas à pas';
+
+  @override
+  String get stepHow =>
+      'Le serpent n\'avance que si tu bouges. Atteins la pomme avant de manquer de coups.';
+
+  @override
+  String get stepStart => 'UN GLISSEMENT OU UN APPUI = UN COUP';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n COUPS',
+      one: '$n COUP',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'PLUS DE COUPS';
+
+  @override
+  String get stepOutLine => 'Plus de coups. La pomme a attendu.';
+
+  @override
+  String get stepBoxedTitle => 'COINCÉ';
+
+  @override
+  String get stepBoxedLine => 'Du serpent de tous les côtés. Rien que le tien.';
+
+  @override
+  String get goalsTitle => 'PREMIERS OBJECTIFS';
+
+  @override
+  String goalEat(int n) {
+    return 'Mange $n pommes';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Marque $n points en une partie';
+  }
+
+  @override
+  String get goalPowerUp => 'Attrape un bonus';
+
+  @override
+  String goalPlay(int n) {
+    return 'Joue $n parties';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Encore $n',
+      one: 'Le dernier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Objectif atteint ! Encore $n',
+      one: 'Objectif atteint ! Plus qu’un',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward =>
+      'Termine les 6 premiers objectifs pour gagner le serpent Pousse';
+
+  @override
+  String get goalsAllDone => 'Premiers objectifs terminés';
+
+  @override
+  String get goalsEarned => 'Le serpent Pousse est à toi';
+
+  @override
+  String get skinSprout => 'Serpent Pousse';
+
+  @override
+  String get skinSproutDesc =>
+      'Un jeune serpent vert avec deux feuilles sur la tête';
+
+  @override
+  String get streakForgiven => 'Un jour manqué est pardonné';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Nouveau record ! Essaie $mode';
+  }
+
+  @override
+  String get practiceTitle => 'RÉESSAYER CE MOMENT';
+
+  @override
+  String get practiceHow => 'Entraînement. Rien ne compte ici.';
+
+  @override
+  String get practiceMadeIt => 'RÉUSSI !';
+
+  @override
+  String get practiceAgain => 'RÉESSAYER';
+
+  @override
+  String get practiceBack => 'RETOUR';
 }

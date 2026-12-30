@@ -76,11 +76,16 @@ class LBSnakeMeterPainter extends CustomPainter {
     this.beat = LBMeterBeat.rest,
     this.oldProgress = 1,
     this.levelUp = false,
+    this.goal,
   }) : value = progress.clamp(0.0, 1.0);
 
   final LBPalette palette;
   final double value;
   final int level;
+
+  /// The number on the apple when it isn't the next level: a maze's food
+  /// target, with [level] as the food eaten.
+  final int? goal;
 
   /// Phase of the idle slither, in radians. Advance it to animate.
   final double wave;
@@ -347,7 +352,7 @@ class LBSnakeMeterPainter extends CustomPainter {
       return;
     }
 
-    _paintApple(canvas, appleCentre, appleD, level + 1);
+    _paintApple(canvas, appleCentre, appleD, goal ?? level + 1);
     _paintSnake(
       canvas,
       back: laneFrom,

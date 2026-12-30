@@ -9,6 +9,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/l10n/enum_l10n.dart';
 import 'package:snake_classic/l10n/server_text_l10n.dart';
 import 'package:snake_classic/models/daily_challenge.dart';
+import 'package:snake_classic/models/play_streak.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
 import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
@@ -20,6 +21,7 @@ import 'package:snake_classic/services/ads/ad_reward_floor.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/haptic_service.dart';
+import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/services/weekly_quest_service.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
@@ -222,20 +224,12 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
     return challenge.localizedDescription(l10n);
   }
 
-  /// The daily-bonus login streak, only while it is alive (claimed today or
-  /// yesterday). It comes straight from the Drift-backed CoinsCubit state;
+  /// Days played in a row, the same count game over shows ([PlayStreak]);
   /// 0 means "no streak to show" and the line omits it.
-  static int _liveStreak(CoinsState s) {
-    final ms = s.dailyBonusLastClaimUtcMs;
-    if (ms == null || s.dailyBonusCurrentStreak <= 0) return 0;
-    if (s.wasDailyBonusClaimedToday) return s.dailyBonusCurrentStreak;
-    final last = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true)
-        .add(Duration(minutes: s.dailyBonusLastClaimTzOffsetMinutes ?? 0));
-    final now = DateTime.now();
-    final lastDay = DateTime.utc(last.year, last.month, last.day);
-    final today = DateTime.utc(now.year, now.month, now.day);
-    return today.difference(lastDay).inDays == 1 ? s.dailyBonusCurrentStreak : 0;
-  }
+  static int _playStreak() => PlayStreak.of(
+        StatisticsService().statistics.dailyPlayTime.keys,
+        now: DateTime.now(),
+      ).days;
 
   /// The mode a "play N games of X" challenge asks for, if it maps to one.
   static GameMode? _modeFor(DailyChallenge c) {
@@ -275,7 +269,7 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
         challenges.every((c) => c.claimedReward) &&
         (!challengesState.allCompleted || challengesState.isBonusClaimed);
 
-    final streak = _liveStreak(context.watch<CoinsCubit>().state);
+    final streak = _playStreak();
     final resets = lbResetCountdown(l10n, lbUntilUtcMidnight());
 
     return LBScaffold(

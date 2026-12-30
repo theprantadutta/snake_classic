@@ -9,11 +9,19 @@ import 'package:snake_classic/data/database/app_database.dart' show ReplaysCompa
 import 'package:snake_classic/game/engine/late_turn_grace.dart';
 import 'package:snake_classic/game/engine/snake_simulation.dart';
 import 'package:snake_classic/game/engine/tick_result.dart';
+import 'package:snake_classic/game/maze/maze_levels.dart';
 import 'package:snake_classic/game/perks/perk_draft.dart';
+import 'package:snake_classic/game/practice/practice_clip.dart';
 import 'package:snake_classic/game/session/game_feedback.dart';
 import 'package:snake_classic/game/session/game_run_summary.dart';
 import 'package:snake_classic/game/session/input_quality_tracker.dart';
 import 'package:snake_classic/game/session/pause_shift.dart';
+import 'package:snake_classic/game/session/saved_run.dart';
+import 'package:snake_classic/game/step/step_best.dart';
+import 'package:snake_classic/game/step/step_rules.dart';
+import 'package:snake_classic/models/first_goals.dart';
+import 'package:snake_classic/models/game_statistics.dart';
+import 'package:snake_classic/models/play_streak.dart';
 import 'package:snake_classic/services/game_end_pipeline.dart';
 import 'package:snake_classic/models/achievement.dart';
 import 'package:snake_classic/models/food.dart';
@@ -201,6 +209,11 @@ class GameCubit extends Cubit<GameCubitState> {
   GameRunSummary? _lastRunSummary;
 
   /// Package the per-run trackers into the pipeline's input.
+  /// The run's mode as statistics and analytics know it. A maze is not a
+  /// [GameMode], so counting it as Classic would skew both.
+  static String _modeLabel(model.GameState gs) =>
+      gs.maze != null ? 'maze' : gs.isStep ? 'step' : gs.gameMode.name;
+
   GameRunSummary _buildRunSummary(
     model.GameState gameState,
     int gameDurationSeconds,
@@ -210,7 +223,7 @@ class GameCubit extends Cubit<GameCubitState> {
       level: gameState.level,
       maxCombo: gameState.maxCombo,
       snakeLength: gameState.snake.body.length,
-      gameMode: gameState.gameMode.name,
+      gameMode: _modeLabel(gameState),
       // Both spellings of the mode travel with the run: `name` is the
       // display label the statistics keys are built from, `wireName` is what
       // the backend's GameMode enum can actually parse. Sending the former
@@ -231,7 +244,8 @@ class GameCubit extends Cubit<GameCubitState> {
       wallHits: _wallHitsThisGame,
       selfHits: _selfHitsThisGame,
       consecutiveGamesWithoutWallHits: _consecutiveGamesWithoutWallHits,
-      countsForHighScore: gameState.difficulty.postsToLeaderboard,
+      countsForHighScore:
+          gameState.difficulty.postsToLeaderboard && !gameState.isOffRecord,
       lateTurnSaves: _lateTurnSavesThisGame,
       // Owned = bought or earned in the Season. Pro's access to every theme
       // doesn't count as collecting them.
@@ -373,6 +387,49 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Per-food points of the current run, in bite order, for the game-over
   /// "uncoiled" chart. Local only — never synced (like replays).
+  /// The last seconds of the run, for TRY THAT AGAIN on game over.
+  final PracticeRecorder _practice = PracticeRecorder();
+
+  /// Null when the run gives nothing to practise: it did not end in a
+  /// crash, or it is a kind of run with its own rules.
+  PracticeClip? get practiceClip {
+    final gs = state.gameState;
+    if (gs == null || gs.isOffRecord || state.isTournamentMode) return null;
+    if (_onboardingRun || gs.crashReason == null) return null;
+    return _practice.clip;
+  }
+
+  /// The statistics as they were when this run started.
+  GameStatistics _statsAtStart = GameStatistics.initial();
+
+  FirstGoals get firstGoalsBefore => FirstGoals(_statsAtStart);
+
+  /// The first goals with this run counted in, whether or not it has been
+  /// written to the statistics yet.
+  FirstGoals get firstGoals {
+    final stats = _statisticsService.statistics;
+    if (stats.totalGamesPlayed > _statsAtStart.totalGamesPlayed) {
+      return FirstGoals(stats);
+    }
+    return FirstGoals(
+      stats,
+      food: _currentGameFoodTypes.values.fold(0, (a, b) => a + b),
+      score: state.gameState?.isOffRecord ?? true ? 0 : state.score,
+      powerUps: _powerUpsCollectedThisGame,
+      games: 1,
+    );
+  }
+
+  /// Days played in a row, when this run was the first finished one today
+  /// and there is a streak to speak of. Null otherwise.
+  int? get streakReached {
+    final now = DateTime.now();
+    final before = _statsAtStart.dailyPlayTime.keys;
+    if (PlayStreak.of(before, now: now).playedToday) return null;
+    final days = PlayStreak.of(before, now: now, countToday: true).days;
+    return days >= 2 ? days : null;
+  }
+
   final List<RunBite> _bitesThisGame = [];
   List<RunBite> get bitesThisGame => List.unmodifiable(_bitesThisGame);
 
@@ -452,6 +509,10 @@ class GameCubit extends Cubit<GameCubitState> {
     _trackAbandonIfMidRun('restart');
     // A previous run still waiting out its continue window is over now.
     unawaited(finalizeGameOver(trigger: 'new_run'));
+    // One waiting run at a time: this one replaces it. A tournament run is
+    // never saved, so it leaves the waiting run alone.
+    if (!state.isTournamentMode) unawaited(SavedRunStore.instance.clear());
+    _musicStartsOnResume = false;
 
     // Warm the ads this run might need, using the run itself as load time.
     // The interstitial is offered at game over and the rewarded on a crash —
@@ -467,13 +528,19 @@ class GameCubit extends Cubit<GameCubitState> {
     // Tournament mode: honor the tournament's declared rules instead of the
     // user's settings mode. Previously the cubit ignored tournamentMode at
     // tick time, so PowerUpMadness tournaments played identically to Classic.
-    final effectiveGameMode =
-        state.tournamentMode?.toGameMode() ?? settings.gameMode;
+    // A maze brings its own rules too: Classic at the maze's own pace.
+    final maze = state.isTournamentMode ? null : _mazeStaged;
+    // So does Step mode: its own small board, and no clock.
+    final step = _stepStaged && !state.isTournamentMode;
+    final effectiveGameMode = maze != null || step
+        ? GameMode.classic
+        : state.tournamentMode?.toGameMode() ?? settings.gameMode;
     // Tournaments are ranked play against everyone else's runs, so they
     // always use the standard pace regardless of the player's preset — the
     // same reason Easy runs don't reach the leaderboards.
-    final effectiveDifficulty =
-        state.tournamentMode != null ? Difficulty.normal : settings.difficulty;
+    final effectiveDifficulty = state.tournamentMode != null || maze != null || step
+        ? Difficulty.normal
+        : settings.difficulty;
 
     // Gentler pace for a player's opening games. Normal starts the snake at
     // 300ms/tick, which gives someone who has never played Snake — and who may
@@ -499,7 +566,13 @@ class GameCubit extends Cubit<GameCubitState> {
     // best score reaches the cap. See AdaptiveAssist for the rules. Tuning
     // is read once here, so a refresh mid-run never changes this run.
     final tuning = TuningService.instance.current;
-    final pace = AdaptiveAssist.paceFor(
+    final pace = maze != null
+        ? RunPace(
+            assistLevel: 0,
+            startingSpeedMs: maze.speedMs,
+            rampScale: MazeLevels.rampScale,
+          )
+        : AdaptiveAssist.paceFor(
       tuning: tuning,
       difficulty: effectiveDifficulty,
       mode: effectiveGameMode,
@@ -516,12 +589,23 @@ class GameCubit extends Cubit<GameCubitState> {
       '🎮 [GameCubit] Settings: boardSize=${settings.boardSize.width}x${settings.boardSize.height}, gameMode=${effectiveGameMode.name}, highScore=${settings.highScore}',
     );
 
-    final initialLives = effectiveGameMode.initialLives;
+    final initialLives =
+        maze != null ? MazeLevels.lives : effectiveGameMode.initialLives;
     final startTime = DateTime.now();
     final gameState = model.GameState.initial().copyWith(
       highScore: settings.highScore,
-      boardWidth: settings.boardSize.width,
-      boardHeight: settings.boardSize.height,
+      snake: step
+          ? StepRules.startSnake()
+          : maze == null
+              ? null
+              : Snake.fromPositions(maze.startBody, Direction.right),
+      maze: maze,
+      boardWidth: step
+          ? StepRules.boardSize
+          : maze?.size ?? settings.boardSize.width,
+      boardHeight: step
+          ? StepRules.boardSize
+          : maze?.size ?? settings.boardSize.height,
       gameMode: effectiveGameMode,
       difficulty: effectiveDifficulty,
       startingSpeedMs: startingSpeedMs,
@@ -562,18 +646,26 @@ class GameCubit extends Cubit<GameCubitState> {
     _perkLevelsDrafted.clear();
     _pendingPerkDraftLevel = null;
     _bitesThisGame.clear();
-    _runNumber = _statisticsService.statistics.totalGamesPlayed + 1;
+    _statsAtStart = _statisticsService.statistics;
+    _practice.clear();
+    _runNumber = _statsAtStart.totalGamesPlayed + 1;
     _timeBonusesUsed = 0;
     // Snapshot Pro status once at game start — sticky for the session.
     // (PremiumCubit is injected, so registration is guaranteed.)
     _isPro = _premiumCubit.state.hasPremium;
     _achievementService.resetLastGameUnlocks();
     _simulation.reset(snakeBody: gameState.snake.body, isPro: _isPro);
+    _simulation.blockedCells = maze?.walls ?? const {};
+    _simulation.plainFood = step;
     // Golden apples and diet berries (Dec 2026): rates from tuning, read
     // once per run. Not in tournaments (ranked against everyone's runs, so
     // the food stays the classic three) and not in the first three games,
     // which teach the basics.
-    final newFoods = state.tournamentMode == null && !_onboardingRun;
+    final newFoods =
+        state.tournamentMode == null &&
+        !_onboardingRun &&
+        maze == null &&
+        !step;
     _simulation.goldenAppleChance = newFoods ? tuning.goldenAppleChance : 0;
     _simulation.dietBerryChance = newFoods ? tuning.dietBerryChance : 0;
     // Device testing, never in release: `--dart-define=LB_FOOD_TEST=true` makes
@@ -602,8 +694,9 @@ class GameCubit extends Cubit<GameCubitState> {
         ? const [2, 3, 4]
         : PerkDraft.levelsFrom(tuning.perkDraftFirstLevel);
     // The Dec 2026 gameplay round. None of it in tournaments, where runs are
-    // ranked against players on older builds.
-    final ranked = state.tournamentMode != null;
+    // ranked against players on older builds, and none in a maze, which has
+    // no power-ups at all. Nor has Step mode.
+    final ranked = state.tournamentMode != null || maze != null || step;
     _firstPowerUpInMs = ranked || tuning.firstPowerUpSeconds <= 0
         ? null
         : tuning.firstPowerUpSeconds * 1000;
@@ -632,11 +725,22 @@ class GameCubit extends Cubit<GameCubitState> {
 
     _gameRecorder.startRecording();
 
+    final stepMoves = step
+        ? StepRules.movesFor(
+            gameState.snake,
+            initialFoods.primary.position,
+            eaten: 0,
+          )
+        : null;
+    _stepNewBest = false;
+
     final newState = state.copyWith(
       status: GamePlayStatus.playing,
       gameState: gameState.copyWith(
         food: initialFoods.primary,
         foods: initialFoods.extras,
+        movesLeft: stepMoves,
+        stepBudget: stepMoves,
         speedPaysDouble: !ranked && tuning.speedBoostDoublePoints,
         // LB_POWERUP_TEST (debug only): start holding both, so a hand test
         // sees the magnet pull and can crash into a rewind at once.
@@ -709,7 +813,8 @@ class GameCubit extends Cubit<GameCubitState> {
     _analytics.trackGameStarted(
       boardWidth: gameState.boardWidth,
       boardHeight: gameState.boardHeight,
-      gameMode: state.isTournamentMode ? 'tournament' : gameState.gameMode.name,
+      gameMode:
+          state.isTournamentMode ? 'tournament' : _modeLabel(gameState),
       controlScheme: _controlSchemeName,
     );
 
@@ -721,11 +826,42 @@ class GameCubit extends Cubit<GameCubitState> {
     debugPrint('🎮 [GameCubit] startGame() completed');
   }
 
+  /// The next run is played in this maze. Stays on for TRY AGAIN; every
+  /// other way of starting a run calls [leaveMaze].
+  MazeLevel? _mazeStaged;
+
+  void stageMaze(MazeLevel maze) {
+    exitTournamentMode();
+    _stepStaged = false;
+    _mazeStaged = maze;
+  }
+
+  /// The next run is a Step mode run. Stays on for AGAIN, like a maze.
+  bool _stepStaged = false;
+
+  void stageStep() {
+    exitTournamentMode();
+    _mazeStaged = null;
+    _stepStaged = true;
+  }
+
+  /// Back to an ordinary run: no maze, no Step mode.
+  void leaveMaze() {
+    _mazeStaged = null;
+    _stepStaged = false;
+  }
+
+  /// This Step run beat the best on this phone (set as it ends).
+  bool get stepNewBest => _stepNewBest;
+  bool _stepNewBest = false;
+
   /// Consume the user's armed pre-game power-up (if any) and schedule its
   /// in-game activation 5 seconds in. The PowerUpCubit handles the
   /// server round-trip + inventory decrement; we just inject the
   /// ActivePowerUp into the game state once the delay elapses.
   void _activateArmedPowerUpIfAny() {
+    // Kept for a run that has power-ups.
+    if (state.gameState?.isOffRecord ?? false) return;
     final powerUpCubit = _powerUpCubit;
     final armedKey = powerUpCubit.state.armed;
     if (armedKey == null) return;
@@ -769,6 +905,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Set tournament mode
   void setTournamentMode(String tournamentId, TournamentGameMode gameMode) {
+    leaveMaze();
     emit(state.copyWith(tournamentId: tournamentId, tournamentMode: gameMode));
   }
 
@@ -829,7 +966,12 @@ class GameCubit extends Cubit<GameCubitState> {
     // A perk draft is open: only a pick resumes (choosePerk clears it first).
     if (state.perkChoices.isNotEmpty) return;
 
-    unawaited(_audioService.resumeGameplayMusic());
+    if (_musicStartsOnResume) {
+      _musicStartsOnResume = false;
+      unawaited(_audioService.startGameplayMusic());
+    } else {
+      unawaited(_audioService.resumeGameplayMusic());
+    }
 
     // Shift every wall-clock timer forward by the time we spent paused so
     // power-ups + TimeAttack pick up where they left off instead of losing
@@ -939,6 +1081,8 @@ class GameCubit extends Cubit<GameCubitState> {
     if (state.status != GamePlayStatus.playing) return InputResult.ignored;
     if (state.gameState == null) return InputResult.ignored;
 
+    if (state.gameState!.isStep) return _takeStep(newDirection);
+
     final snake = state.gameState!.snake;
     // While held at a fatal move, a press replaces that move rather than
     // queuing behind it (a queued turn may BE the fatal move).
@@ -962,24 +1106,7 @@ class GameCubit extends Cubit<GameCubitState> {
           ),
         );
       }
-      _hapticService.selectionClick();
-      // Fires on every accepted turn, so the asset is a soft tick that sits
-      // under the music; 0.8 keeps it there next to eat/coin.
-      _audioService.playSound('turn', volume: 0.8);
-      // Emit timestamp + direction so the edge bloom and snake-head intent
-      // shimmer and the turn animation can fire. Clears after 400ms (the
-      // turn feedback runs EffectCurves.turnDuration = 360ms).
-      final stamp = DateTime.now();
-      emit(state.copyWith(
-        lastAcceptedInputAt: stamp,
-        lastAcceptedDirection: newDirection,
-      ));
-      _acceptedInputClearTimer?.cancel();
-      _acceptedInputClearTimer = Timer(const Duration(milliseconds: 400), () {
-        if (state.lastAcceptedInputAt == stamp) {
-          emit(state.copyWith(clearAcceptedInput: true));
-        }
-      });
+      _feedAcceptedInput(newDirection);
       // A turn while the snake is held at a fatal move: play the move now
       // rather than at the end of the hold, so the save feels instant. A
       // press of the same (fatal) direction changes nothing and must not
@@ -992,30 +1119,81 @@ class GameCubit extends Cubit<GameCubitState> {
         _runTick();
       }
     } else {
-      _inputsRejectedThisGame++;
-      // Denied: surface a double-buzz haptic + timestamp the rejection so
-      // the gesture indicators can flash red. Without this, reverse-into-
-      // self attempts look like the game ignored the input entirely.
-      _hapticService.selectionClick();
-      Future.delayed(const Duration(milliseconds: 80), () {
-        _hapticService.selectionClick();
-      });
-      final stamp = DateTime.now();
-      emit(state.copyWith(lastRejectedInputAt: stamp));
-      _rejectedInputClearTimer?.cancel();
-      _rejectedInputClearTimer = Timer(const Duration(milliseconds: 250), () {
-        if (state.lastRejectedInputAt == stamp) {
-          emit(state.copyWith(clearRejectedInput: true));
-        }
-      });
+      _feedRejectedInput();
     }
 
     return accepted ? InputResult.accepted : InputResult.rejected;
   }
 
+  /// The sound, buzz and glow of a turn that was taken.
+  void _feedAcceptedInput(Direction newDirection) {
+    _hapticService.selectionClick();
+    // Fires on every accepted turn, so the asset is a soft tick that sits
+    // under the music; 0.8 keeps it there next to eat/coin.
+    _audioService.playSound('turn', volume: 0.8);
+    // Emit timestamp + direction so the edge bloom and snake-head intent
+    // shimmer and the turn animation can fire. Clears after 400ms (the
+    // turn feedback runs EffectCurves.turnDuration = 360ms).
+    final stamp = DateTime.now();
+    emit(state.copyWith(
+      lastAcceptedInputAt: stamp,
+      lastAcceptedDirection: newDirection,
+    ));
+    _acceptedInputClearTimer?.cancel();
+    _acceptedInputClearTimer = Timer(const Duration(milliseconds: 400), () {
+      if (state.lastAcceptedInputAt == stamp) {
+        emit(state.copyWith(clearAcceptedInput: true));
+      }
+    });
+  }
+
+  void _feedRejectedInput() {
+    _inputsRejectedThisGame++;
+    // Denied: surface a double-buzz haptic + timestamp the rejection so
+    // the gesture indicators can flash red. Without this, reverse-into-
+    // self attempts look like the game ignored the input entirely.
+    _hapticService.selectionClick();
+    Future.delayed(const Duration(milliseconds: 80), () {
+      _hapticService.selectionClick();
+    });
+    final stamp = DateTime.now();
+    emit(state.copyWith(lastRejectedInputAt: stamp));
+    _rejectedInputClearTimer?.cancel();
+    _rejectedInputClearTimer = Timer(const Duration(milliseconds: 250), () {
+      if (state.lastRejectedInputAt == stamp) {
+        emit(state.copyWith(clearRejectedInput: true));
+      }
+    });
+  }
+
+  /// Step mode: a swipe is one move, played at once. A move that would hit
+  /// something is refused, so only the move limit ends a run.
+  InputResult _takeStep(Direction direction) {
+    final gs = state.gameState!;
+    final possible = StepRules.canStep(
+      gs.snake,
+      direction,
+      width: gs.boardWidth,
+      height: gs.boardHeight,
+    );
+    inputQuality.noteSteer(accepted: possible);
+    if (!possible) {
+      _feedRejectedInput();
+      return InputResult.rejected;
+    }
+    _inputsAcceptedThisGame++;
+    gs.snake.replaceHeldMove(direction);
+    _feedAcceptedInput(direction);
+    _updateGame();
+    return InputResult.accepted;
+  }
+
   void _startGameLoop() {
     _gameTimer?.cancel();
     _lateTurnGrace.reset();
+    _pendingTickDurationMs = null;
+    // Step mode has no clock: _takeStep plays every move.
+    if (state.gameState?.isStep ?? false) return;
     _scheduleNextGameTick();
   }
 
@@ -1100,6 +1278,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   void _startPowerUpTimer() {
     _powerUpTimer?.cancel();
+    if (state.gameState?.isOffRecord ?? false) return;
     final mode = state.gameState?.gameMode;
     final intervalSeconds = mode?.powerUpSpawnIntervalSecondsOverride ??
         GameConstants.powerUpSpawnIntervalSeconds;
@@ -1327,6 +1506,12 @@ class GameCubit extends Cubit<GameCubitState> {
     _feedback.onTickEvents(result.events);
     _feedback.onActivePowerUps(newGameState.activePowerUps);
 
+    _practice.add(
+      previousState,
+      newGameState,
+      state.tickDurationMs ?? previousState.gameSpeed,
+    );
+
     // Snapshot the upcoming tick's duration once: the emitted state carries it
     // for the renderer's interpolation window, and _scheduleNextGameTick (which
     // runs right after this method returns) arms the timer with the same value.
@@ -1360,11 +1545,38 @@ class GameCubit extends Cubit<GameCubitState> {
       collectedPowerUpType,
     );
 
+    if (newGameState.mazeCleared) {
+      _finishRunQuietly('level_up');
+      return;
+    }
+    if (StepRules.endOf(newGameState) != null) {
+      _finishRunQuietly('game_over');
+      return;
+    }
+
     final draftLevel = _pendingPerkDraftLevel;
     if (draftLevel != null) {
       _pendingPerkDraftLevel = null;
       _openPerkDraft(draftLevel);
     }
+  }
+
+  /// The maze's last bite, or Step mode's last move: the snake stops and the
+  /// board stays up for a beat before game over. The run has ended without a
+  /// game over yet, which is what `crashed` means here, so closing the app
+  /// or pressing back during the beat settles it like after a crash.
+  void _finishRunQuietly(String sound) {
+    _forgetSavedRun();
+    _gameTimer?.cancel();
+    _audioService.playSound(sound, volume: 0.9);
+    unawaited(_audioService.pauseGameplayMusic());
+    _hapticService.mediumImpact();
+    emit(state.copyWith(status: GamePlayStatus.crashed));
+    final runId = _runId;
+    Future.delayed(const Duration(milliseconds: 900), () async {
+      if (isClosed || runId != _runId) return;
+      if (state.status == GamePlayStatus.crashed) await _gameOver();
+    });
   }
 
   /// Pause the run and offer three perks (level-up perk draft). The tick
@@ -1499,7 +1711,15 @@ class GameCubit extends Cubit<GameCubitState> {
     _audioService.playSound('game_over', volume: 0.8);
     _hapticService.heavyImpact();
 
-    final newSnake = Snake.initial();
+    final maze = current.maze;
+    final newSnake = maze == null
+        ? Snake.initial()
+        : Snake.fromPositions(maze.startBody, Direction.right);
+    if (maze != null) {
+      // Back at the start with the food count kept: a beat to look around.
+      _levelUpSlowdownUntil =
+          DateTime.now().add(const Duration(milliseconds: 900));
+    }
     // PerfectGame respawns get a fresh visited-cell map; the rule applies
     // per-life rather than across the whole run.
     _simulation.reset(snakeBody: newSnake.body, newRun: false);
@@ -1630,7 +1850,7 @@ class GameCubit extends Cubit<GameCubitState> {
     // Survival mode: consume a life and respawn instead of ending the game.
     final currentGameState = state.gameState;
     if (currentGameState != null &&
-        currentGameState.gameMode.initialLives > 1 &&
+        currentGameState.initialLives > 1 &&
         currentGameState.livesRemaining > 1) {
       _respawnAfterCrash(currentGameState);
       return;
@@ -1645,6 +1865,8 @@ class GameCubit extends Cubit<GameCubitState> {
     // lunge controller). Without committing the fatal snake the head would stay
     // a cell back from where it died.
     final preMoveState = currentGameState;
+    // Dead: a copy saved earlier in the run must not bring it back.
+    _forgetSavedRun();
 
     // Cancel all timers
     _gameTimer?.cancel();
@@ -1816,6 +2038,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Revive eligibility: once per run, and not in Time Attack (a fresh game
   /// loop there would hand back a full timer, which would be exploitable).
   bool _canOfferRevive() {
+    if (state.gameState?.isOffRecord ?? false) return false;
     if (_onboardingRun && !_isPro) return false;
     if (_revivesThisGame >= maxRevivesPerGame) return false;
     final gs = state.gameState;
@@ -1982,7 +2205,7 @@ class GameCubit extends Cubit<GameCubitState> {
     // Track consecutive games without wall hits
     if (_hitWallThisGame) {
       _consecutiveGamesWithoutWallHits = 0;
-    } else {
+    } else if (!(state.gameState?.isStep ?? false)) {
       _consecutiveGamesWithoutWallHits++;
     }
 
@@ -2012,6 +2235,12 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Finish and save the run's replay (local only). Part of the deferred
   /// game-over finalization so a continued run is recorded as one replay.
   Future<void> _finishReplay(model.GameState gameState, int gameDurationSeconds) async {
+    if (gameState.isOffRecord) {
+      // The replay viewer has no walls to show, and plays at a steady pace.
+      _gameRecorder.stopRecording();
+      _lastReplayId = null;
+      return;
+    }
 
     // Finish game recording (local only)
     final crashReasonStr = _hitWallThisGame
@@ -2092,6 +2321,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Reset the game to initial state while preserving high score
   void resetGame() {
+    if (_midRun) _forgetSavedRun();
     _trackAbandonIfMidRun('quit');
     unawaited(finalizeGameOver(trigger: 'reset'));
     _gameTimer?.cancel();
@@ -2127,6 +2357,8 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Return to menu state
   void backToMenu() {
+    leaveMaze();
+    if (_midRun) _forgetSavedRun();
     _trackAbandonIfMidRun('quit');
     unawaited(finalizeGameOver(trigger: 'menu'));
     _gameTimer?.cancel();
@@ -2161,11 +2393,16 @@ class GameCubit extends Cubit<GameCubitState> {
   Future<void> _gameOver({bool quiet = false}) async {
     debugPrint('🎮 [GameCubit] _gameOver called');
 
-    if (!quiet) _hapticService.gameOver();
+    _forgetSavedRun();
     unawaited(_audioService.stopGameplayMusic());
 
     final gameState = state.gameState;
+    if (!quiet && !(gameState?.mazeCleared ?? false)) {
+      _hapticService.gameOver();
+    }
     if (gameState == null) return;
+    _recordMaze(gameState);
+    _recordStep(gameState);
 
     // Determine high score FIRST (sync operation).
     //
@@ -2175,7 +2412,9 @@ class GameCubit extends Cubit<GameCubitState> {
     // boards are rendered from it — so allowing a 380ms-start run to write
     // it would put Easy scores on boards built entirely from 300ms runs.
     // There is no separate "submit to leaderboard" call to gate instead.
-    final countsForHighScore = gameState.difficulty.postsToLeaderboard;
+    // Nor does a maze, which is a puzzle with an end, or a Step run.
+    final countsForHighScore =
+        gameState.difficulty.postsToLeaderboard && !gameState.isOffRecord;
     int highScore = gameState.highScore;
     bool isNewHighScore =
         countsForHighScore && gameState.score > highScore;
@@ -2230,8 +2469,9 @@ class GameCubit extends Cubit<GameCubitState> {
       'tuning_version': _runTuningVersion,
       if (_runVariantLabel.isNotEmpty) 'exp_variant': _runVariantLabel,
     };
-    final countsForAssistHistory =
-        tournamentId == null && gameState.difficulty == Difficulty.normal;
+    final countsForAssistHistory = tournamentId == null &&
+        !gameState.isOffRecord &&
+        gameState.difficulty == Difficulty.normal;
     // Measured now, at the moment of game over — finalization may run up
     // to gameOverContinueWindow later.
     final gameDuration = _gameStartTime != null
@@ -2242,7 +2482,11 @@ class GameCubit extends Cubit<GameCubitState> {
       // before the first await: startGame() calls finalizeGameOver() and
       // then resets those fields for the next run.
       final totalFoodEaten = _currentGameFoodTypes.values.fold(0, (a, b) => a + b);
-      final cause = _hitWallThisGame
+      final cause = gameState.mazeCleared
+          ? 'cleared'
+          : gameState.isStep
+          ? 'moves'
+          : _hitWallThisGame
           ? 'wall'
           : _hitSelfThisGame
               ? 'self'
@@ -2264,7 +2508,7 @@ class GameCubit extends Cubit<GameCubitState> {
         isNewHighScore: isNewHighScore,
         endTrigger: _endTrigger,
         runNumber: runNumber,
-        gameMode: gameState.gameMode.name,
+        gameMode: _modeLabel(gameState),
         onboarding: onboardingRun,
         tuning: tuningParams,
       );
@@ -2317,9 +2561,43 @@ class GameCubit extends Cubit<GameCubitState> {
     }
   }
 
+  void _recordMaze(model.GameState gs) {
+    final maze = gs.maze;
+    if (maze == null) return;
+    final before =
+        _statisticsService.statistics.mazeStars['${maze.number}'] ?? 0;
+    if (gs.mazeCleared && !kDemoAutopilot) {
+      unawaited(_statisticsService.recordMazeStars(maze.number, gs.mazeStars));
+    }
+    unawaited(_analytics.trackMazeResult(
+      maze: maze.number,
+      stars: gs.mazeStars,
+      firstClear: gs.mazeCleared && before == 0,
+      eaten: gs.mazeEaten,
+    ));
+  }
+
+  void _recordStep(model.GameState gs) {
+    if (!gs.isStep) return;
+    _stepNewBest = gs.score > StepBest.instance.value;
+    if (!kDemoAutopilot) {
+      unawaited(StepBest.instance.offer(gs.score));
+    }
+    unawaited(_analytics.trackStepResult(
+      result: switch (StepRules.endOf(gs)) {
+        StepEnd.outOfMoves => 'out_of_moves',
+        StepEnd.boxedIn => 'boxed_in',
+        null => 'left',
+      },
+      eaten: gs.stepEaten,
+      newBest: _stepNewBest,
+    ));
+  }
+
   /// Game-over continue eligibility: once per run, after a crash, never in
   /// Time Attack (a fresh loop would hand back the clock).
   bool _canOfferGameOverContinue(model.GameState gs) {
+    if (gs.isOffRecord) return false;
     if (_onboardingRun && !_isPro) return false;
     if (_gameOverContinuesThisGame >= maxGameOverContinuesPerGame) return false;
     if (gs.gameMode == GameMode.timeAttack) return false;
@@ -2409,6 +2687,217 @@ class GameCubit extends Cubit<GameCubitState> {
     await finalizeGameOver(trigger: 'background');
   }
 
+  bool get _midRun =>
+      state.status == GamePlayStatus.playing ||
+      state.status == GamePlayStatus.paused ||
+      state.status == GamePlayStatus.crashed;
+
+  /// Forget the copy of the run being played. A tournament run has none; the
+  /// waiting one is an older, ordinary run.
+  void _forgetSavedRun() {
+    if (!state.isTournamentMode) unawaited(SavedRunStore.instance.clear());
+  }
+
+  /// A continued run has no music voice yet: it starts with the first resume.
+  bool _musicStartsOnResume = false;
+
+  /// The app left the foreground mid-run. Android may close it before the
+  /// player is back, so keep a copy that [continueSavedRun] can restore.
+  /// Not for tournaments (ranked runs are played in one go) or for a run
+  /// without a single bite, which is not worth coming back to.
+  void saveRunOnAppBackground() {
+    if (kDemoAutopilot || state.isTournamentMode || state.offeringTimeBonus) {
+      return;
+    }
+    if (state.status == GamePlayStatus.playing) pauseGame();
+    final gs = state.gameState;
+    final pausedAt = _pauseStartedAt;
+    if (state.status != GamePlayStatus.paused || gs == null) return;
+    if (pausedAt == null || gs.score == 0) return;
+    unawaited(SavedRunStore.instance.save(SavedRun(
+      state: gs,
+      pausedAt: pausedAt,
+      perkChoices: state.perkChoices,
+      run: SavedRunCounters(
+        runNumber: _runNumber,
+        playedMs: pausedAt
+            .difference(_gameStartTime ?? pausedAt)
+            .inMilliseconds,
+        foodTypes: Map.of(_currentGameFoodTypes),
+        foodPoints: _currentGameFoodPoints,
+        foodTypesEaten: Set.of(_foodTypesEatenThisGame),
+        powerUpTypes: Map.of(_currentGamePowerUpTypes),
+        powerUpSeconds: _currentGamePowerUpTime,
+        powerUpsCollected: _powerUpsCollectedThisGame,
+        wallHits: _wallHitsThisGame,
+        selfHits: _selfHitsThisGame,
+        lateTurnSaves: _lateTurnSavesThisGame,
+        inputsAccepted: _inputsAcceptedThisGame,
+        inputsRejected: _inputsRejectedThisGame,
+        milestones: Set.of(_bpMilestonesThisGame),
+        pendingLevelCoins: List.of(_pendingLevelUpCoinLevels),
+        coinsEarned: _currentGameCoinsEarned,
+        revives: _revivesThisGame,
+        continues: _gameOverContinuesThisGame,
+        timeBonuses: _timeBonusesUsed,
+        timeLeftMs: _timeAttackRemaining?.inMilliseconds,
+        perkDraft: _perkDraftThisRun,
+        perkDraftLevels: List.of(_perkDraftLevels),
+        perkLevelsDrafted: Set.of(_perkLevelsDrafted),
+        firstPowerUpInMs: _firstPowerUpInMs,
+        levelGifts: _levelGiftsThisRun,
+        levelGiftPending: _levelGiftPending,
+        beginnerWallHoldMs: _beginnerWallHoldMs,
+        onboarding: _onboardingRun,
+        pace: _runPace,
+        tuningVersion: _runTuningVersion,
+        variantLabel: _runVariantLabel,
+        goldenAppleChance: _simulation.goldenAppleChance,
+        dietBerryChance: _simulation.dietBerryChance,
+        newPowerUps: _simulation.newPowerUps,
+        rewindTaken: _simulation.rewindTaken,
+        bites: [for (final b in _bitesThisGame) (b.points, b.bonus)],
+      ),
+    )));
+  }
+
+  /// Put the waiting run back on the board, paused. The game screen opens on
+  /// its pause sheet and RESUME plays on. Returns false when there is none
+  /// or a run is already on.
+  bool continueSavedRun() {
+    if (_midRun) return false;
+    final waiting = SavedRunStore.instance.current;
+    if (waiting == null) return false;
+    unawaited(finalizeGameOver(trigger: 'new_run'));
+
+    final ads = _adService;
+    if (ads != null && ads.adsEnabled) {
+      ads.preloadGameOverAd();
+      ads.preloadRewarded();
+    }
+
+    final now = DateTime.now();
+    final saved = waiting.rebasedTo(now);
+    final run = saved.run;
+    final board = saved.state;
+
+    _runId++;
+    _backgroundedRunId = _runId; // logged before the app was closed
+    _runNumber = run.runNumber;
+    _statsAtStart = _statisticsService.statistics;
+    _practice.clear();
+    _gameStartTime = now.subtract(Duration(milliseconds: run.playedMs));
+    _pauseStartedAt = now;
+    _hitWallThisGame = run.wallHits > 0;
+    _hitSelfThisGame = run.selfHits > 0;
+    _wallHitsThisGame = run.wallHits;
+    _selfHitsThisGame = run.selfHits;
+    _powerUpsCollectedThisGame = run.powerUpsCollected;
+    _lateTurnSavesThisGame = run.lateTurnSaves;
+    _inputsAcceptedThisGame = run.inputsAccepted;
+    _inputsRejectedThisGame = run.inputsRejected;
+    inputQuality.reset();
+    _foodTypesEatenThisGame
+      ..clear()
+      ..addAll(run.foodTypesEaten);
+    _currentGameFoodTypes
+      ..clear()
+      ..addAll(run.foodTypes);
+    _currentGameFoodPoints = run.foodPoints;
+    _currentGamePowerUpTypes
+      ..clear()
+      ..addAll(run.powerUpTypes);
+    _currentGamePowerUpTime = run.powerUpSeconds;
+    _updateCount = 0;
+    _bpMilestonesThisGame
+      ..clear()
+      ..addAll(run.milestones);
+    _currentGameCoinsEarned = run.coinsEarned;
+    _pendingLevelUpCoinLevels
+      ..clear()
+      ..addAll(run.pendingLevelCoins);
+    _lastRunSummary = null;
+    _revivesThisGame = run.revives;
+    _gameOverContinuesThisGame = run.continues;
+    _timeBonusesUsed = run.timeBonuses;
+    _timeAttackTimer?.cancel();
+    _timeAttackTimer = null;
+    _timeAttackRemaining = run.timeLeftMs == null
+        ? null
+        : Duration(milliseconds: run.timeLeftMs!);
+    _perkDraftThisRun = run.perkDraft;
+    _perkDraftLevels = run.perkDraftLevels;
+    _perkLevelsDrafted
+      ..clear()
+      ..addAll(run.perkLevelsDrafted);
+    _pendingPerkDraftLevel = null;
+    _firstPowerUpInMs = run.firstPowerUpInMs;
+    _levelGiftsThisRun = run.levelGifts;
+    _levelGiftPending = run.levelGiftPending;
+    _beginnerWallHoldMs = run.beginnerWallHoldMs;
+    _onboardingRun = run.onboarding;
+    _runPace = run.pace;
+    _runTuningVersion = run.tuningVersion;
+    _runVariantLabel = run.variantLabel;
+    _bitesThisGame
+      ..clear()
+      ..addAll([
+        for (final (points, bonus) in run.bites)
+          RunBite(points: points, bonus: bonus),
+      ]);
+    _isPro = _premiumCubit.state.hasPremium;
+    _achievementService.resetLastGameUnlocks();
+    _mazeStaged = board.maze;
+    _stepStaged = board.isStep;
+    _simulation
+      ..reset(snakeBody: board.snake.body, isPro: _isPro)
+      ..blockedCells = board.maze?.walls ?? const {}
+      ..plainFood = board.isStep
+      ..goldenAppleChance = run.goldenAppleChance
+      ..dietBerryChance = run.dietBerryChance
+      ..newPowerUps = run.newPowerUps
+      ..debugNewPowerUpsOnly = false
+      ..debugCyclePowerUps = false
+      ..rewindTaken = run.rewindTaken
+      ..visitedCells.addAll(board.visitedCells)
+      ..trimHistoryTo(board.snake);
+    _levelUpSlowdownUntil = null;
+    _feedback.resetForNewRun();
+    // The replay starts here: frames are too many to keep with the run.
+    _gameRecorder.startRecording();
+    _musicStartsOnResume = true;
+
+    emit(state.copyWith(
+      status: GamePlayStatus.paused,
+      gameState: board.copyWith(
+        status: model.GameStatus.paused,
+        highScore: _settingsCubit.state.highScore,
+      ),
+      clearPreviousGameState: true,
+      clearTournament: true,
+      offeringRevive: false,
+      offeringTimeBonus: false,
+      tournamentScoreSubmission: TournamentScoreSubmission.none,
+      coinsEarnedThisGame: _currentGameCoinsEarned,
+      perkChoices: saved.perkChoices,
+    ));
+    return true;
+  }
+
+  /// The player chose a new game over the waiting one.
+  void dropSavedRun() {
+    final waiting = SavedRunStore.instance.current;
+    if (waiting == null || _midRun) return;
+    unawaited(SavedRunStore.instance.clear());
+    _analytics.trackGameAbandoned(
+      reason: 'not_continued',
+      score: waiting.state.score,
+      durationSeconds: waiting.run.playedMs ~/ 1000,
+      runNumber: waiting.run.runNumber,
+      gameMode: _modeLabel(waiting.state),
+    );
+  }
+
   /// The app went to the background with a run on the board (playing,
   /// paused or crashed). Logged once per run: together with game_over and
   /// game_abandoned it accounts for every started run.
@@ -2455,7 +2944,7 @@ class GameCubit extends Cubit<GameCubitState> {
       score: gs.score,
       durationSeconds: seconds,
       runNumber: _runNumber,
-      gameMode: state.isTournamentMode ? 'tournament' : gs.gameMode.name,
+      gameMode: state.isTournamentMode ? 'tournament' : _modeLabel(gs),
     );
     _trackInputQuality(_runNumber);
   }

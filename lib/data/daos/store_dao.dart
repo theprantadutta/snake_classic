@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:snake_classic/data/database/app_database.dart';
+import 'package:snake_classic/models/play_streak.dart';
 
 part 'store_dao.g.dart';
 
@@ -891,8 +892,11 @@ class StoreDao extends DatabaseAccessor<AppDatabase> with _$StoreDaoMixin {
         return;
       }
 
-      final yesterdayLocal = _addDaysToIsoDate(todayLocal, -1);
-      final isStreakContinuation = lastLocal == yesterdayLocal;
+      final isStreakContinuation = lastLocal != null &&
+          PlayStreak.carriesOn(
+            DateTime.parse(lastLocal),
+            DateTime.parse(todayLocal),
+          );
       final newStreak = isStreakContinuation ? (row?.currentStreak ?? 0) + 1 : 1;
       final currentDay = ((newStreak - 1) % 7) + 1;
 
@@ -954,15 +958,6 @@ class StoreDao extends DatabaseAccessor<AppDatabase> with _$StoreDaoMixin {
   static String _userLocalDay(DateTime utc, int tzOffsetMinutes) {
     final local = utc.add(Duration(minutes: tzOffsetMinutes));
     return local.toIso8601String().substring(0, 10);
-  }
-
-  /// Add/subtract a calendar day from a YYYY-MM-DD string. Used to
-  /// derive yesterday's local date without round-tripping through a
-  /// DateTime — keeps the math purely string-anchored to the same day
-  /// the gate compares.
-  static String _addDaysToIsoDate(String isoDate, int days) {
-    final dt = DateTime.parse(isoDate);
-    return dt.add(Duration(days: days)).toIso8601String().substring(0, 10);
   }
 
   // ==================== Power-Up Inventory ====================

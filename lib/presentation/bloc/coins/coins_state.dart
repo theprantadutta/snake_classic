@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:snake_classic/models/play_streak.dart';
 import 'package:snake_classic/models/snake_coins.dart';
 
 /// Status of the coins cubit
@@ -150,8 +151,9 @@ class CoinsState extends Equatable {
 
   /// Day of the 7-day cycle (1-7) the next claim would land on.
   /// - First-ever claim → 1.
-  /// - Yesterday's claim → currentStreak + 1, wrapping every 7.
-  /// - Older / never claimed → resets to 1 (gap broke the streak).
+  /// - Claimed yesterday or the day before (one missed day is forgiven) →
+  ///   currentStreak + 1, wrapping every 7.
+  /// - Older → resets to 1.
   /// - Already claimed today → unused (gated by [canCollectDailyBonus]).
   int get nextClaimDay {
     final claimMs = dailyBonusLastClaimUtcMs;
@@ -163,8 +165,10 @@ class CoinsState extends Equatable {
     );
     final nowTzMin = DateTime.now().timeZoneOffset.inMinutes;
     final todayLocal = _userLocalDay(DateTime.now().toUtc(), nowTzMin);
-    final yesterdayLocal = _addDaysToIsoDate(todayLocal, -1);
-    if (lastLocal == yesterdayLocal) {
+    if (PlayStreak.carriesOn(
+      DateTime.parse(lastLocal),
+      DateTime.parse(todayLocal),
+    )) {
       final newStreak = dailyBonusCurrentStreak + 1;
       return ((newStreak - 1) % 7) + 1;
     }
@@ -195,11 +199,6 @@ class CoinsState extends Equatable {
   static String _userLocalDay(DateTime utc, int tzOffsetMinutes) {
     final local = utc.add(Duration(minutes: tzOffsetMinutes));
     return local.toIso8601String().substring(0, 10);
-  }
-
-  static String _addDaysToIsoDate(String isoDate, int days) {
-    final dt = DateTime.parse(isoDate);
-    return dt.add(Duration(days: days)).toIso8601String().substring(0, 10);
   }
 
   @override

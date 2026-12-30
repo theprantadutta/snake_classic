@@ -16,6 +16,7 @@ class LBHeader extends StatelessWidget {
     this.trailing,
     this.onBack,
     this.showBack = true,
+    this.gutter,
   });
 
   final String title;
@@ -28,6 +29,9 @@ class LBHeader extends StatelessWidget {
   final VoidCallback? onBack;
   final bool showBack;
 
+  /// Side margin; `context.lbGutter` when null.
+  final double? gutter;
+
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
@@ -39,8 +43,9 @@ class LBHeader extends StatelessWidget {
     // are already big enough (pad 0, unchanged).
     final pad = ((48 - cell * 2) / 2).clamp(0.0, cell * .25);
     final rowH = cell * 2 + pad * 2;
+    final side = gutter ?? context.lbGutter;
     return Padding(
-      padding: EdgeInsets.fromLTRB(context.lbGutter, cell * .5 - pad * 2, context.lbGutter, 0),
+      padding: EdgeInsets.fromLTRB(side, cell * .5 - pad * 2, side, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

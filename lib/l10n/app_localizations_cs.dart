@@ -7521,6 +7521,26 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'Tip: klepni na desku na straně, kam chceš zatočit.';
+
+  @override
+  String get goTipWall => 'Tip: zatoč pár políček před zdí.';
+
+  @override
+  String get goTipTail => 'Tip: nech trochu místa mezi hlavou a ocasem.';
+
+  @override
+  String get continueRunTitle => 'Pokračovat ve hře?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Skóre $score, úroveň $level. Tvůj had čeká přesně tam, kde zůstal.';
+  }
+
+  @override
+  String get continueRunNew => 'NOVÁ HRA';
+
+  @override
   String goTryMode(String mode) {
     return 'ZKUS: $mode';
   }
@@ -7631,4 +7651,158 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Otevřít Google Play';
+
+  @override
+  String get mazesTitle => 'Bludiště';
+
+  @override
+  String get mazesHow =>
+      '20 bludišť, v každém 3 životy. Neztrať žádný a máš 3 hvězdy.';
+
+  @override
+  String mazeName(String n) {
+    return 'BLUDIŠTĚ $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'SNĚZ $n A MÁŠ HOTOVO';
+  }
+
+  @override
+  String get mazeCleared => 'BLUDIŠTĚ HOTOVO';
+
+  @override
+  String get mazeNext => 'DALŠÍ';
+
+  @override
+  String get mazeAll => 'VŠECHNA BLUDIŠTĚ';
+
+  @override
+  String mazeStars(String n) {
+    return 'Hvězdy: $n ze 3';
+  }
+
+  @override
+  String get mazeLocked => 'Nejdřív dokonči předchozí bludiště';
+
+  @override
+  String get stepTitle => 'Krokový režim';
+
+  @override
+  String get stepHow =>
+      'Had se hýbe, jen když se hýbeš ty. Dostaň se k jablku, než ti dojdou tahy.';
+
+  @override
+  String get stepStart => 'JEDNO PŘEJETÍ NEBO KLEPNUTÍ = JEDEN TAH';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n TAHŮ',
+      many: '$n TAHU',
+      few: '$n TAHY',
+      one: '$n TAH',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'ŽÁDNÉ TAHY';
+
+  @override
+  String get stepOutLine => 'Tahy došly. Jablko čekalo.';
+
+  @override
+  String get stepBoxedTitle => 'V PASTI';
+
+  @override
+  String get stepBoxedLine => 'Had ze všech stran. Celý tvůj.';
+
+  @override
+  String get goalsTitle => 'PRVNÍ CÍLE';
+
+  @override
+  String goalEat(int n) {
+    return 'Sněz $n jablek';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Získej $n bodů v jedné hře';
+  }
+
+  @override
+  String get goalPowerUp => 'Seber vylepšení';
+
+  @override
+  String goalPlay(int n) {
+    return 'Zahraj $n her';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Zbývá $n',
+      many: 'Zbývá $n',
+      few: 'Zbývají $n',
+      one: 'Poslední',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cíl splněn! Zbývá $n',
+      many: 'Cíl splněn! Zbývá $n',
+      few: 'Cíl splněn! Zbývají $n',
+      one: 'Cíl splněn! Už jen poslední',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'Splň všech 6 prvních cílů a získej hada Klíčka';
+
+  @override
+  String get goalsAllDone => 'Všechny první cíle splněny';
+
+  @override
+  String get goalsEarned => 'Had Klíček je tvůj';
+
+  @override
+  String get skinSprout => 'Had Klíček';
+
+  @override
+  String get skinSproutDesc => 'Mladý zelený had se dvěma lístky na hlavě';
+
+  @override
+  String get streakForgiven => 'Jeden vynechaný den se odpouští';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Nový rekord! Teď zkus: $mode';
+  }
+
+  @override
+  String get practiceTitle => 'ZKUS TO ZNOVU';
+
+  @override
+  String get practiceHow => 'Trénink. Tady se nic nepočítá.';
+
+  @override
+  String get practiceMadeIt => 'ZVLÁDNUTO';
+
+  @override
+  String get practiceAgain => 'ZNOVU';
+
+  @override
+  String get practiceBack => 'ZPĚT';
 }

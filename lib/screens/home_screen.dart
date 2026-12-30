@@ -7,13 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:snake_classic/models/play_streak.dart';
+import 'package:snake_classic/services/statistics_service.dart';
 import 'package:snake_classic/widgets/design_feedback_sheet.dart';
 import 'package:snake_classic/widgets/sleighther_promo.dart';
 import 'package:snake_classic/widgets/home/sleighther_home_decor.dart';
 import 'package:snake_classic/utils/constants.dart' show GameTheme;
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/home/lb_home_snake.dart';
-import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/services/api_service.dart';
@@ -53,6 +54,9 @@ import 'package:snake_classic/widgets/ads/reward_toast.dart';
 import 'package:snake_classic/services/first_run_service.dart';
 import 'package:snake_classic/utils/legal_acceptance.dart';
 import 'package:snake_classic/widgets/daily_bonus_popup.dart';
+import 'package:snake_classic/game/session/saved_run.dart';
+import 'package:snake_classic/widgets/dialogs/continue_run_dialog.dart';
+import 'package:snake_classic/widgets/step_mode_entry.dart';
 import 'package:snake_classic/widgets/first_run_legal_notice.dart';
 import 'package:snake_classic/widgets/notification_permission_primer.dart';
 import 'package:snake_classic/widgets/notification_permission_softask.dart';
@@ -81,6 +85,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   static bool _tilesEnteredThisSession = false;
   final bool _animateTiles = !_tilesEnteredThisSession;
 
+  /// STEP MODE or MAZES is picked in the mode row. Kept for the session.
+  static _Extra? _extra;
+
   bool _dailyBonusChecked = false;
   bool _walkthroughChecked = false;
 
@@ -105,6 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // on whether to show at all, the queue only enforces order and
     // one-prompt-at-a-time. No-ops until the player's first game is done.
     _maybeRunOnboardingPromptQueue();
+    if (!_promptQueueDispatched) unawaited(_offerSavedRunToNewPlayer());
 
     // Home is mounted and the router is on a real route — flush any deep
     // link captured during the cold-start window (terminated-state
@@ -259,6 +267,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
+  /// Launch offer to continue the run Android closed mid-game: once per
+  /// process, before every other popup. Afterwards PLAY still asks.
+  static bool _savedRunOffered = false;
+  Future<bool> _maybeOfferSavedRun() async {
+    if (_savedRunOffered || SavedRunStore.instance.current == null) {
+      return false;
+    }
+    final game = context.read<GameCubit>().state;
+    if (!_homeInFront || game.isPlaying || game.isPaused) return false;
+    _savedRunOffered = true;
+    await offerSavedRun(context);
+    return true;
+  }
+
+  /// The same offer in the first three games, when the queue below is off.
+  Future<void> _offerSavedRunToNewPlayer() async {
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    await AppReleaseService().check();
+    if (!mounted || AppReleaseService().updateRequired) return;
+    await _maybeOfferSavedRun();
+  }
+
   Future<void> _runOnboardingPromptQueue() async {
     // Let the home screen settle (first frame + entrance animations)
     // before anything pops over it.
@@ -269,6 +300,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // else may pop over or behind its blocking dialog.
     await AppReleaseService().check();
     if (!mounted || AppReleaseService().updateRequired) return;
+
+    // The player's own unfinished game comes before anything we want.
+    if (await _maybeOfferSavedRun()) return;
+    if (!mounted) return;
 
     // 0. Play update offer (Android). The check started post-frame and has
     //    its own 5 s timeout; this awaits the same future. When the offer
@@ -481,6 +516,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           status = DailyBonusStatus(
             canClaim: true,
             currentStreak: localBonus.day,
+            playStreak: PlayStreak.of(
+              StatisticsService().statistics.dailyPlayTime.keys,
+              now: DateTime.now(),
+            ).days,
             todayReward: DailyBonusReward(
               day: localBonus.day,
               coins: localBonus.coins,
@@ -532,7 +571,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             surface: surface,
           ),
         );
-        if (hadClaimed && claimDay == 1 && previousStreak > 1) {
+        // After day 7 the week starts over; that is not a broken streak.
+        if (hadClaimed &&
+            claimDay == 1 &&
+            previousStreak > 1 &&
+            previousStreak % 7 != 0) {
           unawaited(
             analytics.trackStreakBroken(previousStreak: previousStreak),
           );
@@ -977,7 +1020,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     final settings = context.watch<GameSettingsCubit>().state;
     final modes = GameMode.values;
-    final modeIndex = modes.indexOf(settings.gameMode);
+    // STEP MODE and MAZES are the last stops of the mode row. Neither is a
+    // GameMode, so the pick lives here and never touches the settings.
+    final modeCount = modes.length + _Extra.values.length;
+    final extra = _extra;
+    final modeIndex = extra != null
+        ? modes.length + extra.index
+        : modes.indexOf(settings.gameMode);
+    final modeName = switch (extra) {
+      _Extra.step => l10n.stepTitle,
+      _Extra.mazes => l10n.mazesTitle,
+      null => settings.gameMode.localizedName(l10n),
+    };
+    void pickMode(int index) {
+      final i = (index + modeCount) % modeCount;
+      setState(
+        () => _extra = i < modes.length ? null : _Extra.values[i - modes.length],
+      );
+      if (i < modes.length) {
+        context.read<GameSettingsCubit>().setGameMode(modes[i]);
+      }
+    }
 
     // ── Snake: loop one cell outside PLAY, clockwise from the top-left ──
     final ringL = playC0L - 1,
@@ -1225,7 +1288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               padding: EdgeInsets.zero,
               alignment: Alignment.center,
               semanticLabel:
-                  '${l10n.lbPlay}, ${settings.gameMode.localizedName(l10n)}',
+                  '${l10n.lbPlay}, $modeName',
               onTap: () => _startGame(context),
               onLongPress: () => context.push(AppRoutes.runSetup),
               child: Column(
@@ -1238,10 +1301,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                   SizedBox(height: 8 * context.uiScale),
                   Text(
-                    l10n.lbModeBoard(
-                      settings.gameMode.localizedName(l10n).upper,
-                      settings.boardSize.id.replaceAll('x', '×'),
-                    ),
+                    extra != null
+                        ? modeName.upper
+                        : l10n.lbModeBoard(
+                            modeName.upper,
+                            settings.boardSize.id.replaceAll('x', '×'),
+                          ),
                     style: LBText.label(
                       p,
                       color: p.onLime.withValues(alpha: .7),
@@ -1258,9 +1323,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
           // Mode indicator cells + cycler.
           Positioned.fromRect(
-            rect: r(playC0L + (playWL - 8) / 2, modeBarRowL, 8, 1),
+            rect: r(
+              playC0L + (playWL - modeCount) / 2,
+              modeBarRowL,
+              modeCount,
+              1,
+            ),
             child: LBCellsBar(
-              count: modes.length,
+              count: modeCount,
               value: 1,
               cell: cell,
               colorAt: (i) => i == modeIndex ? p.lime : p.cellOff,
@@ -1279,16 +1349,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               topPad: modeHitUp - 6,
               label: l10n.lbModeRow(
                 '${modeIndex + 1}',
-                '${modes.length}',
-                settings.gameMode.localizedName(l10n).upper,
+                '$modeCount',
+                modeName.upper,
               ),
-              onPrev: () => context.read<GameSettingsCubit>().setGameMode(
-                modes[(modeIndex - 1 + modes.length) % modes.length],
+              onPrev: () => pickMode(modeIndex - 1),
+              onNext: () => pickMode(modeIndex + 1),
+              onOpen: () => context.push(
+                extra == _Extra.mazes ? AppRoutes.mazes : AppRoutes.runSetup,
               ),
-              onNext: () => context.read<GameSettingsCubit>().setGameMode(
-                modes[(modeIndex + 1) % modes.length],
-              ),
-              onOpen: () => context.push(AppRoutes.runSetup),
             ),
           ),
 
@@ -1593,6 +1661,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Future<void> _startGame(BuildContext context) async {
     unawaited(LegalAcceptance.recordAccepted());
     HapticService().mediumImpact();
+
+    switch (_extra) {
+      case _Extra.mazes:
+        unawaited(context.push(AppRoutes.mazes));
+        return;
+      case _Extra.step:
+        return startStepRun(context);
+      case null:
+        break;
+    }
+    if (!await offerSavedRun(context, startingNew: true)) return;
+    if (!context.mounted) return;
+    context.read<GameCubit>().leaveMaze();
 
     if (!FirstRunService().isFirstGame) {
       await _maybeShowGameModePrompt();
@@ -2212,3 +2293,6 @@ class _HomeAvatar extends StatelessWidget {
     );
   }
 }
+
+/// Runs in the mode row that are not a [GameMode].
+enum _Extra { step, mazes }

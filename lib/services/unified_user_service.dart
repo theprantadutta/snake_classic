@@ -10,6 +10,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/services/api_service.dart';
+import 'package:snake_classic/game/session/saved_run.dart';
 import 'package:snake_classic/services/auth/cached_user_session.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/services/notification_service.dart';
@@ -2027,6 +2028,8 @@ class UnifiedUserService extends ChangeNotifier {
     if (GetIt.I.isRegistered<AppDatabase>()) {
       await GetIt.I<AppDatabase>().clearAllData();
     }
+    // The half-played run belongs to the account that is leaving.
+    await SavedRunStore.instance.clear();
 
     // SharedPrefs: the SyncEngine reads this to decide whether to run
     // the first-sign-in pull. Clearing forces the next sign-in through

@@ -7515,6 +7515,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'نصيحة: المس اللوحة في الجهة التي تريد الانعطاف إليها.';
+
+  @override
+  String get goTipWall => 'نصيحة: انعطف قبل الجدار ببضعة مربعات.';
+
+  @override
+  String get goTipTail => 'نصيحة: اترك مسافة بين رأسك وذيلك.';
+
+  @override
+  String get continueRunTitle => 'هل تريد متابعة لعبتك؟';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'النتيجة $score، المستوى $level. ثعبانك في مكانه كما تركته.';
+  }
+
+  @override
+  String get continueRunNew => 'لعبة جديدة';
+
+  @override
   String goTryMode(String mode) {
     return 'جرّب $mode';
   }
@@ -7625,4 +7646,184 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'فتح Google Play';
+
+  @override
+  String get mazesTitle => 'المتاهات';
+
+  @override
+  String get mazesHow =>
+      '20 متاهة، 3 أرواح لكل منها. احتفظ بها كلها لتنال 3 نجوم.';
+
+  @override
+  String mazeName(String n) {
+    return 'متاهة $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'الطعام المطلوب: $n';
+  }
+
+  @override
+  String get mazeCleared => 'اجتزت المتاهة';
+
+  @override
+  String get mazeNext => 'التالي';
+
+  @override
+  String get mazeAll => 'كل المتاهات';
+
+  @override
+  String mazeStars(String n) {
+    return 'النجوم: $n من 3';
+  }
+
+  @override
+  String get mazeLocked => 'اجتز المتاهة السابقة أولًا';
+
+  @override
+  String get stepTitle => 'وضع الخطوات';
+
+  @override
+  String get stepHow =>
+      'لا يتحرك الثعبان إلا عندما تتحرك أنت. صِل إلى التفاحة قبل نفاد حركاتك.';
+
+  @override
+  String get stepStart => 'سحبة أو لمسة واحدة = حركة واحدة';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حركة',
+      many: '$n حركة',
+      few: '$n حركات',
+      two: 'حركتان',
+      one: 'حركة واحدة',
+      zero: '$n حركة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'نفدت الحركات';
+
+  @override
+  String get stepOutLine => 'نفدت الحركات. التفاحة انتظرت.';
+
+  @override
+  String get stepBoxedTitle => 'عالق';
+
+  @override
+  String get stepBoxedLine => 'ثعبان من كل جانب. وكله لك.';
+
+  @override
+  String get goalsTitle => 'الأهداف الأولى';
+
+  @override
+  String goalEat(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'كُل $n تفاحة',
+      many: 'كُل $n تفاحة',
+      few: 'كُل $n تفاحات',
+      two: 'كُل تفاحتين',
+      one: 'كُل تفاحة واحدة',
+      zero: 'كُل $n تفاحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'سجّل $n نقطة في لعبة واحدة';
+  }
+
+  @override
+  String get goalPowerUp => 'التقط تعزيزًا';
+
+  @override
+  String goalPlay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'العب $n لعبة',
+      many: 'العب $n لعبة',
+      few: 'العب $n ألعاب',
+      two: 'العب لعبتين',
+      one: 'العب لعبة واحدة',
+      zero: 'العب $n لعبة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بقي $n هدف',
+      many: 'بقي $n هدفًا',
+      few: 'بقي $n أهداف',
+      two: 'بقي هدفان',
+      one: 'الهدف الأخير',
+      zero: 'بقي $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تحقق الهدف! بقي $n هدف',
+      many: 'تحقق الهدف! بقي $n هدفًا',
+      few: 'تحقق الهدف! بقي $n أهداف',
+      two: 'تحقق الهدف! بقي هدفان',
+      one: 'تحقق الهدف! بقي الأخير',
+      zero: 'تحقق الهدف!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'أكمل الأهداف الستة الأولى لتحصل على ثعبان البرعم';
+
+  @override
+  String get goalsAllDone => 'اكتملت كل الأهداف الأولى';
+
+  @override
+  String get goalsEarned => 'ثعبان البرعم أصبح لك';
+
+  @override
+  String get skinSprout => 'ثعبان البرعم';
+
+  @override
+  String get skinSproutDesc => 'ثعبان أخضر صغير على رأسه ورقتان';
+
+  @override
+  String get streakForgiven => 'يوم فائت واحد لا يضر';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'رقم قياسي جديد! جرّب الآن $mode';
+  }
+
+  @override
+  String get practiceTitle => 'جرّب تلك اللحظة مجددًا';
+
+  @override
+  String get practiceHow => 'تدريب. لا شيء يُحتسب هنا.';
+
+  @override
+  String get practiceMadeIt => 'نجحت';
+
+  @override
+  String get practiceAgain => 'حاول مجددًا';
+
+  @override
+  String get practiceBack => 'رجوع';
 }

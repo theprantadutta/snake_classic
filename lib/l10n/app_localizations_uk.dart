@@ -7537,6 +7537,27 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Порада: торкніться поля з того боку, куди хочете повернути.';
+
+  @override
+  String get goTipWall => 'Порада: повертайте за кілька клітинок до стіни.';
+
+  @override
+  String get goTipTail => 'Порада: залишайте місце між головою та хвостом.';
+
+  @override
+  String get continueRunTitle => 'Продовжити гру?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'Рахунок $score, рівень $level. Змійка там, де ви її залишили.';
+  }
+
+  @override
+  String get continueRunNew => 'НОВА ГРА';
+
+  @override
   String goTryMode(String mode) {
     return 'СПРОБУЙ: $mode';
   }
@@ -7648,4 +7669,160 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Відкрити Google Play';
+
+  @override
+  String get mazesTitle => 'Лабіринти';
+
+  @override
+  String get mazesHow =>
+      '20 лабіринтів, у кожному 3 життя. Збережіть усі й отримайте 3 зірки.';
+
+  @override
+  String mazeName(String n) {
+    return 'ЛАБІРИНТ $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'ТРЕБА З\'ЇСТИ: $n';
+  }
+
+  @override
+  String get mazeCleared => 'ЛАБІРИНТ ПРОЙДЕНО';
+
+  @override
+  String get mazeNext => 'ДАЛІ';
+
+  @override
+  String get mazeAll => 'УСІ ЛАБІРИНТИ';
+
+  @override
+  String mazeStars(String n) {
+    return 'Зірки: $n з 3';
+  }
+
+  @override
+  String get mazeLocked => 'Спершу пройдіть попередній лабіринт';
+
+  @override
+  String get stepTitle => 'Покроковий режим';
+
+  @override
+  String get stepHow =>
+      'Змійка рухається, лише коли ходиш ти. Дістанься яблука, доки не скінчилися ходи.';
+
+  @override
+  String get stepStart => 'ОДИН СВАЙП АБО ДОТИК = ОДИН ХІД';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ХОДУ',
+      many: '$n ХОДІВ',
+      few: '$n ХОДИ',
+      one: '$n ХІД',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'НЕМАЄ ХОДІВ';
+
+  @override
+  String get stepOutLine => 'Ходи скінчилися. Яблуко чекало.';
+
+  @override
+  String get stepBoxedTitle => 'ГЛУХИЙ КУТ';
+
+  @override
+  String get stepBoxedLine => 'Змійка з усіх боків. І вся твоя.';
+
+  @override
+  String get goalsTitle => 'ПЕРШІ ЦІЛІ';
+
+  @override
+  String goalEat(int n) {
+    return 'З’їж $n яблук';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Набери $n очок за гру';
+  }
+
+  @override
+  String get goalPowerUp => 'Спіймай підсилення';
+
+  @override
+  String goalPlay(int n) {
+    return 'Зіграй $n ігор';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Залишилося $n',
+      many: 'Залишилося $n',
+      few: 'Залишилося $n',
+      one: 'Остання',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ціль виконано! Залишилося $n',
+      many: 'Ціль виконано! Залишилося $n',
+      few: 'Ціль виконано! Залишилося $n',
+      one: 'Ціль виконано! Лишилася остання',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward =>
+      'Виконай 6 перших цілей і отримай змійку «Паросток»';
+
+  @override
+  String get goalsAllDone => 'Усі перші цілі виконано';
+
+  @override
+  String get goalsEarned => 'Змійка «Паросток» твоя';
+
+  @override
+  String get skinSprout => 'Змійка «Паросток»';
+
+  @override
+  String get skinSproutDesc =>
+      'Молода зелена змійка з двома листочками на голові';
+
+  @override
+  String get streakForgiven => 'Один пропущений день пробачається';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Новий рекорд! Тепер спробуй: $mode';
+  }
+
+  @override
+  String get practiceTitle => 'СПРОБУЙ ЦЕ ЩЕ РАЗ';
+
+  @override
+  String get practiceHow => 'Тренування. Тут нічого не зараховується.';
+
+  @override
+  String get practiceMadeIt => 'ВИЙШЛО';
+
+  @override
+  String get practiceAgain => 'ЩЕ РАЗ';
+
+  @override
+  String get practiceBack => 'НАЗАД';
 }

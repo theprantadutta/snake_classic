@@ -107,7 +107,7 @@ class GameOverBeatSheet extends StatefulWidget {
     this.onBeat,
   });
 
-  /// The quick reveal (~1.2 s instead of ~3.1 s): same pieces, same order,
+  /// The quick reveal (~1.2 s instead of ~2.4 s): same pieces, same order,
   /// same end state. Game over uses it after the player's first three games
   /// ever; the full sheet is for learning the screen (owner, 2026-12-17).
   final bool short;
@@ -136,7 +136,9 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
   // ── Beat sheet ─────────────────────────────────────────────────────────
   // Milliseconds from the moment game over appears. Durations and curves
   // are LBMotion tokens only. [_full] for the first three games ever,
-  // [_short] after.
+  // [_short] after. Both bring AGAIN in early: until 9.5.5 the full sheet
+  // held it back for 2.65 s, and players who stop after one game leave
+  // within seconds of it (Dec 2026).
   static const _full = _Beats(
     headlineAt: 0, //         × YOU KISSED THE WALL… drops in
     ribbonAt: 90, //          tournament ribbon, if any
@@ -148,9 +150,9 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
     chartAt: 1500, //         chart draws in left → right …
     chartFor: LBMotion.lingering, // … until 2400
     captionAt: 1950, //       chart caption
-    coinsAt: 2200, //         +N¢ block pops, number ticks
-    actionsAt: 2500, //       AGAIN / CONTINUE / rows rise in
-    actionsLiveAt: 2650, //   taps reach the rows from here
+    coinsAt: 800, //          +N¢ block pops, number ticks
+    actionsAt: 600, //        AGAIN / CONTINUE / rows rise in
+    actionsLiveAt: 700, //    taps reach the rows from here
   );
   static const _short = _Beats(
     headlineAt: 0,
@@ -170,10 +172,13 @@ class _GameOverBeatSheetState extends State<GameOverBeatSheet>
   static const int _actionRows = 6; //        rows staggered by LBMotion.stagger
 
   late final _Beats _b = widget.short ? _short : _full;
-  late final int _totalMs =
-      _b.actionsAt +
-      LBMotion.stagger.inMilliseconds * (_actionRows - 1) +
-      LBMotion.gentle.inMilliseconds;
+  late final int _totalMs = [
+    _b.actionsAt +
+        LBMotion.stagger.inMilliseconds * (_actionRows - 1) +
+        LBMotion.gentle.inMilliseconds,
+    _b.chartAt + _b.chartFor.inMilliseconds,
+    _b.captionAt + LBMotion.base.inMilliseconds,
+  ].reduce(math.max);
   // ───────────────────────────────────────────────────────────────────────
 
   late final AnimationController _c = AnimationController(

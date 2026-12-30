@@ -89,7 +89,7 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       final DailyChallenge next = open.first;
       goals.add('daily');
       rows.add(
-        _GoalRow(
+        GoalRow(
           icon: LBIcon.calendar,
           title: l10n.lbHomeDaily(
             '${daily.completedCount}',
@@ -111,7 +111,7 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       final gained = total - _seasonXpAtOpen!;
       goals.add('season');
       rows.add(
-        _GoalRow(
+        GoalRow(
           icon: LBIcon.star,
           title: l10n.goNextSeasonTier('${bp.currentTier}'),
           // The mark keeps "562 / 700 XP" in order in Arabic and Persian.
@@ -143,7 +143,7 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
         // line the ready bonus was cut on most phones, English included.
         final cut = line.lastIndexOf(' · ');
         rows.add(
-          _GoalRow(
+          GoalRow(
             icon: LBIcon.gift,
             title: cut < 0 ? line : line.substring(0, cut),
             trailing: cut < 0 ? null : line.substring(cut + 3),
@@ -166,7 +166,7 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
       if (goal != null) {
         goals.add('coins');
         rows.add(
-          _GoalRow(
+          GoalRow(
             icon: LBIcon.coin,
             title: goal.line(l10n, context.formatInt),
             progress: goal.affordable ? null : goal.progress,
@@ -192,8 +192,9 @@ class _NextGoalsPanelState extends ConsumerState<NextGoalsPanel> {
   }
 }
 
-class _GoalRow extends StatelessWidget {
-  const _GoalRow({
+class GoalRow extends StatelessWidget {
+  const GoalRow({
+    super.key,
     required this.icon,
     required this.title,
     this.subtitle,

@@ -7542,6 +7542,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get goTipTap =>
+      'Tipp: Tippe auf die Seite des Spielfelds, zu der du abbiegen willst.';
+
+  @override
+  String get goTipWall => 'Tipp: Bieg ein paar Felder vor der Wand ab.';
+
+  @override
+  String get goTipTail => 'Tipp: Lass etwas Platz zwischen Kopf und Schwanz.';
+
+  @override
+  String get continueRunTitle => 'Spiel fortsetzen?';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return '$score Punkte, Level $level. Deine Schlange ist noch genau da, wo du aufgehört hast.';
+  }
+
+  @override
+  String get continueRunNew => 'NEUES SPIEL';
+
+  @override
   String goTryMode(String mode) {
     return '$mode TESTEN';
   }
@@ -7655,4 +7676,154 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'Google Play öffnen';
+
+  @override
+  String get mazesTitle => 'Labyrinthe';
+
+  @override
+  String get mazesHow =>
+      '20 Labyrinthe, je 3 Leben. Behalte alle 3 für 3 Sterne.';
+
+  @override
+  String mazeName(String n) {
+    return 'LABYRINTH $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'FRISS $n, UM ES ZU SCHAFFEN';
+  }
+
+  @override
+  String get mazeCleared => 'LABYRINTH GESCHAFFT';
+
+  @override
+  String get mazeNext => 'WEITER';
+
+  @override
+  String get mazeAll => 'ALLE LABYRINTHE';
+
+  @override
+  String mazeStars(String n) {
+    return '$n von 3 Sternen';
+  }
+
+  @override
+  String get mazeLocked => 'Schaffe zuerst das vorige Labyrinth';
+
+  @override
+  String get stepTitle => 'Schritt-Modus';
+
+  @override
+  String get stepHow =>
+      'Die Schlange bewegt sich nur, wenn du es tust. Erreiche den Apfel, bevor dir die Züge ausgehen.';
+
+  @override
+  String get stepStart => 'EIN WISCH ODER TIPP = EIN ZUG';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ZÜGE',
+      one: '$n ZUG',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'KEINE ZÜGE';
+
+  @override
+  String get stepOutLine => 'Keine Züge mehr. Der Apfel hat gewartet.';
+
+  @override
+  String get stepBoxedTitle => 'FESTGEFAHREN';
+
+  @override
+  String get stepBoxedLine => 'Schlange auf allen Seiten. Alles deine.';
+
+  @override
+  String get goalsTitle => 'ERSTE ZIELE';
+
+  @override
+  String goalEat(int n) {
+    return 'Iss $n Äpfel';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'Hol $n Punkte in einem Spiel';
+  }
+
+  @override
+  String get goalPowerUp => 'Schnapp dir ein Power-up';
+
+  @override
+  String goalPlay(int n) {
+    return 'Spiele $n Runden';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Noch $n',
+      one: 'Das letzte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ziel geschafft! Noch $n',
+      one: 'Ziel geschafft! Nur noch eins',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward =>
+      'Schaffe alle 6 ersten Ziele für die Spross-Schlange';
+
+  @override
+  String get goalsAllDone => 'Alle ersten Ziele geschafft';
+
+  @override
+  String get goalsEarned => 'Die Spross-Schlange gehört dir';
+
+  @override
+  String get skinSprout => 'Spross-Schlange';
+
+  @override
+  String get skinSproutDesc =>
+      'Eine junge grüne Schlange mit zwei Blättern auf dem Kopf';
+
+  @override
+  String get streakForgiven => 'Ein verpasster Tag ist verziehen';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'Neuer Rekord! Jetzt $mode testen';
+  }
+
+  @override
+  String get practiceTitle => 'NOCH MAL VERSUCHEN';
+
+  @override
+  String get practiceHow => 'Übung. Hier zählt nichts.';
+
+  @override
+  String get practiceMadeIt => 'GESCHAFFT';
+
+  @override
+  String get practiceAgain => 'NOCH MAL';
+
+  @override
+  String get practiceBack => 'ZURÜCK';
 }

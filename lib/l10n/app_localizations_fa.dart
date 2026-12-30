@@ -7468,6 +7468,26 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get goTipTap => 'نکته: روی همان سمت صفحه بزنید که می‌خواهید بپیچید.';
+
+  @override
+  String get goTipWall => 'نکته: چند خانه پیش از دیوار بپیچید.';
+
+  @override
+  String get goTipTail => 'نکته: بین سر و دم کمی فاصله بگذارید.';
+
+  @override
+  String get continueRunTitle => 'بازی را ادامه می‌دهید؟';
+
+  @override
+  String continueRunBody(String score, String level) {
+    return 'امتیاز $score، مرحله $level. مار شما همان جایی است که رهایش کردید.';
+  }
+
+  @override
+  String get continueRunNew => 'بازی جدید';
+
+  @override
   String goTryMode(String mode) {
     return 'امتحان $mode';
   }
@@ -7581,4 +7601,152 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get updateOpenPlay => 'باز کردن Google Play';
+
+  @override
+  String get mazesTitle => 'هزارتوها';
+
+  @override
+  String get mazesHow =>
+      '20 هزارتو، هر کدام با 3 جان. هر 3 جان را نگه دارید تا 3 ستاره بگیرید.';
+
+  @override
+  String mazeName(String n) {
+    return 'هزارتوی $n';
+  }
+
+  @override
+  String mazeGoal(String n) {
+    return 'غذای لازم: $n';
+  }
+
+  @override
+  String get mazeCleared => 'هزارتو تمام شد';
+
+  @override
+  String get mazeNext => 'بعدی';
+
+  @override
+  String get mazeAll => 'همهٔ هزارتوها';
+
+  @override
+  String mazeStars(String n) {
+    return 'ستاره‌ها: $n از 3';
+  }
+
+  @override
+  String get mazeLocked => 'اول هزارتوی قبلی را تمام کنید';
+
+  @override
+  String get stepTitle => 'حالت گام‌به‌گام';
+
+  @override
+  String get stepHow =>
+      'مار فقط وقتی حرکت می‌کند که تو حرکت کنی. پیش از تمام شدن حرکت‌ها به سیب برس.';
+
+  @override
+  String get stepStart => 'یک کشیدن یا لمس = یک حرکت';
+
+  @override
+  String stepMoves(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حرکت',
+      one: '$n حرکت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepOutTitle => 'حرکت تمام شد';
+
+  @override
+  String get stepOutLine => 'حرکت‌ها تمام شد. سیب منتظر ماند.';
+
+  @override
+  String get stepBoxedTitle => 'گیر افتادی';
+
+  @override
+  String get stepBoxedLine => 'از هر طرف مار است. همه‌اش مال خودت.';
+
+  @override
+  String get goalsTitle => 'هدف‌های اول';
+
+  @override
+  String goalEat(int n) {
+    return '$n سیب بخور';
+  }
+
+  @override
+  String goalScore(int n) {
+    return 'در یک بازی $n امتیاز بگیر';
+  }
+
+  @override
+  String get goalPowerUp => 'یک تقویت بگیر';
+
+  @override
+  String goalPlay(int n) {
+    return '$n بار بازی کن';
+  }
+
+  @override
+  String goalsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n هدف مانده',
+      one: 'هدف آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalDoneNext(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'هدف انجام شد! $n هدف مانده',
+      one: 'هدف انجام شد! فقط یکی مانده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsReward => 'هر 6 هدف اول را انجام بده تا مار جوانه را بگیری';
+
+  @override
+  String get goalsAllDone => 'همه هدف‌های اول انجام شد';
+
+  @override
+  String get goalsEarned => 'مار جوانه مال توست';
+
+  @override
+  String get skinSprout => 'مار جوانه';
+
+  @override
+  String get skinSproutDesc => 'مار سبز جوانی با دو برگ روی سر';
+
+  @override
+  String get streakForgiven => 'یک روز غیبت بخشیده می‌شود';
+
+  @override
+  String goBestThenMode(String mode) {
+    return 'رکورد تازه! حالا $mode را امتحان کن';
+  }
+
+  @override
+  String get practiceTitle => 'آن لحظه را دوباره امتحان کن';
+
+  @override
+  String get practiceHow => 'تمرین. اینجا چیزی حساب نمی‌شود.';
+
+  @override
+  String get practiceMadeIt => 'موفق شدی';
+
+  @override
+  String get practiceAgain => 'دوباره';
+
+  @override
+  String get practiceBack => 'بازگشت';
 }

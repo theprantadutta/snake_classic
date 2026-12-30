@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:snake_classic/models/play_streak.dart';
+
 class GameStatistics {
   /// Catalog size used for the local `achievementProgress` ratio.
   /// Keep in sync with Achievement.getDefaultAchievements() in
@@ -70,6 +72,9 @@ class GameStatistics {
   /// (classic_initiate, mode_explorer, all_mode_player).
   final Map<String, int> gameModeCount;
 
+  /// Best stars (1 to 3) per cleared maze, keyed by its number ("7").
+  final Map<String, int> mazeStars;
+
   // Achievement progress
   final int achievementsUnlocked;
   final int totalAchievements;
@@ -107,6 +112,7 @@ class GameStatistics {
     this.recentScores = const [],
     this.dailyPlayTime = const {},
     this.gameModeCount = const {},
+    this.mazeStars = const {},
     this.achievementsUnlocked = 0,
     this.totalAchievements = kTotalAchievements,
     this.achievementProgress = 0.0,
@@ -255,12 +261,16 @@ class GameStatistics {
     final newDailyPlayTime = Map<String, int>.from(dailyPlayTime);
     newDailyPlayTime[todayKey] = (newDailyPlayTime[todayKey] ?? 0) + gameTime;
 
-    // Cap the daily-playtime map at the most recent 30 day-keys. Without
-    // this the map grows unbounded across the player's lifetime and the
-    // full set is JSON-serialized on every save.
-    const maxDailyPlayTimeEntries = 30;
+    // Cap the daily-playtime map at the most recent days: the full set is
+    // JSON-serialized on every save. More than a year, so a long streak
+    // ([PlayStreak]) can be counted. Sorted by date: as text, "2026-12-10"
+    // comes before "2026-12-9" and the wrong days were dropped.
+    const maxDailyPlayTimeEntries = 400;
     if (newDailyPlayTime.length > maxDailyPlayTimeEntries) {
-      final sortedKeys = newDailyPlayTime.keys.toList()..sort();
+      final oldest = DateTime.utc(0);
+      final sortedKeys = newDailyPlayTime.keys.toList()
+        ..sort((a, b) => (PlayStreak.dayOf(a) ?? oldest)
+            .compareTo(PlayStreak.dayOf(b) ?? oldest));
       for (final key in sortedKeys.take(
         newDailyPlayTime.length - maxDailyPlayTimeEntries,
       )) {
@@ -311,6 +321,7 @@ class GameStatistics {
       recentScores: newRecentScores,
       dailyPlayTime: newDailyPlayTime,
       gameModeCount: newGameModeCount,
+      mazeStars: mazeStars,
       achievementsUnlocked: newAchievementsUnlocked,
       totalAchievements: totalAchievements,
       achievementProgress: newAchievementProgress,
@@ -350,10 +361,20 @@ class GameStatistics {
       recentScores: recentScores,
       dailyPlayTime: dailyPlayTime,
       gameModeCount: gameModeCount,
+      mazeStars: mazeStars,
       achievementsUnlocked: achievementsUnlocked,
       totalAchievements: totalAchievements,
       achievementProgress: achievementProgress,
     );
+  }
+
+  /// Keeps the better of the old and new [stars] for [maze].
+  GameStatistics withMazeStars(int maze, int stars) {
+    if (stars <= (mazeStars['$maze'] ?? 0)) return this;
+    return GameStatistics.fromJson({
+      ...toJson(),
+      'mazeStars': {...mazeStars, '$maze': stars},
+    });
   }
 
   // Create a copy with updated high score (for sync purposes)
@@ -390,6 +411,7 @@ class GameStatistics {
       recentScores: recentScores,
       dailyPlayTime: dailyPlayTime,
       gameModeCount: gameModeCount,
+      mazeStars: mazeStars,
       achievementsUnlocked: achievementsUnlocked,
       totalAchievements: totalAchievements,
       achievementProgress: achievementProgress,
@@ -435,6 +457,7 @@ class GameStatistics {
       'recentScores': recentScores,
       'dailyPlayTime': dailyPlayTime,
       'gameModeCount': gameModeCount,
+      'mazeStars': mazeStars,
       'achievementsUnlocked': achievementsUnlocked,
       'totalAchievements': totalAchievements,
       'achievementProgress': achievementProgress,
@@ -489,6 +512,7 @@ class GameStatistics {
       recentScores: List<int>.from(json['recentScores'] ?? []),
       dailyPlayTime: Map<String, int>.from(json['dailyPlayTime'] ?? {}),
       gameModeCount: Map<String, int>.from(json['gameModeCount'] ?? {}),
+      mazeStars: Map<String, int>.from(json['mazeStars'] ?? {}),
       achievementsUnlocked: json['achievementsUnlocked'] ?? 0,
       totalAchievements: json['totalAchievements'] ?? kTotalAchievements,
       achievementProgress: (json['achievementProgress'] ?? 0.0).toDouble(),

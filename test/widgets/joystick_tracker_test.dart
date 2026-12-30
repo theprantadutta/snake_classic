@@ -120,4 +120,18 @@ void main() {
       expect(t.update(const Offset(300, 340)), Direction.down);
     });
   });
+
+  test('Step mode: a quick push is one move, a held one keeps stepping', () {
+    List<Direction?> push(int msPerMove) {
+      final stick = JoystickTracker(stepTravel: 38)..begin(Offset.zero);
+      return [
+        for (var i = 1; i <= 10; i++)
+          stick.update(Offset(12.0 * i, 0), Duration(milliseconds: msPerMove * i)),
+      ].nonNulls.toList();
+    }
+
+    expect(push(15), [Direction.right]);
+    expect(push(100).length, greaterThan(1));
+    expect(push(100).toSet(), {Direction.right});
+  });
 }
