@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -508,7 +509,30 @@ class MainActivity : FlutterFragmentActivity() {
         splashExitAnimator?.end()
         splashEngine = null
         splashChannel = null
+        endProcessBeforeEngineTeardown()
         super.onDestroy()
+    }
+
+    /**
+     * The game was swiped out of recent apps: end the process here instead of
+     * letting super.onDestroy() take the Flutter engine apart. That teardown
+     * aborts inside the Mali graphics driver ("pthread_mutex_lock called on a
+     * destroyed mutex"), which Play counts as a crash and Samsung shows as
+     * "keeps stopping". Dart stops at this very point either way.
+     *
+     * Fixed in Flutter by flutter/flutter#196902 (commit 9424ac4a). REMOVE
+     * this once the app is built with a stable release that contains it.
+     *
+     * Not when Android only rebuilds the activity (rotation, low memory): the
+     * player is coming back then.
+     */
+    private fun endProcessBeforeEngineTeardown() {
+        if (!isFinishing || isChangingConfigurations) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        // The database writes on its own thread: let a save that is already
+        // under way finish. Nothing is on screen any more.
+        SystemClock.sleep(TEARDOWN_GRACE_MS)
+        Process.killProcess(Process.myPid())
     }
 
     // Android drops the window's display preference while backgrounded, and
@@ -588,6 +612,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private companion object {
+        private const val TEARDOWN_GRACE_MS = 200L
         private var activityCreatedInProcess = false
 
         // FlutterFragment.ARG_FLUTTER_INITIALIZATION_ARGS (protected in Java).

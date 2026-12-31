@@ -1455,6 +1455,7 @@ class _GameOverActionsState extends State<_GameOverActions> {
         widget.goalsDone ||
         cubit.isOnboardingRun ||
         cubit.state.isTournamentMode ||
+        cubit.state.isDailyBoard ||
         widget.gameState.isOffRecord ||
         _controlsCheck ||
         _modeTip != null) {
@@ -1486,7 +1487,12 @@ class _GameOverActionsState extends State<_GameOverActions> {
   /// The controls check or the mode suggestion, never both.
   Future<void> _pickPanel() async {
     final cubit = context.read<GameCubit>();
-    if (cubit.state.isTournamentMode || widget.gameState.isOffRecord) return;
+    // After a run on the daily board its ranking is the one next step.
+    if (cubit.state.isTournamentMode ||
+        cubit.state.isDailyBoard ||
+        widget.gameState.isOffRecord) {
+      return;
+    }
     final checkDue = ControlsCheck.isDue(
       enabled: TuningService.instance.current.controlsCheckEnabled,
       runNumber: cubit.runNumber,

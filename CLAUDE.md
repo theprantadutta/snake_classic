@@ -683,13 +683,19 @@ The snake moves one cell per swipe, tap, stick push or button, never on its own.
 - `GameCubit.stageStep()` turns it on and it stays on for AGAIN; `leaveMaze()` turns it off too. `stageRace`, `stageMaze` and `stageStep` switch each other off. On analytics it is `game_mode` = `step`, plus `step_result`.
 - `GameState.isOffRecord` = maze or step: check it before anything that ranks or records a best.
 
+### Closing the game ends the process (10.0.0, Dec 2026) (LOAD-BEARING, TEMPORARY)
+Swiping the game out of recent apps crashed in the Mali graphics driver while Flutter took its engine apart ("pthread_mutex_lock called on a destroyed mutex"): most of the Android 17 crashes, and Android 16 does it too. `MainActivity.endProcessBeforeEngineTeardown` (Android 14+) ends the process first. Measured 2026-12-31 on the A24 and the Tab A9+: 8 crashes in 16 closes before, 0 in 24 after.
+- Scores and coins are safe: opening recent apps pauses the game, which saves the run. It doesn't run on rotation or when Android rebuilds the activity.
+- **Remove it once a stable Flutter contains flutter/flutter#196902** (commit 9424ac4a; 3.50.4 doesn't).
+- The other Android 17 crash (WebView, "nullptr passed as aSurfaceControl argument") is not fixed by this.
+
 ### Daily board (10.0.0, Dec 2026) (LOAD-BEARING)
 One board a day, the same start and the same food for everyone, with its own ranking (today and yesterday). Code: `lib/game/daily/`, `lib/screens/daily_board_screen.dart` (`/daily-board`), `lib/services/daily_board_service.dart`. Reached from Daily, Run Setup, Home's mode row and game over; hidden in the first three games.
 - **A day is a UTC day**, like the daily challenges. The food comes from `DailyBoard.seedFor(day)` through `RaceFoodOrder` on a fixed 20x20 board. **Never change the seed, the size or the food rules** without a new version in the seed text, or two app versions play different boards in one ranking (a test pins one day's food).
 - **It is a race run without a rival** (`RaceRun.dailyDay`, `state.isDailyBoard`; `state.isRace` is true too), so it has every race rule: Classic, Normal, standard pace, no power-ups, revive, continue or saved run. It never touches the high score or the normal rankings, because the food can be learned. Coins, XP and statistics count; ads as after any game.
 - `GameCubit.stageDailyBoard()` turns it on and it stays on for AGAIN; `leaveRace()` and every other `stage...` turn it off. AGAIN after midnight UTC plays the new board.
 - **Upload:** `GameEndPipeline` queues the run (`SyncDataType.dailyBoard`), `SyncEngine` sends the best of each day to `POST /daily-board/scores`, and the server keeps the best. Today's best is also on the phone (`DailyBoardBest`, device-only) so it shows offline. The autopilot never uploads.
-- **The backend needs its migration `AddDailyBoardScores` and a deploy before the app ships**: without the endpoint a run is refused for good.
+- The backend part (migration `AddDailyBoardScores`) has been live since 2026-12-31.
 - Analytics: `game_mode` = `daily_board`, event `daily_board` (`stage` opened / finished, `source`, `score`, `new_best`, `tries`; `tries` needs a GA4 definition).
 - Look without a device: `flutter test tools/render_daily_board_test.dart` (`build/daily_board_*.png`).
 
