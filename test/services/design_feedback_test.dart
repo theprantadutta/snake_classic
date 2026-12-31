@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/services/telemetry/install_identity.dart';
+import 'package:snake_classic/services/telemetry/telemetry_uploader.dart';
 
 /// "How's the game feeling?" — shown once, after the 5th finished run AND
 /// at least 2 days after install, never to someone who dismissed it twice.
@@ -131,6 +132,22 @@ void main() {
       expect(row.appVersion, '6.8.0');
       expect(flushed, 1, reason: 'the uploader is asked to send it now');
       expect(await service().claimOffer(), isFalse);
+    });
+
+    test('the fix-first topic is stored, and sent only when picked', () async {
+      final s = service();
+      await s.submit(rating: 2, fixFirst: FixFirst.tooHard);
+      final picked = (await db.telemetryDao.dirtyFeedback(limit: 5)).single;
+      expect(picked.fixFirst, 'too_hard');
+      expect(TelemetryUploader.feedbackJson(picked)['fix_first'], 'too_hard');
+
+      await db.telemetryDao.deleteFeedback([picked.feedbackId]);
+      await s.submit(rating: 5);
+      final skipped = (await db.telemetryDao.dirtyFeedback(limit: 5)).single;
+      expect(
+        TelemetryUploader.feedbackJson(skipped).containsKey('fix_first'),
+        isFalse,
+      );
     });
 
     test('two dismissals and it never comes back', () async {

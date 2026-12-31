@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
+import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/utils/constants.dart';
+import 'package:snake_classic/widgets/design_feedback_sheet.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/controls_check_row.dart';
 import 'package:snake_classic/widgets/player_feedback_sheet.dart';
@@ -59,6 +61,38 @@ void main() {
     expect(answer?.message, 'Hello');
   });
 
+  for (final undo in [false, true]) {
+    testWidgets('the rating sheet sends the topic${undo ? ', or none after a second tap' : ''}',
+        (tester) async {
+      await useScreen(tester, const Size(400, 860));
+      DesignFeedbackAnswer? answer;
+      await tester.pumpWidget(_app((context) => TextButton(
+            onPressed: () async => answer = await showLBSheet(
+              context: context,
+              builder: (_) => const DesignFeedbackSheet(),
+            ),
+            child: const Text('open'),
+          )));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // A topic alone is not an answer: the rating is still needed.
+      await tester.tap(find.text('TOO HARD'));
+      await tester.pump();
+      await tester.tap(find.text('SEND'));
+      await tester.pumpAndSettle();
+      expect(answer, isNull);
+
+      if (undo) await tester.tap(find.text('TOO HARD'));
+      await tester.tap(find.bySemanticsLabel('2 out of 5'));
+      await tester.pump();
+      await tester.tap(find.text('SEND'));
+      await tester.pumpAndSettle();
+      expect(answer?.rating, 2);
+      expect(answer?.fixFirst, undo ? isNull : FixFirst.tooHard);
+    });
+  }
+
   testWidgets('the check takes one answer and keeps its height',
       (tester) async {
     await useScreen(tester, const Size(400, 860));
@@ -91,6 +125,18 @@ void main() {
             const Expanded(child: PlayerFeedbackSheet()),
           ],
         ),
+      ));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the rating sheet fits a small phone with large text: $locale',
+        (tester) async {
+      await useScreen(tester, const Size(360, 640));
+      await tester.pumpWidget(_app(
+        locale: locale,
+        scale: 1.6,
+        (_) => const DesignFeedbackSheet(),
       ));
       await tester.pump();
       expect(tester.takeException(), isNull);

@@ -11,6 +11,7 @@ import 'package:snake_classic/services/analytics/retention_events.dart';
 import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/services/telemetry/player_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/widgets/feedback_choice.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
 import 'package:snake_classic/utils/upper_case.dart';
@@ -99,49 +100,22 @@ class _PlayerFeedbackSheetState extends State<PlayerFeedbackSheet> {
     final p = context.lb;
     final scale = context.uiScale;
 
-    Widget option(FeedbackCategory c, String label) {
-      final on = c == _category;
-      return Expanded(
-        child: Semantics(
-          selected: on,
-          child: LBBlock(
-            kind: LBBlockKind.outline,
-            selected: on,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            alignment: Alignment.center,
-            semanticLabel: label,
-            onTap: () => setState(() => _category = c),
-            child: Text(
-              label.upper,
-              textAlign: TextAlign.center,
-              style: LBText.button(p, color: on ? p.lime : p.ink, size: 11.5),
-            ),
-          ),
-        ),
-      );
-    }
-
-    Widget row(List<Widget> children) => IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        );
-
     return SingleChildScrollView(
       // Lifts the message field and the buttons above the keyboard.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          row([
-            option(FeedbackCategory.controls, l10n.pfControls),
-            option(FeedbackCategory.ads, l10n.pfAds),
-          ]),
-          row([
-            option(FeedbackCategory.performance, l10n.pfPerformance),
-            option(FeedbackCategory.other, l10n.pfOther),
-          ]),
+          FeedbackChoices<FeedbackCategory>(
+            options: [
+              (FeedbackCategory.controls, l10n.pfControls),
+              (FeedbackCategory.ads, l10n.pfAds),
+              (FeedbackCategory.performance, l10n.pfPerformance),
+              (FeedbackCategory.other, l10n.pfOther),
+            ],
+            selected: _category,
+            onTap: (c) => setState(() => _category = c),
+          ),
           const SizedBox(height: 14),
           TextField(
             controller: _message,

@@ -2104,6 +2104,8 @@
   "dfLow": "ليست جيدة",
   "dfHigh": "أحببتها",
   "dfRatingOption": "{rating} من 5",
+  "dfFixFirst": "ما الذي نصلحه أولًا؟ (اختياري)",
+  "dfTooHard": "صعبة جدًا",
   "dfCommentLabel": "تعليق (اختياري)",
   "dfSend": "إرسال",
   "dfNotNow": "ليس الآن",

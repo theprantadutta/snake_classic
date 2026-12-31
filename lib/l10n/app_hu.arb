@@ -2097,6 +2097,8 @@
   "dfLow": "Nem jó",
   "dfHigh": "Imádom",
   "dfRatingOption": "{rating} / 5",
+  "dfFixFirst": "Mit javítsunk először? (nem kötelező)",
+  "dfTooHard": "Túl nehéz",
   "dfCommentLabel": "Megjegyzés (nem kötelező)",
   "dfSend": "Küldés",
   "dfNotNow": "Most nem",

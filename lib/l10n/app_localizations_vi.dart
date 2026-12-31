@@ -7161,6 +7161,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Chúng tôi nên sửa gì trước? (không bắt buộc)';
+
+  @override
+  String get dfTooHard => 'Quá khó';
+
+  @override
   String get dfCommentLabel => 'Bình luận (không bắt buộc)';
 
   @override

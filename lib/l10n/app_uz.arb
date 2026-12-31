@@ -2097,6 +2097,8 @@
   "dfLow": "Unchalik",
   "dfHigh": "Juda zo‘r",
   "dfRatingOption": "5 dan {rating}",
+  "dfFixFirst": "Avval nimani tuzataylik? (ixtiyoriy)",
+  "dfTooHard": "Juda qiyin",
   "dfCommentLabel": "Izoh (ixtiyoriy)",
   "dfSend": "Yuborish",
   "dfNotNow": "Keyinroq",

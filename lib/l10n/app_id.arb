@@ -2097,6 +2097,8 @@
   "dfLow": "Kurang asyik",
   "dfHigh": "Asyik!",
   "dfRatingOption": "{rating} dari 5",
+  "dfFixFirst": "Apa yang harus kami perbaiki dulu? (opsional)",
+  "dfTooHard": "Terlalu sulit",
   "dfCommentLabel": "Komentar (opsional)",
   "dfSend": "Kirim",
   "dfNotNow": "Nanti",

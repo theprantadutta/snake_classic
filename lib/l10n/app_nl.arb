@@ -2097,6 +2097,8 @@
   "dfLow": "Niet top",
   "dfHigh": "Geweldig",
   "dfRatingOption": "{rating} van 5",
+  "dfFixFirst": "Wat moeten we eerst verbeteren? (optioneel)",
+  "dfTooHard": "Te moeilijk",
   "dfCommentLabel": "Reactie (optioneel)",
   "dfSend": "Verstuur",
   "dfNotNow": "Niet nu",

@@ -4699,6 +4699,14 @@
       }
     }
   },
+  "dfFixFirst": "What should we fix first? (optional)",
+  "@dfFixFirst": {
+    "description": "Second question on the feedback sheet: one optional tap on a topic. Shown whatever the rating is"
+  },
+  "dfTooHard": "Too hard",
+  "@dfTooHard": {
+    "description": "Feedback topic: the game is too hard"
+  },
   "dfCommentLabel": "Comment (optional)",
   "@dfCommentLabel": {
     "description": "Label of the optional comment field on the feedback sheet"

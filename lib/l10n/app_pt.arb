@@ -2104,6 +2104,8 @@
   "dfLow": "Nada bom",
   "dfHigh": "Adorei",
   "dfRatingOption": "{rating} de 5",
+  "dfFixFirst": "O que devemos melhorar primeiro? (opcional)",
+  "dfTooHard": "Muito difícil",
   "dfCommentLabel": "Comentário (opcional)",
   "dfSend": "Enviar",
   "dfNotNow": "Agora não",

@@ -2097,6 +2097,8 @@
   "dfLow": "Так собі",
   "dfHigh": "У захваті",
   "dfRatingOption": "{rating} з 5",
+  "dfFixFirst": "Що виправити насамперед? (необов’язково)",
+  "dfTooHard": "Надто складно",
   "dfCommentLabel": "Коментар (за бажанням)",
   "dfSend": "Надіслати",
   "dfNotNow": "Не зараз",

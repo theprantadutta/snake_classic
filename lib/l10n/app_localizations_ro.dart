@@ -7260,6 +7260,12 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Ce să reparăm mai întâi? (opțional)';
+
+  @override
+  String get dfTooHard => 'Prea greu';
+
+  @override
   String get dfCommentLabel => 'Comentariu (opțional)';
 
   @override

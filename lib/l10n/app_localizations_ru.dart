@@ -7256,6 +7256,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Что исправить в первую очередь? (необязательно)';
+
+  @override
+  String get dfTooHard => 'Слишком сложно';
+
+  @override
   String get dfCommentLabel => 'Комментарий (необязательно)';
 
   @override

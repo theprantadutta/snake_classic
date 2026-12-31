@@ -7276,6 +7276,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => '¿Qué arreglamos primero? (opcional)';
+
+  @override
+  String get dfTooHard => 'Muy difícil';
+
+  @override
   String get dfCommentLabel => 'Comentario (opcional)';
 
   @override

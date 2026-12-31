@@ -25,6 +25,19 @@ class DesignFeedbackState {
   final DateTime? lastDismissedAt;
 }
 
+/// The optional one-tap "What should we fix first?" on the feedback sheet,
+/// shown to everyone whatever they rate. [code] is what the server stores.
+enum FixFirst {
+  tooHard('too_hard'),
+  controls('controls'),
+  ads('ads'),
+  performance('performance'),
+  other('other');
+
+  const FixFirst(this.code);
+  final String code;
+}
+
 /// When to ask "How's the game feeling?" (CONTRACT.md, "In-app feedback").
 ///
 /// Pure, so the rules can be tested without prefs or widgets. Both designs
@@ -168,7 +181,11 @@ class DesignFeedbackService {
 
   /// The player answered. The answer is written to Drift for the uploader,
   /// which is then asked to send it straight away.
-  Future<void> submit({required int rating, String? comment}) async {
+  Future<void> submit({
+    required int rating,
+    String? comment,
+    FixFirst? fixFirst,
+  }) async {
     final id = _identity();
     try {
       await _dao.insertFeedback(
@@ -179,6 +196,7 @@ class DesignFeedbackService {
           rating: rating.clamp(1, 5),
           comment: Value(clampComment(comment)),
           trigger: triggerAfterRuns,
+          fixFirst: Value(fixFirst?.code),
           createdAt: _clock(),
         ),
       );

@@ -2104,6 +2104,8 @@
   "dfLow": "Pas terrible",
   "dfHigh": "J'adore",
   "dfRatingOption": "{rating} sur 5",
+  "dfFixFirst": "Que faut-il corriger en premier ? (facultatif)",
+  "dfTooHard": "Trop difficile",
   "dfCommentLabel": "Commentaire (facultatif)",
   "dfSend": "Envoyer",
   "dfNotNow": "Plus tard",

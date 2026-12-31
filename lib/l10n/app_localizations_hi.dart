@@ -7199,6 +7199,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'सबसे पहले क्या ठीक करें? (वैकल्पिक)';
+
+  @override
+  String get dfTooHard => 'बहुत मुश्किल';
+
+  @override
   String get dfCommentLabel => 'टिप्पणी (वैकल्पिक)';
 
   @override

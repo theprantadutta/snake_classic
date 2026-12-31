@@ -7220,6 +7220,12 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Avval nimani tuzataylik? (ixtiyoriy)';
+
+  @override
+  String get dfTooHard => 'Juda qiyin';
+
+  @override
   String get dfCommentLabel => 'Izoh (ixtiyoriy)';
 
   @override

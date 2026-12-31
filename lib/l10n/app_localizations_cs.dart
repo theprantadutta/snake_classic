@@ -7227,6 +7227,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Co máme opravit jako první? (nepovinné)';
+
+  @override
+  String get dfTooHard => 'Moc těžké';
+
+  @override
   String get dfCommentLabel => 'Komentář (nepovinný)';
 
   @override

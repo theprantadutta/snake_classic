@@ -2097,6 +2097,8 @@
   "dfLow": "Nu prea",
   "dfHigh": "Îl ador",
   "dfRatingOption": "{rating} din 5",
+  "dfFixFirst": "Ce să reparăm mai întâi? (opțional)",
+  "dfTooHard": "Prea greu",
   "dfCommentLabel": "Comentariu (opțional)",
   "dfSend": "Trimite",
   "dfNotNow": "Nu acum",

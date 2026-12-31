@@ -6,6 +6,7 @@ import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/telemetry/design_feedback.dart';
 import 'package:snake_classic/widgets/arcade_snackbar.dart';
+import 'package:snake_classic/widgets/feedback_choice.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
 import 'package:snake_classic/utils/upper_case.dart';
@@ -37,7 +38,11 @@ Future<bool> maybeShowDesignFeedback(BuildContext context) async {
     await service.dismiss();
     return true;
   }
-  await service.submit(rating: answer.rating, comment: answer.comment);
+  await service.submit(
+    rating: answer.rating,
+    comment: answer.comment,
+    fixFirst: answer.fixFirst,
+  );
   messenger.showSnackBar(
     arcadeSnackBarFor(
       snackTheme,
@@ -62,13 +67,14 @@ bool _runIsLive(BuildContext context) {
 
 /// What the sheet hands back when the player sends an answer.
 class DesignFeedbackAnswer {
-  const DesignFeedbackAnswer(this.rating, this.comment);
+  const DesignFeedbackAnswer(this.rating, this.comment, [this.fixFirst]);
   final int rating;
   final String? comment;
+  final FixFirst? fixFirst;
 }
 
 /// The body of the feedback sheet: five cell blocks for 1–5, an optional
-/// comment, SEND and NOT NOW. Pops a [DesignFeedbackAnswer], or null.
+/// topic to fix first, an optional comment, SEND and NOT NOW. Pops a [DesignFeedbackAnswer], or null.
 class DesignFeedbackSheet extends StatefulWidget {
   const DesignFeedbackSheet({super.key});
 
@@ -79,6 +85,7 @@ class DesignFeedbackSheet extends StatefulWidget {
 class _DesignFeedbackSheetState extends State<DesignFeedbackSheet> {
   final _comment = TextEditingController();
   int _rating = 0;
+  FixFirst? _fixFirst;
 
   @override
   void dispose() {
@@ -136,10 +143,29 @@ class _DesignFeedbackSheetState extends State<DesignFeedbackSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
+          Text(
+            l10n.dfFixFirst,
+            style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
+          ),
+          const SizedBox(height: 6),
+          FeedbackChoices<FixFirst>(
+            options: [
+              (FixFirst.tooHard, l10n.dfTooHard),
+              (FixFirst.controls, l10n.pfControls),
+              (FixFirst.ads, l10n.pfAds),
+              (FixFirst.performance, l10n.pfPerformance),
+              (FixFirst.other, l10n.pfOther),
+            ],
+            selected: _fixFirst,
+            // Optional, so a second tap takes it back.
+            onTap: (v) =>
+                setState(() => _fixFirst = v == _fixFirst ? null : v),
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: _comment,
-            minLines: 2,
+            minLines: 1,
             maxLines: 4,
             maxLength: DesignFeedbackService.maxCommentLength,
             textCapitalization: TextCapitalization.sentences,
@@ -154,7 +180,7 @@ class _DesignFeedbackSheetState extends State<DesignFeedbackSheet> {
             onTap: _rating == 0
                 ? null
                 : () => Navigator.of(context).pop(
-                      DesignFeedbackAnswer(_rating, _comment.text),
+                      DesignFeedbackAnswer(_rating, _comment.text, _fixFirst),
                     ),
           ),
           LBBlock(

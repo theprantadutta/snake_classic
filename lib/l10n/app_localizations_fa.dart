@@ -7173,6 +7173,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'اول کدام را درست کنیم؟ (اختیاری)';
+
+  @override
+  String get dfTooHard => 'خیلی سخت';
+
+  @override
   String get dfCommentLabel => 'نظر (اختیاری)';
 
   @override

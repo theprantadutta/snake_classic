@@ -7267,6 +7267,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'O que devemos melhorar primeiro? (opcional)';
+
+  @override
+  String get dfTooHard => 'Muito difícil';
+
+  @override
   String get dfCommentLabel => 'Comentário (opcional)';
 
   @override

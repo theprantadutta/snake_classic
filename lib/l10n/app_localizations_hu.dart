@@ -7225,6 +7225,12 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dfFixFirst => 'Mit javítsunk először? (nem kötelező)';
+
+  @override
+  String get dfTooHard => 'Túl nehéz';
+
+  @override
   String get dfCommentLabel => 'Megjegyzés (nem kötelező)';
 
   @override

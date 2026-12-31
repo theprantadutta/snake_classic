@@ -342,6 +342,7 @@ class TelemetryUploader {
     'rating': f.rating,
     'comment': f.comment,
     'trigger': f.trigger,
+    'fix_first': ?f.fixFirst,
     'created_at': _iso(f.createdAt),
   };
 

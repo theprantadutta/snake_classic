@@ -2097,6 +2097,8 @@
   "dfLow": "Chưa ổn",
   "dfHigh": "Rất thích",
   "dfRatingOption": "{rating} trên 5",
+  "dfFixFirst": "Chúng tôi nên sửa gì trước? (không bắt buộc)",
+  "dfTooHard": "Quá khó",
   "dfCommentLabel": "Bình luận (không bắt buộc)",
   "dfSend": "Gửi",
   "dfNotNow": "Để sau",

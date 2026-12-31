@@ -24,7 +24,7 @@ import 'package:snake_classic/data/database/app_database.dart';
 /// device whose upgrade was interrupted after its last step: the columns are
 /// there, the version says they are not. The upgrade must complete.
 /// The schema version every upgrade must land on.
-const current = 27;
+const current = 28;
 
 void main() {
   late Directory dir;
@@ -316,6 +316,36 @@ void main() {
             .map((r) => r.feedbackId),
         alreadyThere ? ['a', 'b'] : ['b'],
       );
+    });
+  }
+
+  for (final alreadyThere in [false, true]) {
+    test('v28 adds the fix-first topic (${alreadyThere ? 'replayed onto a '
+        'database that has it' : 'to a real v27 database'}), keeping an '
+        'answer that waits to be sent', () async {
+      final file = await completeSchemaStampedAs(27);
+      final raw = AppDatabase.forTesting(NativeDatabase(file));
+      await raw.customSelect('SELECT 1').get();
+      if (!alreadyThere) {
+        await raw.customStatement(
+          'ALTER TABLE telemetry_feedback DROP COLUMN fix_first',
+        );
+      }
+      await raw.customStatement(
+        'INSERT INTO telemetry_feedback (feedback_id, design, app_version, '
+        "rating, \"trigger\", created_at) VALUES ('a', 'living_board', "
+        "'9.5.4', 2, 'after_runs', 0)",
+      );
+      await raw.customStatement('PRAGMA user_version = 27');
+      await raw.close();
+
+      final db = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+      expect(await userVersion(db), current);
+      final row = (await db.telemetryDao.dirtyFeedback(limit: 5)).single;
+      expect(row.rating, 2);
+      expect(row.fixFirst, isNull);
     });
   }
 

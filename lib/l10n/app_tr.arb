@@ -2097,6 +2097,8 @@
   "dfLow": "Beğenmedim",
   "dfHigh": "Bayıldım",
   "dfRatingOption": "{rating} / 5",
+  "dfFixFirst": "Önce neyi düzeltelim? (isteğe bağlı)",
+  "dfTooHard": "Çok zor",
   "dfCommentLabel": "Yorum (isteğe bağlı)",
   "dfSend": "Gönder",
   "dfNotNow": "Sonra",

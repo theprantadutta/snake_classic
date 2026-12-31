@@ -2097,6 +2097,8 @@
   "dfLow": "Nic moc",
   "dfHigh": "Skvělá",
   "dfRatingOption": "{rating} z 5",
+  "dfFixFirst": "Co máme opravit jako první? (nepovinné)",
+  "dfTooHard": "Moc těžké",
   "dfCommentLabel": "Komentář (nepovinný)",
   "dfSend": "Odeslat",
   "dfNotNow": "Teď ne",

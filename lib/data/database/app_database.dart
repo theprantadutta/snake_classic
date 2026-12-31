@@ -790,6 +790,10 @@ class TelemetryFeedback extends Table {
   IntColumn get rating => integer()();
   TextColumn get comment => text().nullable()();
   TextColumn get trigger => text()();
+
+  /// The one-tap "What should we fix first?" (`FixFirst.code`), v28. Null
+  /// when skipped.
+  TextColumn get fixFirst => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get dirty => boolean().withDefault(const Constant(true))();
   DateTimeColumn get uploadedAt => dateTime().nullable()();
@@ -1096,7 +1100,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1416,6 +1420,10 @@ class AppDatabase extends _$AppDatabase {
           // v27: messages from "Tell us what's wrong" waiting to be sent.
           // CREATE TABLE IF NOT EXISTS, so a replay is a no-op.
           await m.createTable(playerFeedbackOutbox);
+        }
+        if (from < 28) {
+          // v28: the one-tap "What should we fix first?" on a feedback answer.
+          await _addColumnIfMissing(m, telemetryFeedback, telemetryFeedback.fixFirst);
         }
       });
     },

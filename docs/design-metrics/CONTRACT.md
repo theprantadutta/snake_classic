@@ -86,6 +86,7 @@ Request (snake_case JSON, like the rest of the API):
       "rating": 4,
       "comment": "optional, ≤ 500 chars",
       "trigger": "after_runs",
+      "fix_first": "too_hard",
       "created_at": "2026-10-03T09:30:00Z"
     }
   ]
@@ -124,7 +125,8 @@ fields ignored.
   `user_id` null. Upserted from each session (`day = local_day`). Retention cohorts
   are computed from this table.
 - `design_feedback` — `feedback_id` PK, `install_id`, `user_id` null, `design`,
-  `app_version`, `rating` (smallint 1–5), `comment` (≤ 500), `trigger`, `created_at`.
+  `app_version`, `rating` (smallint 1–5), `comment` (≤ 500), `trigger`,
+  `fix_first` (null), `created_at`.
 
 ## Client storage
 
@@ -141,6 +143,11 @@ One neutral question on BOTH designs so they compare: "How's the game feeling?"
 1–5 + optional comment. Shown once, after the 5th finished run AND ≥ 2 days after
 install, never during a run, never to someone who dismissed it twice. Styled in the
 branch's own design.
+
+Since 10.0.0 the sheet also asks "What should we fix first?", one optional tap shown
+to everyone whatever they rate: `too_hard` / `controls` / `ads` / `performance` /
+`other`, sent as `fix_first` (absent or null = skipped). A malformed value is dropped,
+never refused. Never tie it to the store rating.
 
 ## Player messages ("Tell us what's wrong", Dec 2026)
 

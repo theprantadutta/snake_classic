@@ -2097,6 +2097,8 @@
   "dfLow": "نه چندان",
   "dfHigh": "عاشقشم",
   "dfRatingOption": "{rating} از 5",
+  "dfFixFirst": "اول کدام را درست کنیم؟ (اختیاری)",
+  "dfTooHard": "خیلی سخت",
   "dfCommentLabel": "نظر (اختیاری)",
   "dfSend": "ارسال",
   "dfNotNow": "الان نه",

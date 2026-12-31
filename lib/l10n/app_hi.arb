@@ -2104,6 +2104,8 @@
   "dfLow": "अच्छा नहीं",
   "dfHigh": "बहुत पसंद है",
   "dfRatingOption": "5 में से {rating}",
+  "dfFixFirst": "सबसे पहले क्या ठीक करें? (वैकल्पिक)",
+  "dfTooHard": "बहुत मुश्किल",
   "dfCommentLabel": "टिप्पणी (वैकल्पिक)",
   "dfSend": "भेजें",
   "dfNotNow": "अभी नहीं",

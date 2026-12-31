@@ -12713,6 +12713,18 @@ abstract class AppLocalizations {
   /// **'{rating} out of 5'**
   String dfRatingOption(int rating);
 
+  /// Second question on the feedback sheet: one optional tap on a topic. Shown whatever the rating is
+  ///
+  /// In en, this message translates to:
+  /// **'What should we fix first? (optional)'**
+  String get dfFixFirst;
+
+  /// Feedback topic: the game is too hard
+  ///
+  /// In en, this message translates to:
+  /// **'Too hard'**
+  String get dfTooHard;
+
   /// Label of the optional comment field on the feedback sheet
   ///
   /// In en, this message translates to:
