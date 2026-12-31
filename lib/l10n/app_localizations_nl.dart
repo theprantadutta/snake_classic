@@ -7325,7 +7325,43 @@ class AppLocalizationsNl extends AppLocalizations {
   String get moreGamesMenuSub => 'puzzels, runners, shooters';
 
   @override
-  String get moreGamesCosmoStrike => 'Arcade-ruimteshooter met eindbazen';
+  String get moreGamesSpaceShooter =>
+      'Retro ruimteshooter in pixels, zoals op je oude telefoon';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Groen scherm, dikke pixels en een eindbaas in elk level. Stuur met het toetsenblok, een joystick of gewoon je vinger.';
+
+  @override
+  String get moreGamesOurPick => 'ONZE KEUZE';
+
+  @override
+  String get moreGamesGet => 'GRATIS DOWNLOADEN';
+
+  @override
+  String get moreGamesOffline => 'Offline speelbaar';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count levels';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count modi';
+  }
+
+  @override
+  String get moreGamesDaily => 'Elke dag een nieuwe uitdaging';
+
+  @override
+  String get moreGamesNoTimers => 'Geen tijdslimiet';
+
+  @override
+  String get moreGamesSolvable => 'Altijd oplosbaar';
+
+  @override
+  String get moreGamesWorldRanks => 'Wereldranglijst';
 
   @override
   String get moreGamesSunstone =>

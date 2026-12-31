@@ -1,7 +1,7 @@
 // Visual check of the More games screen without a device:
 //   flutter test tools/render_more_games_test.dart
-// Writes build/more_games_{android,ios,it}.png (a 360x740 dp phone at 2x) with the
-// real JetBrains Mono font. Outside test/ so the normal suite never runs it.
+// Writes build/more_games_<name>.png (phone, tablet both ways, some languages;
+// taller than the device so the whole page shows) with the real JetBrains Mono font. Outside test/ so the normal suite never runs it.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -16,6 +16,7 @@ import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/screens/more_games_screen.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
+import 'package:snake_classic/widgets/lb/lb_block.dart';
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('JetBrainsMono');
@@ -29,6 +30,16 @@ Future<void> _loadFonts() async {
     );
   }
   await loader.load();
+  // The app's icons, from the Flutter SDK running this test.
+  final sdk = Platform.environment['FLUTTER_ROOT'];
+  final icons = File(
+    '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  if (icons.existsSync()) {
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync()))))
+        .load();
+  }
 }
 
 Future<void> _shot(WidgetTester tester, GlobalKey key, String name) async {
@@ -43,14 +54,18 @@ Future<void> _shot(WidgetTester tester, GlobalKey key, String name) async {
 }
 
 void main() {
-  for (final (name, platform, locale) in [
-    ('android', TargetPlatform.android, 'en'),
-    ('ios', TargetPlatform.iOS, 'en'),
-    ('it', TargetPlatform.android, 'it'),
+  LBBlock.idleGlowPulse = false; // never settles
+  const platform = TargetPlatform.android;
+  for (final (name, size, locale) in [
+    ('phone', Size(411, 2900), 'en'),
+    ('small_de', Size(360, 3300), 'de'),
+    ('ar', Size(411, 2900), 'ar'),
+    ('tablet', Size(800, 1900), 'en'),
+    ('tablet_side', Size(1340, 1700), 'en'),
   ]) {
     testWidgets('render More games: $name', (tester) async {
       await tester.runAsync(_loadFonts);
-      tester.view.physicalSize = const Size(360, 740);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final key = GlobalKey();

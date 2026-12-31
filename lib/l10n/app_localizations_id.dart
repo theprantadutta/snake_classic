@@ -7265,8 +7265,43 @@ class AppLocalizationsId extends AppLocalizations {
   String get moreGamesMenuSub => 'puzzle, lari, tembak-tembakan';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Tembak-tembakan arcade luar angkasa lawan bos';
+  String get moreGamesSpaceShooter =>
+      'Tembak-tembakan luar angkasa piksel retro, seperti di HP lamamu';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Layar hijau, piksel besar, dan bos di akhir setiap level. Kendalikan dengan keypad, joystick, atau cukup jarimu.';
+
+  @override
+  String get moreGamesOurPick => 'PILIHAN KAMI';
+
+  @override
+  String get moreGamesGet => 'DAPATKAN GRATIS';
+
+  @override
+  String get moreGamesOffline => 'Bisa offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count level';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count mode';
+  }
+
+  @override
+  String get moreGamesDaily => 'Tantangan baru tiap hari';
+
+  @override
+  String get moreGamesNoTimers => 'Tanpa batas waktu';
+
+  @override
+  String get moreGamesSolvable => 'Selalu bisa diselesaikan';
+
+  @override
+  String get moreGamesWorldRanks => 'Peringkat dunia';
 
   @override
   String get moreGamesSunstone =>

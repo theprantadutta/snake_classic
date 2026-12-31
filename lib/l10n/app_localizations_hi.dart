@@ -7286,7 +7286,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String get moreGamesMenuSub => 'पज़ल, रनर, शूटर';
 
   @override
-  String get moreGamesCosmoStrike => 'बॉस लड़ाइयों वाला आर्केड स्पेस शूटर';
+  String get moreGamesSpaceShooter =>
+      'रेट्रो पिक्सल स्पेस शूटर, पुराने फ़ोन जैसा';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'हरी स्क्रीन, बड़े पिक्सल और हर लेवल के अंत में एक बॉस। कीपैड, जॉयस्टिक या बस अपनी उंगली से चलाओ।';
+
+  @override
+  String get moreGamesOurPick => 'हमारी पसंद';
+
+  @override
+  String get moreGamesGet => 'मुफ़्त में पाओ';
+
+  @override
+  String get moreGamesOffline => 'ऑफ़लाइन चलता है';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count लेवल';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count मोड';
+  }
+
+  @override
+  String get moreGamesDaily => 'हर दिन नई चुनौती';
+
+  @override
+  String get moreGamesNoTimers => 'कोई टाइमर नहीं';
+
+  @override
+  String get moreGamesSolvable => 'हमेशा हल हो सकता है';
+
+  @override
+  String get moreGamesWorldRanks => 'विश्व रैंकिंग';
 
   @override
   String get moreGamesSunstone => 'मंदिर रनर: स्वाइप करो, कूदो, जगुआर से बचो';

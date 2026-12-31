@@ -7327,8 +7327,43 @@ class AppLocalizationsUk extends AppLocalizations {
   String get moreGamesMenuSub => 'головоломки, ранери, шутери';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Аркадний космічний шутер із битвами з босами';
+  String get moreGamesSpaceShooter =>
+      'Ретрошутер у космосі: пікселі, як на старому телефоні';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Зелений екран, великі пікселі й бос у кінці кожного рівня. Керуй кнопками, джойстиком або просто пальцем.';
+
+  @override
+  String get moreGamesOurPick => 'НАШ ВИБІР';
+
+  @override
+  String get moreGamesGet => 'ЗАВАНТАЖИТИ БЕЗПЛАТНО';
+
+  @override
+  String get moreGamesOffline => 'Без інтернету';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count рівнів';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count режимів';
+  }
+
+  @override
+  String get moreGamesDaily => 'Щодня нове завдання';
+
+  @override
+  String get moreGamesNoTimers => 'Без таймера';
+
+  @override
+  String get moreGamesSolvable => 'Завжди можна розв\'язати';
+
+  @override
+  String get moreGamesWorldRanks => 'Світовий рейтинг';
 
   @override
   String get moreGamesSunstone =>

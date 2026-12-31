@@ -7313,7 +7313,43 @@ class AppLocalizationsHu extends AppLocalizations {
   String get moreGamesMenuSub => 'logikai, futós, lövöldözős';
 
   @override
-  String get moreGamesCosmoStrike => 'Árkád űrlövölde főellenségekkel';
+  String get moreGamesSpaceShooter =>
+      'Retró pixeles űrlövölde, mint a régi telefonodon';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Zöld kijelző, nagy pixelek és egy főellenség minden szint végén. Irányítsd számbillentyűkkel, joystickkal vagy csak az ujjaddal.';
+
+  @override
+  String get moreGamesOurPick => 'A MI AJÁNLATUNK';
+
+  @override
+  String get moreGamesGet => 'INGYEN LETÖLTÖM';
+
+  @override
+  String get moreGamesOffline => 'Offline is játszható';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count szint';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count játékmód';
+  }
+
+  @override
+  String get moreGamesDaily => 'Naponta új kihívás';
+
+  @override
+  String get moreGamesNoTimers => 'Nincs időkorlát';
+
+  @override
+  String get moreGamesSolvable => 'Mindig megoldható';
+
+  @override
+  String get moreGamesWorldRanks => 'Világranglista';
 
   @override
   String get moreGamesSunstone =>

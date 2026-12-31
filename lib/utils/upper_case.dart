@@ -14,7 +14,7 @@ class UpperCaseLanguage {
 
 extension LocaleUpperCase on String {
   /// Names that stay English in every language.
-  static const _names = ['Snake Classic', 'Miami Nights', 'Cosmo Strike', 'Sleighther'];
+  static const _names = ['Snake Classic', 'Miami Nights', 'Space Shooter Classic', 'Sleighther'];
 
   String get upper {
     if (UpperCaseLanguage.code != 'tr') return toUpperCase();

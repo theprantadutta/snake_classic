@@ -7308,8 +7308,43 @@ class AppLocalizationsUz extends AppLocalizations {
   String get moreGamesMenuSub => 'jumboq, yugurish, otishma';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Bosslar bilan jangli kosmik arkada otishma';
+  String get moreGamesSpaceShooter =>
+      'Eski telefoningizdagidek pikselli retro kosmik otishma';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Yashil ekran, yirik piksellar va har bir bosqich oxirida boss. Raqamli tugmalar, joystik yoki shunchaki barmoq bilan boshqaring.';
+
+  @override
+  String get moreGamesOurPick => 'BIZNING TANLOVIMIZ';
+
+  @override
+  String get moreGamesGet => 'BEPUL OLISH';
+
+  @override
+  String get moreGamesOffline => 'Oflayn ishlaydi';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count ta bosqich';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count ta rejim';
+  }
+
+  @override
+  String get moreGamesDaily => 'Har kuni yangi sinov';
+
+  @override
+  String get moreGamesNoTimers => 'Vaqt cheklovi yo‘q';
+
+  @override
+  String get moreGamesSolvable => 'Doim yechimi bor';
+
+  @override
+  String get moreGamesWorldRanks => 'Jahon reytingi';
 
   @override
   String get moreGamesSunstone =>

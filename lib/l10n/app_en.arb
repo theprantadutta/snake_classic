@@ -4791,10 +4791,28 @@
   "@moreGamesMenuSub": {
     "description": "Home menu: subtitle under MORE GAMES, the kinds of games listed. Lower case, short."
   },
-  "moreGamesCosmoStrike": "Arcade space shooter with boss battles",
-  "@moreGamesCosmoStrike": {
+  "moreGamesSpaceShooter": "Retro pixel space shooter, like on your old phone",
+  "@moreGamesSpaceShooter": {
     "description": "More games: one-line description of each of the developer's other games (moreGames*). Game names are not translated."
   },
+  "moreGamesSpaceShooterMore": "Green screen, chunky pixels and a boss at the end of every level. Steer with a keypad, a joystick or just your finger.",
+  "moreGamesOurPick": "OUR PICK",
+  "moreGamesGet": "GET IT FREE",
+  "moreGamesOffline": "Plays offline",
+  "moreGamesLevels": "{count} levels",
+  "@moreGamesLevels": {
+    "description": "More games: a short fact about a game. count is 150, 160 or 8.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "moreGamesModes": "{count} modes",
+  "@moreGamesModes": {
+    "description": "More games: a short fact about a game. count is 150, 160 or 8.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "moreGamesDaily": "New challenge daily",
+  "moreGamesNoTimers": "No timers",
+  "moreGamesSolvable": "Always solvable",
+  "moreGamesWorldRanks": "World rankings",
   "moreGamesSunstone": "Temple runner: swipe, leap and outrun jaguars",
   "moreGamesPourfect": "Relaxing ball sort puzzle that plays offline",
   "moreGamesScrewOut": "Calm puzzle: unscrew the bolts, free every plate",

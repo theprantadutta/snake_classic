@@ -7312,7 +7312,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreGamesMenuSub => 'ألغاز، جري، رماية';
 
   @override
-  String get moreGamesCosmoStrike => 'لعبة رماية فضائية مع معارك زعماء';
+  String get moreGamesSpaceShooter =>
+      'لعبة رماية فضائية بالبكسل، كما في هاتفك القديم';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'شاشة خضراء وبكسلات كبيرة وزعيم في نهاية كل مستوى. وجّه سفينتك بلوحة الأرقام أو عصا التحكم أو بإصبعك فقط.';
+
+  @override
+  String get moreGamesOurPick => 'اختيارنا';
+
+  @override
+  String get moreGamesGet => 'احصل عليها مجانًا';
+
+  @override
+  String get moreGamesOffline => 'تعمل دون اتصال';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count مستوى';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count أوضاع';
+  }
+
+  @override
+  String get moreGamesDaily => 'تحدٍّ جديد كل يوم';
+
+  @override
+  String get moreGamesNoTimers => 'بلا مؤقّت';
+
+  @override
+  String get moreGamesSolvable => 'قابلة للحل دائمًا';
+
+  @override
+  String get moreGamesWorldRanks => 'تصنيفات عالمية';
 
   @override
   String get moreGamesSunstone => 'جري في المعبد: اسحب واقفز واهرب من النمور';

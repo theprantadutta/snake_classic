@@ -7249,7 +7249,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get moreGamesMenuSub => 'giải đố, chạy, bắn súng';
 
   @override
-  String get moreGamesCosmoStrike => 'Bắn súng không gian arcade, có đấu trùm';
+  String get moreGamesSpaceShooter =>
+      'Bắn súng không gian pixel hoài cổ, như trên điện thoại ngày xưa';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Màn hình xanh, pixel to và một con trùm ở cuối mỗi màn. Điều khiển bằng bàn phím số, cần gạt hoặc chỉ bằng ngón tay.';
+
+  @override
+  String get moreGamesOurPick => 'LỰA CHỌN CỦA CHÚNG TÔI';
+
+  @override
+  String get moreGamesGet => 'TẢI MIỄN PHÍ';
+
+  @override
+  String get moreGamesOffline => 'Chơi được offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count màn';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count chế độ';
+  }
+
+  @override
+  String get moreGamesDaily => 'Thử thách mới mỗi ngày';
+
+  @override
+  String get moreGamesNoTimers => 'Không giới hạn thời gian';
+
+  @override
+  String get moreGamesSolvable => 'Luôn có lời giải';
+
+  @override
+  String get moreGamesWorldRanks => 'Bảng xếp hạng thế giới';
 
   @override
   String get moreGamesSunstone =>

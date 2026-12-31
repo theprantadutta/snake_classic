@@ -12866,8 +12866,68 @@ abstract class AppLocalizations {
   /// More games: one-line description of each of the developer's other games (moreGames*). Game names are not translated.
   ///
   /// In en, this message translates to:
-  /// **'Arcade space shooter with boss battles'**
-  String get moreGamesCosmoStrike;
+  /// **'Retro pixel space shooter, like on your old phone'**
+  String get moreGamesSpaceShooter;
+
+  /// No description provided for @moreGamesSpaceShooterMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Green screen, chunky pixels and a boss at the end of every level. Steer with a keypad, a joystick or just your finger.'**
+  String get moreGamesSpaceShooterMore;
+
+  /// No description provided for @moreGamesOurPick.
+  ///
+  /// In en, this message translates to:
+  /// **'OUR PICK'**
+  String get moreGamesOurPick;
+
+  /// No description provided for @moreGamesGet.
+  ///
+  /// In en, this message translates to:
+  /// **'GET IT FREE'**
+  String get moreGamesGet;
+
+  /// No description provided for @moreGamesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays offline'**
+  String get moreGamesOffline;
+
+  /// More games: a short fact about a game. count is 150, 160 or 8.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} levels'**
+  String moreGamesLevels(int count);
+
+  /// More games: a short fact about a game. count is 150, 160 or 8.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} modes'**
+  String moreGamesModes(int count);
+
+  /// No description provided for @moreGamesDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'New challenge daily'**
+  String get moreGamesDaily;
+
+  /// No description provided for @moreGamesNoTimers.
+  ///
+  /// In en, this message translates to:
+  /// **'No timers'**
+  String get moreGamesNoTimers;
+
+  /// No description provided for @moreGamesSolvable.
+  ///
+  /// In en, this message translates to:
+  /// **'Always solvable'**
+  String get moreGamesSolvable;
+
+  /// No description provided for @moreGamesWorldRanks.
+  ///
+  /// In en, this message translates to:
+  /// **'World rankings'**
+  String get moreGamesWorldRanks;
 
   /// No description provided for @moreGamesSunstone.
   ///

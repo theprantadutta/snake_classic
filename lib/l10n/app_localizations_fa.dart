@@ -7260,7 +7260,43 @@ class AppLocalizationsFa extends AppLocalizations {
   String get moreGamesMenuSub => 'پازل، دونده، تیراندازی';
 
   @override
-  String get moreGamesCosmoStrike => 'تیراندازی فضایی آرکید با نبرد غول‌ها';
+  String get moreGamesSpaceShooter =>
+      'تیراندازی فضایی پیکسلی، مثل گوشی قدیمی‌تان';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'صفحهٔ سبز، پیکسل‌های درشت و یک غول در پایان هر مرحله. با صفحه‌کلید عددی، جوی‌استیک یا فقط با انگشت هدایت کنید.';
+
+  @override
+  String get moreGamesOurPick => 'انتخاب ما';
+
+  @override
+  String get moreGamesGet => 'دریافت رایگان';
+
+  @override
+  String get moreGamesOffline => 'بدون اینترنت';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count مرحله';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count حالت';
+  }
+
+  @override
+  String get moreGamesDaily => 'هر روز یک چالش تازه';
+
+  @override
+  String get moreGamesNoTimers => 'بدون محدودیت زمان';
+
+  @override
+  String get moreGamesSolvable => 'همیشه حل‌شدنی';
+
+  @override
+  String get moreGamesWorldRanks => 'رتبه‌بندی جهانی';
 
   @override
   String get moreGamesSunstone =>

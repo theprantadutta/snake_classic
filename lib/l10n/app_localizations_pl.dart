@@ -7353,8 +7353,43 @@ class AppLocalizationsPl extends AppLocalizations {
   String get moreGamesMenuSub => 'łamigłówki, biegi, strzelanki';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Zręcznościowa kosmiczna strzelanka z bossami';
+  String get moreGamesSpaceShooter =>
+      'Kosmiczna strzelanka retro w pikselach, jak na starym telefonie';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Zielony ekran, wielkie piksele i boss na końcu każdego poziomu. Steruj klawiaturą numeryczną, joystickiem albo samym palcem.';
+
+  @override
+  String get moreGamesOurPick => 'NASZ WYBÓR';
+
+  @override
+  String get moreGamesGet => 'POBIERZ ZA DARMO';
+
+  @override
+  String get moreGamesOffline => 'Działa offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count poziomów';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count trybów';
+  }
+
+  @override
+  String get moreGamesDaily => 'Codziennie nowe wyzwanie';
+
+  @override
+  String get moreGamesNoTimers => 'Bez limitu czasu';
+
+  @override
+  String get moreGamesSolvable => 'Zawsze do rozwiązania';
+
+  @override
+  String get moreGamesWorldRanks => 'Ranking światowy';
 
   @override
   String get moreGamesSunstone =>

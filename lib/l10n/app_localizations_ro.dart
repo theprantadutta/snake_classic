@@ -7347,7 +7347,43 @@ class AppLocalizationsRo extends AppLocalizations {
   String get moreGamesMenuSub => 'puzzle, alergare, shootere';
 
   @override
-  String get moreGamesCosmoStrike => 'Shooter spațial arcade cu lupte cu boși';
+  String get moreGamesSpaceShooter =>
+      'Shooter spațial retro în pixeli, ca pe telefonul tău vechi';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Ecran verde, pixeli mari și un boss la finalul fiecărui nivel. Controlezi cu tastatura numerică, joystickul sau doar cu degetul.';
+
+  @override
+  String get moreGamesOurPick => 'ALEGEREA NOASTRĂ';
+
+  @override
+  String get moreGamesGet => 'DESCARCĂ GRATUIT';
+
+  @override
+  String get moreGamesOffline => 'Merge offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count de niveluri';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count moduri';
+  }
+
+  @override
+  String get moreGamesDaily => 'Zilnic o provocare nouă';
+
+  @override
+  String get moreGamesNoTimers => 'Fără cronometru';
+
+  @override
+  String get moreGamesSolvable => 'Mereu rezolvabil';
+
+  @override
+  String get moreGamesWorldRanks => 'Clasament mondial';
 
   @override
   String get moreGamesSunstone =>

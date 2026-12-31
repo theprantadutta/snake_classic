@@ -7285,7 +7285,43 @@ class AppLocalizationsTr extends AppLocalizations {
   String get moreGamesMenuSub => 'bulmaca, koşu, nişancılık';
 
   @override
-  String get moreGamesCosmoStrike => 'Patron savaşlı arcade uzay nişancısı';
+  String get moreGamesSpaceShooter =>
+      'Eski telefonundaki gibi, piksel piksel retro uzay oyunu';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Yeşil ekran, iri pikseller ve her bölümün sonunda bir boss. Tuş takımıyla, joystickle ya da sadece parmağınla yönet.';
+
+  @override
+  String get moreGamesOurPick => 'BİZİM SEÇİMİMİZ';
+
+  @override
+  String get moreGamesGet => 'ÜCRETSİZ İNDİR';
+
+  @override
+  String get moreGamesOffline => 'Çevrimdışı oynanır';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count bölüm';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count mod';
+  }
+
+  @override
+  String get moreGamesDaily => 'Her gün yeni görev';
+
+  @override
+  String get moreGamesNoTimers => 'Süre sınırı yok';
+
+  @override
+  String get moreGamesSolvable => 'Her zaman çözülebilir';
+
+  @override
+  String get moreGamesWorldRanks => 'Dünya sıralaması';
 
   @override
   String get moreGamesSunstone =>

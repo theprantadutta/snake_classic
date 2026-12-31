@@ -7314,8 +7314,43 @@ class AppLocalizationsCs extends AppLocalizations {
   String get moreGamesMenuSub => 'hlavolamy, běhačky, střílečky';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Vesmírná arkádová střílečka se souboji s bossy';
+  String get moreGamesSpaceShooter =>
+      'Retro pixelová střílečka jako na starém telefonu';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Zelený displej, velké pixely a boss na konci každé úrovně. Ovládej ji klávesnicí, joystickem nebo jen prstem.';
+
+  @override
+  String get moreGamesOurPick => 'NÁŠ TIP';
+
+  @override
+  String get moreGamesGet => 'ZÍSKAT ZDARMA';
+
+  @override
+  String get moreGamesOffline => 'Hraje se offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count úrovní';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count režimů';
+  }
+
+  @override
+  String get moreGamesDaily => 'Každý den nová výzva';
+
+  @override
+  String get moreGamesNoTimers => 'Bez časovače';
+
+  @override
+  String get moreGamesSolvable => 'Vždy řešitelné';
+
+  @override
+  String get moreGamesWorldRanks => 'Světové žebříčky';
 
   @override
   String get moreGamesSunstone => 'Běh chrámem: táhni, skákej a uteč jaguárům';

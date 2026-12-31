@@ -7287,7 +7287,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreGamesMenuSub => 'puzzles, runners, shooters';
 
   @override
-  String get moreGamesCosmoStrike => 'Arcade space shooter with boss battles';
+  String get moreGamesSpaceShooter =>
+      'Retro pixel space shooter, like on your old phone';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Green screen, chunky pixels and a boss at the end of every level. Steer with a keypad, a joystick or just your finger.';
+
+  @override
+  String get moreGamesOurPick => 'OUR PICK';
+
+  @override
+  String get moreGamesGet => 'GET IT FREE';
+
+  @override
+  String get moreGamesOffline => 'Plays offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count levels';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count modes';
+  }
+
+  @override
+  String get moreGamesDaily => 'New challenge daily';
+
+  @override
+  String get moreGamesNoTimers => 'No timers';
+
+  @override
+  String get moreGamesSolvable => 'Always solvable';
+
+  @override
+  String get moreGamesWorldRanks => 'World rankings';
 
   @override
   String get moreGamesSunstone =>

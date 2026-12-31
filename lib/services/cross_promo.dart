@@ -17,8 +17,7 @@ class PromotedGame {
   const PromotedGame({
     required this.id,
     required this.name,
-    required this.iconAsset,
-    this.iosIconAsset,
+    this.shots = const [],
     this.androidUrl,
     this.iosUrl,
   });
@@ -28,14 +27,22 @@ class PromotedGame {
 
   /// The store listing's name. Not translated.
   final String name;
-  final String iconAsset;
 
-  /// The App Store icon, only when it differs from the Google Play one.
-  final String? iosIconAsset;
+  /// Pictures of the game being played, for the card on top. Icon, picture
+  /// and shots come from `tools/gen_more_games_art.py` and follow the Google
+  /// Play listing on both stores (owner, 2026-12-31).
+  final List<String> shots;
 
-  /// The icon of [platform]'s store listing.
-  String iconFor(TargetPlatform platform) =>
-      platform == TargetPlatform.iOS ? iosIconAsset ?? iconAsset : iconAsset;
+  String get iconAsset => '$_assets/$_file.png';
+
+  /// A wide (2:1) picture of the game.
+  String get artAsset => '$_assets/${_file}_art.webp';
+
+  /// Cosmo Strike became Space Shooter Classic on 2026-12-30. Its analytics
+  /// id stays, so its taps can be compared before and after.
+  String get _file => id == 'cosmo_strike' ? 'space_shooter' : id;
+
+  static const _assets = 'assets/images/cross_promo';
 
   /// Google Play listing, with a referrer so installs are attributable in
   /// Play Console (Acquisition → by referrer / utm_source).
@@ -62,56 +69,52 @@ abstract final class CrossPromo {
   /// action first, then puzzles. Owner, 2026-11-23. A game shows only on
   /// the store where it is live; all seven were live on both stores on
   /// 2026-12-24.
-  /// Cosmo Strike spec: cosmo-strike repo, marketing/cross-promo/MORE_GAMES_SPEC.md.
+  /// The first game gets the big card (the owner's pick).
+  /// Space Shooter Classic (was Cosmo Strike) spec: cosmo-strike repo, marketing/cross-promo/MORE_GAMES_SPEC.md.
   static const List<PromotedGame> games = [
     PromotedGame(
       id: 'cosmo_strike',
-      name: 'Cosmo Strike',
-      iconAsset: 'assets/images/cross_promo/cosmo_strike.png',
-      iosIconAsset: 'assets/images/cross_promo/cosmo_strike_ios.png',
+      name: 'Space Shooter Classic',
+      shots: [
+        'assets/images/cross_promo/space_shooter_shot1.webp',
+        'assets/images/cross_promo/space_shooter_shot2.webp',
+      ],
       androidUrl: '$_play=com.pranta.cosmostrike$_playRef',
       iosUrl: '$_appStore/id6824382793$_appStoreRef',
     ),
     PromotedGame(
       id: 'sunstone',
       name: 'Sunstone',
-      iconAsset: 'assets/images/cross_promo/sunstone.png',
       androidUrl: '$_play=com.pranta.sunstone$_playRef',
       iosUrl: '$_appStore/id6818707768$_appStoreRef',
     ),
     PromotedGame(
       id: 'pourfect',
       name: 'Pourfect',
-      iconAsset: 'assets/images/cross_promo/pourfect.png',
       androidUrl: '$_play=com.pranta.pourfect$_playRef',
       iosUrl: '$_appStore/id6824137375$_appStoreRef',
     ),
     PromotedGame(
       id: 'screw_out',
       name: 'Screw Out',
-      iconAsset: 'assets/images/cross_promo/screw_out.png',
-      iosIconAsset: 'assets/images/cross_promo/screw_out_ios.png',
       androidUrl: '$_play=com.pranta.screwout$_playRef',
       iosUrl: '$_appStore/id6825659147$_appStoreRef',
     ),
     PromotedGame(
       id: 'gridwell',
       name: 'Gridwell',
-      iconAsset: 'assets/images/cross_promo/gridwell.png',
       androidUrl: '$_play=com.pranta.gridwell$_playRef',
       iosUrl: '$_appStore/id6834377123$_appStoreRef',
     ),
     PromotedGame(
       id: 'jadewell',
       name: 'Jadewell',
-      iconAsset: 'assets/images/cross_promo/jadewell.png',
       androidUrl: '$_play=com.pranta.jadewell$_playRef',
       iosUrl: '$_appStore/id6837629101$_appStoreRef',
     ),
     PromotedGame(
       id: 'featherwell',
       name: 'Featherwell',
-      iconAsset: 'assets/images/cross_promo/featherwell.png',
       androidUrl: '$_play=com.pranta.featherwell$_playRef',
       iosUrl: '$_appStore/id6844372274$_appStoreRef',
     ),

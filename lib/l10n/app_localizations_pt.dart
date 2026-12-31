@@ -7355,8 +7355,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moreGamesMenuSub => 'quebra-cabeças, corrida, tiro';
 
   @override
-  String get moreGamesCosmoStrike =>
-      'Jogo de tiros espacial arcade com chefões';
+  String get moreGamesSpaceShooter =>
+      'Jogo de nave retrô em pixels, como no seu celular antigo';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Tela verde, pixels grandes e um chefão no fim de cada fase. Controle com o teclado numérico, o joystick ou só com o dedo.';
+
+  @override
+  String get moreGamesOurPick => 'NOSSA ESCOLHA';
+
+  @override
+  String get moreGamesGet => 'BAIXE GRÁTIS';
+
+  @override
+  String get moreGamesOffline => 'Funciona offline';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count fases';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count modos';
+  }
+
+  @override
+  String get moreGamesDaily => 'Um desafio novo por dia';
+
+  @override
+  String get moreGamesNoTimers => 'Sem cronômetro';
+
+  @override
+  String get moreGamesSolvable => 'Sempre tem solução';
+
+  @override
+  String get moreGamesWorldRanks => 'Ranking mundial';
 
   @override
   String get moreGamesSunstone =>

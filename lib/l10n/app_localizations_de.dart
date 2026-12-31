@@ -7333,7 +7333,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get moreGamesMenuSub => 'Puzzles, Runner, Shooter';
 
   @override
-  String get moreGamesCosmoStrike => 'Arcade-Weltraum-Shooter mit Bosskämpfen';
+  String get moreGamesSpaceShooter =>
+      'Retro-Weltraum-Shooter in Pixeln, wie auf deinem alten Handy';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Grünes Display, dicke Pixel und ein Boss am Ende jedes Levels. Steuere mit Tastenfeld, Joystick oder einfach mit dem Finger.';
+
+  @override
+  String get moreGamesOurPick => 'UNSER TIPP';
+
+  @override
+  String get moreGamesGet => 'GRATIS HOLEN';
+
+  @override
+  String get moreGamesOffline => 'Offline spielbar';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count Level';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count Modi';
+  }
+
+  @override
+  String get moreGamesDaily => 'Täglich neue Aufgabe';
+
+  @override
+  String get moreGamesNoTimers => 'Ohne Zeitlimit';
+
+  @override
+  String get moreGamesSolvable => 'Immer lösbar';
+
+  @override
+  String get moreGamesWorldRanks => 'Weltrangliste';
 
   @override
   String get moreGamesSunstone =>

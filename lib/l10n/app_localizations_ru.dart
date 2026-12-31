@@ -7343,7 +7343,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreGamesMenuSub => 'головоломки, раннеры, шутеры';
 
   @override
-  String get moreGamesCosmoStrike => 'Аркадный космический шутер с боссами';
+  String get moreGamesSpaceShooter =>
+      'Ретро-шутер в космосе: пиксели, как на старом телефоне';
+
+  @override
+  String get moreGamesSpaceShooterMore =>
+      'Зелёный экран, крупные пиксели и босс в конце каждого уровня. Управляй кнопками, джойстиком или просто пальцем.';
+
+  @override
+  String get moreGamesOurPick => 'НАШ ВЫБОР';
+
+  @override
+  String get moreGamesGet => 'СКАЧАТЬ БЕСПЛАТНО';
+
+  @override
+  String get moreGamesOffline => 'Без интернета';
+
+  @override
+  String moreGamesLevels(int count) {
+    return '$count уровней';
+  }
+
+  @override
+  String moreGamesModes(int count) {
+    return '$count режимов';
+  }
+
+  @override
+  String get moreGamesDaily => 'Новое задание каждый день';
+
+  @override
+  String get moreGamesNoTimers => 'Без таймера';
+
+  @override
+  String get moreGamesSolvable => 'Всегда есть решение';
+
+  @override
+  String get moreGamesWorldRanks => 'Мировой рейтинг';
 
   @override
   String get moreGamesSunstone =>

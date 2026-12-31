@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/services/analytics/analytics_facade.dart';
 import 'package:snake_classic/services/cross_promo.dart';
 import 'package:snake_classic/screens/more_games_screen.dart';
@@ -39,7 +40,6 @@ void main() {
       const playOnly = PromotedGame(
         id: 'x',
         name: 'X',
-        iconAsset: 'x.png',
         androidUrl: 'https://play.google.com/store/apps/details?id=x',
       );
       expect(playOnly.urlFor(TargetPlatform.android, isWeb: false), isNotNull);
@@ -50,17 +50,18 @@ void main() {
       }
     });
 
-    testWidgets('every icon is bundled, and each store shows its own',
-        (tester) async {
+    test('the first game goes by its new name, and keeps its analytics id', () {
+      expect(CrossPromo.games.first.name, 'Space Shooter Classic');
+      expect(CrossPromo.games.first.id, 'cosmo_strike');
+    });
+
+    testWidgets('every icon and picture is bundled', (tester) async {
       for (final g in CrossPromo.games) {
-        for (final p in [TargetPlatform.android, TargetPlatform.iOS]) {
-          final data = await rootBundle.load(g.iconFor(p));
-          expect(data.lengthInBytes, greaterThan(0), reason: g.id);
+        for (final asset in [g.iconAsset, g.artAsset, ...g.shots]) {
+          final data = await rootBundle.load(asset);
+          expect(data.lengthInBytes, greaterThan(0), reason: asset);
         }
       }
-      final cosmo = CrossPromo.games.first;
-      expect(cosmo.iconFor(TargetPlatform.android), cosmo.iconAsset);
-      expect(cosmo.iconFor(TargetPlatform.iOS), cosmo.iosIconAsset);
     });
 
     test('each platform links to its own store, with attribution', () {
@@ -112,8 +113,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('MORE GAMES'), findsOneWidget);
       expect(
-        find.text('Cosmo Strike, Sunstone, Pourfect, Screw Out, Gridwell, '
-            'Jadewell, Featherwell'),
+        find.text('Space Shooter Classic, Sunstone, Pourfect, Screw Out, '
+            'Gridwell, Jadewell, Featherwell'),
         findsOneWidget,
       );
     });
@@ -129,7 +130,7 @@ void main() {
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
       testWidgets('screen on ${platform.name}: a card per live game, each '
           'logged as shown', (tester) async {
-        tester.view.physicalSize = const Size(1080, 3200);
+        tester.view.physicalSize = const Size(1080, 8000);
         tester.view.devicePixelRatio = 2.5;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
@@ -138,8 +139,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byType(MoreGameCard), findsNWidgets(7));
-        expect(find.text('COSMO STRIKE'), findsOneWidget);
-        expect(find.text('Arcade space shooter with boss battles'),
+        expect(find.text('SPACE SHOOTER CLASSIC'), findsOneWidget);
+        expect(find.text('Retro pixel space shooter, like on your old phone'),
             findsOneWidget);
         for (final name in ['JADEWELL', 'SCREW OUT', 'FEATHERWELL']) {
           expect(find.text(name), findsOneWidget);
@@ -150,6 +151,43 @@ void main() {
         ];
         expect(shown, hasLength(7));
       });
+    }
+
+    for (final size in const [Size(360, 640), Size(800, 1340), Size(1340, 800)]) {
+      for (final locale in AppLocalizations.supportedLocales) {
+        testWidgets('fits ${size.width.toInt()} wide in $locale with large text',
+            (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(harness(
+            MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: const TextScaler.linear(1.6),
+              ),
+              child: Column(
+                children: [
+                  const Expanded(
+                    child: MoreGamesList(
+                      platform: TargetPlatform.android,
+                      isWeb: false,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            locale: locale,
+          ));
+          await tester.pumpAndSettle();
+          final list = find.byType(Scrollable).first;
+          for (var i = 0; i < 12; i++) {
+            await tester.drag(list, const Offset(0, -500));
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          }
+        });
+      }
     }
   });
 }
