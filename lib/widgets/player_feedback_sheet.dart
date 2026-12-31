@@ -14,7 +14,6 @@ import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/feedback_choice.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
-import 'package:snake_classic/utils/upper_case.dart';
 
 /// "Tell us what's wrong": pick what it is about, add a line if you like,
 /// send. Open to everyone at any time, and never tied to the store rating.
@@ -98,68 +97,47 @@ class _PlayerFeedbackSheetState extends State<PlayerFeedbackSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = context.lb;
-    final scale = context.uiScale;
 
-    return SingleChildScrollView(
-      // Lifts the message field and the buttons above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FeedbackChoices<FeedbackCategory>(
-            options: [
-              (FeedbackCategory.controls, l10n.pfControls),
-              (FeedbackCategory.ads, l10n.pfAds),
-              (FeedbackCategory.performance, l10n.pfPerformance),
-              (FeedbackCategory.other, l10n.pfOther),
-            ],
-            selected: _category,
-            onTap: (c) => setState(() => _category = c),
+    return FeedbackSheetForm(
+      onSend: !_canSend
+          ? null
+          : () => Navigator.of(context).pop(
+                PlayerFeedbackAnswer(_category!, _message.text),
+              ),
+      children: [
+        FeedbackChoices<FeedbackCategory>(
+          options: [
+            (FeedbackCategory.controls, l10n.pfControls),
+            (FeedbackCategory.ads, l10n.pfAds),
+            (FeedbackCategory.performance, l10n.pfPerformance),
+            (FeedbackCategory.other, l10n.pfOther),
+          ],
+          selected: _category,
+          onTap: (c) => setState(() => _category = c),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _message,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: DesignFeedbackService.maxCommentLength,
+          textCapitalization: TextCapitalization.sentences,
+          style: LBText.body(p, color: p.ink, size: 13),
+          cursorColor: p.lime,
+          onChanged: (_) => setState(() {}),
+          decoration: lbInputDecoration(
+            context,
+            label: _category == FeedbackCategory.other
+                ? l10n.pfMessage
+                : l10n.pfMessageOptional,
           ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _message,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: DesignFeedbackService.maxCommentLength,
-            textCapitalization: TextCapitalization.sentences,
-            style: LBText.body(p, color: p.ink, size: 13),
-            cursorColor: p.lime,
-            onChanged: (_) => setState(() {}),
-            decoration: lbInputDecoration(
-              context,
-              label: _category == FeedbackCategory.other
-                  ? l10n.pfMessage
-                  : l10n.pfMessageOptional,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.pfSentWith,
-            style: LBText.body(p, color: p.inkMuted, size: 11.5),
-          ),
-          const SizedBox(height: 14),
-          LBPrimaryBlock(
-            label: l10n.dfSend,
-            height: 52 * scale,
-            onTap: !_canSend
-                ? null
-                : () => Navigator.of(context).pop(
-                      PlayerFeedbackAnswer(_category!, _message.text),
-                    ),
-          ),
-          LBBlock(
-            kind: LBBlockKind.muted,
-            height: 48 * scale,
-            alignment: Alignment.center,
-            onTap: () => Navigator.of(context).pop(),
-            child: Text(
-              l10n.dfNotNow.upper,
-              style: LBText.button(p, color: p.inkMuted, size: 12),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.pfSentWith,
+          style: LBText.body(p, color: p.inkMuted, size: 11.5),
+        ),
+      ],
     );
   }
 }

@@ -93,6 +93,46 @@ void main() {
     });
   }
 
+  for (final (name, screen, keyboard) in [
+    ('phone', const Size(411, 891), 400.0),
+    ('tablet on its side', const Size(1005, 600), 300.0),
+  ]) {
+    for (final (sheet, build) in [
+      ('rating', () => const DesignFeedbackSheet()),
+      ('message', () => const PlayerFeedbackSheet()),
+    ]) {
+      testWidgets('typing in the $sheet sheet: the field and SEND stay above '
+          'the keyboard ($name)', (tester) async {
+        await useScreen(tester, screen);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpWidget(_app((context) => TextButton(
+              onPressed: () => showLBSheet<void>(
+                context: context,
+                title: 'A title',
+                builder: (_) => build(),
+              ),
+              child: const Text('open'),
+            )));
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        expect(find.text('SEND').hitTestable(), findsOneWidget);
+
+        await tester.ensureVisible(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(TextField));
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: keyboard * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        final top = screen.height - keyboard;
+        expect(find.byType(EditableText).hitTestable(), findsOneWidget);
+        expect(tester.getRect(find.byType(EditableText)).bottom,
+            lessThanOrEqualTo(top));
+        expect(tester.getRect(find.text('SEND')).bottom, lessThanOrEqualTo(top));
+      });
+    }
+  }
+
   testWidgets('the check takes one answer and keeps its height',
       (tester) async {
     await useScreen(tester, const Size(400, 860));

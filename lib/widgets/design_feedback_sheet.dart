@@ -9,7 +9,6 @@ import 'package:snake_classic/widgets/arcade_snackbar.dart';
 import 'package:snake_classic/widgets/feedback_choice.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
-import 'package:snake_classic/utils/upper_case.dart';
 
 /// Ask "How's the game feeling?" if this install is due the question
 /// (DesignFeedbackPolicy), and record the answer. Returns whether the sheet
@@ -99,102 +98,82 @@ class _DesignFeedbackSheetState extends State<DesignFeedbackSheet> {
     final p = context.lb;
     final scale = context.uiScale;
 
-    return SingleChildScrollView(
-      // Lifts the comment field and the buttons above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.dfBody,
-            style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              for (var i = 1; i <= 5; i++)
-                Expanded(
-                  child: _RatingCell(
-                    value: i,
-                    lit: i <= _rating,
-                    height: 56 * scale,
-                    semanticLabel: l10n.dfRatingOption(i),
-                    selected: i == _rating,
-                    onTap: () => setState(() => _rating = i),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
+    return FeedbackSheetForm(
+      onSend: _rating == 0
+          ? null
+          : () => Navigator.of(context).pop(
+                DesignFeedbackAnswer(_rating, _comment.text, _fixFirst),
+              ),
+      children: [
+        Text(
+          l10n.dfBody,
+          style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            for (var i = 1; i <= 5; i++)
               Expanded(
-                child: Text(
-                  l10n.dfLow,
-                  style: LBText.label(p, color: p.inkDim),
+                child: _RatingCell(
+                  value: i,
+                  lit: i <= _rating,
+                  height: 56 * scale,
+                  semanticLabel: l10n.dfRatingOption(i),
+                  selected: i == _rating,
+                  onTap: () => setState(() => _rating = i),
                 ),
               ),
-              Expanded(
-                child: Text(
-                  l10n.dfHigh,
-                  textAlign: TextAlign.end,
-                  style: LBText.label(p, color: p.inkDim),
-                ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.dfLow,
+                style: LBText.label(p, color: p.inkDim),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.dfFixFirst,
-            style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
-          ),
-          const SizedBox(height: 6),
-          FeedbackChoices<FixFirst>(
-            options: [
-              (FixFirst.tooHard, l10n.dfTooHard),
-              (FixFirst.controls, l10n.pfControls),
-              (FixFirst.ads, l10n.pfAds),
-              (FixFirst.performance, l10n.pfPerformance),
-              (FixFirst.other, l10n.pfOther),
-            ],
-            selected: _fixFirst,
-            // Optional, so a second tap takes it back.
-            onTap: (v) =>
-                setState(() => _fixFirst = v == _fixFirst ? null : v),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _comment,
-            minLines: 1,
-            maxLines: 4,
-            maxLength: DesignFeedbackService.maxCommentLength,
-            textCapitalization: TextCapitalization.sentences,
-            style: LBText.body(p, color: p.ink, size: 13),
-            cursorColor: p.lime,
-            decoration: lbInputDecoration(context, label: l10n.dfCommentLabel),
-          ),
-          const SizedBox(height: 14),
-          LBPrimaryBlock(
-            label: l10n.dfSend,
-            height: 52 * scale,
-            onTap: _rating == 0
-                ? null
-                : () => Navigator.of(context).pop(
-                      DesignFeedbackAnswer(_rating, _comment.text, _fixFirst),
-                    ),
-          ),
-          LBBlock(
-            kind: LBBlockKind.muted,
-            height: 48 * scale,
-            alignment: Alignment.center,
-            onTap: () => Navigator.of(context).pop(),
-            child: Text(
-              l10n.dfNotNow.upper,
-              style: LBText.button(p, color: p.inkMuted, size: 12),
             ),
-          ),
-        ],
-      ),
+            Expanded(
+              child: Text(
+                l10n.dfHigh,
+                textAlign: TextAlign.end,
+                style: LBText.label(p, color: p.inkDim),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.dfFixFirst,
+          style: LBText.body(p, color: p.ink.withValues(alpha: .8), size: 12.5),
+        ),
+        const SizedBox(height: 6),
+        FeedbackChoices<FixFirst>(
+          options: [
+            (FixFirst.tooHard, l10n.dfTooHard),
+            (FixFirst.controls, l10n.pfControls),
+            (FixFirst.ads, l10n.pfAds),
+            (FixFirst.performance, l10n.pfPerformance),
+            (FixFirst.other, l10n.pfOther),
+          ],
+          selected: _fixFirst,
+          // Optional, so a second tap takes it back.
+          onTap: (v) =>
+              setState(() => _fixFirst = v == _fixFirst ? null : v),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _comment,
+          minLines: 1,
+          maxLines: 4,
+          maxLength: DesignFeedbackService.maxCommentLength,
+          textCapitalization: TextCapitalization.sentences,
+          style: LBText.body(p, color: p.ink, size: 13),
+          cursorColor: p.lime,
+          decoration: lbInputDecoration(context, label: l10n.dfCommentLabel),
+        ),
+      ],
     );
   }
 }
