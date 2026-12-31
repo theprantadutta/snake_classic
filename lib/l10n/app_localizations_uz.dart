@@ -7882,4 +7882,46 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get practiceBack => 'ORQAGA';
+
+  @override
+  String get dailyBoardTitle => 'Kun maydoni';
+
+  @override
+  String get dailyBoardHow =>
+      'Hamma uchun bir xil maydon va bir xil yem. Eng yaxshi oʻyiningiz hisoblanadi.';
+
+  @override
+  String get dailyBoardToday => 'Bugun';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n oʻyinchi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'BUGUNGI ENG YAXSHI: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$total kishidan $rank-oʻrin';
+  }
+
+  @override
+  String get dailyBoardSee => 'Reytingni koʻrish';
+
+  @override
+  String get dailyBoardNotPlayed => 'Bu yerda oʻyiningiz yoʻq';
+
+  @override
+  String get dailyBoardWaiting => 'Eng yaxshi oʻyiningiz hali yuborilmagan';
+
+  @override
+  String get dailyBoardEmpty => 'Bu maydonda hech kim oʻynamagan';
 }

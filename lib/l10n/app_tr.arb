@@ -2281,5 +2281,15 @@
   "practiceHow": "Alıştırma. Burada hiçbir şey sayılmaz.",
   "practiceMadeIt": "BAŞARDIN",
   "practiceAgain": "TEKRAR DENE",
-  "practiceBack": "GERİ"
+  "practiceBack": "GERİ",
+  "dailyBoardTitle": "Günün Tahtası",
+  "dailyBoardHow": "Herkes için aynı tahta ve aynı yem. En iyi oyunun sayılır.",
+  "dailyBoardToday": "Bugün",
+  "dailyBoardPlayers": "{n, plural, other{{n} oyuncu}}",
+  "dailyBoardBest": "BUGÜNÜN EN İYİSİ: {n}",
+  "dailyBoardPlace": "{total} oyuncuda {rank}. sıra",
+  "dailyBoardSee": "Sıralamayı gör",
+  "dailyBoardNotPlayed": "Burada oyunun yok",
+  "dailyBoardWaiting": "En iyi oyunun henüz gönderilmedi",
+  "dailyBoardEmpty": "Bu tahtayı kimse oynamadı"
 }

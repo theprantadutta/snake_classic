@@ -7885,4 +7885,46 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get practiceBack => 'VISSZA';
+
+  @override
+  String get dailyBoardTitle => 'Napi tábla';
+
+  @override
+  String get dailyBoardHow =>
+      'Mindenkinek ugyanaz a tábla és ugyanaz az étel. A legjobb köröd számít.';
+
+  @override
+  String get dailyBoardToday => 'Ma';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n játékos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'MAI LEGJOBB: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$rank. a $total közül';
+  }
+
+  @override
+  String get dailyBoardSee => 'Ranglista megnyitása';
+
+  @override
+  String get dailyBoardNotPlayed => 'Itt nincs köröd';
+
+  @override
+  String get dailyBoardWaiting => 'A legjobb köröd még nincs elküldve';
+
+  @override
+  String get dailyBoardEmpty => 'Ezt a táblát senki sem játszotta';
 }

@@ -2288,5 +2288,15 @@
   "practiceHow": "अभ्यास। यहाँ कुछ नहीं गिना जाता।",
   "practiceMadeIt": "कर दिखाया",
   "practiceAgain": "फिर आज़माएँ",
-  "practiceBack": "वापस"
+  "practiceBack": "वापस",
+  "dailyBoardTitle": "आज का बोर्ड",
+  "dailyBoardHow": "सबके लिए एक ही बोर्ड और एक ही खाना। आपका सबसे अच्छा गेम गिना जाता है।",
+  "dailyBoardToday": "आज",
+  "dailyBoardPlayers": "{n, plural, one{{n} खिलाड़ी} other{{n} खिलाड़ी}}",
+  "dailyBoardBest": "आज का बेस्ट: {n}",
+  "dailyBoardPlace": "{total} में से {rank}वाँ स्थान",
+  "dailyBoardSee": "रैंकिंग देखें",
+  "dailyBoardNotPlayed": "यहाँ आपका कोई गेम नहीं",
+  "dailyBoardWaiting": "आपका सबसे अच्छा गेम अभी भेजा नहीं गया",
+  "dailyBoardEmpty": "यह बोर्ड किसी ने नहीं खेला"
 }

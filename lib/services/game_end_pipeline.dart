@@ -322,6 +322,24 @@ class GameEndPipeline {
     }
   }
 
+  /// Queue a run on the shared daily board. Such a run never counts for the
+  /// high score, so [_enqueueScoreSubmission] leaves it alone.
+  Future<void> _enqueueDailyBoard(GameRunSummary summary) async {
+    final payload = ScoreSubmission.buildDaily(summary);
+    if (payload == null) return;
+    try {
+      await _database.enqueueSyncOutbox(
+        dataType: SyncDataType.dailyBoard,
+        entityKey: 'daily_board:${summary.dailyBoardDay}',
+        payload: payload,
+        // Before ordinary snapshots: the player is about to look at it.
+        priority: 1,
+      );
+    } catch (e, st) {
+      AppLogger.error('Failed to enqueue daily board run', e, st);
+    }
+  }
+
 
   /// Runs the full post-game choreography for a single-player run, in the
   /// same order the cubit historically used:
@@ -381,6 +399,7 @@ class GameEndPipeline {
       // `Future.wait` means a game that ends as the app is being killed has
       // already been made durable.
       await _enqueueScoreSubmission(summary);
+      await _enqueueDailyBoard(summary);
 
       // Now that lifetime stats include this game, check the catalog's
       // lifetime-driven achievements (power-ups, food variety, perfect

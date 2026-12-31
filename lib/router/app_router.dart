@@ -31,6 +31,7 @@ import 'package:snake_classic/screens/replay_viewer_screen.dart';
 import 'package:snake_classic/screens/replays_screen.dart';
 import 'package:snake_classic/screens/about_screen.dart';
 import 'package:snake_classic/screens/more_games_screen.dart';
+import 'package:snake_classic/screens/daily_board_screen.dart';
 import 'package:snake_classic/screens/mazes_screen.dart';
 import 'package:snake_classic/screens/run_setup_screen.dart';
 import 'package:snake_classic/screens/route_error_screen.dart';
@@ -430,6 +431,12 @@ GoRouter createAppRouter({List<NavigatorObserver>? observers}) => GoRouter(
       name: 'runSetup',
       pageBuilder: (context, state) =>
           _zoomPage(context, state, const RunSetupScreen()),
+    ),
+    GoRoute(
+      path: AppRoutes.dailyBoard,
+      name: 'dailyBoard',
+      pageBuilder: (context, state) =>
+          _zoomPage(context, state, const DailyBoardScreen()),
     ),
     GoRoute(
       path: AppRoutes.mazes,

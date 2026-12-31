@@ -2288,5 +2288,15 @@
   "practiceHow": "Entraînement. Rien ne compte ici.",
   "practiceMadeIt": "RÉUSSI !",
   "practiceAgain": "RÉESSAYER",
-  "practiceBack": "RETOUR"
+  "practiceBack": "RETOUR",
+  "dailyBoardTitle": "Plateau du jour",
+  "dailyBoardHow": "Même plateau et même nourriture pour tous. Votre meilleure partie compte.",
+  "dailyBoardToday": "Aujourd'hui",
+  "dailyBoardPlayers": "{n, plural, one{{n} joueur} other{{n} joueurs}}",
+  "dailyBoardBest": "MEILLEUR DU JOUR : {n}",
+  "dailyBoardPlace": "N° {rank} sur {total}",
+  "dailyBoardSee": "Voir le classement",
+  "dailyBoardNotPlayed": "Aucune partie de vous ici",
+  "dailyBoardWaiting": "Votre meilleure partie n'a pas encore été envoyée",
+  "dailyBoardEmpty": "Personne n'a joué ce plateau"
 }

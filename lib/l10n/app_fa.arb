@@ -2281,5 +2281,15 @@
   "practiceHow": "تمرین. اینجا چیزی حساب نمی‌شود.",
   "practiceMadeIt": "موفق شدی",
   "practiceAgain": "دوباره",
-  "practiceBack": "بازگشت"
+  "practiceBack": "بازگشت",
+  "dailyBoardTitle": "صفحهٔ روز",
+  "dailyBoardHow": "صفحه و غذای یکسان برای همه. بهترین بازی شما حساب می‌شود.",
+  "dailyBoardToday": "امروز",
+  "dailyBoardPlayers": "{n, plural, other{{n} بازیکن}}",
+  "dailyBoardBest": "بهترین امروز: {n}",
+  "dailyBoardPlace": "رتبهٔ {rank} از {total}",
+  "dailyBoardSee": "دیدن رده‌بندی",
+  "dailyBoardNotPlayed": "اینجا بازی‌ای ندارید",
+  "dailyBoardWaiting": "بهترین بازی شما هنوز فرستاده نشده",
+  "dailyBoardEmpty": "کسی این صفحه را بازی نکرده"
 }

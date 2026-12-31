@@ -199,6 +199,31 @@ ads; rewarded ads stay for everyone):
   Off wins only if retention gain × lifetime value beats the lost forced-ad
   revenue per install. The 5 experiment slots are shared: at most 5 at once.
 
+### First goals test (`first_goals_v1`) — READY, NOT STARTED
+
+Do six small goals on game over make new players play more on day one and
+come back? Half of new Android installs get them:
+
+```json
+{ "key": "first_goals_v1", "audience": "new", "platform": "android", "enabled": true,
+  "variants": [
+    { "name": "control", "weight": 50, "values": {} },
+    { "name": "goals",   "weight": 50, "values": { "first_goals_enabled": true } } ] }
+```
+
+- **Start only when** 10.0.0 is 100% rolled out on Play, with the owner's OK.
+  Add it to the experiments that are running, never replace them (5 at most).
+- **Cohort:** Android installs first seen after the start whose first app
+  version is 10.0.0 or later. Older builds enrol but have no goals to show.
+- **Size:** 2,400 per group, enough for a D1 change of about 3 points. The
+  pace test took about three weeks to get there. One read, no peeking.
+- **Main number:** D1. Then runs on day one (share with 2+ and 4+), the
+  60-second share and D7. **Guardrail:** share that finished a run on day 0.
+- **Decide:** D1 up with z of 1.96 or more and no guardrail down: make it the
+  default for everyone. Flat or worse: leave it off. How to read it:
+  `EXPERIMENT_PLAN_2026-12.md`, "How to read a test".
+- Also look at the `first_goals` event: which goal do players stop at?
+
 ## Adaptive assist
 
 `lib/game/assist/adaptive_assist.dart`.

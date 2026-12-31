@@ -7921,4 +7921,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get practiceBack => 'НАЗАД';
+
+  @override
+  String get dailyBoardTitle => 'Поле дня';
+
+  @override
+  String get dailyBoardHow =>
+      'Одно поле и одна еда для всех. Засчитывается ваша лучшая игра.';
+
+  @override
+  String get dailyBoardToday => 'Сегодня';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n игрока',
+      many: '$n игроков',
+      few: '$n игрока',
+      one: '$n игрок',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'ЛУЧШИЙ ЗА ДЕНЬ: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$rank-е место из $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Открыть рейтинг';
+
+  @override
+  String get dailyBoardNotPlayed => 'Здесь нет ваших игр';
+
+  @override
+  String get dailyBoardWaiting => 'Ваша лучшая игра ещё не отправлена';
+
+  @override
+  String get dailyBoardEmpty => 'На этом поле никто не играл';
 }

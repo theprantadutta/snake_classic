@@ -7830,4 +7830,46 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get practiceBack => 'بازگشت';
+
+  @override
+  String get dailyBoardTitle => 'صفحهٔ روز';
+
+  @override
+  String get dailyBoardHow =>
+      'صفحه و غذای یکسان برای همه. بهترین بازی شما حساب می‌شود.';
+
+  @override
+  String get dailyBoardToday => 'امروز';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n بازیکن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'بهترین امروز: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return 'رتبهٔ $rank از $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'دیدن رده‌بندی';
+
+  @override
+  String get dailyBoardNotPlayed => 'اینجا بازی‌ای ندارید';
+
+  @override
+  String get dailyBoardWaiting => 'بهترین بازی شما هنوز فرستاده نشده';
+
+  @override
+  String get dailyBoardEmpty => 'کسی این صفحه را بازی نکرده';
 }

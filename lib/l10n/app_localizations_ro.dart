@@ -7942,4 +7942,49 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get practiceBack => 'ÎNAPOI';
+
+  @override
+  String get dailyBoardTitle => 'Tabla zilei';
+
+  @override
+  String get dailyBoardHow =>
+      'Aceeași tablă și aceeași mâncare pentru toți. Contează cel mai bun joc al tău.';
+
+  @override
+  String get dailyBoardToday => 'Azi';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n de jucători',
+      few: '$n jucători',
+      one: '$n jucător',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'CEL MAI BUN AZI: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return 'Locul $rank din $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Vezi clasamentul';
+
+  @override
+  String get dailyBoardNotPlayed => 'Nu ai niciun joc aici';
+
+  @override
+  String get dailyBoardWaiting =>
+      'Cel mai bun joc al tău nu a fost trimis încă';
+
+  @override
+  String get dailyBoardEmpty => 'Nimeni nu a jucat tabla asta';
 }

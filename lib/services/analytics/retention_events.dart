@@ -193,6 +193,24 @@ extension RetentionEvents on AnalyticsClient {
         'new_best': newBest ? '1' : '0',
       });
 
+  /// The shared daily board. [stage]: `opened` ([source]: `home`, `daily`,
+  /// `setup`, `game_over`) or `finished`, a run ([tries] = runs on today's
+  /// board so far).
+  Future<void> trackDailyBoard({
+    required String stage,
+    String? source,
+    int? score,
+    bool? newBest,
+    int? tries,
+  }) =>
+      trackEvent('daily_board', {
+        'stage': stage,
+        'source': ?source,
+        'score': ?score,
+        if (newBest != null) 'new_best': newBest ? '1' : '0',
+        'tries': ?tries,
+      });
+
   /// The first goals on a game over ([done] of six; [finishedNow] by this
   /// run; [current] is the one shown, none once all are done).
   Future<void> trackFirstGoals({

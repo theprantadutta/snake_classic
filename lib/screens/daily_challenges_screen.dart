@@ -16,6 +16,7 @@ import 'package:snake_classic/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/providers/daily_challenges_provider.dart';
 import 'package:snake_classic/router/routes.dart';
+import 'package:snake_classic/screens/daily_board_screen.dart';
 import 'package:snake_classic/services/ads/ad_service.dart';
 import 'package:snake_classic/services/ads/ad_reward_floor.dart';
 import 'package:snake_classic/services/first_run_service.dart';
@@ -331,6 +332,8 @@ class _DailyChallengesScreenState extends ConsumerState<DailyChallengesScreen> {
     final subline = streak > 0 ? l10n.lbDailyStreak(streak, resets) : l10n.lbResetsIn(resets);
 
     final top = <Widget>[
+      if (!FirstRunService().isInOnboarding)
+        const DailyBoardEntryRow(source: 'daily'),
       // No "0 OF 0 DONE" before today's board exists; the streak and the
       // reset clock move into the empty state instead.
       if (!empty)

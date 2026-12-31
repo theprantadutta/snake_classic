@@ -2281,5 +2281,15 @@
   "practiceHow": "Übung. Hier zählt nichts.",
   "practiceMadeIt": "GESCHAFFT",
   "practiceAgain": "NOCH MAL",
-  "practiceBack": "ZURÜCK"
+  "practiceBack": "ZURÜCK",
+  "dailyBoardTitle": "Tagesbrett",
+  "dailyBoardHow": "Gleiches Brett und gleiches Futter für alle. Dein bester Lauf zählt.",
+  "dailyBoardToday": "Heute",
+  "dailyBoardPlayers": "{n, plural, =1{1 Spieler} other{{n} Spieler}}",
+  "dailyBoardBest": "HEUTE AM BESTEN: {n}",
+  "dailyBoardPlace": "Platz {rank} von {total}",
+  "dailyBoardSee": "Rangliste ansehen",
+  "dailyBoardNotPlayed": "Hier hast du keinen Lauf",
+  "dailyBoardWaiting": "Dein bester Lauf wurde noch nicht gesendet",
+  "dailyBoardEmpty": "Dieses Brett hat niemand gespielt"
 }

@@ -7855,4 +7855,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get practiceBack => 'GERİ';
+
+  @override
+  String get dailyBoardTitle => 'Günün Tahtası';
+
+  @override
+  String get dailyBoardHow =>
+      'Herkes için aynı tahta ve aynı yem. En iyi oyunun sayılır.';
+
+  @override
+  String get dailyBoardToday => 'Bugün';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n oyuncu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'BUGÜNÜN EN İYİSİ: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$total oyuncuda $rank. sıra';
+  }
+
+  @override
+  String get dailyBoardSee => 'Sıralamayı gör';
+
+  @override
+  String get dailyBoardNotPlayed => 'Burada oyunun yok';
+
+  @override
+  String get dailyBoardWaiting => 'En iyi oyunun henüz gönderilmedi';
+
+  @override
+  String get dailyBoardEmpty => 'Bu tahtayı kimse oynamadı';
 }

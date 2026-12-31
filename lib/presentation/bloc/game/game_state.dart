@@ -190,6 +190,9 @@ class GameCubitState extends Equatable {
   /// Whether this run is a Race Your Best run
   bool get isRace => race != null;
 
+  /// A run on the shared daily board. Also [isRace]: it plays by its rules.
+  bool get isDailyBoard => race?.isDaily ?? false;
+
   /// Current score
   int get score => gameState?.score ?? 0;
 

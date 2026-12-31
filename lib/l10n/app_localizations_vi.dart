@@ -7816,4 +7816,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get practiceBack => 'QUAY LẠI';
+
+  @override
+  String get dailyBoardTitle => 'Bàn chơi mỗi ngày';
+
+  @override
+  String get dailyBoardHow =>
+      'Cùng một bàn và cùng thức ăn cho mọi người. Ván hay nhất của bạn được tính.';
+
+  @override
+  String get dailyBoardToday => 'Hôm nay';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n người chơi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'TỐT NHẤT HÔM NAY: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return 'Hạng $rank trên $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Xem bảng xếp hạng';
+
+  @override
+  String get dailyBoardNotPlayed => 'Bạn chưa có ván nào ở đây';
+
+  @override
+  String get dailyBoardWaiting => 'Ván hay nhất của bạn chưa được gửi';
+
+  @override
+  String get dailyBoardEmpty => 'Chưa ai chơi bàn này';
 }

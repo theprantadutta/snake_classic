@@ -1,4 +1,5 @@
 import 'package:snake_classic/game/practice/practice_clip.dart';
+import 'package:snake_classic/screens/daily_board_screen.dart';
 import 'package:snake_classic/screens/practice_screen.dart';
 import 'package:snake_classic/widgets/lb_screens/game_over/first_goals_panel.dart';
 import 'package:snake_classic/design/lb_motion.dart';
@@ -29,6 +30,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:snake_classic/core/di/injection.dart';
 import 'package:snake_classic/l10n/achievement_l10n.dart';
+import 'package:snake_classic/game/daily/daily_board.dart';
 import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/widgets/race/race_chart.dart';
 import 'package:snake_classic/l10n/app_localizations.dart';
@@ -838,7 +840,8 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                         // often a new best too, and happens only once.
                         if (_showFirstGoals &&
                             (cubit.firstGoals.complete ||
-                                (!_modeTipShown &&
+                                (race?.dailyDay == null &&
+                                    !_modeTipShown &&
                                     (!isHighScore ||
                                         _reminderAsking == false)))) ...[
                           SizedBox(height: cell * .5),
@@ -849,6 +852,19 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
                             child: FirstGoalsPanel(
                               goals: cubit.firstGoals,
                               before: cubit.firstGoalsBefore.done,
+                            ),
+                          ),
+                        ] else if (race?.dailyDay case final day?) ...[
+                          SizedBox(height: cell * .5),
+                          BeatIn(
+                            animation: reveal.action(
+                              _GameOverActions.trophyRow,
+                            ),
+                            child: DailyBoardPlaceRow(
+                              // A new run asks again.
+                              key: ValueKey(_runNumber),
+                              day: day,
+                              onOpen: () => _openDailyBoard(context),
                             ),
                           ),
                         ] else if (_runNumber >= 2 &&
@@ -946,6 +962,12 @@ class _GameOverScreenState extends ConsumerState<GameOverScreen>
       'coins' => '${AppRoutes.store}?tab=1',
       _ => AppRoutes.dailyChallenges,
     });
+  }
+
+  Future<void> _openDailyBoard(BuildContext context) async {
+    await context.read<GameCubit>().finalizeGameOver(trigger: 'goal');
+    if (!context.mounted) return;
+    unawaited(openDailyBoard(context, source: 'game_over'));
   }
 
   /// Light haptic as the score lands and as a new best pops. No sound: the
@@ -1734,13 +1756,14 @@ class _GameOverActionsState extends State<_GameOverActions> {
     );
     final claimXp = widget.claimable.fold<int>(0, (s, c) => s + c.xpReward);
     final reveal = widget.reveal;
+    final daily = cubit.state.isDailyBoard;
     final racing = cubit.state.isRace;
 
     final maze = widget.gameState.maze;
     final nextMaze = _nextMaze;
     final againLabel = nextMaze != null
         ? l10n.mazeNext
-        : racing
+        : racing && !daily
         ? l10n.raceAgain
         : l10n.lbAgain;
 
@@ -1776,11 +1799,15 @@ class _GameOverActionsState extends State<_GameOverActions> {
                   : widget.gameState.isStep
                   ? l10n.stepTitle.upper
                   : l10n.lbModeBoard(
-                      (racing
+                      (daily
+                              ? l10n.dailyBoardTitle
+                              : racing
                               ? l10n.raceTitle
                               : widget.gameState.gameMode.localizedName(l10n))
                           .upper,
-                      settings.boardSize.id.replaceAll('x', '×'),
+                      daily
+                          ? '${DailyBoard.size}×${DailyBoard.size}'
+                          : settings.boardSize.id.replaceAll('x', '×'),
                     ),
               style: LBText.label(p, color: p.onLime.withValues(alpha: .7)),
             ),

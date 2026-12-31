@@ -2281,5 +2281,15 @@
   "practiceHow": "Тренування. Тут нічого не зараховується.",
   "practiceMadeIt": "ВИЙШЛО",
   "practiceAgain": "ЩЕ РАЗ",
-  "practiceBack": "НАЗАД"
+  "practiceBack": "НАЗАД",
+  "dailyBoardTitle": "Поле дня",
+  "dailyBoardHow": "Одне поле та одна їжа для всіх. Зараховується ваша найкраща гра.",
+  "dailyBoardToday": "Сьогодні",
+  "dailyBoardPlayers": "{n, plural, one{{n} гравець} few{{n} гравці} many{{n} гравців} other{{n} гравця}}",
+  "dailyBoardBest": "НАЙКРАЩИЙ ЗА ДЕНЬ: {n}",
+  "dailyBoardPlace": "{rank}-е місце з {total}",
+  "dailyBoardSee": "Відкрити рейтинг",
+  "dailyBoardNotPlayed": "Тут немає ваших ігор",
+  "dailyBoardWaiting": "Вашу найкращу гру ще не надіслано",
+  "dailyBoardEmpty": "На цьому полі ніхто не грав"
 }

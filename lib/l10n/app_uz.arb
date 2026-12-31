@@ -2281,5 +2281,15 @@
   "practiceHow": "Mashq. Bu yerda hech narsa hisoblanmaydi.",
   "practiceMadeIt": "UDDALADINGIZ",
   "practiceAgain": "YANA SINASH",
-  "practiceBack": "ORQAGA"
+  "practiceBack": "ORQAGA",
+  "dailyBoardTitle": "Kun maydoni",
+  "dailyBoardHow": "Hamma uchun bir xil maydon va bir xil yem. Eng yaxshi oʻyiningiz hisoblanadi.",
+  "dailyBoardToday": "Bugun",
+  "dailyBoardPlayers": "{n, plural, other{{n} oʻyinchi}}",
+  "dailyBoardBest": "BUGUNGI ENG YAXSHI: {n}",
+  "dailyBoardPlace": "{total} kishidan {rank}-oʻrin",
+  "dailyBoardSee": "Reytingni koʻrish",
+  "dailyBoardNotPlayed": "Bu yerda oʻyiningiz yoʻq",
+  "dailyBoardWaiting": "Eng yaxshi oʻyiningiz hali yuborilmagan",
+  "dailyBoardEmpty": "Bu maydonda hech kim oʻynamagan"
 }

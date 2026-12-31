@@ -2288,5 +2288,15 @@
   "practiceHow": "Práctica. Aquí nada cuenta.",
   "practiceMadeIt": "¡LO LOGRASTE!",
   "practiceAgain": "OTRA VEZ",
-  "practiceBack": "VOLVER"
+  "practiceBack": "VOLVER",
+  "dailyBoardTitle": "Tablero del día",
+  "dailyBoardHow": "El mismo tablero y la misma comida para todos. Cuenta tu mejor partida.",
+  "dailyBoardToday": "Hoy",
+  "dailyBoardPlayers": "{n, plural, =1{1 jugador} other{{n} jugadores}}",
+  "dailyBoardBest": "MEJOR DE HOY: {n}",
+  "dailyBoardPlace": "Puesto {rank} de {total}",
+  "dailyBoardSee": "Ver la clasificación",
+  "dailyBoardNotPlayed": "No tienes partidas aquí",
+  "dailyBoardWaiting": "Tu mejor partida aún no se ha enviado",
+  "dailyBoardEmpty": "Nadie ha jugado este tablero"
 }

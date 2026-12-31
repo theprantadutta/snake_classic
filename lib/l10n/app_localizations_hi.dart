@@ -7853,4 +7853,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get practiceBack => 'वापस';
+
+  @override
+  String get dailyBoardTitle => 'आज का बोर्ड';
+
+  @override
+  String get dailyBoardHow =>
+      'सबके लिए एक ही बोर्ड और एक ही खाना। आपका सबसे अच्छा गेम गिना जाता है।';
+
+  @override
+  String get dailyBoardToday => 'आज';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n खिलाड़ी',
+      one: '$n खिलाड़ी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'आज का बेस्ट: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$total में से $rankवाँ स्थान';
+  }
+
+  @override
+  String get dailyBoardSee => 'रैंकिंग देखें';
+
+  @override
+  String get dailyBoardNotPlayed => 'यहाँ आपका कोई गेम नहीं';
+
+  @override
+  String get dailyBoardWaiting => 'आपका सबसे अच्छा गेम अभी भेजा नहीं गया';
+
+  @override
+  String get dailyBoardEmpty => 'यह बोर्ड किसी ने नहीं खेला';
 }

@@ -2281,5 +2281,15 @@
   "practiceHow": "Trénink. Tady se nic nepočítá.",
   "practiceMadeIt": "ZVLÁDNUTO",
   "practiceAgain": "ZNOVU",
-  "practiceBack": "ZPĚT"
+  "practiceBack": "ZPĚT",
+  "dailyBoardTitle": "Hra dne",
+  "dailyBoardHow": "Stejná plocha a stejné jídlo pro všechny. Počítá se tvá nejlepší hra.",
+  "dailyBoardToday": "Dnes",
+  "dailyBoardPlayers": "{n, plural, one{{n} hráč} few{{n} hráči} other{{n} hráčů}}",
+  "dailyBoardBest": "DNES NEJLÉPE: {n}",
+  "dailyBoardPlace": "{rank}. z {total}",
+  "dailyBoardSee": "Zobrazit pořadí",
+  "dailyBoardNotPlayed": "Tady nemáš žádnou hru",
+  "dailyBoardWaiting": "Tvá nejlepší hra ještě nebyla odeslána",
+  "dailyBoardEmpty": "Tuhle plochu nikdo nehrál"
 }

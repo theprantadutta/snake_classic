@@ -7933,4 +7933,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get practiceBack => 'INDIETRO';
+
+  @override
+  String get dailyBoardTitle => 'Tabellone del giorno';
+
+  @override
+  String get dailyBoardHow =>
+      'Stesso tabellone e stesso cibo per tutti. Conta la tua partita migliore.';
+
+  @override
+  String get dailyBoardToday => 'Oggi';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n giocatori',
+      one: '$n giocatore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'MIGLIORE DI OGGI: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$rankº su $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Vedi la classifica';
+
+  @override
+  String get dailyBoardNotPlayed => 'Nessuna tua partita qui';
+
+  @override
+  String get dailyBoardWaiting =>
+      'La tua partita migliore non è stata ancora inviata';
+
+  @override
+  String get dailyBoardEmpty => 'Nessuno ha giocato questo tabellone';
 }

@@ -2281,5 +2281,15 @@
   "practiceHow": "Gyakorlás. Itt semmi sem számít.",
   "practiceMadeIt": "SIKERÜLT",
   "practiceAgain": "ÚJRA",
-  "practiceBack": "VISSZA"
+  "practiceBack": "VISSZA",
+  "dailyBoardTitle": "Napi tábla",
+  "dailyBoardHow": "Mindenkinek ugyanaz a tábla és ugyanaz az étel. A legjobb köröd számít.",
+  "dailyBoardToday": "Ma",
+  "dailyBoardPlayers": "{n, plural, other{{n} játékos}}",
+  "dailyBoardBest": "MAI LEGJOBB: {n}",
+  "dailyBoardPlace": "{rank}. a {total} közül",
+  "dailyBoardSee": "Ranglista megnyitása",
+  "dailyBoardNotPlayed": "Itt nincs köröd",
+  "dailyBoardWaiting": "A legjobb köröd még nincs elküldve",
+  "dailyBoardEmpty": "Ezt a táblát senki sem játszotta"
 }

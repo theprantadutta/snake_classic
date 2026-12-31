@@ -53,6 +53,7 @@ import 'package:snake_classic/services/telemetry/install_identity.dart';
 import 'package:snake_classic/services/tuning/tuning_service.dart';
 import 'package:snake_classic/game/assist/adaptive_assist.dart';
 import 'package:snake_classic/game/session/saved_run.dart';
+import 'package:snake_classic/game/daily/daily_board.dart';
 import 'package:snake_classic/game/step/step_best.dart';
 import 'package:snake_classic/services/telemetry/telemetry_service.dart';
 import 'package:snake_classic/services/unified_user_service.dart';
@@ -601,6 +602,7 @@ Future<void> _initGameTuning() async {
     await RunHistoryStore.instance.initialize();
     await SavedRunStore.instance.initialize();
     await StepBest.instance.initialize();
+    await DailyBoardBest.instance.initialize();
     await TuningService.instance.initialize(
       installId: installId,
       gamesStarted: gamesStarted,

@@ -200,7 +200,12 @@ class RanksYouRow extends StatelessWidget {
     this.rankTitle,
     this.score,
     this.line,
+    this.quiet = false,
   });
+
+  /// Outlined, with [line] kept to one line: for a screen whose main button
+  /// sits right under this row.
+  final bool quiet;
 
   /// "#2,481 · YOU · name" or "YOU · name".
   final String title;
@@ -219,11 +224,18 @@ class RanksYouRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.lb;
-    final fg = LBBlock.foregroundOf(LBBlockKind.fill, p);
+    final kind = quiet ? LBBlockKind.outline : LBBlockKind.fill;
+    final fg = LBBlock.foregroundOf(kind, p);
+    final lineText = line == null
+        ? null
+        : Text(
+            line!,
+            style: LBText.body(p, color: fg.withValues(alpha: .8), size: 11),
+          );
     return Semantics(
       container: true,
       child: LBBlock(
-        kind: LBBlockKind.fill,
+        kind: kind,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -257,12 +269,16 @@ class RanksYouRow extends StatelessWidget {
                 ],
               ],
             ),
-            if (line != null) ...[
+            if (lineText != null) ...[
               const SizedBox(height: 4),
-              Text(
-                line!,
-                style: LBText.body(p, color: fg.withValues(alpha: .8), size: 11),
-              ),
+              if (quiet)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: lineText,
+                )
+              else
+                lineText,
             ],
           ],
         ),

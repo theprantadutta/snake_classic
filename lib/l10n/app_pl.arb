@@ -2288,5 +2288,15 @@
   "practiceHow": "Trening. Tu nic się nie liczy.",
   "practiceMadeIt": "UDAŁO SIĘ",
   "practiceAgain": "JESZCZE RAZ",
-  "practiceBack": "WSTECZ"
+  "practiceBack": "WSTECZ",
+  "dailyBoardTitle": "Plansza dnia",
+  "dailyBoardHow": "Ta sama plansza i to samo jedzenie dla wszystkich. Liczy się twoja najlepsza gra.",
+  "dailyBoardToday": "Dziś",
+  "dailyBoardPlayers": "{n, plural, one{{n} gracz} few{{n} gracze} many{{n} graczy} other{{n} gracza}}",
+  "dailyBoardBest": "NAJLEPIEJ DZIŚ: {n}",
+  "dailyBoardPlace": "{rank}. z {total}",
+  "dailyBoardSee": "Zobacz ranking",
+  "dailyBoardNotPlayed": "Nie masz tu żadnej gry",
+  "dailyBoardWaiting": "Twoja najlepsza gra nie została jeszcze wysłana",
+  "dailyBoardEmpty": "Nikt nie zagrał na tej planszy"
 }

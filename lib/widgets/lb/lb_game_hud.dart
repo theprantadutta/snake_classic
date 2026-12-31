@@ -534,6 +534,7 @@ class LBGameInfoRow extends StatefulWidget {
     this.horizontalPadding,
     this.stacked = false,
     this.raceGap,
+    this.dailyBest,
   });
 
   final GameState gameState;
@@ -541,6 +542,10 @@ class LBGameInfoRow extends StatefulWidget {
   /// Race Your Best: points ahead of or behind the rival right now, asked
   /// every frame; null means this run sets the pace. Null callback = no race.
   final int? Function()? raceGap;
+
+  /// Set on the shared daily board, instead of [raceGap]: the player's best
+  /// there today before this run, 0 on the first try.
+  final int? dailyBest;
 
   /// For the narrow landscape column: length and speed on their own line, so
   /// the readouts and pickup hints below get the full width.
@@ -658,6 +663,18 @@ class _LBGameInfoRowState extends State<LBGameInfoRow>
                                 : l10n.raceEven,
                     color: gap == null || gap >= 0 ? p.lime : LB.gold,
                     icon: LBIcon.flame,
+                  ),
+                );
+              }
+              final dailyBest = widget.dailyBest;
+              if (dailyBest != null && callout == null) {
+                left.add(
+                  _Readout(
+                    text: dailyBest > 0
+                        ? l10n.dailyBoardBest('$dailyBest')
+                        : l10n.dailyBoardTitle.upper,
+                    color: p.lime,
+                    icon: LBIcon.trophy,
                   ),
                 );
               }

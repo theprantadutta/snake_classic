@@ -602,7 +602,8 @@ class _GameScreenState extends State<GameScreen>
           gameState: state.gameState ?? fallback,
           showJoke: !context.read<GameSettingsCubit>().state.dPadEnabled,
           callout: _callout,
-          raceGap: state.race == null
+          dailyBest: state.isDailyBoard ? state.race!.bestScore : null,
+          raceGap: state.race == null || state.isDailyBoard
               ? null
               : () => state.race?.gap(
                   context.read<GameCubit>().state.score,

@@ -2281,5 +2281,15 @@
   "practiceHow": "Luyện tập. Ở đây không tính gì cả.",
   "practiceMadeIt": "BẠN LÀM ĐƯỢC RỒI",
   "practiceAgain": "THỬ LẠI",
-  "practiceBack": "QUAY LẠI"
+  "practiceBack": "QUAY LẠI",
+  "dailyBoardTitle": "Bàn chơi mỗi ngày",
+  "dailyBoardHow": "Cùng một bàn và cùng thức ăn cho mọi người. Ván hay nhất của bạn được tính.",
+  "dailyBoardToday": "Hôm nay",
+  "dailyBoardPlayers": "{n, plural, other{{n} người chơi}}",
+  "dailyBoardBest": "TỐT NHẤT HÔM NAY: {n}",
+  "dailyBoardPlace": "Hạng {rank} trên {total}",
+  "dailyBoardSee": "Xem bảng xếp hạng",
+  "dailyBoardNotPlayed": "Bạn chưa có ván nào ở đây",
+  "dailyBoardWaiting": "Ván hay nhất của bạn chưa được gửi",
+  "dailyBoardEmpty": "Chưa ai chơi bàn này"
 }

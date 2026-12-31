@@ -2281,5 +2281,15 @@
   "practiceHow": "Antrenament. Aici nu contează nimic.",
   "practiceMadeIt": "AI REUȘIT",
   "practiceAgain": "DIN NOU",
-  "practiceBack": "ÎNAPOI"
+  "practiceBack": "ÎNAPOI",
+  "dailyBoardTitle": "Tabla zilei",
+  "dailyBoardHow": "Aceeași tablă și aceeași mâncare pentru toți. Contează cel mai bun joc al tău.",
+  "dailyBoardToday": "Azi",
+  "dailyBoardPlayers": "{n, plural, one{{n} jucător} few{{n} jucători} other{{n} de jucători}}",
+  "dailyBoardBest": "CEL MAI BUN AZI: {n}",
+  "dailyBoardPlace": "Locul {rank} din {total}",
+  "dailyBoardSee": "Vezi clasamentul",
+  "dailyBoardNotPlayed": "Nu ai niciun joc aici",
+  "dailyBoardWaiting": "Cel mai bun joc al tău nu a fost trimis încă",
+  "dailyBoardEmpty": "Nimeni nu a jucat tabla asta"
 }

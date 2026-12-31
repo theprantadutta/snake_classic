@@ -2288,5 +2288,15 @@
   "practiceHow": "Treino. Nada conta aqui.",
   "practiceMadeIt": "CONSEGUIU!",
   "practiceAgain": "DE NOVO",
-  "practiceBack": "VOLTAR"
+  "practiceBack": "VOLTAR",
+  "dailyBoardTitle": "Tabuleiro do dia",
+  "dailyBoardHow": "O mesmo tabuleiro e a mesma comida para todos. Vale a sua melhor partida.",
+  "dailyBoardToday": "Hoje",
+  "dailyBoardPlayers": "{n, plural, one{{n} jogador} other{{n} jogadores}}",
+  "dailyBoardBest": "MELHOR DE HOJE: {n}",
+  "dailyBoardPlace": "{rank}º de {total}",
+  "dailyBoardSee": "Ver o ranking",
+  "dailyBoardNotPlayed": "Nenhuma partida sua aqui",
+  "dailyBoardWaiting": "Sua melhor partida ainda não foi enviada",
+  "dailyBoardEmpty": "Ninguém jogou este tabuleiro"
 }

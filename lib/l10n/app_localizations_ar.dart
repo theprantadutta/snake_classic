@@ -7907,4 +7907,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get practiceBack => 'رجوع';
+
+  @override
+  String get dailyBoardTitle => 'لوحة اليوم';
+
+  @override
+  String get dailyBoardHow =>
+      'نفس اللوحة ونفس الطعام للجميع. تُحتسب أفضل جولة لك.';
+
+  @override
+  String get dailyBoardToday => 'اليوم';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n لاعب',
+      many: '$n لاعبًا',
+      few: '$n لاعبين',
+      two: 'لاعبان',
+      one: 'لاعب واحد',
+      zero: 'لا لاعبين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'أفضل نتيجة اليوم: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return 'المركز $rank من $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'شاهد الترتيب';
+
+  @override
+  String get dailyBoardNotPlayed => 'لا توجد جولة لك هنا';
+
+  @override
+  String get dailyBoardWaiting => 'لم تُرسل أفضل جولة لك بعد';
+
+  @override
+  String get dailyBoardEmpty => 'لم يلعب أحد هذه اللوحة';
 }

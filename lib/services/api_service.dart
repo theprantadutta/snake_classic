@@ -800,6 +800,10 @@ class ApiService {
   Future<SyncOutcome> syncScores(List<Map<String, dynamic>> items) =>
       _postForSync('scores/batch', {'scores': items});
 
+  /// Push runs on the shared daily board. The server keeps each day's best.
+  Future<SyncOutcome> syncDailyBoard(List<Map<String, dynamic>> items) =>
+      _postForSync('daily-board/scores', {'scores': items});
+
   Future<SyncOutcome> syncBattlePass(List<Map<String, dynamic>> items) =>
       _postSync('battle-pass', {'items': items});
 
@@ -1563,6 +1567,23 @@ class ApiService {
           pageSize: pageSize,
           gameMode: gameMode,
           difficulty: difficulty);
+
+  /// The shared daily board's ranking: `{day, entries, current_user_rank,
+  /// current_user_score, total_players}`. [day] is a UTC day, `2027-01-26`.
+  /// Null when offline or on a server without it.
+  Future<Map<String, dynamic>?> getDailyBoard(String day) async {
+    try {
+      final uri = Uri.parse('$baseUrl/daily-board')
+          .replace(queryParameters: {'day': day, 'limit': '50'});
+      final response =
+          await _http.get(uri, headers: _authHeaders).timeout(_timeout);
+      if (response.statusCode != 200) return null;
+      return _handleResponse(response);
+    } catch (e) {
+      AppLogger.error('Error GET /daily-board', e);
+      return null;
+    }
+  }
 
   /// Friends leaderboard is gated on auth (the others allow anonymous),
   /// so callers should only invoke it when [isAuthenticated] is true.

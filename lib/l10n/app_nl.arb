@@ -2281,5 +2281,15 @@
   "practiceHow": "Oefening. Hier telt niets.",
   "practiceMadeIt": "GELUKT",
   "practiceAgain": "OPNIEUW",
-  "practiceBack": "TERUG"
+  "practiceBack": "TERUG",
+  "dailyBoardTitle": "Bord van de dag",
+  "dailyBoardHow": "Hetzelfde bord en hetzelfde eten voor iedereen. Je beste potje telt.",
+  "dailyBoardToday": "Vandaag",
+  "dailyBoardPlayers": "{n, plural, one{{n} speler} other{{n} spelers}}",
+  "dailyBoardBest": "BESTE VANDAAG: {n}",
+  "dailyBoardPlace": "{rank} van {total}",
+  "dailyBoardSee": "Bekijk de ranglijst",
+  "dailyBoardNotPlayed": "Je hebt hier geen potje",
+  "dailyBoardWaiting": "Je beste potje is nog niet verstuurd",
+  "dailyBoardEmpty": "Niemand heeft dit bord gespeeld"
 }

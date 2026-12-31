@@ -20,6 +20,7 @@ GameRunSummary run({
   int foods = 20,
   GameMode mode = GameMode.classic,
   Difficulty difficulty = Difficulty.normal,
+  String? dailyDay,
 }) {
   return GameRunSummary(
     score: score,
@@ -42,7 +43,8 @@ GameRunSummary run({
     wallHits: 1,
     selfHits: 0,
     consecutiveGamesWithoutWallHits: 0,
-    countsForHighScore: difficulty.postsToLeaderboard,
+    countsForHighScore: difficulty.postsToLeaderboard && dailyDay == null,
+    dailyBoardDay: dailyDay,
   );
 }
 
@@ -180,6 +182,33 @@ void main() {
       // does not quietly break it.
       expect(build(run(difficulty: Difficulty.normal))!['difficulty'], 'normal');
       expect(build(run(difficulty: Difficulty.hard))!['difficulty'], 'hard');
+    });
+  });
+
+  group('a run on the shared daily board', () {
+    test('goes to that board and never to the normal rankings', () {
+      final s = run(dailyDay: '2027-01-26');
+      expect(build(s), isNull);
+      expect(ScoreSubmission.buildDaily(s), {
+        'day': '2027-01-26',
+        'score': 500,
+        'foods_eaten': 20,
+        'game_duration_seconds': 60,
+      });
+    });
+
+    test('is not sent when there is nothing to rank', () {
+      expect(ScoreSubmission.buildDaily(run()), isNull);
+      expect(
+        ScoreSubmission.buildDaily(run(dailyDay: '2027-01-26', score: 0)),
+        isNull,
+      );
+      expect(
+        ScoreSubmission.buildDaily(
+          run(dailyDay: '2027-01-26', score: 99999, foods: 2),
+        ),
+        isNull,
+      );
     });
   });
 }

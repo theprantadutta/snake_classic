@@ -2288,5 +2288,15 @@
   "practiceHow": "تدريب. لا شيء يُحتسب هنا.",
   "practiceMadeIt": "نجحت",
   "practiceAgain": "حاول مجددًا",
-  "practiceBack": "رجوع"
+  "practiceBack": "رجوع",
+  "dailyBoardTitle": "لوحة اليوم",
+  "dailyBoardHow": "نفس اللوحة ونفس الطعام للجميع. تُحتسب أفضل جولة لك.",
+  "dailyBoardToday": "اليوم",
+  "dailyBoardPlayers": "{n, plural, zero{لا لاعبين} one{لاعب واحد} two{لاعبان} few{{n} لاعبين} many{{n} لاعبًا} other{{n} لاعب}}",
+  "dailyBoardBest": "أفضل نتيجة اليوم: {n}",
+  "dailyBoardPlace": "المركز {rank} من {total}",
+  "dailyBoardSee": "شاهد الترتيب",
+  "dailyBoardNotPlayed": "لا توجد جولة لك هنا",
+  "dailyBoardWaiting": "لم تُرسل أفضل جولة لك بعد",
+  "dailyBoardEmpty": "لم يلعب أحد هذه اللوحة"
 }

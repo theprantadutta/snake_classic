@@ -28,6 +28,7 @@ class RaceRun {
     required int boardHeight,
     required List<Position> startBody,
     this.course = 0,
+    this.dailyDay,
     this.rival,
     int? bestScore,
   })  : bestScore = bestScore ?? rival?.finalScore ?? 0,
@@ -40,6 +41,11 @@ class RaceRun {
 
   final int seed;
   final int course;
+
+  /// Set when this is a run on the shared daily board (`2027-01-26`): the
+  /// same rules, but ranked against everyone and with nobody to chase.
+  final String? dailyDay;
+  bool get isDaily => dailyDay != null;
 
   /// The run raced against (the best or the last one on this course), or null
   /// when this run sets the pace.
@@ -94,14 +100,14 @@ class RaceRun {
   /// Asked once per tick; each moment comes back at most once (taking the
   /// lead: at most every ten seconds).
   RaceMoment? moment(int score, {int? atMs}) {
-    final r = rival;
-    if (r == null) return null;
     final now = atMs ?? ms;
     if (!_newBestSaid && bestScore > 0 && score > bestScore) {
       _newBestSaid = true;
       _behind = false;
       return RaceMoment.newBest;
     }
+    final r = rival;
+    if (r == null) return null;
     if (!_rivalDoneSaid && now > r.durationMs) {
       _rivalDoneSaid = true;
       if (score <= r.finalScore) return RaceMoment.rivalDone;

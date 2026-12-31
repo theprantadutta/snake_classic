@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snake_classic/game/daily/daily_board.dart';
+import 'package:snake_classic/services/daily_board_service.dart';
 import 'package:snake_classic/services/leaderboard_service.dart';
 import 'package:snake_classic/data/database/app_database.dart';
 import 'package:snake_classic/data/daos/game_dao.dart';
@@ -157,6 +159,7 @@ class SyncEngine {
   /// set is a snapshot pointer and must be cleared before the apply.
   static const Set<String> _eventDataTypes = {
     SyncDataType.score,
+    SyncDataType.dailyBoard,
     SyncDataType.coinTransaction,
     SyncDataType.unlockedItem,
   };
@@ -686,6 +689,8 @@ class SyncEngine {
       // next visit.
       try {
         await LeaderboardService().clearCache();
+        await DailyBoardBest.instance.clear();
+        DailyBoardService.forget();
       } catch (e) {
         AppLogger.warning('SyncEngine: leaderboard cache clear failed: $e');
       }
@@ -1300,6 +1305,11 @@ class SyncEngine {
           final payloads = _extractPayloads(items);
           return _mapOutcome(await _api.syncUnlockedItems(payloads));
 
+        case SyncDataType.dailyBoard:
+          final runs = DailyBoard.bestPerDay(_extractPayloads(items));
+          if (runs.isEmpty) return _DispatchResult.success;
+          return _mapOutcome(await _api.syncDailyBoard(runs));
+
         case SyncDataType.score:
           // Unreachable: _drainGroup routes scores to _drainScoreGroup before
           // dispatching, because a 2xx from /scores/batch does not mean every
@@ -1476,6 +1486,7 @@ class SyncEngine {
       case SyncDataType.playerProgress:
       case SyncDataType.powerUpInventory:
       case SyncDataType.score:
+      case SyncDataType.dailyBoard:
         return true;
       default:
         return false;

@@ -7886,4 +7886,48 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get practiceBack => 'ZPĚT';
+
+  @override
+  String get dailyBoardTitle => 'Hra dne';
+
+  @override
+  String get dailyBoardHow =>
+      'Stejná plocha a stejné jídlo pro všechny. Počítá se tvá nejlepší hra.';
+
+  @override
+  String get dailyBoardToday => 'Dnes';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hráčů',
+      few: '$n hráči',
+      one: '$n hráč',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'DNES NEJLÉPE: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$rank. z $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Zobrazit pořadí';
+
+  @override
+  String get dailyBoardNotPlayed => 'Tady nemáš žádnou hru';
+
+  @override
+  String get dailyBoardWaiting => 'Tvá nejlepší hra ještě nebyla odeslána';
+
+  @override
+  String get dailyBoardEmpty => 'Tuhle plochu nikdo nehrál';
 }

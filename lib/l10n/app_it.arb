@@ -2288,5 +2288,15 @@
   "practiceHow": "Allenamento. Qui niente conta.",
   "practiceMadeIt": "CE L'HAI FATTA",
   "practiceAgain": "RIPROVA",
-  "practiceBack": "INDIETRO"
+  "practiceBack": "INDIETRO",
+  "dailyBoardTitle": "Tabellone del giorno",
+  "dailyBoardHow": "Stesso tabellone e stesso cibo per tutti. Conta la tua partita migliore.",
+  "dailyBoardToday": "Oggi",
+  "dailyBoardPlayers": "{n, plural, one{{n} giocatore} other{{n} giocatori}}",
+  "dailyBoardBest": "MIGLIORE DI OGGI: {n}",
+  "dailyBoardPlace": "{rank}º su {total}",
+  "dailyBoardSee": "Vedi la classifica",
+  "dailyBoardNotPlayed": "Nessuna tua partita qui",
+  "dailyBoardWaiting": "La tua partita migliore non è stata ancora inviata",
+  "dailyBoardEmpty": "Nessuno ha giocato questo tabellone"
 }

@@ -30,6 +30,7 @@ import 'package:snake_classic/models/position.dart';
 import 'package:snake_classic/models/power_up.dart';
 import 'package:snake_classic/models/snake.dart';
 import 'package:snake_classic/game/race/race_food_order.dart';
+import 'package:snake_classic/game/daily/daily_board.dart';
 import 'package:snake_classic/game/race/race_run.dart';
 import 'package:snake_classic/models/game_replay.dart' show GameRecorder, GameReplay;
 import 'package:snake_classic/models/tournament.dart';
@@ -258,6 +259,8 @@ class GameCubit extends Cubit<GameCubitState> {
           .length,
       wearingSkinAndTrail: _premiumCubit.state.selectedSkinId != 'classic' &&
           _premiumCubit.state.selectedTrailId != 'none',
+      // The autopilot plays test builds; it has no place in a ranking.
+      dailyBoardDay: kDemoAutopilot ? null : state.race?.dailyDay,
       wearingLimitedTheme: getIt.isRegistered<ThemeCubit>() &&
           PremiumContent.limitedThemes
               .contains(getIt<ThemeCubit>().state.currentTheme),
@@ -601,6 +604,7 @@ class GameCubit extends Cubit<GameCubitState> {
       '🎮 [GameCubit] Settings: boardSize=${settings.boardSize.width}x${settings.boardSize.height}, gameMode=${effectiveGameMode.name}, highScore=${settings.highScore}',
     );
 
+    final daily = _raceStaged && _dailyStaged;
     final initialLives =
         maze != null ? MazeLevels.lives : effectiveGameMode.initialLives;
     final startTime = DateTime.now();
@@ -614,9 +618,13 @@ class GameCubit extends Cubit<GameCubitState> {
       maze: maze,
       boardWidth: step
           ? StepRules.boardSize
+          : daily
+          ? DailyBoard.size
           : maze?.size ?? settings.boardSize.width,
       boardHeight: step
           ? StepRules.boardSize
+          : daily
+          ? DailyBoard.size
           : maze?.size ?? settings.boardSize.height,
       gameMode: effectiveGameMode,
       difficulty: effectiveDifficulty,
@@ -834,7 +842,7 @@ class GameCubit extends Cubit<GameCubitState> {
       boardWidth: gameState.boardWidth,
       boardHeight: gameState.boardHeight,
       gameMode: state.isRace
-          ? 'race'
+          ? _raceLabel(state.race)
           : state.isTournamentMode
               ? 'tournament'
               : _modeLabel(gameState),
@@ -854,11 +862,27 @@ class GameCubit extends Cubit<GameCubitState> {
   bool _raceStaged = false;
   bool get raceStaged => _raceStaged;
 
+  /// With [_raceStaged]: the staged race is the shared daily board.
+  bool _dailyStaged = false;
+  bool get dailyStaged => _raceStaged && _dailyStaged;
+
+  static String _raceLabel(RaceRun? race) =>
+      race?.isDaily ?? false ? 'daily_board' : 'race';
+
   /// Make the next [startGame] a race (and stop being in a tournament).
   Future<void> stageRace() async {
     await RaceStore.warmUp();
     if (isClosed) return;
+    _stageRaceRules(daily: false);
+  }
+
+  /// Make the next [startGame] a run on the shared daily board. Stays on for
+  /// AGAIN like a race; a run started after midnight UTC gets the new board.
+  void stageDailyBoard() => _stageRaceRules(daily: true);
+
+  void _stageRaceRules({required bool daily}) {
     _raceStaged = true;
+    _dailyStaged = daily;
     _mazeStaged = null;
     _stepStaged = false;
     emit(state.copyWith(clearTournament: true));
@@ -869,6 +893,17 @@ class GameCubit extends Cubit<GameCubitState> {
   /// The picked course with the picked rival, or a new food order to set the
   /// pace on.
   RaceRun _newRace(model.GameState start) {
+    if (_dailyStaged) {
+      final day = DailyBoard.today;
+      return RaceRun(
+        dailyDay: day,
+        bestScore: DailyBoardBest.instance.scoreOn(day),
+        seed: DailyBoard.seedFor(day),
+        boardWidth: start.boardWidth,
+        boardHeight: start.boardHeight,
+        startBody: start.snake.body,
+      );
+    }
     final best = RaceStore.best(start.boardWidth, start.boardHeight);
     final rival = RaceStore.versusLast
         ? RaceStore.last(start.boardWidth, start.boardHeight) ?? best
@@ -2535,6 +2570,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
     final tournamentId = state.tournamentId;
     final isRace = state.isRace;
+    final raceLabel = isRace ? _raceLabel(state.race) : null;
     final runId = _runId;
     // Per-run fields, read now: finalization may run after startGame() has
     // reset them for the next run.
@@ -2589,7 +2625,7 @@ class GameCubit extends Cubit<GameCubitState> {
         isNewHighScore: isNewHighScore,
         endTrigger: _endTrigger,
         runNumber: runNumber,
-        gameMode: isRace ? 'race' : _modeLabel(gameState),
+        gameMode: raceLabel ?? _modeLabel(gameState),
         onboarding: onboardingRun,
         tuning: tuningParams,
       );
@@ -2647,6 +2683,16 @@ class GameCubit extends Cubit<GameCubitState> {
   void _finishRace(int score) {
     final race = state.race;
     if (race == null) return;
+    if (race.dailyDay case final day?) {
+      if (!kDemoAutopilot) unawaited(DailyBoardBest.instance.offer(day, score));
+      unawaited(_analytics.trackDailyBoard(
+        stage: 'finished',
+        score: score,
+        newBest: race.beats(score),
+        tries: DailyBoardBest.instance.triesOn(day),
+      ));
+      return;
+    }
     final margin = race.margin(score);
     race.streak = margin == null
         ? RaceStore.streak
@@ -3073,7 +3119,7 @@ class GameCubit extends Cubit<GameCubitState> {
       durationSeconds: seconds,
       runNumber: _runNumber,
       gameMode: state.isRace
-          ? 'race'
+          ? _raceLabel(state.race)
           : state.isTournamentMode
               ? 'tournament'
               : _modeLabel(gs),

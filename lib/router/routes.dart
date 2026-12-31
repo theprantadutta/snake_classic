@@ -65,6 +65,9 @@ abstract class AppRoutes {
   /// The maze picker.
   static const String mazes = '/mazes';
 
+  /// The shared daily board and its ranking.
+  static const String dailyBoard = '/daily-board';
+
   /// Debug-only gallery of every Living Board component.
   static const String lbGallery = '/debug/lb-gallery';
 

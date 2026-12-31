@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:snake_classic/screens/daily_board_screen.dart';
 import 'package:snake_classic/models/play_streak.dart';
 import 'package:snake_classic/services/statistics_service.dart';
 import 'package:flutter/foundation.dart';
@@ -85,7 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   static bool _tilesEnteredThisSession = false;
   final bool _animateTiles = !_tilesEnteredThisSession;
 
-  /// STEP MODE or MAZES is picked in the mode row. Kept for the session.
+  /// DAILY BOARD, STEP MODE or MAZES is picked in the mode row. Kept for the session.
   static _Extra? _extra;
 
   bool _dailyBonusChecked = false;
@@ -1020,14 +1021,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     final settings = context.watch<GameSettingsCubit>().state;
     final modes = GameMode.values;
-    // STEP MODE and MAZES are the last stops of the mode row. Neither is a
+    // DAILY BOARD, STEP MODE and MAZES end the mode row. None of them is a
     // GameMode, so the pick lives here and never touches the settings.
-    final modeCount = modes.length + _Extra.values.length;
+    // The ranked daily board waits until the first three games are played.
+    final extras = [
+      for (final e in _Extra.values)
+        if (e != _Extra.daily || !FirstRunService().isInOnboarding) e,
+    ];
+    final modeCount = modes.length + extras.length;
     final extra = _extra;
     final modeIndex = extra != null
-        ? modes.length + extra.index
+        ? modes.length + extras.indexOf(extra)
         : modes.indexOf(settings.gameMode);
     final modeName = switch (extra) {
+      _Extra.daily => l10n.dailyBoardTitle,
       _Extra.step => l10n.stepTitle,
       _Extra.mazes => l10n.mazesTitle,
       null => settings.gameMode.localizedName(l10n),
@@ -1035,7 +1042,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     void pickMode(int index) {
       final i = (index + modeCount) % modeCount;
       setState(
-        () => _extra = i < modes.length ? null : _Extra.values[i - modes.length],
+        () => _extra = i < modes.length ? null : extras[i - modes.length],
       );
       if (i < modes.length) {
         context.read<GameSettingsCubit>().setGameMode(modes[i]);
@@ -1354,9 +1361,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               onPrev: () => pickMode(modeIndex - 1),
               onNext: () => pickMode(modeIndex + 1),
-              onOpen: () => context.push(
-                extra == _Extra.mazes ? AppRoutes.mazes : AppRoutes.runSetup,
-              ),
+              onOpen: () => extra == _Extra.daily
+                  ? openDailyBoard(context, source: 'home')
+                  : context.push(
+                      extra == _Extra.mazes
+                          ? AppRoutes.mazes
+                          : AppRoutes.runSetup,
+                    ),
             ),
           ),
 
@@ -1663,6 +1674,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     HapticService().mediumImpact();
 
     switch (_extra) {
+      case _Extra.daily:
+        unawaited(openDailyBoard(context, source: 'home'));
+        return;
       case _Extra.mazes:
         unawaited(context.push(AppRoutes.mazes));
         return;
@@ -2296,4 +2310,4 @@ class _HomeAvatar extends StatelessWidget {
 }
 
 /// Runs in the mode row that are not a [GameMode].
-enum _Extra { step, mazes }
+enum _Extra { daily, step, mazes }

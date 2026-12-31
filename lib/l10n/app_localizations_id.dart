@@ -7834,4 +7834,46 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get practiceBack => 'KEMBALI';
+
+  @override
+  String get dailyBoardTitle => 'Papan Harian';
+
+  @override
+  String get dailyBoardHow =>
+      'Papan dan makanan yang sama untuk semua. Permainan terbaikmu yang dihitung.';
+
+  @override
+  String get dailyBoardToday => 'Hari ini';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pemain',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'TERBAIK HARI INI: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return 'Peringkat $rank dari $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Lihat peringkat';
+
+  @override
+  String get dailyBoardNotPlayed => 'Kamu belum bermain di sini';
+
+  @override
+  String get dailyBoardWaiting => 'Permainan terbaikmu belum terkirim';
+
+  @override
+  String get dailyBoardEmpty => 'Belum ada yang memainkan papan ini';
 }

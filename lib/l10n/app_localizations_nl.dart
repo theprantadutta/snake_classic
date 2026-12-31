@@ -7894,4 +7894,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get practiceBack => 'TERUG';
+
+  @override
+  String get dailyBoardTitle => 'Bord van de dag';
+
+  @override
+  String get dailyBoardHow =>
+      'Hetzelfde bord en hetzelfde eten voor iedereen. Je beste potje telt.';
+
+  @override
+  String get dailyBoardToday => 'Vandaag';
+
+  @override
+  String dailyBoardPlayers(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n spelers',
+      one: '$n speler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyBoardBest(String n) {
+    return 'BESTE VANDAAG: $n';
+  }
+
+  @override
+  String dailyBoardPlace(String rank, String total) {
+    return '$rank van $total';
+  }
+
+  @override
+  String get dailyBoardSee => 'Bekijk de ranglijst';
+
+  @override
+  String get dailyBoardNotPlayed => 'Je hebt hier geen potje';
+
+  @override
+  String get dailyBoardWaiting => 'Je beste potje is nog niet verstuurd';
+
+  @override
+  String get dailyBoardEmpty => 'Niemand heeft dit bord gespeeld';
 }

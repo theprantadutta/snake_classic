@@ -51,6 +51,11 @@ class SyncDataType {
   /// is what makes SyncEngine's retries safe: the same run can be pushed any
   /// number of times and inserts once.
   static const String score = 'score';
+
+  /// One finished run on the shared daily board, pushed to
+  /// `POST /daily-board/scores`. Event-typed like [score]; the server keeps
+  /// the best per day, so sending a run twice changes nothing.
+  static const String dailyBoard = 'daily_board';
 }
 
 // =====================================================

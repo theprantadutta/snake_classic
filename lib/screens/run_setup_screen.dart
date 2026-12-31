@@ -15,6 +15,7 @@ import 'package:snake_classic/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:snake_classic/router/routes.dart';
 import 'package:snake_classic/screens/home_screen.dart' show loadoutLabelFor;
 import 'package:snake_classic/services/first_run_service.dart';
+import 'package:snake_classic/screens/daily_board_screen.dart';
 import 'package:snake_classic/screens/mazes_screen.dart' show MazeEntryBlock;
 import 'package:snake_classic/services/haptic_service.dart';
 import 'package:snake_classic/utils/constants.dart';
@@ -52,6 +53,9 @@ class RunSetupScreen extends StatelessWidget {
             l10n.lbSetupMode,
             trailing: l10n.lbSetupModesAside('${GameMode.values.length}'),
           ),
+          // Ranked, so not before the player knows the game.
+          if (!FirstRunService().isInOnboarding)
+            const DailyBoardEntryRow(source: 'setup'),
           const StepEntryBlock(),
           const MazeEntryBlock(),
           _TwoColumn(

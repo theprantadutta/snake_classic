@@ -33,6 +33,7 @@ class GameRunSummary {
     this.premiumThemesUnlocked,
     this.wearingSkinAndTrail,
     this.wearingLimitedTheme,
+    this.dailyBoardDay,
   });
 
   final int score;
@@ -102,6 +103,9 @@ class GameRunSummary {
   final int? premiumThemesUnlocked;
   final bool? wearingSkinAndTrail;
   final bool? wearingLimitedTheme;
+
+  /// The shared daily board this run was on (`2027-01-26`), else null.
+  final String? dailyBoardDay;
 
   int get foodEaten => foodTypes.values.fold(0, (sum, c) => sum + c);
 

@@ -13822,6 +13822,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BACK'**
   String get practiceBack;
+
+  /// Name of the shared board of the day: everyone plays the same one, ranked against each other
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Board'**
+  String get dailyBoardTitle;
+
+  /// One line under that name: the rules
+  ///
+  /// In en, this message translates to:
+  /// **'Same board and same food for everyone. Your best run counts.'**
+  String get dailyBoardHow;
+
+  /// Tab: today's ranking (the other tab is yesterday's)
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dailyBoardToday;
+
+  /// How many played the board
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 player} other{{n} players}}'**
+  String dailyBoardPlayers(int n);
+
+  /// In-game readout: the player's best score on today's board
+  ///
+  /// In en, this message translates to:
+  /// **'BEST TODAY: {n}'**
+  String dailyBoardBest(String n);
+
+  /// The player's place on the board
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank} of {total}'**
+  String dailyBoardPlace(String rank, String total);
+
+  /// Row on game over that opens the ranking
+  ///
+  /// In en, this message translates to:
+  /// **'See the ranking'**
+  String get dailyBoardSee;
+
+  /// Under the player's own name when they have not played this day's board
+  ///
+  /// In en, this message translates to:
+  /// **'No run of yours here'**
+  String get dailyBoardNotPlayed;
+
+  /// Under the player's own name while the run waits for a connection
+  ///
+  /// In en, this message translates to:
+  /// **'Your best run hasn\'t been sent yet'**
+  String get dailyBoardWaiting;
+
+  /// Empty ranking
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has played this board'**
+  String get dailyBoardEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -2281,5 +2281,15 @@
   "practiceHow": "Latihan. Tidak ada yang dihitung di sini.",
   "practiceMadeIt": "BERHASIL",
   "practiceAgain": "COBA LAGI",
-  "practiceBack": "KEMBALI"
+  "practiceBack": "KEMBALI",
+  "dailyBoardTitle": "Papan Harian",
+  "dailyBoardHow": "Papan dan makanan yang sama untuk semua. Permainan terbaikmu yang dihitung.",
+  "dailyBoardToday": "Hari ini",
+  "dailyBoardPlayers": "{n, plural, other{{n} pemain}}",
+  "dailyBoardBest": "TERBAIK HARI INI: {n}",
+  "dailyBoardPlace": "Peringkat {rank} dari {total}",
+  "dailyBoardSee": "Lihat peringkat",
+  "dailyBoardNotPlayed": "Kamu belum bermain di sini",
+  "dailyBoardWaiting": "Permainan terbaikmu belum terkirim",
+  "dailyBoardEmpty": "Belum ada yang memainkan papan ini"
 }

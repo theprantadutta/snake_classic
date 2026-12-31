@@ -72,12 +72,7 @@ class ScoreSubmission {
     // that trips one is a bug in our own tracking rather than a cheat —
     // dropping it locally keeps a malformed row out of the leaderboard and
     // out of the games count.
-    if (score < 0 || foods < 0 || duration < 0) return null;
-    if (score > (foods * _maxPointsPerFood) + _scoreSlack) return null;
-    if (score >= _instantScoreThreshold && duration < _minDurationForHighScore) {
-      return null;
-    }
-    if (foods > (duration < 1 ? 1 : duration) * _maxFoodsPerSecond) return null;
+    if (!_isPlausible(score, foods, duration)) return null;
 
     return {
       'score': score,
@@ -96,4 +91,33 @@ class ScoreSubmission {
       'played_at': playedAt.toUtc().toIso8601String(),
     };
   }
+
+  /// The JSON body for a run on the shared daily board, or null when there is
+  /// nothing to send. Same ceilings as [build]; never the normal score too.
+  static Map<String, dynamic>? buildDaily(GameRunSummary summary) {
+    final day = summary.dailyBoardDay;
+    if (day == null || summary.score <= 0) return null;
+    if (!_isPlausible(
+      summary.score,
+      summary.foodEaten,
+      summary.durationSeconds,
+    )) {
+      return null;
+    }
+    return {
+      'day': day,
+      'score': summary.score,
+      'foods_eaten': summary.foodEaten,
+      'game_duration_seconds': summary.durationSeconds,
+    };
+  }
+
+  static bool _isPlausible(int score, int foods, int duration) =>
+      score >= 0 &&
+      foods >= 0 &&
+      duration >= 0 &&
+      score <= (foods * _maxPointsPerFood) + _scoreSlack &&
+      (score < _instantScoreThreshold ||
+          duration >= _minDurationForHighScore) &&
+      foods <= (duration < 1 ? 1 : duration) * _maxFoodsPerSecond;
 }
