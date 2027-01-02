@@ -57,7 +57,7 @@ void main() {
 
     testWidgets('every icon and picture is bundled', (tester) async {
       for (final g in CrossPromo.games) {
-        for (final asset in [g.iconAsset, g.artAsset, ...g.shots]) {
+        for (final asset in [g.iconAsset, ?g.artAsset, ...g.shots]) {
           final data = await rootBundle.load(asset);
           expect(data.lengthInBytes, greaterThan(0), reason: asset);
         }

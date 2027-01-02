@@ -35,8 +35,12 @@ class PromotedGame {
 
   String get iconAsset => '$_assets/$_file.png';
 
-  /// A wide (2:1) picture of the game.
-  String get artAsset => '$_assets/${_file}_art.webp';
+  /// Shown as a live scene (`ShooterScene`) instead of a picture.
+  bool get hasLiveScene => id == 'cosmo_strike';
+
+  /// A wide (2:1) picture of the game; none for the one with a live scene.
+  String? get artAsset =>
+      hasLiveScene ? null : '$_assets/${_file}_art.webp';
 
   /// Cosmo Strike became Space Shooter Classic on 2026-12-30. Its analytics
   /// id stays, so its taps can be compared before and after.

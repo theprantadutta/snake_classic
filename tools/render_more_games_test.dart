@@ -17,6 +17,7 @@ import 'package:snake_classic/screens/more_games_screen.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/design/lb_tokens.dart';
 import 'package:snake_classic/widgets/lb/lb_block.dart';
+import 'package:snake_classic/widgets/more_games/shooter_scene.dart';
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('JetBrainsMono');
@@ -54,7 +55,9 @@ Future<void> _shot(WidgetTester tester, GlobalKey key, String name) async {
 }
 
 void main() {
-  LBBlock.idleGlowPulse = false; // never settles
+  // Neither settles.
+  LBBlock.idleGlowPulse = false;
+  ShooterScene.animate = false;
   const platform = TargetPlatform.android;
   for (final (name, size, locale) in [
     ('phone', Size(411, 2900), 'en'),

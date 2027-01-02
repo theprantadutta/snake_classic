@@ -11,6 +11,7 @@ import 'package:snake_classic/utils/upper_case.dart';
 import 'package:snake_classic/widgets/lb/lb.dart';
 import 'package:snake_classic/widgets/lb_screens/auth/lb_auth_widgets.dart';
 import 'package:snake_classic/widgets/lb_screens/settings/more_games_section.dart';
+import 'package:snake_classic/widgets/more_games/shooter_scene.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// "More from us": the owner's other games, one card each, opened from the
@@ -294,7 +295,10 @@ class _MoreGameCardState extends State<MoreGameCard> {
       ),
     );
 
-    final art = _Picture(game.artAsset, aspect: 2);
+    final artAsset = game.artAsset;
+    final art = artAsset == null
+        ? const AspectRatio(aspectRatio: 2, child: ShooterScene())
+        : _Picture(artAsset, aspect: 2);
     return LBBlock(
       onTap: _open,
       semanticLabel: [game.name, ?line, l10n.moreGamesGet].join('. '),

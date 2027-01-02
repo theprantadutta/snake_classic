@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:snake_classic/widgets/lb/lb_block.dart';
+import 'package:snake_classic/widgets/more_games/shooter_scene.dart';
 
 /// Runs before every test file in this directory tree.
 ///
@@ -9,5 +10,6 @@ import 'package:snake_classic/widgets/lb/lb_block.dart';
 /// that cover the pulse turn it back on themselves.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   LBBlock.idleGlowPulse = false;
+  ShooterScene.animate = false;
   await testMain();
 }

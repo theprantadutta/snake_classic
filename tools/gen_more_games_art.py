@@ -5,7 +5,8 @@
 Cuts them from the store art in the other games' own folders, next to this
 workspace. Run it again when a game changes its look, after comparing with its
 live Google Play page. Every picture is real game art: no words in it, so it
-works in all languages (the Space Shooter banner carries only the game's name).
+works in all languages. Space Shooter Classic has a live scene instead
+(lib/widgets/more_games/shooter_scene.dart).
 """
 import sys
 from pathlib import Path
@@ -38,8 +39,8 @@ ART = {
 SHOTS = ["04_close_call", "03_boss"]
 
 
-def save(im, name, quality=82):
-    im.save(OUT / f"{name}.webp", "WEBP", quality=quality, method=6)
+def save(im, name):
+    im.save(OUT / f"{name}.webp", "WEBP", quality=82, method=6)
 
 
 for name, src in ICONS.items():
@@ -53,8 +54,6 @@ for name, (src, top) in ART.items():
     im = im.crop((0, top, im.width, top + im.width // 2))
     save(im.resize((960, 480), Image.LANCZOS), f"{name}_art")
 
-banner = Image.open(ROOT / SHOOTER / "play-store-screenshots/feature-graphic-1024x500.png")
-save(banner.convert("RGB"), "space_shooter_art", 86)
 for i, shot in enumerate(SHOTS, 1):
     im = Image.open(ROOT / SHOOTER / f"android_phone_screenshots/{shot}.png").convert("RGB")
     save(im.resize((702, 324), Image.LANCZOS), f"space_shooter_shot{i}")
