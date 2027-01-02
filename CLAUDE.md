@@ -527,7 +527,8 @@ Nothing below could be checked on Windows. Do every step, in order, and record r
 - A sale is run from Play Console alone, no release or backend change: a lower base plan price plus a tag on the base plan (`sale-40-2701031500` = everyone, `in-40-...` = India only, `mx-0-...` = not Mexico).
 - `ProSale` (`lib/services/purchases/pro_sale.dart`) reads the tags; the player's country is Play's own (`getStorefront`). The app then shows a gold strip and "40% OFF" badges on the Pro tab and Pro screen, and a gold Store tile on Home, until the end time in the tag.
 - Prices older than 6 hours are fetched again on resume and when the Store opens (`catalogMaxAge`).
-- **Owner's rule:** if the New Year sale (Dec 28, 2026 to Jan 3, 2027) brings no new subscribers, no more sales.
+- **Ended 2027-01-02:** Android monthly is back at $4.99, Android yearly stays at $29.99 for good (iOS yearly is still $49.99), no tags. The "SAVE x%" badge does the selling; never show the old yearly price crossed out.
+- **Owner's rule:** if the New Year sale (Dec 28, 2026 to Jan 2, 2027) brings no new subscribers, no more sales. It brought none, so **all 2027 sales are cancelled**.
 - Check it without a sale: debug build with `--dart-define=LB_FAKE_PRO_SALE=sale-40-2701031500` (commas between several tags; prices stay the store's).
 
 ### Remove Ads (one-time purchase, Dec 2026) (LOAD-BEARING)

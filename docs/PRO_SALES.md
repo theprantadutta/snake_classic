@@ -7,6 +7,16 @@ subscribers pay, and Apple has no tag the app could read.
 **Owner's rule: if a sale brings no new subscribers, there is no point in
 another.** If the New Year sale brings none, cancel everything below.
 
+**Since 2027-01-02 (owner's decision), Android only:** the New Year sale ended a
+day early. Monthly went back to its old price. **Yearly keeps the sale price for
+good**, and both tags are gone. The app's "SAVE x%" badge (yearly against 12
+monthly payments) now shows 47 to 55% in every country. Never show the old
+yearly price crossed out: nobody pays it any more, so that discount isn't real.
+
+**All 2027 sales are cancelled** (owner, 2027-01-02): the New Year sale brought
+no new subscribers. Don't start or suggest one. The rest of this file is kept
+only as a record of how the sale label works.
+
 ## The sale tag
 
 The app shows a sale only when the Play base plan carries a tag:
@@ -50,6 +60,8 @@ prices back on both plans, remove the tags, save, then fill in the results.
 
 ## Prices (USD)
 
+Until 2027-01-02. Now the normal yearly price is the sale column.
+
 | Group | Monthly | Sale (40%) | Yearly | Sale (40%) |
 |---|---|---|---|---|
 | US and everyone else | 4.99 | 2.99 | 49.99 | 29.99 |
@@ -58,7 +70,7 @@ prices back on both plans, remove the tags, save, then fill in the results.
 
 Nepal is a low-group country too, but Play doesn't offer it on subscriptions.
 
-## Calendar
+## Calendar (CANCELLED 2027-01-02, none of these run)
 
 Every sale is 40%. At most 4 a year in any country, 3 to 10 days each, about 4
 weeks apart. No pushes without the owner's OK. The name of the festival is not
@@ -85,4 +97,4 @@ per country. A sale that brings none is dropped for 2028.
 
 | Sale | New before | New during | Notes |
 |---|---|---|---|
-| New Year 2026/27 | | | |
+| New Year 2026/27 | 1 (yearly trial, Dec 26) | 0 by Jan 2 | Ended a day early; yearly kept the sale price |

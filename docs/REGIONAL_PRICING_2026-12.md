@@ -47,7 +47,8 @@ convert it and round it to a local price point ("charm" it).
 | trail_fire / electric / star | 2.99 | 1.20 | 1.79 |
 | trail_cosmic / crystal / dragon | 3.99 | 1.60 | 2.39 |
 | pro_monthly (subscription) | 4.99 | 2.00 | 2.99 |
-| pro_yearly (subscription) | 49.99 | 20.00 | 29.99 |
+| pro_yearly (subscription), iOS | 49.99 | 20.00 | 29.99 |
+| pro_yearly (subscription), Android since 2027-01-02 | 29.99 | 11.99 | 17.99 |
 
 Examples after charming on Play: theme India ₹90 (was ₹210), Bangladesh ৳120
 (was ৳290), Brazil R$6.49 (was R$9.99); Pro monthly India ₹220 (was ₹520),
