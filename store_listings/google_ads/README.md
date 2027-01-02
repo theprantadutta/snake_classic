@@ -1,7 +1,7 @@
 # Google Ads texts and pictures
 
-Nothing is live and nothing is uploaded. Plan since 2026-12-26: iPhone only,
-India first, and no spending until Apple answers whether we may use Apple Ads.
+Published 2027-01-02 for iPhone: Brazil (Portuguese) and India (English). Both use the
+`plain/` pictures too. The Hindi and Spanish ones are not in use.
 
 Limits: headlines 30 characters, descriptions 90. No emoji, no capitals for emphasis,
 no repeated punctuation. Don't promise "real players" (Versus can use bots) and don't
@@ -71,9 +71,43 @@ Approved by the owner 2026-12-26. The campaign was dropped for now the same day;
 | Encadena manzanas, sube tu combo y multiplica tus puntos. | Chain apples, raise your combo and multiply your points. | 57 |
 | Descarga gratis. Incluye anuncios y compras opcionales. | Free download. Includes ads and optional purchases. | 55 |
 
+# Portuguese (iPhone, Brazil)
+
+Published 2027-01-02. The owner approved the pictures.
+
+| Headline | Meaning | Length |
+|---|---|---|
+| A cobrinha de sempre | The little snake you always knew | 20 |
+| Jogue sem internet | Play without internet | 18 |
+| Coma, cresça e não bata | Eat, grow and don't crash | 23 |
+| 8 modos de jogo | 8 game modes | 15 |
+| Bata o seu próprio recorde | Beat your own record | 26 |
+
+| Description | Meaning | Length |
+|---|---|---|
+| O clássico do seu primeiro celular, agora com 11 temas e combos. | The classic from your first phone, now with 11 themes and combos. | 64 |
+| Uma partida rápida no ônibus ou na fila. Não precisa de Wi-Fi. | A quick game on the bus or in line. No Wi-Fi needed. | 62 |
+| Deslize ou use o D-pad, os botões ou o joystick. Você escolhe como virar. | Swipe, or use the D-pad, buttons or joystick. You choose how to turn. | 73 |
+| Coma uma maçã atrás da outra, aumente o combo e multiplique seus pontos. | Eat apple after apple, raise your combo and multiply your points. | 72 |
+| Baixe grátis. Inclui anúncios e compras opcionais. | Free download. Includes ads and optional purchases. | 50 |
+
 # Pictures
 
-`es/`, `en/` and `hi/`: 4 designs x 3 sizes each. Rebuild:
+`en/`, `hi/` and `pt/`: 4 designs x 3 sizes each, all in the green classic look since
+2027-01-02 (owner: people recognise it, other themes need explaining). The challenge
+design (long snake) is new. Its texts:
+
+| Language | Headline | Small line |
+|---|---|---|
+| English | How long can you get? | One wrong turn and it's over. |
+| Hindi | कितना लंबा बना पाएँगे? | एक ग़लत मोड़ और खेल ख़त्म। |
+| Portuguese | Até onde você chega? | Uma curva errada e acabou. |
+
+`plain/`: gameplay without text for any language, plus `gameplay-9x16.mp4`, cut without
+captions or sound from `../play-store-video/snake-classic-promo.mp4`. Google Ads takes
+videos from YouTube only. `es/` still has the older four-theme pictures.
+
+Rebuild:
 
     flutter test tools/render_ad_boards_test.dart
-    python tools/ad_images/gen_ad_images.py es   # or en, hi
+    python tools/ad_images/gen_ad_images.py pt   # or en, hi, plain

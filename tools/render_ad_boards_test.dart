@@ -1,6 +1,6 @@
 // Square gameplay boards for ad pictures, drawn with the current theme scenes:
 //   flutter test tools/render_ad_boards_test.dart
-// Writes build/ad_board_<theme>.png (1200x1200, no text). Outside test/ so the
+// Writes build/ad_board_<name>.png (1200x1200, no text). Outside test/ so the
 // normal suite never runs it. tools/ad_images/gen_ad_images.py adds the text.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -38,23 +38,51 @@ void main() {
       final apple = await _sprite('food_apple');
       final star = await _sprite('food_star');
       // Head first; every head points right at the apple.
-      final boards = <GameTheme, (List<(int, int)>, (int, int), (int, int))>{
-        GameTheme.classic: (
+      final boards =
+          <String, (GameTheme, List<(int, int)>, (int, int), (int, int))>{
+        // A very long snake that only just has room left.
+        'challenge': (
+          GameTheme.classic,
+          _path([
+            (11, 10), (4, 10), (4, 13), (16, 13), (16, 7), (2, 7), (2, 15), //
+            (18, 15), (18, 5), (4, 5), (4, 3), (15, 3),
+          ]),
+          (14, 10),
+          (9, 17),
+        ),
+        'classic': (
+          GameTheme.classic,
           _path([(12, 7), (4, 7), (4, 12), (14, 12), (14, 16), (6, 16)]),
           (15, 7),
           (3, 3),
         ),
-        GameTheme.space: (
+        // More green poses, for the offline and modes pictures.
+        'green2': (
+          GameTheme.classic,
+          _path([(13, 11), (9, 11), (9, 6), (3, 6), (3, 13), (6, 13), (6, 16)]),
+          (16, 11),
+          (14, 4),
+        ),
+        'green3': (
+          GameTheme.classic,
+          _path([(12, 6), (6, 6), (6, 9), (15, 9), (15, 12), (4, 12), (4, 15), (13, 15)]),
+          (16, 6),
+          (17, 14),
+        ),
+        'space': (
+          GameTheme.space,
           _path([(11, 10), (5, 10), (5, 5), (13, 5), (13, 2), (16, 2)]),
           (14, 10),
           (3, 16),
         ),
-        GameTheme.ocean: (
+        'ocean': (
+          GameTheme.ocean,
           _path([(13, 8), (8, 8), (8, 13), (3, 13), (3, 6), (6, 6)]),
           (16, 8),
           (12, 4),
         ),
-        GameTheme.neon: (
+        'neon': (
+          GameTheme.neon,
           _path([(13, 11), (7, 11), (7, 6), (11, 6), (11, 3), (4, 3)]),
           (16, 11),
           (9, 15),
@@ -62,7 +90,7 @@ void main() {
       };
       const size = Size(1200, 1200);
       const cell = 60.0;
-      for (final MapEntry(key: theme, value: (cells, food, bonus))
+      for (final MapEntry(key: name, value: (theme, cells, food, bonus))
           in boards.entries) {
         final scene = ThemeScenes.of(theme)!;
         final p = LBPalette.of(theme);
@@ -121,7 +149,7 @@ void main() {
         final image = await recorder.endRecording().toImage(1200, 1200);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         Directory('build').createSync(recursive: true);
-        File('build/ad_board_${theme.name}.png')
+        File('build/ad_board_$name.png')
             .writeAsBytesSync(bytes!.buffer.asUint8List());
       }
     });

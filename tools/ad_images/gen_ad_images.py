@@ -1,7 +1,7 @@
 """Google Ads app campaign pictures: a rendered game board plus short text.
 
     flutter test tools/render_ad_boards_test.dart     # draws the boards
-    python tools/ad_images/gen_ad_images.py es        # adds the text (es, en, hi)
+    python tools/ad_images/gen_ad_images.py es        # adds the text (es, en, hi, pt, plain)
 
 Writes store_listings/google_ads/<lang>/<n>-<name>-<ratio>.png in the three
 sizes Google takes: 1200x1200, 1200x628 and 1200x1500. Text is set by headless
@@ -29,21 +29,29 @@ COPY = {
         ('offline', 'ocean', ['Juega sin', 'internet'], 'En el camión, en la fila, donde sea.', '#4fe3d0', '#04182a'),
         ('modos', 'neon', ['8 modos', 'de juego'], 'Zen, Supervivencia y más.', '#ffffff', '#0a0716'),
     ],
-    # India, iPhone (English + Hindi).
+    # India, iPhone (English + Hindi). Green only (owner, 2027-01-02): people
+    # recognise the classic look, other themes need explaining.
     'en': [
         ('classic', 'classic', ['The snake you', 'grew up with'], "Eat, grow, don't crash.", '#aedc10', '#08160b'),
-        ('themes', 'space', ['Take it', 'to space'], '11 themes for your snake.', '#c79bff', '#0b0820'),
-        ('offline', 'ocean', ['Play without', 'internet'], 'On the metro, in a queue, anywhere.', '#4fe3d0', '#04182a'),
-        ('modes', 'neon', ['8 game', 'modes'], 'Zen, Survival and more.', '#ffffff', '#0a0716'),
+        ('challenge', 'challenge', ['How long', 'can you get?'], "One wrong turn and it's over.", '#aedc10', '#08160b'),
+        ('offline', 'green2', ['Play without', 'internet'], 'On the metro, in a queue, anywhere.', '#aedc10', '#08160b'),
+        ('modes', 'green3', ['8 game', 'modes'], 'Zen, Survival and more.', '#aedc10', '#08160b'),
     ],
     'hi': [
         ('classic', 'classic', ['बचपन वाला', 'सांप गेम'], 'खाएँ, बढ़ें, टकराएँ नहीं।', '#aedc10', '#08160b'),
-        ('themes', 'space', ['अब अंतरिक्ष', 'में खेलें'], 'आपके सांप के लिए 11 थीम।', '#c79bff', '#0b0820'),
-        ('offline', 'ocean', ['बिना इंटरनेट', 'के खेलें'], 'मेट्रो में, लाइन में, कहीं भी।', '#4fe3d0', '#04182a'),
-        ('modes', 'neon', ['8 गेम', 'मोड'], 'ज़ेन, सर्वाइवल और भी बहुत कुछ।', '#ffffff', '#0a0716'),
+        ('challenge', 'challenge', ['कितना लंबा', 'बना पाएँगे?'], 'एक ग़लत मोड़ और खेल ख़त्म।', '#aedc10', '#08160b'),
+        ('offline', 'green2', ['बिना इंटरनेट', 'के खेलें'], 'मेट्रो में, लाइन में, कहीं भी।', '#aedc10', '#08160b'),
+        ('modes', 'green3', ['8 गेम', 'मोड'], 'ज़ेन, सर्वाइवल और भी बहुत कुछ।', '#aedc10', '#08160b'),
+    ],
+    # Brazil, iPhone.
+    'pt': [
+        ('classico', 'classic', ['A cobrinha', 'de sempre'], 'Coma, cresça e não bata.', '#aedc10', '#08160b'),
+        ('desafio', 'challenge', ['Até onde', 'você chega?'], 'Uma curva errada e acabou.', '#aedc10', '#08160b'),
+        ('offline', 'green2', ['Jogue sem', 'internet'], 'No ônibus, na fila, onde quiser.', '#aedc10', '#08160b'),
+        ('modos', 'green3', ['8 modos', 'de jogo'], 'Zen, Sobrevivência e mais.', '#aedc10', '#08160b'),
     ],
 }
-CROP_TOP = {'classic': 270, 'space': 60, 'ocean': 180, 'neon': 0}
+CROP_TOP = {'challenge': 120, 'green2': 240, 'green3': 180, 'classic': 270, 'space': 60, 'ocean': 180, 'neon': 0}
 # Languages JetBrains Mono can't draw: headline font, small-line font.
 FONTS = {'hi': ('NotoSansDevanagari-Bold.ttf', 'NotoSansDevanagari-Regular.ttf')}
 # Noto Devanagari sits wider lines apart and must not be letter-spaced.
@@ -104,5 +112,19 @@ def main(lang):
                 print(dst.relative_to(ROOT), dst.stat().st_size // 1024, 'KB')
 
 
+def plain():
+    """Gameplay without text, for any language: <n>-<name>-<ratio>.png in plain/."""
+    from PIL import Image
+    out = ROOT / 'store_listings' / 'google_ads' / 'plain'
+    out.mkdir(parents=True, exist_ok=True)
+    for n, (name, top) in enumerate((('classic', 406), ('challenge', 270)), 1):
+        board = Image.open(ROOT / 'build' / f'ad_board_{name}.png').convert('RGB')
+        board.save(out / f'{n}-{name}-1x1.png')
+        board.crop((0, top, 1200, top + 628)).save(out / f'{n}-{name}-191x1.png')
+        # 4:5 keeps the full height and trims 120 px from each side.
+        board.crop((120, 0, 1080, 1200)).resize((1200, 1500), Image.LANCZOS).save(out / f'{n}-{name}-4x5.png')
+
+
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'es')
+    lang = sys.argv[1] if len(sys.argv) > 1 else 'es'
+    plain() if lang == 'plain' else main(lang)
