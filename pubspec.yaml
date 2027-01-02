@@ -201,7 +201,8 @@ flutter:
   assets:
     - assets/audio/
     # Living Board chiptune set — file names are the contract (see
-    # docs/living-board/design/DESIGN_SPEC.md §6).
+    # docs/living-board/design/DESIGN_SPEC.md §6). The files are not in git:
+    # `dart tools/sync_sounds.dart` copies them from the private backend repo.
     - assets/audio/lb/sfx/
     - assets/audio/lb/music/
     - assets/images/

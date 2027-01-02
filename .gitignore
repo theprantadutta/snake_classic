@@ -105,3 +105,8 @@ l10n_untranslated.txt
 # Per-language iOS captures (about 1 GB, see docs/MACOS_TOOLKIT.md section 5)
 /ios_screenshots/*/
 /ios_tablet_screenshots/*/
+
+# The game's sounds. Licensed for use inside the game only, so they live in the
+# private backend repo (app-audio/); `dart tools/sync_sounds.dart` copies them.
+/assets/audio/lb/sfx/*.wav
+/assets/audio/lb/music/*.wav

@@ -26,7 +26,7 @@ Both renderers do the following:
 
 - Pillow draws the background, phone frame, mask, captions and intro and outro cards as PNGs.
 - One ffmpeg filter graph trims and concats the clips (`fps=30` first, because screenrecord is variable frame rate), masks the phone, overlays fading captions and a progress bar, and adds the intro and outro.
-- The music is `assets/audio/lb/music/run_loop_140bpm.wav`.
+- The music is `assets/audio/lb/music/run_loop_140bpm.wav` (`dart tools/sync_sounds.dart` fetches it).
 - Output is H.264 crf 19, 30 fps, AAC 192k.
 
 ## 4. Publish

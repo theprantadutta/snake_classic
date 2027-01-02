@@ -74,6 +74,11 @@ The rule, applied to every new code path:
 - A backend sync handler that silently rejects a client push because `server.UpdatedAt > client.UpdatedAt`. Either accept it (last-write-wins) or do a per-field merge — never drop on the floor.
 - Storing replays on the backend. Replays are phone-only — they live in the Drift `replays` table and never enter the sync surface (no outbox row, no API endpoint, no DTO). Do not add a `GameReplay` entity or any cloud-side storage for them.
 
+### Sounds are not in this repo (Jan 2027) (LOAD-BEARING)
+- The 25 effects and 2 music loops live in the **private** backend repo, `app-audio/`. Their licence covers use inside the game, not handing out the files, and this repo is public. `assets/audio/lb/**/*.wav` is gitignored: **never force-add them.**
+- **After every clone or pull: `dart tools/sync_sounds.dart`.** It expects `snake-classic-backend` next to this repo, or `SNAKE_BACKEND` set to its folder. Without it the game runs silent and nothing warns you. The release scripts run it and stop if a sound is missing.
+- To change a sound: replace it in `app-audio/`, run the script, commit in the backend repo. Keep the names (`sync_sounds.dart` lists them) and the format: mono 16-bit wav, effects 44.1 kHz, music 22.05 kHz.
+
 ### Development Commands
 - **`./tools/release_android.sh`** (Git Bash) / **`.\tools\release_android.ps1`**
   (PowerShell) - Build a Play release AND upload its Sentry debug symbols. Use

@@ -167,6 +167,10 @@ if (($alreadyLocal -or $alreadyInSentry) -and -not $Force) {
     exit 1
 }
 
+# The sounds are not in this public repo; without them the game ships silent.
+& dart tools/sync_sounds.dart
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
 Write-Host "==> Building $Target for $version"
 
 # Passed as an array so PowerShell hands each argument to flutter verbatim.

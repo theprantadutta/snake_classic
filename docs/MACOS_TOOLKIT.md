@@ -4,7 +4,7 @@ Written 2026-12-29 on Windows for any macOS session. How to make the app play by
 **This repo is public.** Plans, dates, numbers and the keyword findings are in the private backend repo, `docs/private/`.
 
 ## 1. Before anything
-1. `git pull`, `dart run build_runner build --delete-conflicting-outputs`, `flutter pub get --enforce-lockfile`.
+1. `git pull` in both repos, **`dart tools/sync_sounds.dart`** (the sounds are not in this repo any more, and the first pull after 2027-01-02 deletes them from your folder), `dart run build_runner build --delete-conflicting-outputs`, `flutter pub get --enforce-lockfile`.
 2. A debug build talks to the PC's dev server, which a Mac can't reach. Always add `--dart-define=API_BASE_URL=https://snakeclassic.pranta.dev`. That is the **live** server, so use test accounts only.
 3. The owner signs in and types passwords. Never tap real ads or purchase buttons.
 4. Ask the owner before a build for the store, an upload, a review submission or a push.

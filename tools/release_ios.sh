@@ -93,6 +93,9 @@ if [[ "$ALREADY_LOCAL" == "1" && "$FORCE" != "1" ]]; then
   exit 1
 fi
 
+# The sounds are not in this public repo; without them the game ships silent.
+dart tools/sync_sounds.dart
+
 echo "==> Building IPA for $VERSION"
 
 # Nothing from an earlier run may survive into this one: a stale IPA could be

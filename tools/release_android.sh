@@ -156,6 +156,9 @@ MSG
   exit 1
 fi
 
+# The sounds are not in this public repo; without them the game ships silent.
+dart tools/sync_sounds.dart
+
 echo "==> Building $TARGET for $VERSION"
 
 # --obfuscate makes release Dart frames unreadable on purpose; the map that
