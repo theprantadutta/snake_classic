@@ -26,6 +26,7 @@ void main() {
         purchaseToken: token,
         quantity: 1,
         store: IapStore.Google,
+        storeId: IapStore.Google.value,
         transactionDate: 0,
         transactionId: orderId,
         isAcknowledgedAndroid: acknowledged,
@@ -44,6 +45,7 @@ void main() {
         purchaseToken: jws,
         quantity: 1,
         store: IapStore.Apple,
+        storeId: IapStore.Apple.value,
         transactionDate: 0,
         transactionId: transactionId,
       );

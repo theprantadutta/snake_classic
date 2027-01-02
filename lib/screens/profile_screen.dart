@@ -85,6 +85,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Watched here, in the consumer's own build, so the subscription is
     // tracked per build. Only when the provider is already alive: creating
     // it from the profile would start its network refresh timer.
+    // Its replacement, `provider.exist`, is missing on a StateNotifierProvider.
+    // ignore: deprecated_member_use
     final liveFriends = ref.exists(friendsProvider) ? ref.watch(friendsProvider).friends : null;
 
     // BlocListener routes the user to the sign-in screen as soon as they

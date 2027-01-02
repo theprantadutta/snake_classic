@@ -262,6 +262,8 @@ class NotificationService {
 
       if (granted) {
         // Now that iOS has an APNS token, (re)fetch + register the FCM token.
+        // The backend and every installed version send to FCM tokens.
+        // ignore: deprecated_member_use
         final token = await FirebaseMessaging.instance.getToken();
         if (token != null) {
           _fcmToken = token;
@@ -320,6 +322,7 @@ class NotificationService {
         }
       }
 
+      // ignore: deprecated_member_use
       _fcmToken = await _firebaseMessaging.getToken().timeout(
         const Duration(seconds: 8),
       );
@@ -458,6 +461,7 @@ class NotificationService {
     // POST_NOTIFICATIONS; the permission value above is kept for logging.)
     {
       // Get FCM token
+      // ignore: deprecated_member_use
       _fcmToken = await _firebaseMessaging.getToken();
       AppLogger.info('🎫 FCM Token: $_fcmToken');
 
@@ -494,6 +498,7 @@ class NotificationService {
       }
 
       // Subscribe to token refresh
+      // ignore: deprecated_member_use
       _firebaseMessaging.onTokenRefresh.listen((token) {
         _fcmToken = token;
         AppLogger.info('🔄 FCM Token refreshed: $token');
