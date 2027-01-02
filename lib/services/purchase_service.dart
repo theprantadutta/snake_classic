@@ -22,6 +22,47 @@ import 'purchases/purchase_mapping.dart' show OwnedSubscription, VerifyOutcome;
 export 'purchases/product_ids.dart';
 export 'purchases/purchase_mapping.dart' show OwnedSubscription, VerifyOutcome;
 
+/// What became of a purchase, as far as the store is concerned.
+enum PurchaseResult {
+  /// Paid. Delivery follows once our backend has checked it.
+  bought,
+
+  /// A plan change that starts when the paid period ends.
+  scheduled,
+
+  /// Ordered, not paid yet (cash, carrier billing, parental approval).
+  pending,
+
+  /// The player backed out.
+  canceled,
+
+  /// Refused; reported on [PurchaseService.purchaseStatusStream].
+  failed,
+
+  /// Another purchase is still open; this tap did nothing.
+  busy,
+
+  /// The store can't be reached, or there is nothing to buy.
+  unavailable;
+
+  bool get isAccepted => this == bought || this == scheduled;
+}
+
+/// One purchase, from the tap to the store's answer.
+class _PurchaseFlow {
+  _PurchaseFlow(this.productId);
+
+  final String productId;
+  final Completer<PurchaseResult> _done = Completer<PurchaseResult>();
+
+  Future<PurchaseResult> get result => _done.future;
+  bool get isDone => _done.isCompleted;
+
+  void finish(PurchaseResult result) {
+    if (!_done.isCompleted) _done.complete(result);
+  }
+}
+
 /// Store purchases on top of flutter_inapp_purchase (OpenIAP): Play Billing
 /// Library 9.1 on Android, StoreKit 2 on iOS.
 ///
@@ -45,9 +86,13 @@ export 'purchases/purchase_mapping.dart' show OwnedSubscription, VerifyOutcome;
 class PurchaseService {
   static final PurchaseService _instance = PurchaseService._internal();
   factory PurchaseService() => _instance;
-  PurchaseService._internal();
+  PurchaseService._internal() : _iap = FlutterInappPurchase.instance;
 
-  final FlutterInappPurchase _iap = FlutterInappPurchase.instance;
+  /// A service on a stand-in store.
+  @visibleForTesting
+  PurchaseService.forTest(this._iap);
+
+  final FlutterInappPurchase _iap;
   StreamSubscription<Purchase>? _purchaseSub;
   StreamSubscription<PurchaseError>? _errorSub;
 
@@ -59,12 +104,15 @@ class PurchaseService {
   String? _queryProductError;
   bool _reconciling = false;
 
-  /// Product IDs whose billing flow was launched but haven't produced ANY
-  /// listener event yet. Play normally reports a backed-out sheet as a
-  /// user-cancelled error, but not always; app-resume (see
-  /// [notifyAppResumed]) is the safety net that clears a stuck
-  /// "verifying" state.
-  final Set<String> _inFlightProductIds = {};
+  /// The purchase whose store sheet is open, or null. The stores take one at
+  /// a time. Play normally reports a backed-out sheet as a user-cancelled
+  /// error, but not always; app-resume (see [notifyAppResumed]) is the safety
+  /// net that ends a stuck one.
+  _PurchaseFlow? _flow;
+
+  /// The product last asked for, for a store error that names none and
+  /// arrives after its flow has ended.
+  String? _lastFlowProductId;
   Timer? _resumeCancelWatchdog;
 
   /// Grace window after the app resumes from the billing sheet — a genuine
@@ -203,10 +251,7 @@ class PurchaseService {
     _emitCatalog();
     try {
       if (!_isAvailable) {
-        _isAvailable = await _iap.initConnection().timeout(
-          const Duration(seconds: 10),
-        );
-        if (!_isAvailable) return;
+        if (!await _ensureConnected()) return;
       }
       await loadProducts().timeout(
         const Duration(seconds: 10),
@@ -258,6 +303,19 @@ class PurchaseService {
 
   Future<void>? _retryInFlight;
 
+  @visibleForTesting
+  void listenToStore() {
+    _purchaseSub = _iap.purchaseUpdatedListener.listen(
+      (purchase) => unawaited(_onPurchaseUpdated(purchase)),
+      onError: (Object e) => AppLogger.error('Purchase stream error', e),
+    );
+    _errorSub = _iap.purchaseErrorListener.listen(
+      _onPurchaseError,
+      onError: (Object e) =>
+          AppLogger.error('Purchase error stream error', e),
+    );
+  }
+
   Future<void> initialize() async {
     // Idempotency guard — prevent double initialization when called from
     // both main.dart and PremiumCubit.initialize().
@@ -273,15 +331,7 @@ class PurchaseService {
       // Listeners BEFORE the connection: StoreKit replays unfinished
       // transactions the moment the connection is up, and an event with
       // nobody listening is a purchase nobody delivers.
-      _purchaseSub = _iap.purchaseUpdatedListener.listen(
-        (purchase) => unawaited(_onPurchaseUpdated(purchase)),
-        onError: (Object e) => AppLogger.error('Purchase stream error', e),
-      );
-      _errorSub = _iap.purchaseErrorListener.listen(
-        _onPurchaseError,
-        onError: (Object e) =>
-            AppLogger.error('Purchase error stream error', e),
-      );
+      listenToStore();
 
       _isAvailable = await _iap.initConnection().timeout(
         const Duration(seconds: 10),
@@ -321,8 +371,24 @@ class PurchaseService {
     }
   }
 
+  /// Connect to the store again when the connection was lost; returns at once
+  /// when it is up. Google's billing service can drop at any time (Play
+  /// updating itself is enough), and from then on the plugin refuses every
+  /// call until it is asked to connect again.
+  Future<bool> _ensureConnected() async {
+    try {
+      _isAvailable = await _iap.initConnection().timeout(
+        const Duration(seconds: 10),
+      );
+    } catch (e) {
+      _isAvailable = false;
+      AppLogger.warning('Store connection failed: $e');
+    }
+    return _isAvailable;
+  }
+
   Future<void> loadProducts() async {
-    if (!_isAvailable) return;
+    if (!_isAvailable || !await _ensureConnected()) return;
     _loadingProducts = true;
     _emitCatalog();
     try {
@@ -377,23 +443,38 @@ class PurchaseService {
   /// purchase and the store rejects it as "already owned". [replacementMode]
   /// decides the money — see [switchSubscription].
   ///
-  /// Returns true when the store sheet was launched. The outcome arrives on
-  /// [purchaseStatusStream].
-  Future<bool> buyProduct(
+  /// Completes when the store is done with the purchase, with what became of
+  /// it. Delivery is separate and arrives on [purchaseStatusStream].
+  ///
+  /// The plugin's own call also ends normally when the player backs out of
+  /// the sheet, so the result comes from the store events, never from that
+  /// call returning.
+  Future<PurchaseResult> buyProduct(
     ProductCommon product, {
     OwnedSubscription? replacing,
     SubscriptionReplacementModeAndroid? replacementMode,
   }) async {
-    if (!_isAvailable) {
-      _purchaseStatusController.add('In-app purchases not available');
-      return false;
-    }
-
     final productId = product.id;
+    if (_flow != null) {
+      // A double tap. The purchase already open goes on undisturbed.
+      AppLogger.info('Purchase already open, ignoring the tap on $productId');
+      return PurchaseResult.busy;
+    }
+    final flow = _PurchaseFlow(productId);
+    _flow = flow;
+    _lastFlowProductId = productId;
+    _resumeCancelWatchdog?.cancel();
+    _setPurchasePending(true);
+
     try {
+      if (!await _ensureConnected()) {
+        _setPurchasePending(false);
+        _purchaseStatusController.add('purchase_failed:$productId');
+        _purchaseStatusController.add('In-app purchases not available');
+        return PurchaseResult.unavailable;
+      }
+
       AppLogger.info('Initiating purchase for: $productId');
-      _purchasePending = true;
-      _purchasePendingController.add(true);
 
       // Funnel event — fired BEFORE the IAP sheet opens. Combined with
       // item_purchased / purchase_cancelled / purchase_failed, this gives
@@ -416,60 +497,80 @@ class PurchaseService {
         replacementMode: replacementMode,
       );
 
-      // Track the launched flow so a silent cancel (no listener event when
-      // the user backs out of the sheet) can be detected on app resume —
-      // see notifyAppResumed.
-      _inFlightProductIds.add(productId);
-      await _iap.requestPurchase(request);
-      return true;
+      // Whichever ends first: on a silent cancel the plugin's call can stay
+      // open for minutes, and notifyAppResumed ends the flow instead.
+      await Future.any([_iap.requestPurchase(request), flow.result]);
+      return await flow.result.timeout(
+        _resumeCancelGrace,
+        onTimeout: () {
+          _setPurchasePending(false);
+          // A change that waits for the end of the paid period can finish
+          // without any event. Anything else without one was backed out of.
+          if (replacementMode == SubscriptionReplacementModeAndroid.Deferred) {
+            return PurchaseResult.scheduled;
+          }
+          _purchaseStatusController.add('purchase_canceled:$productId');
+          return PurchaseResult.canceled;
+        },
+      );
     } on PurchaseError catch (e) {
       // A synchronous refusal: billing not ready, missing offer, or the
       // store already knows the answer.
-      _inFlightProductIds.remove(productId);
-      _purchasePending = false;
-      _purchasePendingController.add(false);
+      _setPurchasePending(false);
+      if (e.code == ErrorCode.PurchaseInProgress) {
+        AppLogger.info('The store still has a purchase open');
+        return PurchaseResult.busy;
+      }
       _reportPurchaseError(e, fallbackProductId: productId);
-      return false;
+      return _resultOf(e);
     } catch (e) {
       AppLogger.error('Error buying product', e);
-      _inFlightProductIds.remove(productId);
-      _purchasePending = false;
-      _purchasePendingController.add(false);
+      _setPurchasePending(false);
       _purchaseStatusController.add('purchase_failed:$productId');
       _purchaseStatusController.add('Purchase failed: ${e.toString()}');
       _analytics?.trackPurchaseFailed(
         productId: productId,
         errorCode: 'exception',
       );
-      return false;
+      return PurchaseResult.failed;
+    } finally {
+      if (identical(_flow, flow)) _flow = null;
     }
   }
+
+  void _setPurchasePending(bool pending) {
+    _purchasePending = pending;
+    _purchasePendingController.add(pending);
+  }
+
+  static PurchaseResult _resultOf(PurchaseError error) => switch (error.code) {
+        ErrorCode.UserCancelled => PurchaseResult.canceled,
+        ErrorCode.DeferredPayment || ErrorCode.Pending => PurchaseResult.pending,
+        _ => PurchaseResult.failed,
+      };
 
   /// Called when the app returns to the foreground (wired from main.dart's
   /// lifecycle observer). Detects a SILENT cancel of the store billing sheet:
   /// backing out of the Play purchase sheet sometimes emits no event at all,
   /// which would otherwise leave `_purchasePending` (and every "Verifying…"
   /// UI bound to it) stuck forever. After a short grace window — so a real
-  /// `purchased` event that lands just after resume wins — any product still
-  /// in flight is treated as cancelled: we broadcast a product-scoped cancel
-  /// so cards drop their spinner, and reset the global pending flag. A late
+  /// `purchased` event that lands just after resume wins — a purchase still
+  /// open is treated as cancelled: we broadcast a product-scoped cancel so
+  /// cards drop their spinner, and reset the global pending flag. A late
   /// event arriving afterwards is still processed normally by the listener,
   /// so nothing is lost.
   void notifyAppResumed() {
-    if (_inFlightProductIds.isEmpty) return;
+    final flow = _flow;
+    if (flow == null) return;
     _resumeCancelWatchdog?.cancel();
     _resumeCancelWatchdog = Timer(_resumeCancelGrace, () {
-      if (_inFlightProductIds.isEmpty) return;
-      final abandoned = _inFlightProductIds.toList();
-      _inFlightProductIds.clear();
-      for (final productId in abandoned) {
-        AppLogger.info(
-          'Billing sheet returned with no event for $productId — treating as cancelled',
-        );
-        _purchaseStatusController.add('purchase_canceled:$productId');
-      }
-      _purchasePending = false;
-      _purchasePendingController.add(false);
+      if (!identical(_flow, flow) || flow.isDone) return;
+      AppLogger.info(
+        'Billing sheet returned with no event for ${flow.productId} — treating as cancelled',
+      );
+      _purchaseStatusController.add('purchase_canceled:${flow.productId}');
+      _setPurchasePending(false);
+      flow.finish(PurchaseResult.canceled);
     });
   }
 
@@ -477,9 +578,17 @@ class PurchaseService {
 
   Future<void> _onPurchaseUpdated(Purchase purchase) async {
     final productId = purchase.productId;
-    // Any event for this product means the billing flow produced a signal,
-    // so it's no longer a silent-cancel candidate for the resume watchdog.
-    _inFlightProductIds.remove(productId);
+    // The store has answered the open purchase. An event for another product
+    // (an old payment clearing) leaves the open one alone.
+    final flow = _flow;
+    final answersFlow = flow != null && flow.productId == productId;
+    if (answersFlow) {
+      flow.finish(switch (purchase.purchaseState) {
+        PurchaseState.Purchased => PurchaseResult.bought,
+        PurchaseState.Pending => PurchaseResult.pending,
+        PurchaseState.Unknown => PurchaseResult.failed,
+      });
+    }
 
     try {
       switch (purchase.purchaseState) {
@@ -503,27 +612,25 @@ class PurchaseService {
     } catch (e, stack) {
       AppLogger.error('Error handling purchase update for $productId', e, stack);
     } finally {
-      _purchasePending = false;
-      _purchasePendingController.add(false);
+      if (answersFlow || _flow == null) _setPurchasePending(false);
     }
   }
 
   void _onPurchaseError(PurchaseError error) {
-    // Play does not always name the product on an error. Fall back to what
-    // we launched, so the right card drops its spinner.
-    final affected = error.productId != null
-        ? <String>{error.productId!}
-        : Set<String>.of(_inFlightProductIds);
-    _inFlightProductIds.removeAll(affected);
-    _purchasePending = false;
-    _purchasePendingController.add(false);
-
-    if (affected.isEmpty) {
-      _reportPurchaseError(error, fallbackProductId: null);
+    if (error.code == ErrorCode.PurchaseInProgress) {
+      // The store refused a second request while a purchase is open. That
+      // purchase goes on, so nothing is cleared and nothing has failed.
+      AppLogger.info('The store refused a second purchase request');
       return;
     }
-    for (final productId in affected) {
-      _reportPurchaseError(error, fallbackProductId: productId);
+    // Play does not always name the product on an error. Fall back to what
+    // we launched, so the right card drops its spinner.
+    final flow = _flow;
+    final productId = error.productId ?? flow?.productId ?? _lastFlowProductId;
+    _reportPurchaseError(error, fallbackProductId: productId);
+    if (flow == null || flow.productId == productId) {
+      _setPurchasePending(false);
+      flow?.finish(_resultOf(error));
     }
   }
 
@@ -966,7 +1073,7 @@ class PurchaseService {
   /// which account to sign in with rather than "restored".
   Future<bool> restorePurchases() async {
     _lastRestoreFailed = false;
-    if (!_isAvailable) {
+    if (!await _ensureConnected()) {
       _lastRestoreFailed = true;
       _purchaseStatusController.add('In-app purchases not available');
       return false;
@@ -1000,6 +1107,7 @@ class PurchaseService {
     if (!_isAvailable || _reconciling) return;
     _reconciling = true;
     try {
+      if (!await _ensureConnected()) return;
       final available = await _iap.getAvailablePurchases();
       AppLogger.info('Store reports ${available.length} owned purchase(s)');
       for (final purchase in available) {
@@ -1040,6 +1148,7 @@ class PurchaseService {
     if (last != null && now.difference(last) < _billingMessageInterval) return;
     _lastBillingMessageCheck = now;
     try {
+      if (!await _ensureConnected()) return;
       final result = await _iap.showInAppMessagesAndroid(
         const InAppMessageParamsAndroid(),
       );
@@ -1232,7 +1341,7 @@ class PurchaseService {
     return '≈ $usd';
   }
 
-  Future<bool> purchaseProduct(String productId) async {
+  Future<PurchaseResult> purchaseProduct(String productId) async {
     final product = getProduct(productId);
     if (product == null) {
       throw Exception('Product $productId not found');
@@ -1264,6 +1373,7 @@ class PurchaseService {
     if (_ownedSubscription != null) return _ownedSubscription;
     if (!_isAvailable) return null;
     try {
+      if (!await _ensureConnected()) return null;
       final active = await _iap.getActiveSubscriptions(
         ProductIds.subscriptionIds,
       );
@@ -1317,10 +1427,9 @@ class PurchaseService {
   ///   would mean refunding the remainder of a year, and nobody expects a
   ///   downgrade to move money toward them.
   ///
-  /// Returns false when there is no subscription to replace or the store
-  /// refuses to launch the flow. Like every purchase, the actual result
-  /// arrives asynchronously on the purchase status stream.
-  Future<bool> switchSubscription(String targetProductId) async {
+  /// Say "switched" only when the result is [PurchaseResult.isAccepted]: the
+  /// player can still back out of the store sheet.
+  Future<PurchaseResult> switchSubscription(String targetProductId) async {
     if (!ProductIds.isSubscription(targetProductId)) {
       throw ArgumentError('$targetProductId is not a subscription');
     }
@@ -1344,7 +1453,7 @@ class PurchaseService {
 
     if (replacing.productId == targetProductId) {
       AppLogger.info('Already on $targetProductId — nothing to switch');
-      return false;
+      return PurchaseResult.unavailable;
     }
 
     final isUpgrade = targetProductId == ProductIds.snakeClassicProYearly;

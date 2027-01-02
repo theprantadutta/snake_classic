@@ -7,6 +7,7 @@ import 'package:snake_classic/l10n/app_localizations.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/presentation/bloc/theme/theme_cubit.dart';
 import 'package:snake_classic/services/purchase_service.dart';
+import 'package:snake_classic/widgets/account_upgrade_sheet.dart';
 import 'package:snake_classic/services/purchases/pro_plan_pricing.dart';
 import 'package:snake_classic/utils/constants.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
@@ -277,9 +278,13 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
 
     setState(() => _switchingPlan = true);
     try {
-      final launched = await cubit.switchPlan(productId);
+      final result = await cubit.switchPlan(productId);
       if (!mounted) return;
-      if (!launched) {
+      if (result != PurchaseResult.unavailable && !result.isAccepted) {
+        _showPurchaseProblem(result);
+        return;
+      }
+      if (!result.isAccepted) {
         messenger.showSnackBar(
           arcadeSnackBar(
             context,
@@ -395,8 +400,30 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
     }
   }
 
+  /// Say what went wrong with a payment. Backing out needs no message.
+  void _showPurchaseProblem(PurchaseResult result) {
+    final l10n = AppLocalizations.of(context)!;
+    final pending = result == PurchaseResult.pending;
+    if (!pending &&
+        result != PurchaseResult.failed &&
+        result != PurchaseResult.unavailable) {
+      return;
+    }
+    // The store screen may be open underneath and have said the same.
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        arcadeSnackBar(
+          context,
+          message: pending ? l10n.storePurchasePending : l10n.storePurchaseFailed,
+          tone: pending ? ArcadeSnackTone.warning : ArcadeSnackTone.error,
+        ),
+      );
+  }
+
   /// Real subscription purchase — opens the Google Play sheet.
-  void _subscribe() {
+  Future<void> _subscribe() async {
+    if (!await ensureCanPurchase(context) || !mounted) return;
     final purchaseService = PurchaseService();
     final productId = _isYearly
         ? ProductIds.snakeClassicProYearly
@@ -404,7 +431,8 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen>
     final product = purchaseService.getProduct(productId);
 
     if (product != null) {
-      purchaseService.buyProduct(product);
+      final result = await purchaseService.buyProduct(product);
+      if (mounted) _showPurchaseProblem(result);
     } else {
       // No product almost always means no store connection (offline):
       // say that, as the store screen does, not "not available".

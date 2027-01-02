@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snake_classic/core/di/injection.dart';
@@ -6,6 +8,7 @@ import 'package:snake_classic/l10n/catalog_l10n.dart';
 import 'package:snake_classic/l10n/server_text_l10n.dart';
 import 'package:snake_classic/models/tournament.dart';
 import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
+import 'package:snake_classic/widgets/account_upgrade_sheet.dart';
 import 'package:snake_classic/presentation/bloc/game/game_cubit.dart';
 import 'package:snake_classic/presentation/bloc/premium/premium_cubit.dart';
 import 'package:snake_classic/screens/game_screen.dart';
@@ -932,12 +935,14 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen>
                         height: 50,
                         feedback: false,
                         alignment: Alignment.center,
-                        onTap: () {
+                        onTap: () async {
+                          if (!await ensureCanPurchase(context)) return;
+                          if (!context.mounted) return;
                           Navigator.of(context).pop();
                           final purchaseService = PurchaseService();
                           final product = purchaseService.getProduct(productId!);
                           if (product != null) {
-                            purchaseService.buyProduct(product);
+                            unawaited(purchaseService.buyProduct(product));
                           }
                         },
                         child: Text(

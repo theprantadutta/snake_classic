@@ -38,6 +38,16 @@ Future<bool> showAccountUpgradeSheet(
   return result ?? false;
 }
 
+/// Whether this player may pay. A guest can't: the server refuses a guest's
+/// receipt, so they are asked to sign in first and can tap Buy again after.
+/// **Every real-money button must wait for this.**
+Future<bool> ensureCanPurchase(BuildContext context) async {
+  final user = context.read<AuthCubit>().state.user;
+  if (user == null || !user.isAnonymous) return true;
+  await showAccountUpgradeSheet(context, forPurchase: true);
+  return false;
+}
+
 class _AccountUpgradeSheet extends StatefulWidget {
   const _AccountUpgradeSheet({required this.forPurchase});
 

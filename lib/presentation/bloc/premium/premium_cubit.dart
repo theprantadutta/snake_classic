@@ -420,7 +420,7 @@ class PremiumCubit extends Cubit<PremiumState> {
       // Do NOT call _handlePremiumPurchased() here — purchaseProduct() only
       // initiates the billing flow. The actual completion arrives asynchronously
       // via the purchase stream and is handled in _handlePurchaseCompleted().
-      return result;
+      return result.isAccepted;
     } catch (e) {
       emit(state.copyWith(errorMessage: 'Purchase failed: $e'));
       return false;
@@ -435,13 +435,14 @@ class PremiumCubit extends Cubit<PremiumState> {
   /// with the unused month credited, downgrading to monthly waits for the paid
   /// period to run out. See [PurchaseService.switchSubscription].
   ///
-  /// The result lands asynchronously on the purchase stream, same as any buy.
-  Future<bool> switchPlan(String targetProductId) async {
+  /// Returns what the store made of it. The new plan itself lands on the
+  /// purchase stream, same as any buy.
+  Future<PurchaseResult> switchPlan(String targetProductId) async {
     try {
       return await _purchaseService.switchSubscription(targetProductId);
     } catch (e) {
       emit(state.copyWith(errorMessage: 'Could not change plan: $e'));
-      return false;
+      return PurchaseResult.unavailable;
     }
   }
 

@@ -24,7 +24,6 @@ import 'package:snake_classic/services/audio_service.dart';
 import 'package:snake_classic/services/coin_cosmetic_purchaser.dart';
 import 'package:snake_classic/services/connectivity_service.dart';
 import 'package:snake_classic/widgets/lb_screens/store/cosmetic_trial_button.dart';
-import 'package:snake_classic/presentation/bloc/auth/auth_cubit.dart';
 import 'package:snake_classic/presentation/bloc/coins/coins_cubit.dart';
 import 'package:snake_classic/widgets/ads/reward_toast.dart';
 import 'package:snake_classic/widgets/subscription_legal_footer.dart';
@@ -628,17 +627,24 @@ class _StoreScreenState extends State<StoreScreen>
 
     setState(() => _pendingProductIds.add(productId));
     try {
-      final launched = await cubit.switchPlan(productId);
-      if (!mounted) return;
+      final result = await cubit.switchPlan(productId);
+      // Backed out of the store sheet, or a failure the status stream has
+      // already reported: nothing changed, so don't claim it did.
+      if (!mounted ||
+          (!result.isAccepted && result != PurchaseResult.unavailable)) {
+        return;
+      }
       messenger.showSnackBar(
         arcadeSnackBarFor(
           snackTheme,
-          message: !launched
+          message: !result.isAccepted
               ? l10n.storeSubNotAvailable
               : toYearly
               ? l10n.pbSwitchedToYearly
               : l10n.pbSwitchedToMonthly,
-          tone: launched ? ArcadeSnackTone.success : ArcadeSnackTone.warning,
+          tone: result.isAccepted
+              ? ArcadeSnackTone.success
+              : ArcadeSnackTone.warning,
         ),
       );
     } finally {
@@ -707,23 +713,13 @@ class _StoreScreenState extends State<StoreScreen>
     return context.formatDate(d);
   }
 
-  /// Anonymous (guest) users can't make purchases — every paid path on this
-  /// screen funnels through this check. On block we show the upgrade sheet;
-  /// the caller bails so the user can re-tap Buy after they link an account.
-  Future<bool> _ensurePurchasable() async {
-    final user = context.read<AuthCubit>().state.user;
-    if (user == null || !user.isAnonymous) return true;
-    await showAccountUpgradeSheet(context, forPurchase: true);
-    return false;
-  }
-
   Future<void> _purchaseSubscription(
     String productId,
     String displayName,
   ) async {
     final l10n = AppLocalizations.of(context)!;
     if (!_storeReachable()) return;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     // Mark pending up-front so GO PRO swaps to a "Verifying…" state
@@ -736,10 +732,10 @@ class _StoreScreenState extends State<StoreScreen>
     // used on the far side of the purchase await.
     final snackTheme = context.read<ThemeCubit>().state.currentTheme;
     try {
-      final launched = await PurchaseService().purchaseProduct(productId);
-      if (!launched) {
-        // Refused before the sheet opened; a failure reports itself on the
-        // status stream. Nothing is verifying.
+      final result = await PurchaseService().purchaseProduct(productId);
+      if (!result.isAccepted) {
+        // Backed out, refused or not paid yet; the status stream reports
+        // what needs saying. Nothing is verifying.
         if (mounted) setState(() => _pendingProductIds.remove(productId));
         return;
       }
@@ -1173,7 +1169,7 @@ class _StoreScreenState extends State<StoreScreen>
   ) async {
     final l10n = AppLocalizations.of(context)!;
     if (!_storeReachable()) return;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final price = PurchaseService().getStorePriceOrDefault(
       ProductIds.withPrefix(option.id),
@@ -1188,10 +1184,10 @@ class _StoreScreenState extends State<StoreScreen>
     if (!confirmed || !mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     try {
-      final launched = await PurchaseService().purchaseProduct(
+      final result = await PurchaseService().purchaseProduct(
         ProductIds.withPrefix(option.id),
       );
-      if (launched && mounted) {
+      if (result.isAccepted && mounted) {
         scaffoldMessenger.showSnackBar(
           arcadeSnackBar(
             context,
@@ -2075,7 +2071,7 @@ class _StoreScreenState extends State<StoreScreen>
   ) async {
     final l10n = AppLocalizations.of(context)!;
     if (!_storeReachable()) return;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final price = PurchaseService().getStorePriceOrDefault(
@@ -2092,10 +2088,10 @@ class _StoreScreenState extends State<StoreScreen>
     if (confirmed != true) return;
 
     try {
-      final launched = await PurchaseService().purchaseProduct(productId);
-      // Not launched: refused before the sheet opened (a failure reports
-      // itself on the status stream), so there is nothing to verify.
-      if (!launched || !mounted) return;
+      final result = await PurchaseService().purchaseProduct(productId);
+      // Backed out, refused or not paid yet (the status stream reports what
+      // needs saying), so there is nothing to verify.
+      if (!result.isAccepted || !mounted) return;
       _markPending(productId);
       scaffoldMessenger.showSnackBar(
         arcadeSnackBar(
@@ -2596,7 +2592,7 @@ class _StoreScreenState extends State<StoreScreen>
   }) async {
     final l10n = AppLocalizations.of(context)!;
     if (!_storeReachable()) return;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final price = PurchaseService().getStorePriceOrDefault(
@@ -2613,8 +2609,8 @@ class _StoreScreenState extends State<StoreScreen>
     if (confirmed != true) return;
 
     try {
-      final launched = await PurchaseService().purchaseProduct(productId);
-      if (!launched || !mounted) return;
+      final result = await PurchaseService().purchaseProduct(productId);
+      if (!result.isAccepted || !mounted) return;
       _markPending(productId);
       scaffoldMessenger.showSnackBar(
         arcadeSnackBar(
@@ -2858,7 +2854,7 @@ class _StoreScreenState extends State<StoreScreen>
 
   Future<void> _purchasePowerUpWithCoins(_PowerUpCatalogItem item) async {
     final l10n = AppLocalizations.of(context)!;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final coinsCubit = context.read<CoinsCubit>();
@@ -3017,7 +3013,7 @@ class _StoreScreenState extends State<StoreScreen>
 
   Future<void> _purchaseCoinBundle(PowerUpBundle bundle, bool canAfford) async {
     final l10n = AppLocalizations.of(context)!;
-    if (!await _ensurePurchasable()) return;
+    if (!await ensureCanPurchase(context)) return;
     if (!mounted) return;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     if (!canAfford) {
